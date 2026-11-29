@@ -18,8 +18,8 @@ import Svg, {
 } from "react-native-svg";
 import { scheduleOnRN } from "react-native-worklets";
 
-import { PressableScale } from "@/components/PressableScale";
 import { NavigationIcon } from "@/components/iconos";
+import { PressableScale } from "@/components/PressableScale";
 import type { Tab } from "@/features/navigation/rutas";
 import {
   IconoChatLinea,
@@ -34,40 +34,50 @@ import { ALTO_CAPSULA, crearEstilos } from "./estilos";
 import type { NavegacionProps } from "./Navegacion";
 
 /**
- * Azul de la barra: brillante en dos tonos (en diagonal, más claro arriba a la izquierda), con
- * un reflejo arriba como el del botón de crear
+- Colores de la barra. Claro: oscura con los detalles en blanco y el botón de crear azul con
+- destello claro al final. Oscuro: botón en tonos claros/blanco.
+- Iconos: el activo relleno; los inactivos de línea, en un tono más suave.
  */
-const AZUL_BARRA: [string, string] = ["#118ee7ff", "#118ee7ff"];
-const AZUL_BARRA_OSCURO: [string, string] = ["#1F82D4", "#1060B4"];
-/** Botón de crear: blanco con el mismo brillo en dos tonos y el "+" azul */
-const CREAR_TONOS: [string, string] = ["#FFFFFF", "#DCEAFF"];
-const COLOR_MAS = "#1260CF";
-/** Iconos sobre el azul: el activo relleno y blanco; los inactivos de línea, en blanco suave */
-const COLOR_ACTIVO = "#FFFFFF";
-const COLOR_INACTIVO = "rgba(255, 255, 255, 0.85)";
+const TEMA = {
+  claro: {
+    barra: "#101010",
+    activo: "#ffffffff",
+    inactivo: "rgba(198, 198, 198, 1)",
+    crear: ["#0A8DFF", "#0A8DFF", "#8FD0FF"] as [string, string, string],
+    mas: "#FFFFFF",
+  },
+  oscuro: {
+    barra: "#1C1C1E",
+    activo: "#FFFFFF",
+    inactivo: "rgba(255, 255, 255, 0.6)",
+    crear: ["#D4D4D8", "#EDEDEF", "#FFFFFF"] as [string, string, string],
+    mas: "#111111",
+  },
+};
+type ColoresDock = (typeof TEMA)["claro"];
 
 /** Alto de la fila de iconos (sin la zona segura de abajo) */
 const ALTO_FILA = 54;
 /**
- * Las esquinas levantadas de arriba: la misma curva que la franja de la tarjeta grande (30),
- * hacia adentro, como si el contenido de encima tuviera las esquinas de abajo redondeadas y
- * se apoyara en la barra. Abajo llega recta hasta la orilla de la pantalla.
+- Las esquinas levantadas de arriba: la misma curva que la franja de la tarjeta grande (30),
+- hacia adentro, como si el contenido de encima tuviera las esquinas de abajo redondeadas y
+- se apoyara en la barra. Abajo llega recta hasta la orilla de la pantalla.
  */
 const RADIO_SUPERIOR = 30;
 
 /**
- * Fondo de la barra con su forma: borde de arriba recto y, en las orillas, se levanta en curva
- * hacia adentro. Degradado brillante en dos tonos con un reflejo en la parte de arriba.
+- Fondo de la barra con su forma: borde de arriba recto y, en las orillas, se levanta en curva
+- hacia adentro. Color liso con un reflejo suave en la parte de arriba.
  */
 function FondoDock({
   ancho,
   alto,
-  isDark,
+  color,
 }: {
   ancho: number;
   /** Alto de la barra sin las esquinas levantadas */
   alto: number;
-  isDark: boolean;
+  color: string;
 }) {
   const r = RADIO_SUPERIOR;
   const total = alto + r;
@@ -82,7 +92,6 @@ function FondoDock({
     `L0 ${total}`,
     "Z",
   ].join(" ");
-  const [claro, intenso] = isDark ? AZUL_BARRA_OSCURO : AZUL_BARRA;
   return (
     <Svg
       pointerEvents="none"
@@ -91,16 +100,12 @@ function FondoDock({
       style={styles.fondoBarra}
     >
       <Defs>
-        <DegradadoSvg id="dock-tonos" x1="0" y1="0" x2="1" y2="1">
-          <Stop offset="0" stopColor={claro} />
-          <Stop offset="1" stopColor={intenso} />
-        </DegradadoSvg>
         <DegradadoSvg id="dock-reflejo" x1="0" y1="0" x2="0" y2="1">
           <Stop offset="0" stopColor="#FFFFFF" stopOpacity={0.22} />
           <Stop offset="0.45" stopColor="#FFFFFF" stopOpacity={0} />
         </DegradadoSvg>
       </Defs>
-      <Path d={forma} fill="url(#dock-tonos)" />
+      <Path d={forma} fill={color} />
       <Path d={forma} fill="url(#dock-reflejo)" />
     </Svg>
   );
@@ -138,16 +143,18 @@ const DERECHA: Pestana[] = [
   { id: "profile", label: "Perfil", icon: "person", Linea: IconoPerfilLinea },
 ];
 
-/** Una pestaña: el icono relleno y blanco si está activa; de línea y en blanco suave si no */
+/** Una pestaña: el icono relleno si está activa; de línea y en un tono suave si no */
 const BotonPestana = memo(function BotonPestana({
   pestana,
   activa,
   conPunto,
+  colores,
   onPress,
 }: {
   pestana: Pestana;
   activa: boolean;
   conPunto: boolean;
+  colores: ColoresDock;
   onPress: (tab: Tab) => void;
 }) {
   const { Linea } = pestana;
@@ -163,28 +170,30 @@ const BotonPestana = memo(function BotonPestana({
     >
       <View style={styles.icono}>
         {!activa ? (
-          <Linea size={TAMANO_ICONO} color={COLOR_INACTIVO} />
+          <Linea size={TAMANO_ICONO} color={colores.inactivo} />
         ) : pestana.id === "profile" ? (
-          <IconoPerfil size={TAMANO_ICONO} color={COLOR_ACTIVO} />
+          <IconoPerfil size={TAMANO_ICONO} color={colores.activo} />
         ) : (
           <NavigationIcon
             name={pestana.icon}
             selected
             size={TAMANO_ICONO}
-            color={COLOR_ACTIVO}
+            color={colores.activo}
           />
         )}
-        {conPunto ? <View style={styles.punto} /> : null}
+        {conPunto ? (
+          <View style={[styles.punto, { borderColor: colores.barra }]} />
+        ) : null}
       </View>
     </PressableScale>
   );
 });
 
 /**
- * Barra de navegación tipo dock: azul, pegada abajo de orilla a orilla (cubre la zona segura)
- * con las esquinas de arriba redondeadas. Dos pestañas a cada lado y, al centro, una píldora
- * de acento que abre el menú de crear (el mismo de la barra de cristal).
- * La barra anterior sigue en `Navegacion.tsx` por si se quiere volver a ella.
+- Barra de navegación tipo dock: pegada abajo de orilla a orilla (cubre la zona segura)
+- con las esquinas de arriba redondeadas. Dos pestañas a cada lado y, al centro, una píldora
+- de acento que abre el menú de crear (el mismo de la barra de cristal).
+- La barra anterior sigue en `Navegacion.tsx` por si se quiere volver a ella.
  */
 function NavegacionDockBase({
   activeTab,
@@ -199,6 +208,7 @@ function NavegacionDockBase({
   const abajo = Platform.OS === "web" ? 12 : Math.max(insets.bottom - 20, 6);
   const altoBarra = ALTO_FILA + AIRE_ARRIBA + abajo;
   const estilosMenu = useMemo(() => crearEstilos(isDark), [isDark]);
+  const colores = isDark ? TEMA.oscuro : TEMA.claro;
 
   const [menuVisible, setMenuVisible] = useState(false);
   const [menuAbierto, setMenuAbierto] = useState(false);
@@ -247,6 +257,7 @@ function NavegacionDockBase({
       pestana={p}
       activa={activeTab === p.id}
       conPunto={p.id === "chats" && hasUnreadChats}
+      colores={colores}
       onPress={irAPestana}
     />
   );
@@ -280,7 +291,11 @@ function NavegacionDockBase({
           { height: altoBarra, paddingTop: AIRE_ARRIBA, paddingBottom: abajo },
         ]}
       >
-        <FondoDock ancho={anchoPantalla} alto={altoBarra} isDark={isDark} />
+        <FondoDock
+          ancho={anchoPantalla}
+          alto={altoBarra}
+          color={colores.barra}
+        />
         {IZQUIERDA.map(pestana)}
         <PressableScale
           accessibilityRole="button"
@@ -293,18 +308,13 @@ function NavegacionDockBase({
           style={styles.crearSombra}
         >
           <LinearGradient
-            colors={CREAR_TONOS}
-            start={{ x: 0, y: 0 }}
-            end={{ x: 1, y: 1 }}
+            colors={colores.crear}
+            locations={[0, 0.65, 1]}
+            start={{ x: 0.5, y: 0 }}
+            end={{ x: 0.5, y: 1 }}
             style={styles.crear}
           >
-            {/* Reflejo: la mitad de arriba más clara, como cristal pulido */}
-            <LinearGradient
-              pointerEvents="none"
-              colors={["rgba(255,255,255,0.9)", "rgba(255,255,255,0)"]}
-              style={styles.reflejoCrear}
-            />
-            <NavigationIcon name="add" size={28} color={COLOR_MAS} />
+            <NavigationIcon name="add" size={28} color={colores.mas} />
           </LinearGradient>
         </PressableScale>
         {DERECHA.map(pestana)}
@@ -356,12 +366,11 @@ const styles = StyleSheet.create({
     borderRadius: 4,
     backgroundColor: "#FF3366",
     borderWidth: 1.5,
-    borderColor: AZUL_BARRA[0],
   },
-  // Píldora central: resplandor de su color alrededor
+  // Píldora central: sombra suave alrededor
   crearSombra: {
     borderRadius: ALTO_CREAR / 2,
-    boxShadow: "0 4px 14px rgba(20, 70, 160, 0.3)",
+    boxShadow: "0 4px 14px rgba(0, 0, 0, 0.22)",
   },
   crear: {
     width: ANCHO_CREAR,
@@ -372,13 +381,6 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     // Filo claro: se ve como una pieza pulida
     borderWidth: 1,
-    borderColor: "rgba(255, 255, 255, 0.9)",
-  },
-  reflejoCrear: {
-    position: "absolute",
-    top: 0,
-    left: 0,
-    right: 0,
-    height: ALTO_CREAR / 2,
+    borderColor: "rgba(255, 255, 255, 0.14)",
   },
 });

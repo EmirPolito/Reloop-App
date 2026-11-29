@@ -1,6 +1,8 @@
 # Nav de abajo
 
-La barra de navegación de la app: una cápsula de cristal con las pestañas y, a su derecha, el botón de crear con su menú. La monta `BarraNavegacion` (en `src/features/navigation`), que le pasa la pestaña activa según la ruta.
+La barra de navegación de la app es `NavegacionDock.tsx`: blanca, pegada abajo de orilla a orilla, con dos pestañas a cada lado y al centro el botón de crear (negro en dos tonos) con su menú. La monta `BarraNavegacion` (en `src/features/navigation`), que le pasa la pestaña activa según la ruta.
+
+Lo de abajo describe la cápsula de cristal (`Navegacion.tsx`), la barra anterior.
 
 ## Dónde está cada cosa
 
@@ -15,7 +17,7 @@ Los archivos numerados siguen el orden de la barra, de izquierda a derecha y lue
 | `SuperficieCristal.tsx` | El fondo de cristal (tinte y desenfoque) de la cápsula, el botón y el menú.                                                      |
 | `estilos.ts`            | Medidas, curvas de animación y estilos según el tema.                                                                            |
 
-`NavegacionDock.tsx`, `NavegacionFlotante.tsx` y `NavegacionCirculos.tsx` son diseños alternativos que no se usan. Toman de aquí el menú de crear y sus estilos.
+`Navegacion.tsx` (la cápsula), `NavegacionFlotante.tsx` y `NavegacionCirculos.tsx` son diseños alternativos que no se usan. El dock y ellos toman de aquí el menú de crear y sus estilos.
 
 ## Cómo funciona
 
