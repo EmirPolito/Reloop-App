@@ -15,6 +15,7 @@ import {
 import { EASE_OUT } from "@/constants/motion";
 import { AvatarVendedor } from "@/features/marketplace/components/AvatarVendedor";
 import type { ChatMessage } from "@/features/marketplace/types";
+import type { EstadoPedido, Pedido } from "@/features/pedidos/formatoPedido";
 import { useAppTheme } from "@/features/shared/AppThemeProvider";
 import { Text } from "@/features/shared/Text";
 import { PedidoChat } from "@/features/pedidos/components/PedidoChat";
@@ -141,6 +142,8 @@ export const BurbujaMensaje = memo(function BurbujaMensaje({
   showAvatar,
   isNew,
   onOpenImages,
+  onEnviarCalificacion,
+  onResponderPedido,
 }: {
   message: ChatMessage;
   /** Quien escribe los mensajes recibidos (su avatar va a la izquierda de la burbuja) */
@@ -151,6 +154,14 @@ export const BurbujaMensaje = memo(function BurbujaMensaje({
   /** Solo los mensajes nuevos se animan; el historial aparece sin movimiento. */
   isNew: boolean;
   onOpenImages: (images: string[], initialIndex: number) => void;
+  /** Al enviar la calificación: dónde está su botón en la ventana (ahí nace la ola) */
+  onEnviarCalificacion?: (origen: { x: number; y: number }) => void;
+  /** El vendedor acepta o rechaza un pedido que le llegó */
+  onResponderPedido?: (
+    messageId: string,
+    pedido: Pedido,
+    estado: EstadoPedido,
+  ) => Promise<void>;
 }) {
   const { isDark, styles } = useAppTheme();
   const isMe = message.from === "me";
@@ -169,16 +180,32 @@ export const BurbujaMensaje = memo(function BurbujaMensaje({
   const rellenoDerecho = esEspecial || soloFotos ? 0 : 16;
   const estiloApertura = useAnimatedStyle(() =>
     apertura
-      ? { paddingRight: rellenoDerecho + apertura.get() * ESPACIO_BOTON_BURBUJA }
+      ? {
+          paddingRight: rellenoDerecho + apertura.get() * ESPACIO_BOTON_BURBUJA,
+        }
       : {},
   );
   // Una tarjeta para transferir, un pedido o una solicitud de calificación van solos, sin burbuja
+  const pedido = message.pedido;
   const especial = message.tarjeta ? (
     <TarjetaChat tarjeta={message.tarjeta} hora={hora} mia={isMe} />
-  ) : message.pedido ? (
-    <PedidoChat pedido={message.pedido} hora={hora} mia={isMe} />
+  ) : pedido ? (
+    <PedidoChat
+      pedido={pedido}
+      hora={hora}
+      mia={isMe}
+      onResponder={
+        !isMe && onResponderPedido
+          ? (estado) => onResponderPedido(message.id, pedido, estado)
+          : undefined
+      }
+    />
   ) : message.calificacion ? (
-    <SolicitudChat solicitud={message.calificacion} hora={hora} />
+    <SolicitudChat
+      solicitud={message.calificacion}
+      hora={hora}
+      onEnviar={onEnviarCalificacion}
+    />
   ) : null;
   const burbuja = especial ? (
     // Recortada en redondo: el rojo de eliminar no se sale de su forma (ver la burbuja normal)
@@ -312,7 +339,8 @@ export const BurbujaMensaje = memo(function BurbujaMensaje({
         // El avatar queda arriba, a la altura de la primera línea de la burbuja
         alignItems: "flex-start",
         alignSelf: "flex-start",
-        maxWidth: "88%",
+        // Las tarjetas (pedido, calificación) miden lo mismo que las mías: llegan hasta el borde
+        maxWidth: esEspecial ? "100%" : "88%",
         gap: SEPARACION_AVATAR,
       }}
     >

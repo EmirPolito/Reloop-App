@@ -32,6 +32,8 @@ import { useAppTheme } from "@/features/shared/AppThemeProvider";
 import { useDraft } from "@/features/shared/DraftsProvider";
 import { allowsProductRating } from "@/features/marketplace/rules";
 import { BotonPedirCalificacion } from "@/features/resenas/components/BotonPedirCalificacion";
+import type { EstadoPedido, Pedido } from "@/features/pedidos/formatoPedido";
+import { OlaCalificacion } from "@/features/resenas/components/OlaCalificacion";
 import { useEstadoResena } from "@/features/resenas/repositorioResenas";
 import { useSessionUser } from "@/features/session/SessionUserProvider";
 import { SelectorTarjetas } from "@/features/tarjetas/components/SelectorTarjetas";
@@ -89,8 +91,14 @@ export function PantallaConversacion({ chatId }: { chatId: string }) {
   const headerHeight = useThreadHeaderHeight();
   const { styles } = useAppTheme();
   const { chats, status: chatsStatus } = useChats();
-  const { sendMessage, sendCard, requestReview, markRead, deleteMessage } =
-    useChatActions();
+  const {
+    sendMessage,
+    sendCard,
+    requestReview,
+    respondOrder,
+    markRead,
+    deleteMessage,
+  } = useChatActions();
   const { uid } = useSessionUser();
   const { mostrar } = useAvisos();
   const tarjetas = useTarjetas();
@@ -189,7 +197,15 @@ export function PantallaConversacion({ chatId }: { chatId: string }) {
     uid,
     { conSolicitud: false },
   );
-  const solicitudPendiente = miResena !== undefined && miResena.resena === null;
+  // Al enviarla, una ola cubre la pantalla desde su botón; mientras dura, la solicitud sigue
+  // (debajo) y se va cuando la ola termina
+  const [olaCalificacion, setOlaCalificacion] = useState<{
+    x: number;
+    y: number;
+  } | null>(null);
+  const solicitudPendiente =
+    olaCalificacion !== null ||
+    (miResena !== undefined && miResena.resena === null);
   // La solicitud de calificación solo la ve quien la recibe, y solo mientras no ha calificado.
   // Quien la pide no ve su mensaje: al pedirla le sale un aviso
   const visibles = messages.filter(
@@ -242,6 +258,14 @@ export function PantallaConversacion({ chatId }: { chatId: string }) {
   const closeImageViewer = useCallback(
     () => setViewer({ images: NO_IMAGES, initialIndex: 0 }),
     [],
+  );
+  // El vendedor acepta o rechaza un pedido (estable: las burbujas no se vuelven a dibujar)
+  const responderPedido = useCallback(
+    (messageId: string, pedido: Pedido, estado: EstadoPedido) =>
+      respondOrder(chatId, messageId, pedido, estado).catch((error) =>
+        showErrorAlert("No se pudo responder el pedido", error),
+      ),
+    [respondOrder, chatId],
   );
 
   function enviarTarjeta(tarjeta: Tarjeta) {
@@ -316,6 +340,9 @@ export function PantallaConversacion({ chatId }: { chatId: string }) {
         // En iOS el tramo extra se agrega sin mover los mensajes (no cambia el contenido)
         contentInset={Platform.OS === "ios" ? { top: extraArriba } : undefined}
         keyboardShouldPersistTaps="handled"
+        // En iPhone, tocar la barra de estado (o el borde de arriba de la billetera, que queda
+        // pegado a ella) llevaba la conversación hasta el primer mensaje
+        scrollsToTop={false}
         showsVerticalScrollIndicator={false}
         onLayout={(e: LayoutChangeEvent) =>
           alturaLista.set(e.nativeEvent.layout.height)
@@ -325,10 +352,12 @@ export function PantallaConversacion({ chatId }: { chatId: string }) {
           scrollRef.current?.scrollToEnd({ animated: false });
         }}
       >
-        {/* Cada burbuja se desliza a la izquierda para eliminarla (solo para mí) */}
+        {/* Mis burbujas se deslizan a la izquierda para eliminarlas (solo para mí); las de la
+            otra persona no se eliminan */}
         {visibles.map((message, index) => (
           <DeslizarConBoton
             key={message.id}
+            disabled={message.from !== "me"}
             forma="burbuja"
             alineacion={message.from === "me" ? "flex-end" : "flex-start"}
             onDelete={async () => {
@@ -350,6 +379,8 @@ export function PantallaConversacion({ chatId }: { chatId: string }) {
               }
               isNew={message.time >= abiertoEn}
               onOpenImages={openImageViewer}
+              onEnviarCalificacion={setOlaCalificacion}
+              onResponderPedido={responderPedido}
             />
           </DeslizarConBoton>
         ))}
@@ -413,6 +444,13 @@ export function PantallaConversacion({ chatId }: { chatId: string }) {
           ) : null
         }
       />
+
+      {olaCalificacion ? (
+        <OlaCalificacion
+          origen={olaCalificacion}
+          onFin={() => setOlaCalificacion(null)}
+        />
+      ) : null}
     </View>
   );
 }

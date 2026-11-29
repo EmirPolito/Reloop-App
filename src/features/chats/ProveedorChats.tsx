@@ -9,7 +9,12 @@ import {
 import type { Chat } from "@/features/marketplace/types";
 import { useNotificar } from "@/features/notificaciones/hooks/useNotificar";
 import { useSessionUser } from "@/features/session/SessionUserProvider";
-import { textoPedido, type Pedido } from "@/features/pedidos/formatoPedido";
+import {
+  textoPedido,
+  textoRespuestaPedido,
+  type EstadoPedido,
+  type Pedido,
+} from "@/features/pedidos/formatoPedido";
 import type { TarjetaCompartida } from "@/features/tarjetas/formatoTarjeta";
 import { uploadImages } from "@/lib/cloudinary";
 import { describeFirestoreError } from "@/lib/firestoreValues";
@@ -19,6 +24,7 @@ import { PrecargaAvatares } from "./components/PrecargaAvatares";
 import {
   deleteChatsForMe,
   deleteMessageForMe,
+  responderPedido,
   markChatRead,
   sendMessage as saveMessage,
   subscribeChats,
@@ -42,6 +48,13 @@ interface ChatActions {
   sendCard: (chatId: string, tarjeta: TarjetaCompartida) => Promise<void>;
   /** Manda el pedido de una publicación de venta o comida. */
   sendOrder: (chatId: string, otherId: string, pedido: Pedido) => Promise<void>;
+  /** El vendedor acepta o rechaza un pedido; al comprador le llega la notificación. */
+  respondOrder: (
+    chatId: string,
+    messageId: string,
+    pedido: Pedido,
+    estado: EstadoPedido,
+  ) => Promise<void>;
   /** El vendedor le pide a la otra persona una calificación de su publicación. */
   requestReview: (
     chatId: string,
@@ -115,6 +128,18 @@ export function ChatProvider({ children }: PropsWithChildren) {
         const text = textoPedido(pedido);
         await saveMessage(chatId, uid, { text, images: [], pedido });
         notify(otherId, { type: "mensaje", chatId, text });
+      },
+      respondOrder: async (chatId, messageId, pedido, estado) => {
+        await responderPedido(chatId, messageId, estado);
+        const chat = chatsRef.current.find((item) => item.id === chatId);
+        // Si el comprador tiene el chat abierto, el banner no sale (`ContenedorBanners`)
+        if (chat) {
+          notify(chat.otherId, {
+            type: "mensaje",
+            chatId,
+            text: textoRespuestaPedido(estado, pedido.producto),
+          });
+        }
       },
       requestReview: async (chatId, producto) => {
         const chat = chatsRef.current.find((item) => item.id === chatId);

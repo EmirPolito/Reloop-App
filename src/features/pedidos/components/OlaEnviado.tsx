@@ -37,27 +37,26 @@ const ESPERA = 2100;
 const CURVA_OLA = Easing.bezier(0.45, 0, 0.2, 1);
 
 /**
- * La ola de "Enviar": nace en el centro del botón (`origen`) y crece como un círculo con borde
- * de luz arcoíris hasta cubrir el drawer, y deja ver "Pedido enviado". Al terminar llama a
- * `onFin`. Con "reducir movimiento" no hay ola: aparece directo.
+ * La ola de luz: nace en `origen` y crece como un círculo con borde de luz arcoíris hasta cubrir
+ * a su contenedor (`ancho` × `alto`) con `fondo`. Al cubrirlo llama a `onFin`. Con "reducir
+ * movimiento" no hay ola: cubre directo. La usan el drawer del pedido y la reseña del chat.
  */
-export function OlaEnviado({
+export function OlaArcoiris({
   ancho,
   alto,
   origen,
   fondo,
-  isDark,
+  duracion = DURACION,
   onFin,
 }: {
   ancho: number;
   alto: number;
   origen: { x: number; y: number };
-  /** Color de la card del drawer: lo que cubre la ola */
+  /** Lo que cubre la ola */
   fondo: string;
-  isDark: boolean;
-  onFin: () => void;
+  duracion?: number;
+  onFin?: () => void;
 }) {
-  const c = coloresPedido(isDark);
   const reducir = useReducedMotion();
   const progreso = useSharedValue(reducir ? 1 : 0);
   // Hasta la esquina más lejana: a escala 1 la ola cubre todo
@@ -70,12 +69,13 @@ export function OlaEnviado({
 
   useEffect(() => {
     progreso.set(
-      withTiming(1, { duration: reducir ? 0 : DURACION, easing: CURVA_OLA }),
+      withTiming(1, { duration: reducir ? 0 : duracion, easing: CURVA_OLA }),
     );
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(
       () => undefined,
     );
-    const t = setTimeout(onFin, (reducir ? 0 : DURACION) + ESPERA);
+    if (!onFin) return;
+    const t = setTimeout(onFin, reducir ? 0 : duracion);
     return () => clearTimeout(t);
     // Una sola vez al montarse
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -108,11 +108,8 @@ export function OlaEnviado({
   });
 
   return (
-    <View style={StyleSheet.absoluteFill}>
-      <Animated.View
-        pointerEvents="none"
-        style={[circulo(radio + RESPLANDOR), resplandor]}
-      >
+    <View pointerEvents="none" style={StyleSheet.absoluteFill}>
+      <Animated.View style={[circulo(radio + RESPLANDOR), resplandor]}>
         <LinearGradient
           colors={ARCOIRIS}
           start={{ x: 0, y: 1 }}
@@ -120,7 +117,7 @@ export function OlaEnviado({
           style={StyleSheet.absoluteFill}
         />
       </Animated.View>
-      <Animated.View pointerEvents="none" style={[circulo(radio + BORDE), luz]}>
+      <Animated.View style={[circulo(radio + BORDE), luz]}>
         <LinearGradient
           colors={ARCOIRIS}
           start={{ x: 0, y: 0 }}
@@ -131,6 +128,43 @@ export function OlaEnviado({
       <Animated.View
         style={[circulo(radio), escala, { backgroundColor: fondo }]}
       />
+    </View>
+  );
+}
+
+/**
+ * La ola de "Enviar" del drawer: nace en el centro del botón (`origen`), cubre el drawer y deja
+ * ver "Pedido enviado". Al terminar llama a `onFin`.
+ */
+export function OlaEnviado({
+  ancho,
+  alto,
+  origen,
+  fondo,
+  isDark,
+  onFin,
+}: {
+  ancho: number;
+  alto: number;
+  origen: { x: number; y: number };
+  /** Color de la card del drawer: lo que cubre la ola */
+  fondo: string;
+  isDark: boolean;
+  onFin: () => void;
+}) {
+  const c = coloresPedido(isDark);
+  const reducir = useReducedMotion();
+
+  useEffect(() => {
+    const t = setTimeout(onFin, (reducir ? 0 : DURACION) + ESPERA);
+    return () => clearTimeout(t);
+    // Una sola vez al montarse
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  return (
+    <View style={StyleSheet.absoluteFill}>
+      <OlaArcoiris ancho={ancho} alto={alto} origen={origen} fondo={fondo} />
 
       <View
         accessibilityLiveRegion="polite"

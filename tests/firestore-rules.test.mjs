@@ -322,7 +322,6 @@ await expectOk("A le pide la calificación a B", () => askReview(A, "p-venta", B
 await expectOk("B lee su solicitud", async () => { if (!(await getDoc(doc(B.db, "productos", "p-venta", "solicitudes", B.uid))).exists()) throw new Error("no existe"); });
 await expectDenied("C lee la solicitud de B", () => getDoc(doc(C.db, "productos", "p-venta", "solicitudes", B.uid)));
 await expectDenied("B reseña con 6 estrellas", () => review(B, "p-venta", 6));
-await expectDenied("B reseña sin texto", () => review(B, "p-venta", 4, ""));
 await expectDenied("B deja la reseña sin sumarla al promedio", () => setDoc(doc(B.db, "productos", "p-venta", "resenas", B.uid), { autor: "B", estrellas: 5, texto: "x", creadoEn: serverTimestamp() }));
 await expectDenied("B suma de más al promedio (+5 con una reseña de 1)", () => {
   const b = writeBatch(B.db);
@@ -337,7 +336,7 @@ await expectDenied("B edita su reseña", () => updateDoc(doc(B.db, "productos", 
 await expectDenied("C sube el promedio sin reseña", () => updateDoc(doc(C.db, "productos", "p-venta"), { resenasTotal: increment(5), resenasCount: increment(1) }));
 await expectDenied("A sube las estrellas de su publicación", () => updateDoc(doc(A.db, "productos", "p-venta"), { resenasTotal: 50 }));
 await expectOk("A le pide la calificación a C", () => askReview(A, "p-venta", C));
-await expectOk("C reseña con 5", () => review(C, "p-venta", 5));
+await expectOk("C reseña con 5 sin texto", () => review(C, "p-venta", 5, ""));
 await expectOk("el promedio quedó en 4.5 (9/2)", async () => { const d = (await getDoc(doc(C.db, "productos", "p-venta"))).data(); if (d.resenasTotal !== 9 || d.resenasCount !== 2) throw new Error(`${d.resenasTotal}/${d.resenasCount}`); });
 await expectOk("A le pide la calificación de una donación a B", () => askReview(A, "p-dona", B));
 await expectDenied("B reseña una donación", () => review(B, "p-dona", 5));
@@ -464,7 +463,15 @@ await expectDenied("A lo elimina para sí y de paso lo edita", () => updateDoc(d
 await expectDenied("C elimina un mensaje de A y B para sí", () => updateDoc(doc(C.db, "chats", chatAB, "mensajes", mensajesAB[1].id), { ocultoPara: arrayUnion(C.uid) }));
 const mandarPedido = (u, pedido) => addDoc(collection(u.db, "chats", chatAB, "mensajes"), { from: u.uid, text: "🧾 Pedido", images: [], pedido, creadoEn: serverTimestamp() });
 const pedidoB = { productoId: "p-venta", producto: "Calculadora", items: [{ nombre: "Calculadora", precio: 280, cantidad: 1 }], total: 280, metodo: "efectivo", nota: "En el edificio B" };
-await expectOk("B manda un pedido (como la app)", () => mandarPedido(B, pedidoB));
+let pedidoRef;
+await expectOk("B manda un pedido (como la app)", async () => { pedidoRef = await mandarPedido(B, pedidoB); });
+await expectDenied("B acepta su propio pedido", () => updateDoc(doc(B.db, pedidoRef.path), { "pedido.estado": "aceptado" }));
+await expectDenied("A responde con un estado inventado", () => updateDoc(doc(A.db, pedidoRef.path), { "pedido.estado": "quizas" }));
+await expectDenied("A acepta y de paso cambia el total", () => updateDoc(doc(A.db, pedidoRef.path), { "pedido.estado": "aceptado", "pedido.total": 1 }));
+await expectDenied("C acepta un pedido de otro chat", () => updateDoc(doc(C.db, pedidoRef.path), { "pedido.estado": "aceptado" }));
+await expectOk("A acepta el pedido de B (como la app)", () => updateDoc(doc(A.db, pedidoRef.path), { "pedido.estado": "aceptado" }));
+await expectOk("A cambia de opinión y lo rechaza", () => updateDoc(doc(A.db, pedidoRef.path), { "pedido.estado": "rechazado" }));
+await expectDenied("A le pone estado a un mensaje sin pedido", () => updateDoc(doc(A.db, "chats", chatAB, "mensajes", mensajesAB[1].id), { "pedido.estado": "aceptado" }));
 await expectDenied("B manda un pedido sin descripción", () => mandarPedido(B, { ...pedidoB, nota: "" }));
 await expectDenied("B manda un pedido con un método inventado", () => mandarPedido(B, { ...pedidoB, metodo: "cripto" }));
 await expectDenied("B manda un pedido sin productos", () => mandarPedido(B, { ...pedidoB, items: [] }));

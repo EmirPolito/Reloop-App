@@ -20,6 +20,9 @@ export interface ItemPedido {
   cantidad: number;
 }
 
+/** La respuesta del vendedor; sin ella el pedido está pendiente */
+export type EstadoPedido = "aceptado" | "rechazado";
+
 export interface Pedido {
   productoId: string;
   producto: string;
@@ -28,6 +31,8 @@ export interface Pedido {
   metodo: MetodoPago;
   /** Lo que escribe quien pide (dónde, cuándo, detalles): obligatorio */
   nota: string;
+  /** La respuesta del vendedor (solo él la pone); sin ella está pendiente */
+  estado?: EstadoPedido;
 }
 
 export function totalDe(items: readonly ItemPedido[]): number {
@@ -56,6 +61,16 @@ export function textoPedido(pedido: Pedido): string {
   return `🧾 Pedido: ${piezas} ${piezas === 1 ? "producto" : "productos"} · ${formatearDinero(pedido.total)}`;
 }
 
+/** Lo que le llega al comprador (en la notificación) cuando el vendedor responde */
+export function textoRespuestaPedido(
+  estado: EstadoPedido,
+  producto: string,
+): string {
+  return estado === "aceptado"
+    ? `✅ Aceptó tu pedido de ${producto}`
+    : `❌ Rechazó tu pedido de ${producto}`;
+}
+
 /** Qué falta para mandar el pedido; `null` si está listo */
 export function faltantePedido(datos: {
   items: readonly ItemPedido[];
@@ -72,10 +87,8 @@ export function faltantePedido(datos: {
 /** Lo que llega de Firestore como pedido, o `undefined` si no es válido */
 export function leerPedido(valor: unknown): Pedido | undefined {
   if (!valor || typeof valor !== "object") return undefined;
-  const { productoId, producto, items, total, metodo, nota } = valor as Record<
-    string,
-    unknown
-  >;
+  const { productoId, producto, items, total, metodo, nota, estado } =
+    valor as Record<string, unknown>;
   if (
     typeof productoId !== "string" ||
     typeof producto !== "string" ||
@@ -94,5 +107,13 @@ export function leerPedido(valor: unknown): Pedido | undefined {
       ? [{ nombre, precio, cantidad }]
       : [];
   });
-  return { productoId, producto, items: leidos, total, metodo, nota };
+  return {
+    productoId,
+    producto,
+    items: leidos,
+    total,
+    metodo,
+    nota,
+    ...(estado === "aceptado" || estado === "rechazado" ? { estado } : {}),
+  };
 }

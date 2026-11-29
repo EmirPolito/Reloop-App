@@ -38,6 +38,7 @@ import {
   formatearDinero,
   leerPedido,
   textoPedido,
+  textoRespuestaPedido,
   totalDe,
 } from "@/features/pedidos/formatoPedido";
 import { etiquetaEstrellas, faltanteResena, leerSolicitud } from "@/features/resenas/formatoResena";
@@ -772,6 +773,13 @@ describe("pedidos", () => {
     assert.deepEqual(leerPedido(valido)?.items, items);
     assert.equal(leerPedido({ ...valido, metodo: "cripto" }), undefined);
     assert.equal(leerPedido(null), undefined);
+    assert.equal(leerPedido(valido)?.estado, undefined);
+    assert.equal(leerPedido({ ...valido, estado: "aceptado" })?.estado, "aceptado");
+    assert.equal(leerPedido({ ...valido, estado: "otro" })?.estado, undefined);
+  });
+  it("lo que le llega al comprador cuando el vendedor responde", () => {
+    assert.equal(textoRespuestaPedido("aceptado", "Postres"), "✅ Aceptó tu pedido de Postres");
+    assert.equal(textoRespuestaPedido("rechazado", "Postres"), "❌ Rechazó tu pedido de Postres");
   });
 });
 
@@ -780,7 +788,7 @@ describe("reseñas", () => {
     assert.equal(etiquetaEstrellas(5), "Excelente");
     assert.equal(etiquetaEstrellas(0), "Sin calificar");
     assert.match(faltanteResena({ estrellas: 0, texto: "x" }) ?? "", /estrellas/);
-    assert.match(faltanteResena({ estrellas: 4, texto: " " }) ?? "", /reseña/);
+    assert.equal(faltanteResena({ estrellas: 4, texto: " " }), null);
     assert.equal(faltanteResena({ estrellas: 4, texto: "Rico" }), null);
     assert.deepEqual(leerSolicitud({ productoId: "p", producto: "R" }), { productoId: "p", producto: "R" });
     assert.equal(leerSolicitud({ productoId: 1 }), undefined);

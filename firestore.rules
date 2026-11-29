@@ -354,7 +354,8 @@ service cloud.firestore {
       }
 
       // Reseñas: una por persona (el id es su uid), solo si el vendedor se la pidió, y en el
-      // mismo lote que suma sus estrellas al promedio. No se editan ni se borran.
+      // mismo lote que suma sus estrellas al promedio. El texto es opcional. No se editan ni se
+      // borran.
       match /resenas/{authorId} {
         allow read: if signedIn();
         allow create: if signedIn()
@@ -366,7 +367,7 @@ service cloud.firestore {
           && request.resource.data.estrellas is int
           && request.resource.data.estrellas >= 1 && request.resource.data.estrellas <= 5
           && request.resource.data.texto is string
-          && request.resource.data.texto.size() > 0 && request.resource.data.texto.size() <= 300
+          && request.resource.data.texto.size() <= 300
           && request.resource.data.creadoEn == request.time
           && getAfter(/databases/$(database)/documents/productos/$(productId)).data.resenasCount
                == get(/databases/$(database)/documents/productos/$(productId)).data.get('resenasCount', 0) + 1;
@@ -511,14 +512,21 @@ service cloud.firestore {
           && request.resource.data.creadoEn == request.time;
 
         // Eliminar un mensaje solo para mí: cada participante solo puede agregarse a sí mismo
-        // a `ocultoPara`; el mensaje no cambia en nada más
+        // a `ocultoPara`; el mensaje no cambia en nada más.
+        // Responder un pedido: solo quien lo recibió lo acepta o lo rechaza (puede cambiar de
+        // opinión); del pedido solo cambia `estado`
         allow update: if signedIn()
           && request.auth.uid in get(/databases/$(database)/documents/chats/$(chatId)).data.participants
-          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['ocultoPara'])
-          && request.resource.data.ocultoPara is list
-          && request.resource.data.ocultoPara.size() <= 2
-          && request.resource.data.ocultoPara.toSet()
-               == resource.data.get('ocultoPara', []).toSet().union([request.auth.uid].toSet());
+          && ((request.resource.data.diff(resource.data).affectedKeys().hasOnly(['ocultoPara'])
+                && request.resource.data.ocultoPara is list
+                && request.resource.data.ocultoPara.size() <= 2
+                && request.resource.data.ocultoPara.toSet()
+                     == resource.data.get('ocultoPara', []).toSet().union([request.auth.uid].toSet()))
+            || ('pedido' in resource.data
+                && resource.data.from != request.auth.uid
+                && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['pedido'])
+                && request.resource.data.pedido.diff(resource.data.pedido).affectedKeys().hasOnly(['estado'])
+                && request.resource.data.pedido.estado in ['aceptado', 'rechazado']));
       }
     }
   }

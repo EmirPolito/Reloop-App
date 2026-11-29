@@ -6,7 +6,8 @@ Pedir en las publicaciones de venta y comida: elegir productos y cantidades, ver
 
 - **Publicación** (`marketplace/DetailScreen.tsx`): la lista de productos, el resumen ("Total") y el botón "Siguiente".
 - **Drawer de pago**: se abre con "Siguiente". Lleva efectivo o transferencia, la descripción (obligatoria) y "Enviar".
-- **Chat**: el pedido llega como tarjeta (`PedidoChat`), con la foto de la publicación en un cuadrito; al tocarla se abre la publicación. Si es por transferencia, al vendedor le recuerda mandar su tarjeta desde la billetera.
+- **Chat**: el pedido llega como ticket (`PedidoChat`): el cabezal negro con el ticket, "Pedido" y su estado; en el papel, la foto y el nombre de la publicación (al tocarlos se abre), hora, pago, los artículos (con su foto si la tienen), el total y la "Ubicación de entrega": lo que el comprador escribió en el drawer (dónde va a estar; ahí va el vendedor). Si es por transferencia, al vendedor le recuerda mandar su tarjeta desde la billetera.
+- **Aceptar o rechazar**: el vendedor responde con ✕ (rojo) o ✓ (verde) en el cabezal. Ya respondido, sale la pastilla "Aceptado" o "Rechazado" con ⇆ para cambiar de opinión; el comprador ve la pastilla sin ⇆. Rechazado, el papel se apaga. Al comprador le llega la notificación ("Aceptó tu pedido de…"), sin banner si tiene ese chat abierto.
 
 ## Dónde está cada cosa
 
@@ -19,10 +20,12 @@ Pedir en las publicaciones de venta y comida: elegir productos y cantidades, ver
 | `components/ResumenPedido.tsx`  | "Total" con su flecha; abierto, el desglose.                                                                                                                   |
 | `components/SheetPago.tsx`      | El drawer "Método de pago": opciones separadas con su círculo (palomita al elegir) y la descripción. Usa el `SheetEditar` de perfil, en la capa `HOST_SESION`. |
 | `components/IconosPago.tsx`     | Efectivo (insignia amarilla con $ blanco) y transferencia (tarjeta en rosa rojizo).                                                                            |
-| `components/PedidoChat.tsx`     | La tarjeta del pedido en el chat.                                                                                                                              |
+| `components/PedidoChat.tsx`     | El ticket del pedido en el chat, con su estado.                                                                                                                |
+| `components/IconosPedido.tsx`   | El ticket del cabezal y los botones de responder: la palomita en su círculo y la X con el mismo estilo.                                                        |
 
 ## Cómo funciona
 
 - **Sin productos aparte**, la publicación misma es lo único que se pide, hasta las unidades disponibles. Con productos, hasta `MAX_POR_ITEM` de cada uno.
 - **El pedido** se guarda en el mensaje (`pedido`: productos, total, método y descripción). Las reglas revisan su forma.
+- **El estado** (`pedido.estado`: `aceptado` o `rechazado`; sin él, pendiente) solo lo pone quien recibió el pedido, y del mensaje no cambia nada más (`responderPedido`).
 - Quien publica no ve los controles para pedir en su propia publicación.

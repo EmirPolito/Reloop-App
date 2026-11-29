@@ -17,7 +17,7 @@ import {
 } from "firebase/firestore";
 
 import type { Chat, ChatMessage, Product } from "@/features/marketplace/types";
-import type { Pedido } from "@/features/pedidos/formatoPedido";
+import type { EstadoPedido, Pedido } from "@/features/pedidos/formatoPedido";
 import type { SolicitudCalificacion } from "@/features/resenas/formatoResena";
 import { solicitudRef } from "@/features/resenas/repositorioResenas";
 import type { TarjetaCompartida } from "@/features/tarjetas/formatoTarjeta";
@@ -280,6 +280,17 @@ function esOcultoPara(ocultoPara: unknown, uid: string): boolean {
 }
 
 /** "Elimina" un mensaje solo para esta persona: la otra lo sigue viendo. */
+/** El vendedor acepta o rechaza un pedido que le llegó (puede cambiar de opinión) */
+export async function responderPedido(
+  chatId: string,
+  messageId: string,
+  estado: EstadoPedido,
+): Promise<void> {
+  await updateDoc(doc(db, CHATS, chatId, MESSAGES, messageId), {
+    "pedido.estado": estado,
+  });
+}
+
 export async function deleteMessageForMe(
   chatId: string,
   messageId: string,

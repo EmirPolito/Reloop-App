@@ -1,9 +1,13 @@
-import { useState } from "react";
-import { StyleSheet, View } from "react-native";
+import { useRef, useState, type ComponentRef } from "react";
+import { Keyboard, StyleSheet, useWindowDimensions, View } from "react-native";
+import Animated, {
+  FadeInDown,
+  LinearTransition,
+} from "react-native-reanimated";
 
 import { PressableScale } from "@/components/PressableScale";
-import { useAvisos } from "@/features/avisos/AvisosProvider";
-import { AZUL_PEDIR, coloresPedido } from "@/features/pedidos/colores";
+import { anchoTarjetaChat } from "@/features/chats/anchoMensaje";
+import { EASE_OUT_CUBIC } from "@/constants/motion";
 import { INTER } from "@/features/perfil/editar/editarTema";
 import { useProfile } from "@/features/perfil/ProveedorPerfil";
 import { useSessionUser } from "@/features/session/SessionUserProvider";
@@ -15,151 +19,228 @@ import {
   faltanteResena,
   type SolicitudCalificacion,
 } from "../formatoResena";
-import { enviarResena, useEstadoResena } from "../repositorioResenas";
+import { enviarResena } from "../repositorioResenas";
 import { Estrellas } from "./Estrellas";
 
-const ANCHO = 270;
+/** Lo más ancha que se pone la tarjeta en pantallas grandes */
+const ANCHO_MAX = 340;
+const CAMBIO_ALTURA = LinearTransition.duration(260).easing(EASE_OUT_CUBIC);
+
+const limitar = (n: number, min: number, max: number) =>
+  Math.min(max, Math.max(min, n));
+
+/** Medidas de la tarjeta según su ancho: en un iPhone de 375 queda de ~258 */
+function medidas(ancho: number) {
+  const k = limitar(ancho / 280, 0.92, 1.1);
+  const fuente = (n: number) => Math.round(n * k * 2) / 2;
+  const relleno = Math.round(16 * k);
+  const hueco = Math.round(7 * k);
+  const etiqueta = fuente(13.5);
+  // Lo que queda para las estrellas junto a la palabra más larga ("Sin calificar")
+  const libre = ancho - relleno * 2 - (etiqueta * 6.2 + 10);
+  const estrella = Math.floor(limitar((libre - hueco * 4) / 5, 20, 30));
+  return { k, fuente, relleno, hueco, etiqueta, estrella };
+}
+
+function colores(isDark: boolean) {
+  return isDark
+    ? {
+        // Como los mensajes recibidos (`BurbujaMensaje`)
+        tarjeta: "#2A2B32",
+        texto: "#F5F5F5",
+        suave: "#A3A3A3",
+        apagada: "#5A5B63",
+        linea: "rgba(255,255,255,0.08)",
+        placeholder: "#737373",
+        boton: "#F5F5F5",
+        botonTexto: "#111827",
+      }
+    : {
+        tarjeta: "#FFFFFF",
+        texto: "#111827",
+        suave: "#6B7280",
+        apagada: "#D1D5DB",
+        linea: "#F3F4F6",
+        placeholder: "#9CA3AF",
+        boton: "#111827",
+        botonTexto: "#FFFFFF",
+      };
+}
 
 /**
  * El mensaje con el que el vendedor pide una calificación, como lo ve quien compró: elige las
- * estrellas, escribe su reseña y la manda. Ya enviada, la solicitud se va del chat (la
- * conversación la oculta) y la reseña solo se ve en la publicación. El vendedor no ve este
+ * estrellas y, si quiere, deja un comentario. Al enviarla avisa con `onEnviar` dónde está el
+ * botón (en la ventana): ahí nace la ola de la pantalla, y la conversación oculta la solicitud
+ * cuando la ola termina. Todo se mide con el ancho que deja el chat. El vendedor no ve este
  * mensaje.
  */
 export function SolicitudChat({
   solicitud,
   hora,
+  onEnviar,
 }: {
   solicitud: SolicitudCalificacion;
   hora: string;
+  onEnviar?: (origen: { x: number; y: number }) => void;
 }) {
   const { isDark } = useAppTheme();
-  const c = coloresPedido(isDark);
+  const c = colores(isDark);
+  const { width, height } = useWindowDimensions();
   const { uid } = useSessionUser();
   const { profile } = useProfile();
-  const { mostrar } = useAvisos();
-  const estado = useEstadoResena(solicitud.productoId, uid, {
-    conSolicitud: false,
-  });
   const [estrellas, setEstrellas] = useState(0);
   const [texto, setTexto] = useState("");
+  const [foco, setFoco] = useState(false);
   const [enviando, setEnviando] = useState(false);
+  const botonRef = useRef<ComponentRef<typeof View>>(null);
   const listo = !faltanteResena({ estrellas, texto }) && !enviando;
 
-  async function enviar() {
+  function enviar() {
     if (!listo) return;
+    Keyboard.dismiss();
     setEnviando(true);
-    try {
-      await enviarResena(
+    const mandar = (origen: { x: number; y: number }) => {
+      // La ola arranca antes de guardar: al guardarse, la solicitud ya está cubierta
+      onEnviar?.(origen);
+      enviarResena(
         solicitud.productoId,
         { id: uid, nombre: profile.name },
         { estrellas, texto },
-      );
-      mostrar({
-        tipo: "exito",
-        titulo: "¡Gracias por tu reseña!",
-        descripcion: "Ya se ve en la publicación.",
-      });
-    } catch (error) {
-      showErrorAlert("No se pudo mandar la reseña", error);
-    }
-    setEnviando(false);
+      )
+        .catch((error) =>
+          showErrorAlert("No se pudo mandar la calificación", error),
+        )
+        .finally(() => setEnviando(false));
+    };
+    const boton = botonRef.current;
+    if (!boton) return mandar({ x: width / 2, y: height / 2 });
+    boton.measureInWindow((x, y, w, h) =>
+      mandar({ x: x + w / 2, y: y + h / 2 }),
+    );
   }
 
-  // Ya calificó (o aún no se sabe): no hay nada que mostrar
-  if (!estado || estado.resena) return null;
+  const ancho = Math.min(anchoTarjetaChat(width), ANCHO_MAX);
+  const m = medidas(ancho);
 
   return (
-    <View
-      style={[
-        styles.tarjeta,
-        { backgroundColor: c.tarjeta, borderColor: c.borde },
-      ]}
-    >
-      <Text style={[INTER.semibold, styles.titulo, { color: c.texto }]}>
-        ⭐ ¿Me ayudas con una calificación?
-      </Text>
-      <Text
-        numberOfLines={1}
-        style={[INTER.regular, styles.producto, { color: c.suave }]}
+    <Animated.View layout={CAMBIO_ALTURA} style={styles.marco}>
+      <View
+        style={[
+          styles.tarjeta,
+          {
+            width: ancho,
+            padding: m.relleno,
+            gap: Math.round(12 * m.k),
+            backgroundColor: c.tarjeta,
+          },
+        ]}
       >
-        {solicitud.producto}
-      </Text>
-
-      <View style={styles.formulario}>
+        <Text style={[INTER.bold, { color: c.texto, fontSize: m.fuente(16) }]}>
+          ¿Qué te pareció el producto?
+        </Text>
         <Estrellas
           valor={estrellas}
-          onChange={setEstrellas}
-          tamano="md"
+          // Tocar la primera cuando es la única elegida la apaga
+          onChange={(valor) =>
+            setEstrellas(valor === 1 && estrellas === 1 ? 0 : valor)
+          }
+          tamano={m.estrella}
+          hueco={m.hueco}
           mostrarEtiqueta
+          colorApagada={c.apagada}
           colorEtiqueta={c.suave}
+          tamanoEtiqueta={m.etiqueta}
         />
-        <TextInput
-          accessibilityLabel="Tu reseña"
-          value={texto}
-          onChangeText={setTexto}
-          placeholder="Cuéntale a otros cómo te fue"
-          placeholderTextColor={c.suave}
-          multiline
-          maxLength={LARGO_RESENA}
-          textAlignVertical="top"
+
+        {estrellas > 0 ? (
+          <Animated.View
+            entering={FadeInDown.duration(260).easing(EASE_OUT_CUBIC)}
+            style={{ gap: Math.round(10 * m.k) }}
+          >
+            <View style={[styles.linea, { backgroundColor: c.linea }]} />
+            <Text
+              style={[INTER.medium, { color: c.texto, fontSize: m.fuente(13) }]}
+            >
+              ¿Quieres agregar un comentario? (Opcional)
+            </Text>
+            <TextInput
+              accessibilityLabel="Tu comentario"
+              value={texto}
+              onChangeText={setTexto}
+              onFocus={() => setFoco(true)}
+              onBlur={() => setFoco(false)}
+              placeholder="Cuéntale a otros qué te pareció..."
+              placeholderTextColor={c.placeholder}
+              multiline
+              maxLength={LARGO_RESENA}
+              textAlignVertical="top"
+              style={[
+                INTER.regular,
+                styles.input,
+                {
+                  minHeight: Math.round(80 * m.k),
+                  padding: Math.round(11 * m.k),
+                  fontSize: m.fuente(13.5),
+                  color: c.texto,
+                  borderColor: foco ? c.texto : c.apagada,
+                },
+              ]}
+            />
+            <View ref={botonRef} collapsable={false} style={styles.filaBoton}>
+              <PressableScale
+                accessibilityRole="button"
+                accessibilityState={{ disabled: !listo }}
+                disabled={!listo}
+                onPress={enviar}
+                scaleTo={0.97}
+                style={[
+                  styles.boton,
+                  {
+                    height: Math.round(40 * m.k),
+                    paddingHorizontal: Math.round(18 * m.k),
+                    backgroundColor: c.boton,
+                    opacity: listo ? 1 : 0.45,
+                  },
+                ]}
+              >
+                <Text
+                  style={[
+                    INTER.semibold,
+                    { color: c.botonTexto, fontSize: m.fuente(13.5) },
+                  ]}
+                >
+                  {enviando ? "Enviando…" : "Enviar calificación"}
+                </Text>
+              </PressableScale>
+            </View>
+          </Animated.View>
+        ) : null}
+
+        <Text
           style={[
             INTER.regular,
-            styles.input,
-            { color: c.texto, backgroundColor: c.neutro },
+            styles.hora,
+            { color: c.suave, fontSize: m.fuente(11) },
           ]}
-        />
-        <PressableScale
-          accessibilityRole="button"
-          accessibilityState={{ disabled: !listo }}
-          disabled={!listo}
-          onPress={() => void enviar()}
-          scaleTo={0.97}
-          style={[styles.boton, { opacity: listo ? 1 : 0.45 }]}
         >
-          <Text style={[INTER.semibold, styles.botonTexto]}>
-            {enviando ? "Enviando…" : "Enviar reseña"}
-          </Text>
-        </PressableScale>
+          {hora}
+        </Text>
       </View>
-
-      <Text style={[INTER.regular, styles.hora, { color: c.suave }]}>
-        {hora}
-      </Text>
-    </View>
+    </Animated.View>
   );
 }
 
 const styles = StyleSheet.create({
-  tarjeta: {
-    width: ANCHO,
-    borderRadius: 18,
-    borderWidth: 1,
-    padding: 14,
-    gap: 8,
-    marginVertical: 5,
-    alignSelf: "flex-start",
-  },
-  titulo: { fontSize: 14.5 },
-  producto: { fontSize: 12.5, marginTop: -4 },
-  formulario: { gap: 8, marginLeft: -8 },
-  input: {
-    minHeight: 72,
-    borderRadius: 12,
-    paddingHorizontal: 12,
-    paddingTop: 10,
-    paddingBottom: 10,
-    fontSize: 13.5,
-    marginLeft: 8,
-  },
+  marco: { marginVertical: 5, alignSelf: "flex-start" },
+  // Como los demás mensajes: sin borde ni sombra, con las esquinas del recorte de la burbuja
+  tarjeta: { borderRadius: 18, overflow: "hidden" },
+  linea: { height: 1, marginVertical: 2 },
+  input: { borderRadius: 12, borderWidth: 1 },
+  filaBoton: { alignItems: "flex-end" },
   boton: {
-    height: 42,
-    borderRadius: 21,
-    backgroundColor: AZUL_PEDIR,
+    borderRadius: 9999,
     alignItems: "center",
     justifyContent: "center",
-    marginLeft: 8,
   },
-  botonTexto: { color: "#FFFFFF", fontSize: 14 },
-  hora: { fontSize: 11.5, alignSelf: "flex-end" },
+  hora: { alignSelf: "flex-end", marginTop: -6 },
 });

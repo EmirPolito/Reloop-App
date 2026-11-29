@@ -9,8 +9,8 @@ export const LARGO_RESENA = 300;
 export const ETIQUETAS_ESTRELLAS = [
   "Malo",
   "Regular",
-  "Bien",
-  "Muy bien",
+  "Bueno",
+  "Muy bueno",
   "Excelente",
 ] as const;
 
@@ -46,13 +46,12 @@ export function leerSolicitud(
     : undefined;
 }
 
-/** Qué falta para mandar la reseña; `null` si está lista */
+/** Qué falta para mandar la reseña (el texto es opcional); `null` si está lista */
 export function faltanteResena(datos: {
   estrellas: number;
   texto: string;
 }): string | null {
   if (datos.estrellas < 1 || datos.estrellas > 5)
     return "Elige de 1 a 5 estrellas.";
-  if (datos.texto.trim().length === 0) return "Escribe tu reseña.";
   return null;
 }
