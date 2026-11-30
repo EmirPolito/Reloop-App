@@ -1,13 +1,26 @@
 import { Image } from "expo-image";
 import { memo } from "react";
 import { Pressable, View } from "react-native";
-import Animated, { FadeInDown } from "react-native-reanimated";
+import Animated, {
+  FadeInDown,
+  useAnimatedStyle,
+} from "react-native-reanimated";
 
+import {
+  BotonEliminarBurbuja,
+  ESPACIO_BOTON_BURBUJA,
+  TapaRoja,
+  useAperturaBurbuja,
+} from "@/components/ui/DeslizarConBoton";
 import { EASE_OUT } from "@/constants/motion";
 import { AvatarVendedor } from "@/features/marketplace/components/AvatarVendedor";
 import type { ChatMessage } from "@/features/marketplace/types";
+import type { EstadoPedido, Pedido } from "@/features/pedidos/formatoPedido";
 import { useAppTheme } from "@/features/shared/AppThemeProvider";
 import { Text } from "@/features/shared/Text";
+import { PedidoChat } from "@/features/pedidos/components/PedidoChat";
+import { SolicitudChat } from "@/features/resenas/components/SolicitudChat";
+import { TarjetaChat } from "@/features/tarjetas/components/TarjetaChat";
 import { optimizedImageUrl } from "@/lib/imageUrl";
 import { formatMessageTime } from "@/utils/time";
 
@@ -129,6 +142,8 @@ export const BurbujaMensaje = memo(function BurbujaMensaje({
   showAvatar,
   isNew,
   onOpenImages,
+  onEnviarCalificacion,
+  onResponderPedido,
 }: {
   message: ChatMessage;
   /** Quien escribe los mensajes recibidos (su avatar va a la izquierda de la burbuja) */
@@ -139,6 +154,14 @@ export const BurbujaMensaje = memo(function BurbujaMensaje({
   /** Solo los mensajes nuevos se animan; el historial aparece sin movimiento. */
   isNew: boolean;
   onOpenImages: (images: string[], initialIndex: number) => void;
+  /** Al enviar la calificación: dónde está su botón en la ventana (ahí nace la ola) */
+  onEnviarCalificacion?: (origen: { x: number; y: number }) => void;
+  /** El vendedor acepta o rechaza un pedido que le llegó */
+  onResponderPedido?: (
+    messageId: string,
+    pedido: Pedido,
+    estado: EstadoPedido,
+  ) => Promise<void>;
 }) {
   const { isDark, styles } = useAppTheme();
   const isMe = message.from === "me";
@@ -146,7 +169,56 @@ export const BurbujaMensaje = memo(function BurbujaMensaje({
   const hasImages = images.length > 0;
   const hasText = message.text.trim().length > 0;
 
-  const burbuja = (
+  const hora = formatMessageTime(message.time);
+  const entrada = isMe && isNew ? BUBBLE_ENTERING : undefined;
+  const soloFotos = hasImages && !hasText;
+  const esEspecial = Boolean(
+    message.tarjeta || message.pedido || message.calificacion,
+  );
+  // Al deslizarla para eliminar, la burbuja se alarga a la derecha: ahí va su botón
+  const apertura = useAperturaBurbuja();
+  const rellenoDerecho = esEspecial || soloFotos ? 0 : 16;
+  const estiloApertura = useAnimatedStyle(() =>
+    apertura
+      ? {
+          paddingRight: rellenoDerecho + apertura.get() * ESPACIO_BOTON_BURBUJA,
+        }
+      : {},
+  );
+  // Una tarjeta para transferir, un pedido o una solicitud de calificación van solos, sin burbuja
+  const pedido = message.pedido;
+  const especial = message.tarjeta ? (
+    <TarjetaChat tarjeta={message.tarjeta} hora={hora} mia={isMe} />
+  ) : pedido ? (
+    <PedidoChat
+      pedido={pedido}
+      hora={hora}
+      mia={isMe}
+      onResponder={
+        !isMe && onResponderPedido
+          ? (estado) => onResponderPedido(message.id, pedido, estado)
+          : undefined
+      }
+    />
+  ) : message.calificacion ? (
+    <SolicitudChat
+      solicitud={message.calificacion}
+      hora={hora}
+      onEnviar={onEnviarCalificacion}
+    />
+  ) : null;
+  const burbuja = especial ? (
+    // Recortada en redondo: el rojo de eliminar no se sale de su forma (ver la burbuja normal)
+    <Animated.View
+      entering={entrada}
+      style={[{ borderRadius: 18, overflow: "hidden" }, estiloApertura]}
+    >
+      {especial}
+      <BotonEliminarBurbuja />
+      {/* Al eliminarla se cubre toda de rojo y luego se vuelve polvo */}
+      <TapaRoja />
+    </Animated.View>
+  ) : (
     <Animated.View
       entering={isMe && isNew ? BUBBLE_ENTERING : undefined}
       style={[
@@ -161,6 +233,10 @@ export const BurbujaMensaje = memo(function BurbujaMensaje({
           borderRadius: 13,
           marginVertical: 5,
           alignSelf: isMe ? "flex-end" : "auto",
+          // Recorta lo de adentro con su forma: el rojo de eliminar es un rectángulo y la
+          // burbuja le da las esquinas. Con esquinas propias, al angostarse (al cerrarse) iOS
+          // las achicaba y asomaba un pedazo de rojo fuera de la burbuja
+          overflow: "hidden",
           ...(hasImages && !hasText
             ? {
                 backgroundColor: "transparent",
@@ -180,6 +256,7 @@ export const BurbujaMensaje = memo(function BurbujaMensaje({
                   backgroundColor: isDark ? "#2A2B32" : "#FFFFFF",
                 }),
         },
+        estiloApertura,
       ]}
     >
       <MessageImages images={images} onOpen={onOpenImages} />
@@ -243,6 +320,9 @@ export const BurbujaMensaje = memo(function BurbujaMensaje({
           {formatMessageTime(message.time)}
         </Text>
       </View>
+      <BotonEliminarBurbuja />
+      {/* Al eliminarla se cubre toda de rojo, con su misma forma, y luego se vuelve polvo */}
+      <TapaRoja />
     </Animated.View>
   );
 
@@ -259,7 +339,8 @@ export const BurbujaMensaje = memo(function BurbujaMensaje({
         // El avatar queda arriba, a la altura de la primera línea de la burbuja
         alignItems: "flex-start",
         alignSelf: "flex-start",
-        maxWidth: "88%",
+        // Las tarjetas (pedido, calificación) miden lo mismo que las mías: llegan hasta el borde
+        maxWidth: esEspecial ? "100%" : "88%",
         gap: SEPARACION_AVATAR,
       }}
     >

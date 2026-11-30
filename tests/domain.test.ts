@@ -9,9 +9,18 @@ import { Timestamp } from "firebase/firestore";
 
 import { chatIdFor, introMessageFor, mapChat, mapMessage } from "@/features/chats/mapeoChats";
 import { filterChats } from "@/features/chats/filtrosChats";
+import {
+  claveEnTarjeta,
+  faltanteTarjeta,
+  formatearBeneficiario,
+  formatearClave,
+  formatearInstitucion,
+  nombrePropio,
+  textoParaCopiar,
+} from "@/features/tarjetas/formatoTarjeta";
 import { buildNewProduct, validateDraft, EMPTY_DRAFT } from "@/features/crear-publicacion/draftRules";
 import { buildHomeFeedRows, homeRowKey } from "@/features/home/filasInicio";
-import { filterProducts, filtersReducer, NO_FILTERS } from "@/features/marketplace/feedFilters";
+import { destacadas, filterProducts, filtersReducer, NO_FILTERS } from "@/features/marketplace/feedFilters";
 import { modoDeBusqueda } from "@/features/busqueda/modoBusqueda";
 import { estadoBarraParaRuta } from "@/features/navigation/rutas";
 import { pasoDesdeIndice, PASOS_ONBOARDING, puedeFinalizar } from "@/features/onboarding/reglasOnboarding";
@@ -23,13 +32,24 @@ import {
   sugerirUsername,
   validarUsername,
 } from "@/features/perfil/nombreUsuario";
-import { mapComment, mapProduct } from "@/features/marketplace/productMappers";
+import { mapProduct, mapReview } from "@/features/marketplace/productMappers";
+import {
+  faltantePedido,
+  formatearDinero,
+  leerPedido,
+  textoPedido,
+  textoRespuestaPedido,
+  totalDe,
+} from "@/features/pedidos/formatoPedido";
+import { etiquetaEstrellas, faltanteResena, leerSolicitud } from "@/features/resenas/formatoResena";
 import {
   allowsProductRating,
   averageRatingLabel,
   categoryPriceMode,
   formatProductPrice,
+  formatPublicationTime,
   productBadgeLabel,
+  publicacionVencida,
 } from "@/features/marketplace/rules";
 import type { Chat, Product } from "@/features/marketplace/types";
 import {
@@ -67,10 +87,23 @@ const ts = (millis: number) => Timestamp.fromMillis(millis);
 function product(over: Partial<Product> = {}): Product {
   return {
     id: "p1", ownerId: "u1", name: "Calculadora", description: "Casi nueva", category: "venta",
-    price: 280, imageUri: null, seller: "Ana", rating: 4.5, availableQuantity: 1, distance: "0.0 km", isMine: false,
-    createdAt: 1, ...over,
+    price: 280, imageUri: null, images: [], options: [], seller: "Ana", rating: 4.5, reviewCount: 2, availableQuantity: 1,
+    distance: "0.0 km", isMine: false, createdAt: 1, ...over,
   };
 }
+
+describe("lo más destacado de la búsqueda", () => {
+  it("mejor calificadas primero; empate por más reseñas y luego las más recientes", () => {
+    const lista = [
+      product({ id: "sin", rating: undefined, reviewCount: 0, createdAt: 9 }),
+      product({ id: "cuatro", rating: 4, reviewCount: 3, createdAt: 1 }),
+      product({ id: "cinco-pocas", rating: 5, reviewCount: 1, createdAt: 1 }),
+      product({ id: "cinco-muchas", rating: 5, reviewCount: 8, createdAt: 1 }),
+      product({ id: "cuatro-nueva", rating: 4, reviewCount: 3, createdAt: 5 }),
+    ];
+    assert.deepEqual(destacadas(lista, 4).map((p) => p.id), ["cinco-muchas", "cinco-pocas", "cuatro-nueva", "cuatro"]);
+  });
+});
 
 describe("filtros del inicio", () => {
   it("escribir cambia la búsqueda y no toca la categoría", () => {
@@ -221,12 +254,19 @@ describe("reglas por categoría", () => {
     assert.equal(formatProductPrice(product({ category: "donacion", price: 0 })), "Donación");
     assert.equal(formatProductPrice(product({ category: "cambio", price: 0 })), null);
     assert.equal(productBadgeLabel(product({ category: "cambio", price: 0 })), "Intercambios");
+    // Con productos, el precio es el del más barato (sin "Desde", aunque cuesten distinto)
+    const opcion = (id: string, price: number) => ({ id, name: id, description: "", price, imageUri: null });
+    assert.equal(formatProductPrice(product({ price: 25, options: [opcion("a", 25), opcion("b", 40)] })), "$25.00 MXN");
+    assert.equal(formatProductPrice(product({ price: 25, options: [opcion("a", 25), opcion("b", 25)] })), "$25.00 MXN");
+    assert.equal(formatProductPrice(product({ price: 25, options: [opcion("a", 25)] })), "$25.00 MXN");
   });
-  it("promedio de reputación: solo cuenta lo calificable; sin datos, raya", () => {
+  it("valoración del perfil: promedio de todas las reseñas (cada una pesa igual); sin reseñas, 0", () => {
     assert.equal(averageRatingLabel([]), "0");
-    assert.equal(averageRatingLabel([product({ category: "donacion", rating: undefined })]), "0");
-    assert.equal(averageRatingLabel([product({ rating: 5 }), product({ rating: 4 })]), "4.5");
-    assert.equal(averageRatingLabel([product({ rating: 5 }), product({ category: "cambio", rating: undefined })]), "5.0");
+    assert.equal(averageRatingLabel([product({ category: "donacion", rating: undefined, reviewCount: 0 })]), "0");
+    assert.equal(averageRatingLabel([product({ rating: 5, reviewCount: 1 }), product({ rating: 4, reviewCount: 1 })]), "4.5");
+    // 3 reseñas de 5 y 1 de 1: (15 + 1) / 4 = 4.0 (no el promedio de promedios, 3.0)
+    assert.equal(averageRatingLabel([product({ rating: 5, reviewCount: 3 }), product({ rating: 1, reviewCount: 1 })]), "4.0");
+    assert.equal(averageRatingLabel([product({ rating: 5, reviewCount: 2 }), product({ category: "cambio", rating: undefined, reviewCount: 0 })]), "5.0");
   });
 });
 
@@ -239,32 +279,77 @@ describe("borrador de publicación", () => {
     assert.equal(validateDraft({ ...EMPTY_DRAFT, name: "X", priceText: "" }).valid, false);
     assert.equal(validateDraft({ ...EMPTY_DRAFT, name: "X", priceText: "-3" }).valid, false);
     assert.equal(validateDraft({ ...EMPTY_DRAFT, name: "X", priceText: "abc" }).valid, false);
-    assert.deepEqual(validateDraft({ ...EMPTY_DRAFT, name: "X", priceText: "12,5" }), { valid: true, price: 12.5, availableQuantity: 1 });
+    assert.deepEqual(validateDraft({ ...EMPTY_DRAFT, name: "X", priceText: "12,5" }), { valid: true, price: 12.5, availableQuantity: 1, options: [] });
   });
   it("un intercambio acepta precio vacío; si se escribe debe ser válido", () => {
-    assert.deepEqual(validateDraft({ ...EMPTY_DRAFT, name: "X", category: "cambio" }), { valid: true, price: 0, availableQuantity: 1 });
+    assert.deepEqual(validateDraft({ ...EMPTY_DRAFT, name: "X", category: "cambio" }), { valid: true, price: 0, availableQuantity: 1, options: [] });
     assert.equal(validateDraft({ ...EMPTY_DRAFT, name: "X", category: "cambio", priceText: "x" }).valid, false);
   });
   it("una donación ignora el precio escrito", () => {
-    assert.deepEqual(validateDraft({ ...EMPTY_DRAFT, name: "X", category: "donacion", priceText: "99" }), { valid: true, price: 0, availableQuantity: 1 });
+    assert.deepEqual(validateDraft({ ...EMPTY_DRAFT, name: "X", category: "donacion", priceText: "99" }), { valid: true, price: 0, availableQuantity: 1, options: [] });
   });
   it("exige una cantidad disponible válida", () => {
     assert.equal(validateDraft({ ...EMPTY_DRAFT, name: "X", quantityText: "0" }).valid, false);
     assert.equal(validateDraft({ ...EMPTY_DRAFT, name: "X", quantityText: "2.5" }).valid, false);
     assert.deepEqual(
       validateDraft({ ...EMPTY_DRAFT, name: "X", category: "donacion", quantityText: "3" }),
-      { valid: true, price: 0, availableQuantity: 3 },
+      { valid: true, price: 0, availableQuantity: 3, options: [] },
     );
+  });
+  it("con productos: cada uno necesita nombre y precio, y la publicación cuesta lo del más barato", () => {
+    const opcion = (key: string, name: string, priceText: string, description = "", quantityText = "1") => ({ key, name, description, priceText, quantityText, photo: null });
+    // La publicación tiene la suma de lo que hay de cada producto
+    assert.deepEqual(
+      validateDraft({ ...EMPTY_DRAFT, name: "Refrescos", category: "comida", options: [opcion("a", " Cola ", "20", " Lata de 355 ml ", "5"), opcion("b", "Limón", "18")] }),
+      { valid: true, price: 18, availableQuantity: 6, options: [{ id: "a", nombre: "Cola", descripcion: "Lata de 355 ml", precio: 20, disponibles: 5 }, { id: "b", nombre: "Limón", descripcion: "", precio: 18, disponibles: 1 }] },
+    );
+    // El de ejemplo que se deja vacío no cuenta (sin productos, se pide el precio de siempre)
+    assert.deepEqual(
+      validateDraft({ ...EMPTY_DRAFT, name: "R", category: "comida", priceText: "30", options: [opcion("a", "", "")] }),
+      { valid: true, price: 30, availableQuantity: 1, options: [] },
+    );
+    // Cada producto necesita cuántos hay, entre 1 y 9999
+    assert.equal(validateDraft({ ...EMPTY_DRAFT, name: "R", options: [opcion("a", "Cola", "20", "", "")] }).valid, false);
+    assert.equal(validateDraft({ ...EMPTY_DRAFT, name: "R", options: [opcion("a", "Cola", "20", "", "0")] }).valid, false);
+    assert.equal(validateDraft({ ...EMPTY_DRAFT, name: "R", options: [opcion("a", "", "20")] }).valid, false);
+    assert.equal(validateDraft({ ...EMPTY_DRAFT, name: "R", options: [opcion("a", "Cola", "x")] }).valid, false);
+    // En categorías sin productos, los que hubiera no cuentan
+    assert.deepEqual(validateDraft({ ...EMPTY_DRAFT, name: "R", category: "cambio", options: [opcion("a", "", "")] }).valid, true);
   });
   it("arma los datos a guardar con texto limpio y descripción por defecto", () => {
     const data = buildNewProduct(
-      { ...EMPTY_DRAFT, name: "  Lámpara ", description: "  ", photo: "file:///x.jpg" },
-      { ownerId: "u1", seller: "Ana", price: 150, availableQuantity: 3, imageUrl: "https://res.cloudinary.com/x/image/upload/v1/a.png" },
+      { ...EMPTY_DRAFT, name: "  Lámpara ", description: "  ", photos: ["file:///x.jpg"] },
+      { ownerId: "u1", seller: "Ana", price: 150, availableQuantity: 3, imagenes: ["https://res.cloudinary.com/x/image/upload/v1/a.png"], opciones: [] },
     );
     assert.deepEqual(data, {
       ownerId: "u1", seller: "Ana", name: "Lámpara", description: "Sin descripción", category: "venta", price: 150, availableQuantity: 3,
-      imageUrl: "https://res.cloudinary.com/x/image/upload/v1/a.png",
+      imageUrl: "https://res.cloudinary.com/x/image/upload/v1/a.png", imagenes: ["https://res.cloudinary.com/x/image/upload/v1/a.png"], opciones: [],
     });
+  });
+
+  it("guarda la ubicación solo si se escribió, sin espacios de más", () => {
+    const base = { ownerId: "u1", seller: "Ana", price: 1, availableQuantity: 1, imagenes: [], opciones: [] };
+    assert.equal(buildNewProduct({ ...EMPTY_DRAFT, name: "X", ubicacion: "  Edificio B " }, base).ubicacion, "Edificio B");
+    assert.equal("ubicacion" in buildNewProduct({ ...EMPTY_DRAFT, name: "X", ubicacion: "   " }, base), false);
+  });
+});
+
+describe("hora y duración de las publicaciones", () => {
+  const ahora = Date.UTC(2026, 10, 26, 12, 0, 0);
+  const min = 60_000;
+  it("dice hace cuánto se publicó, en minutos y horas", () => {
+    assert.equal(formatPublicationTime(ahora - 20_000, ahora), "Hace un momento");
+    assert.equal(formatPublicationTime(ahora - 5 * min, ahora), "Hace 5 min");
+    assert.equal(formatPublicationTime(ahora - 59 * min, ahora), "Hace 59 min");
+    assert.equal(formatPublicationTime(ahora - 60 * min, ahora), "Hace 1 h");
+    assert.equal(formatPublicationTime(ahora - 23 * 60 * min, ahora), "Hace 23 h");
+    assert.equal(formatPublicationTime(ahora - 48 * 60 * min, ahora), "Hace 2 días");
+  });
+  it("vence a las 24 horas", () => {
+    assert.equal(publicacionVencida(ahora - (24 * 60 - 1) * min, ahora), false);
+    assert.equal(publicacionVencida(ahora - 24 * 60 * min, ahora), true);
+    // Sin fecha todavía (recién creada) no vence
+    assert.equal(publicacionVencida(0, ahora), false);
   });
 });
 
@@ -323,16 +408,36 @@ describe("búsqueda de chats", () => {
 });
 
 describe("mapeo de publicaciones", () => {
-  it("promedio = total / votos; isMine según el uid; fecha del servidor", () => {
+  it("promedio = estrellas de reseñas / reseñas; isMine según el uid; fecha del servidor", () => {
     const p = mapProduct(snap("p1", {
       ownerId: "u1", name: "Calc", category: "venta", price: 280, imageUrl: "https://x/y.png", seller: "Ana",
-      description: "d", distance: "0.0 km", ratingTotal: 9, ratingCount: 2, creadoEn: ts(5000),
+      description: "d", distance: "0.0 km", resenasTotal: 9, resenasCount: 2, creadoEn: ts(5000),
     }), "u1");
     assert.equal(p?.rating, 4.5);
+    assert.equal(p?.reviewCount, 2);
+    assert.deepEqual(p?.images, ["https://x/y.png"]);
     assert.equal(p?.isMine, true);
     assert.equal(p?.createdAt, 5000);
     assert.equal(p?.imageUri, "https://x/y.png");
     assert.equal(mapProduct(snap("p1", { ownerId: "u1", name: "x", category: "venta", ratingTotal: 5, ratingCount: 1 }), "otro")?.isMine, false);
+  });
+  it("el 5.0 inicial de antes (ratingTotal) ya no cuenta: sin reseñas no hay promedio", () => {
+    const p = mapProduct(snap("p3", { ownerId: "u1", name: "x", category: "venta", ratingTotal: 5, ratingCount: 1 }), "u9");
+    assert.equal(p?.rating, undefined);
+    assert.equal(p?.reviewCount, 0);
+  });
+  it("fotos (hasta 5) y productos; los mal formados se descartan", () => {
+    const p = mapProduct(snap("p4", {
+      ownerId: "u1", name: "Refrescos", category: "comida", imageUrl: "https://a",
+      imagenes: ["https://a", "https://b", 3, "https://c", "https://d", "https://e", "https://f"],
+      opciones: [{ id: "o1", nombre: "Cola", descripcion: "Lata", precio: 20, imagenUrl: "https://c", disponibles: 7 }, { nombre: "Sin precio" }, { nombre: "Limón", precio: 18 }],
+    }), "u9");
+    assert.deepEqual(p?.images, ["https://a", "https://b", "https://c", "https://d", "https://e"]);
+    // Los de antes no traen cuántos hay
+    assert.deepEqual(p?.options, [
+      { id: "o1", name: "Cola", description: "Lata", price: 20, imageUri: "https://c", available: 7 },
+      { id: "2", name: "Limón", description: "", price: 18, imageUri: null },
+    ]);
   });
   it("categorías sin calificación no traen promedio aunque haya datos", () => {
     const p = mapProduct(snap("p2", { ownerId: "u1", name: "Libreta", category: "donacion", ratingTotal: 0, ratingCount: 0 }), "u9");
@@ -347,10 +452,10 @@ describe("mapeo de publicaciones", () => {
   it("un servidor aún sin hora (escritura pendiente) no rompe la fecha", () => {
     assert.equal(mapProduct(snap("x", { name: "a", category: "venta", creadoEn: null }), "u")?.createdAt, 0);
   });
-  it("comentarios con valores por defecto", () => {
-    assert.deepEqual(mapComment(snap("c1", { authorId: "u2", author: "Beto", text: "Hola", creadoEn: ts(7) })),
-      { id: "c1", authorId: "u2", author: "Beto", text: "Hola", createdAt: 7 });
-    assert.deepEqual(mapComment(snap("c2", {})), { id: "c2", authorId: "", author: "Usuario", text: "", createdAt: 0 });
+  it("reseñas con valores por defecto (estrellas entre 1 y 5)", () => {
+    assert.deepEqual(mapReview(snap("u2", { autor: "Beto", estrellas: 4, texto: "Rico", creadoEn: ts(7) })),
+      { autorId: "u2", autor: "Beto", estrellas: 4, texto: "Rico", creadaEn: 7 });
+    assert.deepEqual(mapReview(snap("u3", { estrellas: 9 })), { autorId: "u3", autor: "Usuario", estrellas: 5, texto: "", creadaEn: 0 });
   });
 });
 
@@ -382,6 +487,18 @@ describe("mapeo de chats", () => {
     assert.equal(mapChat(snap("a_b", { ...base, lastMessage: theirs }), "a")?.unread, true);
     assert.equal(mapChat(snap("a_b", { ...base, lastMessage: theirs }), "a")?.lastMessage?.hasImages, true);
   });
+  it("quien pidió la calificación ve el mensaje de antes; la otra persona, la solicitud", () => {
+    const previo = { text: "gracias", from: "b", hasImages: false, time: 300 };
+    const lastMessage = { text: "⭐ ¿Me ayudas con una calificación?", from: "a", hasImages: false, time: ts(400), previo };
+    const vendedor = mapChat(snap("a_b", { ...base, lastMessage, reads: { a: ts(400) } }), "a");
+    assert.equal(vendedor?.lastMessage?.text, "gracias");
+    assert.equal(vendedor?.lastMessage?.from, "them");
+    assert.equal(vendedor?.lastMessage?.time, 300);
+    assert.equal(vendedor?.unread, false);
+    const comprador = mapChat(snap("a_b", { ...base, lastMessage, reads: { b: ts(300) } }), "b");
+    assert.equal(comprador?.lastMessage?.text, "⭐ ¿Me ayudas con una calificación?");
+    assert.equal(comprador?.unread, true);
+  });
   it("sin mensajes no hay nada sin leer; sin producto no hay productId", () => {
     const empty = mapChat(snap("a_b", { participants: ["a", "b"], names: {}, lastMessage: null, productId: null }), "a");
     assert.equal(empty?.lastMessage, null);
@@ -398,6 +515,41 @@ describe("mapeo de chats", () => {
     const withImages = mapMessage(snap("m2", { from: "b", text: "", images: ["https://x/1.png", 5, "https://x/2.png"], creadoEn: ts(4) }), "a");
     assert.equal(withImages.from, "them");
     assert.deepEqual(withImages.images, ["https://x/1.png", "https://x/2.png"]);
+  });
+  it("lee la tarjeta de un mensaje (color desconocido → negro) e ignora una incompleta", () => {
+    const conTarjeta = mapMessage(snap("m3", { from: "a", text: "💳", images: [], tarjeta: { institucion: "BBVA", clave: "012180001234567891", beneficiario: "ANA", color: "dorado" }, creadoEn: ts(5) }), "a");
+    assert.deepEqual(conTarjeta.tarjeta, { institucion: "BBVA", clave: "012180001234567891", beneficiario: "ANA", color: "negro" });
+    assert.equal(mapMessage(snap("m4", { from: "a", text: "x", images: [], tarjeta: { beneficiario: "ANA" }, creadoEn: ts(6) }), "a").tarjeta, undefined);
+  });
+});
+
+describe("formato de tarjetas", () => {
+  it("clave: solo dígitos, espacios cada 4 y máximo 18", () => {
+    assert.equal(formatearClave("0121-8000 1234 5678 9199"), "0121 8000 1234 5678 91");
+    assert.equal(formatearClave("01218"), "0121 8");
+  });
+  it("beneficiario e institución en mayúsculas, sin dobles espacios", () => {
+    assert.equal(formatearBeneficiario(" ana  pérez 3"), "ANA PÉREZ ");
+    assert.equal(formatearBeneficiario("x".repeat(40)).length, 26);
+    assert.equal(formatearInstitucion("banco  azteca 2!"), "BANCO AZTECA 2");
+  });
+  it("clave enmascarada salvo los últimos 4", () => {
+    assert.equal(claveEnTarjeta("012180001234560806", false), "•••• •••• •••• 0806");
+    assert.equal(claveEnTarjeta("012180001234560806", true), "0121 8000 1234 5608 06");
+  });
+  it("nombre propio para la funda", () => {
+    assert.equal(nombrePropio("SAURABH CHAUHAN"), "Saurabh Chauhan");
+  });
+  it("qué falta para guardar y qué se copia", () => {
+    const datos = { institucion: "BBVA", clave: "0121 8000 1234 5678 91", beneficiario: "ANA" };
+    assert.equal(faltanteTarjeta(datos), null);
+    assert.match(faltanteTarjeta({ ...datos, institucion: " " }) ?? "", /institución/);
+    assert.match(faltanteTarjeta({ ...datos, clave: "0121" }) ?? "", /18 dígitos/);
+    assert.match(faltanteTarjeta({ ...datos, beneficiario: "" }) ?? "", /beneficiario/);
+    assert.equal(
+      textoParaCopiar({ institucion: "BBVA", clave: "012180001234567891", beneficiario: "ANA", color: "rojo" }),
+      "Beneficiario: ANA\nInstitución: BBVA\nCLABE: 012180001234567891",
+    );
   });
 });
 
@@ -599,5 +751,46 @@ describe("notificaciones", () => {
     assert.deepEqual(n, { id: "favorito_b_p1", type: "favorito", actorId: "b", actorName: "Beto", actorPhoto: null, actorOrb: null, productId: "p1", productName: "Calculadora", read: false, createdAt: 5000 });
     assert.equal(mapNotification(snap("x", { tipo: "oferta", actorId: "b" })), null);
     assert.equal(mapNotification(snap("x", undefined)), null);
+  });
+});
+
+describe("pedidos", () => {
+  const items = [{ nombre: "Cola", precio: 20, cantidad: 2 }, { nombre: "Limón", precio: 18.5, cantidad: 1 }];
+  it("total, dinero y el texto para la lista de chats", () => {
+    assert.equal(totalDe(items), 58.5);
+    assert.equal(formatearDinero(1234.5), "$1,234.50");
+    const pedido = { productoId: "p", producto: "Refrescos", items, total: 58.5, metodo: "efectivo" as const, nota: "Edificio B" };
+    assert.equal(textoPedido(pedido), "🧾 Pedido: 3 productos · $58.50");
+  });
+  it("qué falta para mandarlo: productos, método y descripción obligatoria", () => {
+    assert.match(faltantePedido({ items: [], metodo: "efectivo", nota: "x" }) ?? "", /producto/);
+    assert.match(faltantePedido({ items, metodo: null, nota: "x" }) ?? "", /pagar/);
+    assert.match(faltantePedido({ items, metodo: "transferencia", nota: "  " }) ?? "", /descripción/);
+    assert.equal(faltantePedido({ items, metodo: "transferencia", nota: "Edificio B" }), null);
+  });
+  it("lee el pedido de un mensaje y descarta lo mal formado", () => {
+    const valido = { productoId: "p", producto: "R", items: [...items, { nombre: 3 }], total: 58.5, metodo: "transferencia", nota: "n" };
+    assert.deepEqual(leerPedido(valido)?.items, items);
+    assert.equal(leerPedido({ ...valido, metodo: "cripto" }), undefined);
+    assert.equal(leerPedido(null), undefined);
+    assert.equal(leerPedido(valido)?.estado, undefined);
+    assert.equal(leerPedido({ ...valido, estado: "aceptado" })?.estado, "aceptado");
+    assert.equal(leerPedido({ ...valido, estado: "otro" })?.estado, undefined);
+  });
+  it("lo que le llega al comprador cuando el vendedor responde", () => {
+    assert.equal(textoRespuestaPedido("aceptado", "Postres"), "✅ Aceptó tu pedido de Postres");
+    assert.equal(textoRespuestaPedido("rechazado", "Postres"), "❌ Rechazó tu pedido de Postres");
+  });
+});
+
+describe("reseñas", () => {
+  it("palabras de las estrellas, qué falta y la solicitud del chat", () => {
+    assert.equal(etiquetaEstrellas(5), "Excelente");
+    assert.equal(etiquetaEstrellas(0), "Sin calificar");
+    assert.match(faltanteResena({ estrellas: 0, texto: "x" }) ?? "", /estrellas/);
+    assert.equal(faltanteResena({ estrellas: 4, texto: " " }), null);
+    assert.equal(faltanteResena({ estrellas: 4, texto: "Rico" }), null);
+    assert.deepEqual(leerSolicitud({ productoId: "p", producto: "R" }), { productoId: "p", producto: "R" });
+    assert.equal(leerSolicitud({ productoId: 1 }), undefined);
   });
 });

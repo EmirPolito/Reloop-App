@@ -24,19 +24,17 @@ Los archivos numerados siguen el orden de la pantalla, de arriba hacia abajo.
 
 ### Conversación y búsqueda
 
-| Archivo                    | Qué tiene                                                                                                                                  |
-| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| `PantallaConversacion.tsx` | Una conversación: los mensajes, la tarjeta de la publicación, la cabecera, el visor de fotos y la caja para escribir. Sube con el teclado. |
-| `PantallaBuscarChats.tsx`  | Buscar personas para escribirles, con las búsquedas recientes.                                                                             |
-| `components/`              | Las piezas de la conversación y la fila de la lista.                                                                                       |
+| Archivo                    | Qué tiene                                                                                                    |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| `PantallaConversacion.tsx` | Una conversación: los mensajes, la cabecera, el visor de fotos y la caja para escribir. Sube con el teclado. |
+| `PantallaBuscarChats.tsx`  | Buscar personas para escribirles, con las búsquedas recientes.                                               |
+| `components/`              | Las piezas de la conversación y la fila de la lista.                                                         |
 
 Las piezas de `components/`:
 
-- **`BurbujaMensaje`:** cada mensaje, con su texto y sus fotos.
-- **`CajaMensaje` y `BotonEnviar`:** la caja para escribir y el botón de enviar.
-- **`CabeceraConversacion`:** la cabecera con el avatar y el nombre.
-- **`MenuConversacion`:** el menú de la conversación.
-- **`ProductoConversacion`:** la tarjeta de la publicación de la que parte el chat.
+- **`BurbujaMensaje`:** cada mensaje, con su texto y sus fotos. Los mensajes con tarjeta, pedido o solicitud de calificación se dibujan sin burbuja, con `TarjetaChat`, `PedidoChat` (de `pedidos`) y `SolicitudChat` (de `resenas`).
+- **`CajaMensaje` y `BotonEnviar`:** la caja para escribir y el botón de enviar. Lo que va en `encima` (el botón de pedir calificación) queda anclado arriba del input y sube con él.
+- **`CabeceraConversacion`:** la cabecera con volver, el avatar y el nombre, y la billetera de tarjetas (de `src/features/tarjetas`) a la derecha.
 - **`VisorImagenes`:** el visor de fotos a pantalla completa.
 - **`FilaChat`:** un chat en la lista.
 - **`IconosChats` e `IconosConversacion`:** los iconos.
@@ -45,7 +43,7 @@ Las piezas de `components/`:
 
 | Archivo                  | Qué tiene                                                                                                                                                     |
 | ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `ProveedorChats.tsx`     | Los chats en vivo y sus acciones: enviar, marcar como leído y eliminar (`useChats`, `useChatActions`).                                                        |
+| `ProveedorChats.tsx`     | Los chats en vivo y sus acciones: enviar, mandar una tarjeta, marcar como leído y eliminar (`useChats`, `useChatActions`).                                    |
 | `repositorioChats.ts`    | Las lecturas y escrituras en Firestore.                                                                                                                       |
 | `mapeoChats.ts`          | Convierte los documentos de Firestore en chats y mensajes. Tiene pruebas en `tests/domain.test.ts`.                                                           |
 | `filtrosChats.ts`        | Filtra chats por texto.                                                                                                                                       |

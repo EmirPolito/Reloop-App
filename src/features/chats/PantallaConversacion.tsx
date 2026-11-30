@@ -22,12 +22,23 @@ import Animated, {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { conSalida } from "@/components/salidaModulo";
+import { useAvisos } from "@/features/avisos/AvisosProvider";
 import { BackHeader } from "@/components/ui/BackHeader";
+import { DeslizarConBoton } from "@/components/ui/DeslizarConBoton";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { useProduct } from "@/features/marketplace/hooks/useProductsByIds";
 import { useNavegacion } from "@/features/navigation/useNavegacion";
 import { useAppTheme } from "@/features/shared/AppThemeProvider";
 import { useDraft } from "@/features/shared/DraftsProvider";
+import { allowsProductRating } from "@/features/marketplace/rules";
+import { BotonPedirCalificacion } from "@/features/resenas/components/BotonPedirCalificacion";
+import type { EstadoPedido, Pedido } from "@/features/pedidos/formatoPedido";
+import { OlaCalificacion } from "@/features/resenas/components/OlaCalificacion";
+import { useEstadoResena } from "@/features/resenas/repositorioResenas";
+import { useSessionUser } from "@/features/session/SessionUserProvider";
+import { SelectorTarjetas } from "@/features/tarjetas/components/SelectorTarjetas";
+import type { Tarjeta } from "@/features/tarjetas/formatoTarjeta";
+import { useTarjetas } from "@/features/tarjetas/repositorioTarjetas";
 import { useImagePicker } from "@/hooks/useImagePicker";
 import { useLatestRef } from "@/hooks/useLatestRef";
 import { showErrorAlert } from "@/utils/alerts";
@@ -36,16 +47,15 @@ import { VisorImagenes } from "./components/VisorImagenes";
 import { BurbujaMensaje } from "./components/BurbujaMensaje";
 import { HUECO_SOBRE_TECLADO, CajaMensaje } from "./components/CajaMensaje";
 import { CabeceraConversacion } from "./components/CabeceraConversacion";
-import { MenuConversacion } from "./components/MenuConversacion";
-import { ProductoConversacion } from "./components/ProductoConversacion";
 import { useMensajesConversacion } from "./hooks/useMensajesConversacion";
 import {
   THREAD_CONTENT_GAP,
-  threadFixedHeight,
   useThreadHeaderHeight,
 } from "./medidasConversacion";
 
 const NO_IMAGES: string[] = [];
+/** Lo que ocupa el botón de pedir calificación sobre el input (alto 48 + 10 de aire) */
+const ALTO_BOTON_CALIFICACION = 58;
 
 /**
  * Mientras llega el chat: burbujas de carga (el `Skeleton` de HeroUI), unas de la otra persona
@@ -81,7 +91,17 @@ export function PantallaConversacion({ chatId }: { chatId: string }) {
   const headerHeight = useThreadHeaderHeight();
   const { styles } = useAppTheme();
   const { chats, status: chatsStatus } = useChats();
-  const { sendMessage, markRead } = useChatActions();
+  const {
+    sendMessage,
+    sendCard,
+    requestReview,
+    respondOrder,
+    markRead,
+    deleteMessage,
+  } = useChatActions();
+  const { uid } = useSessionUser();
+  const { mostrar } = useAvisos();
+  const tarjetas = useTarjetas();
   const activeChat = chats.find((chat) => chat.id === chatId) ?? null;
   const { messages, status: messagesStatus } = useMensajesConversacion(
     chatId,
@@ -109,13 +129,13 @@ export function PantallaConversacion({ chatId }: { chatId: string }) {
       cancelAnimationFrame(segundo);
     };
   }, [enPosicion, messagesStatus]);
-  const { back, openProduct, openUserProfile } = useNavegacion();
+  const { back, openUserProfile, openCards } = useNavegacion();
   const { pickImages } = useImagePicker();
   const [messageDraft, setMessageDraft] = useDraft(`message:${chatId}`);
   // Sale con la animación de módulo y luego regresa
   const volver = useCallback(() => conSalida(back), [back]);
 
-  const [showMenu, setShowMenu] = useState(false);
+  const [showCards, setShowCards] = useState(false);
   const [selectedImages, setSelectedImages] = useState<string[]>(NO_IMAGES);
   const [sending, setSending] = useState(false);
   const [viewer, setViewer] = useState({ images: NO_IMAGES, initialIndex: 0 });
@@ -170,6 +190,28 @@ export function PantallaConversacion({ chatId }: { chatId: string }) {
 
   const { product: relatedProduct } = useProduct(activeChat?.productId);
   const unread = activeChat?.unread ?? false;
+  // Si me pidieron calificar esta publicación: mientras no sepa si ya la califiqué, o si ya lo
+  // hice, la solicitud no sale en el chat (la reseña se ve en la publicación)
+  const miResena = useEstadoResena(
+    relatedProduct && !relatedProduct.isMine ? relatedProduct.id : undefined,
+    uid,
+    { conSolicitud: false },
+  );
+  // Al enviarla, una ola cubre la pantalla desde su botón; mientras dura, la solicitud sigue
+  // (debajo) y se va cuando la ola termina
+  const [olaCalificacion, setOlaCalificacion] = useState<{
+    x: number;
+    y: number;
+  } | null>(null);
+  const solicitudPendiente =
+    olaCalificacion !== null ||
+    (miResena !== undefined && miResena.resena === null);
+  // La solicitud de calificación solo la ve quien la recibe, y solo mientras no ha calificado.
+  // Quien la pide no ve su mensaje: al pedirla le sale un aviso
+  const visibles = messages.filter(
+    (message) =>
+      !message.calificacion || (message.from === "them" && solicitudPendiente),
+  );
 
   // Abrir el chat (o recibir un mensaje con el chat abierto) lo marca como leído
   useEffect(() => {
@@ -217,6 +259,21 @@ export function PantallaConversacion({ chatId }: { chatId: string }) {
     () => setViewer({ images: NO_IMAGES, initialIndex: 0 }),
     [],
   );
+  // El vendedor acepta o rechaza un pedido (estable: las burbujas no se vuelven a dibujar)
+  const responderPedido = useCallback(
+    (messageId: string, pedido: Pedido, estado: EstadoPedido) =>
+      respondOrder(chatId, messageId, pedido, estado).catch((error) =>
+        showErrorAlert("No se pudo responder el pedido", error),
+      ),
+    [respondOrder, chatId],
+  );
+
+  function enviarTarjeta(tarjeta: Tarjeta) {
+    setShowCards(false);
+    sendCard(chatId, tarjeta).catch((error) =>
+      showErrorAlert("No se pudo mandar la tarjeta", error),
+    );
+  }
 
   async function handlePickImages() {
     const uris = await pickImages();
@@ -249,7 +306,11 @@ export function PantallaConversacion({ chatId }: { chatId: string }) {
     );
   }
 
-  const fixedTop = threadFixedHeight(headerHeight, Boolean(relatedProduct));
+  const fixedTop = headerHeight;
+  // Al vendedor de venta o comida: el botón para pedir que lo califiquen, sobre el input
+  const pideCalificacion =
+    relatedProduct?.isMine === true &&
+    allowsProductRating(relatedProduct.category);
 
   return (
     <View style={styles.fill}>
@@ -270,6 +331,7 @@ export function PantallaConversacion({ chatId }: { chatId: string }) {
             paddingBottom:
               Math.max(insets.bottom, 16) +
               (selectedImages.length > 0 ? 140 : 50) +
+              (pideCalificacion ? ALTO_BOTON_CALIFICACION : 0) +
               // Aire entre el último mensaje y el input
               22,
           },
@@ -278,6 +340,9 @@ export function PantallaConversacion({ chatId }: { chatId: string }) {
         // En iOS el tramo extra se agrega sin mover los mensajes (no cambia el contenido)
         contentInset={Platform.OS === "ios" ? { top: extraArriba } : undefined}
         keyboardShouldPersistTaps="handled"
+        // En iPhone, tocar la barra de estado (o el borde de arriba de la billetera, que queda
+        // pegado a ella) llevaba la conversación hasta el primer mensaje
+        scrollsToTop={false}
         showsVerticalScrollIndicator={false}
         onLayout={(e: LayoutChangeEvent) =>
           alturaLista.set(e.nativeEvent.layout.height)
@@ -287,40 +352,59 @@ export function PantallaConversacion({ chatId }: { chatId: string }) {
           scrollRef.current?.scrollToEnd({ animated: false });
         }}
       >
-        {messages.map((message, index) => (
-          <BurbujaMensaje
+        {/* Mis burbujas se deslizan a la izquierda para eliminarlas (solo para mí); las de la
+            otra persona no se eliminan */}
+        {visibles.map((message, index) => (
+          <DeslizarConBoton
             key={message.id}
-            message={message}
-            contactId={activeChat.otherId}
-            contactName={activeChat.name}
-            // El avatar sale en el primer mensaje de cada racha de la otra persona
-            showAvatar={
-              message.from === "them" && messages[index - 1]?.from !== "them"
-            }
-            isNew={message.time >= abiertoEn}
-            onOpenImages={openImageViewer}
-          />
+            disabled={message.from !== "me"}
+            forma="burbuja"
+            alineacion={message.from === "me" ? "flex-end" : "flex-start"}
+            onDelete={async () => {
+              try {
+                await deleteMessage(chatId, message.id);
+              } catch (error) {
+                showErrorAlert("No se pudo eliminar el mensaje", error);
+                throw error;
+              }
+            }}
+          >
+            <BurbujaMensaje
+              message={message}
+              contactId={activeChat.otherId}
+              contactName={activeChat.name}
+              // El avatar sale en el primer mensaje de cada racha de la otra persona
+              showAvatar={
+                message.from === "them" && visibles[index - 1]?.from !== "them"
+              }
+              isNew={message.time >= abiertoEn}
+              onOpenImages={openImageViewer}
+              onEnviarCalificacion={setOlaCalificacion}
+              onResponderPedido={responderPedido}
+            />
+          </DeslizarConBoton>
         ))}
       </Animated.ScrollView>
 
-      {/* 2. Tarjeta del producto, encima de la lista y debajo del header */}
-      {relatedProduct ? (
-        <ProductoConversacion
-          product={relatedProduct}
-          onPress={() => openProduct(relatedProduct.id)}
-        />
-      ) : null}
-
-      {/* 3. El header va DESPUÉS de la lista, así queda por encima */}
+      {/* 2. El header va DESPUÉS de la lista, así queda por encima */}
       <CabeceraConversacion
         contactId={activeChat.otherId}
         contactName={activeChat.name}
         onBack={volver}
         onOpenProfile={() => openUserProfile(activeChat.otherId)}
-        onOpenMenu={() => setShowMenu(true)}
+        onOpenWallet={() => setShowCards(true)}
       />
 
-      <MenuConversacion visible={showMenu} onClose={() => setShowMenu(false)} />
+      <SelectorTarjetas
+        visible={showCards}
+        tarjetas={tarjetas}
+        onElegir={enviarTarjeta}
+        onNueva={() => {
+          setShowCards(false);
+          openCards();
+        }}
+        onClose={() => setShowCards(false)}
+      />
 
       <VisorImagenes
         images={viewer.images}
@@ -338,7 +422,35 @@ export function PantallaConversacion({ chatId }: { chatId: string }) {
         onPickImages={handlePickImages}
         onRemoveImage={removeSelectedImage}
         onOpenImage={openImageViewer}
+        encima={
+          pideCalificacion && relatedProduct ? (
+            <BotonPedirCalificacion
+              productoId={relatedProduct.id}
+              compradorId={activeChat.otherId}
+              onPedir={() =>
+                requestReview(chatId, relatedProduct)
+                  .then(() =>
+                    mostrar({
+                      tipo: "exito",
+                      titulo: "Calificación pedida",
+                      descripcion: "Le avisamos para que te califique.",
+                    }),
+                  )
+                  .catch((error) =>
+                    showErrorAlert("No se pudo pedir la calificación", error),
+                  )
+              }
+            />
+          ) : null
+        }
       />
+
+      {olaCalificacion ? (
+        <OlaCalificacion
+          origen={olaCalificacion}
+          onFin={() => setOlaCalificacion(null)}
+        />
+      ) : null}
     </View>
   );
 }

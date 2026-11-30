@@ -1,5 +1,4 @@
 import {
-  addDoc,
   collection,
   deleteDoc,
   doc,
@@ -8,29 +7,79 @@ import {
   onSnapshot,
   orderBy,
   query,
-  runTransaction,
   serverTimestamp,
   setDoc,
   updateDoc,
   where,
+  type DocumentData,
+  type DocumentSnapshot,
   type Unsubscribe,
 } from "firebase/firestore";
 
 import { db } from "@/lib/firebase";
 import { commitInChunks } from "@/lib/firestoreBatch";
-import { mapComment, mapProduct } from "./productMappers";
-import { allowsProductRating } from "./rules";
-import type { CategoryId, Product, ProductComment } from "./types";
+import { mapProduct } from "./productMappers";
+import { DURACION_PUBLICACION_MS, publicacionVencida } from "./rules";
+import type { CategoryId, Product } from "./types";
 
 const PRODUCTS = "productos";
 const USERS = "usuarios";
 const REPORTS = "reportes";
 const FEED_LIMIT = 200;
-const COMMENTS_LIMIT = 200;
 
 type OnError = (error: unknown) => void;
 
-/** Las publicaciones más recientes, en tiempo real. */
+/**
+ * Las publicaciones duran 24 horas: convierte los documentos y quita las vencidas (las propias
+ * solo si `ocultarPropias`). Como vencen con el tiempo y no con un cambio en Firestore, vuelve a
+ * emitir cuando vence la próxima. `emitir` se llama con cada foto nueva de Firestore.
+ */
+function conVencimiento(
+  uid: string,
+  ocultarPropias: boolean,
+  onData: (products: Product[]) => void,
+) {
+  let docs: DocumentSnapshot<DocumentData>[] = [];
+  let temporizador: ReturnType<typeof setTimeout> | undefined;
+
+  const publicar = () => {
+    clearTimeout(temporizador);
+    const ahora = Date.now();
+    const visibles = docs
+      .map((item) => mapProduct(item, uid))
+      .filter(
+        (product): product is Product =>
+          product !== null &&
+          (!publicacionVencida(product.createdAt, ahora) ||
+            (product.isMine && !ocultarPropias)),
+      );
+    onData(visibles);
+    // La próxima que vence entre las que se ven (las que se quedan aunque venzan no cuentan)
+    const proxima = Math.min(
+      ...visibles
+        .filter((p) => p.createdAt > 0 && !(p.isMine && !ocultarPropias))
+        .map((p) => p.createdAt + DURACION_PUBLICACION_MS),
+    );
+    if (Number.isFinite(proxima)) esperar(proxima);
+  };
+  // Revisa a lo más cada minuto: un temporizador largo se atrasa si la app se suspende
+  const esperar = (proxima: number) => {
+    temporizador = setTimeout(
+      () => (Date.now() >= proxima ? publicar() : esperar(proxima)),
+      Math.min(60_000, Math.max(0, proxima - Date.now()) + 50),
+    );
+  };
+
+  return {
+    emitir: (nuevos: DocumentSnapshot<DocumentData>[]) => {
+      docs = nuevos;
+      publicar();
+    },
+    cancelar: () => clearTimeout(temporizador),
+  };
+}
+
+/** Las publicaciones más recientes de las últimas 24 horas, en tiempo real. */
 export function subscribeProducts(
   uid: string,
   onData: (products: Product[]) => void,
@@ -41,51 +90,70 @@ export function subscribeProducts(
     orderBy("creadoEn", "desc"),
     limit(FEED_LIMIT),
   );
-  return onSnapshot(
+  // En el inicio tampoco salen las propias vencidas: se republican desde el perfil
+  const vencimiento = conVencimiento(uid, true, onData);
+  const dejar = onSnapshot(
     feed,
-    (snapshot) =>
-      onData(
-        snapshot.docs
-          .map((item) => mapProduct(item, uid))
-          .filter((product): product is Product => product !== null),
-      ),
+    (snapshot) => vencimiento.emitir(snapshot.docs),
     onError,
   );
+  return () => {
+    dejar();
+    vencimiento.cancelar();
+  };
 }
 
-/** Una publicación en tiempo real; `null` si no existe o ya no es visible. */
+/**
+ * Una publicación en tiempo real; `null` si no existe o ya no es visible (una ajena vencida;
+ * la propia sí, para poder verla y republicarla).
+ */
 export function subscribeProduct(
   productId: string,
   uid: string,
   onData: (product: Product | null) => void,
   onError: OnError,
 ): Unsubscribe {
-  return onSnapshot(
+  const vencimiento = conVencimiento(uid, false, (products) =>
+    onData(products[0] ?? null),
+  );
+  const dejar = onSnapshot(
     doc(db, PRODUCTS, productId),
-    (snapshot) => onData(mapProduct(snapshot, uid)),
+    (snapshot) => vencimiento.emitir([snapshot]),
     onError,
   );
+  return () => {
+    dejar();
+    vencimiento.cancelar();
+  };
 }
 
-/** Publicaciones de una persona, de la más reciente a la más antigua (se ordena aquí para no pedir un índice). */
+/**
+ * Publicaciones de una persona, de la más reciente a la más antigua (se ordena aquí para no
+ * pedir un índice). En el perfil ajeno solo las de las últimas 24 horas; en el propio todas,
+ * para poder republicar las vencidas.
+ */
 export function subscribeUserProducts(
   ownerId: string,
   uid: string,
   onData: (products: Product[]) => void,
   onError: OnError,
 ): Unsubscribe {
-  const owned = query(collection(db, PRODUCTS), where("ownerId", "==", ownerId));
-  return onSnapshot(
+  const owned = query(
+    collection(db, PRODUCTS),
+    where("ownerId", "==", ownerId),
+  );
+  const vencimiento = conVencimiento(uid, false, (products) =>
+    onData([...products].sort((a, b) => b.createdAt - a.createdAt)),
+  );
+  const dejar = onSnapshot(
     owned,
-    (snapshot) =>
-      onData(
-        snapshot.docs
-          .map((item) => mapProduct(item, uid))
-          .filter((product): product is Product => product !== null)
-          .sort((a, b) => b.createdAt - a.createdAt),
-      ),
+    (snapshot) => vencimiento.emitir(snapshot.docs),
     onError,
   );
+  return () => {
+    dejar();
+    vencimiento.cancelar();
+  };
 }
 
 export interface NewProductData {
@@ -96,20 +164,35 @@ export interface NewProductData {
   category: CategoryId;
   price: number;
   availableQuantity: number;
-  /** URL ya subida a Cloudinary */
+  /** URL ya subida a Cloudinary (la primera de `imagenes`) */
   imageUrl: string | null;
+  /** Todas las fotos, ya subidas (hasta 5) */
+  imagenes: string[];
+  /** Venta y comida: los productos que se pueden pedir, con su foto ya subida */
+  opciones: OpcionGuardada[];
+  /** Dónde se entrega (opcional, p. ej. "Edificio B"); sin ella no se guarda */
+  ubicacion?: string;
 }
 
-/** Crea la publicación; las categorías con calificación empiezan en 5.0 (un voto de 5). */
+/** Un producto de la publicación como se guarda en Firestore */
+export interface OpcionGuardada {
+  id: string;
+  nombre: string;
+  descripcion: string;
+  precio: number;
+  imagenUrl: string | null;
+  /** Cuántos tiene el vendedor de este producto */
+  disponibles: number;
+}
+
+/** Crea la publicación; empieza sin reseñas (las estrellas salen solo de reseñas reales). */
 export async function createProduct(data: NewProductData): Promise<string> {
   const ref = doc(collection(db, PRODUCTS));
-  const rated = allowsProductRating(data.category);
   await setDoc(ref, {
     ...data,
     distance: "0.0 km",
-    ratingTotal: rated ? 5 : 0,
-    ratingCount: rated ? 1 : 0,
-    availableQuantity: data.availableQuantity,
+    resenasTotal: 0,
+    resenasCount: 0,
     creadoEn: serverTimestamp(),
   });
   return ref.id;
@@ -122,29 +205,24 @@ export interface ProductEdits {
   category: CategoryId;
   price: number;
   availableQuantity: number;
-  /** URL ya subida a Cloudinary */
+  /** URL ya subida a Cloudinary (la primera de `imagenes`) */
   imageUrl: string | null;
-  /** La categoría cambió: las calificaciones vuelven a empezar como en una publicación nueva */
-  resetRatings: boolean;
+  imagenes: string[];
 }
 
-/** Guarda la edición de una publicación propia. */
+/** Guarda la edición de una publicación propia (las reseñas no se tocan). */
 export async function updateProduct(
   productId: string,
-  { resetRatings, ...edits }: ProductEdits,
+  edits: ProductEdits,
 ): Promise<void> {
-  const rated = allowsProductRating(edits.category);
-  await updateDoc(doc(db, PRODUCTS, productId), {
-    ...edits,
-    ...(resetRatings
-      ? { ratingTotal: rated ? 5 : 0, ratingCount: rated ? 1 : 0 }
-      : {}),
-  });
+  await updateDoc(doc(db, PRODUCTS, productId), { ...edits });
 }
 
 /** Republica: renueva la fecha de creación, así vuelve a salir al principio del inicio. */
 export async function republishProduct(productId: string): Promise<void> {
-  await updateDoc(doc(db, PRODUCTS, productId), { creadoEn: serverTimestamp() });
+  await updateDoc(doc(db, PRODUCTS, productId), {
+    creadoEn: serverTimestamp(),
+  });
 }
 
 /** Borra una publicación propia. */
@@ -200,84 +278,6 @@ export async function removeFavorites(
   );
 }
 
-// ── Calificaciones ───────────────────────────────────────────────────────────
-
-export function subscribeMyRatings(
-  uid: string,
-  onData: (ratings: Record<string, number>) => void,
-  onError: OnError,
-): Unsubscribe {
-  return onSnapshot(
-    collection(db, USERS, uid, "calificaciones"),
-    (snapshot) =>
-      onData(
-        Object.fromEntries(
-          snapshot.docs.map((item) => [item.id, Number(item.data().rating)]),
-        ),
-      ),
-    onError,
-  );
-}
-
-/**
- * Guarda la calificación de la persona y actualiza el promedio del producto en la
- * misma transacción (las reglas comprueban que ambas cuadren).
- */
-export async function rateProduct(
-  uid: string,
-  productId: string,
-  rating: number,
-): Promise<void> {
-  const productRef = doc(db, PRODUCTS, productId);
-  const ratingRef = doc(db, USERS, uid, "calificaciones", productId);
-  await runTransaction(db, async (transaction) => {
-    const [product, previous] = await Promise.all([
-      transaction.get(productRef),
-      transaction.get(ratingRef),
-    ]);
-    if (!product.exists()) throw new Error("La publicación ya no existe.");
-    const before = previous.exists() ? Number(previous.data().rating) : 0;
-    transaction.update(productRef, {
-      ratingTotal: Number(product.data().ratingTotal ?? 0) - before + rating,
-      ratingCount: Number(product.data().ratingCount ?? 0) + (before === 0 ? 1 : 0),
-    });
-    transaction.set(ratingRef, {
-      productId,
-      rating,
-      actualizadoEn: serverTimestamp(),
-    });
-  });
-}
-
-// ── Comentarios ──────────────────────────────────────────────────────────────
-
-export function subscribeComments(
-  productId: string,
-  onData: (comments: ProductComment[]) => void,
-  onError: OnError,
-): Unsubscribe {
-  const comments = query(
-    collection(db, PRODUCTS, productId, "comentarios"),
-    orderBy("creadoEn", "asc"),
-    limit(COMMENTS_LIMIT),
-  );
-  return onSnapshot(
-    comments,
-    (snapshot) => onData(snapshot.docs.map(mapComment)),
-    onError,
-  );
-}
-
-export async function addComment(
-  productId: string,
-  comment: { authorId: string; author: string; text: string },
-): Promise<void> {
-  await addDoc(collection(db, PRODUCTS, productId, "comentarios"), {
-    ...comment,
-    creadoEn: serverTimestamp(),
-  });
-}
-
 // ── Reportes ─────────────────────────────────────────────────────────────────
 
 /** Ids de las publicaciones que esta persona ya reportó. */
@@ -289,7 +289,8 @@ export function subscribeMyReports(
   const mine = query(collection(db, REPORTS), where("reporterId", "==", uid));
   return onSnapshot(
     mine,
-    (snapshot) => onData(snapshot.docs.map((item) => String(item.data().productId))),
+    (snapshot) =>
+      onData(snapshot.docs.map((item) => String(item.data().productId))),
     onError,
   );
 }
