@@ -24,7 +24,7 @@ import {
 const TRANSICION_SUAVE = LinearTransition.duration(260).easing(EASE_OUT_CUBIC);
 
 /**
-- El resumen antes de pedir: "Total" con su flecha y, al abrirlo, cada producto elegido con su
+- El resumen antes de pedir: "Resumen del pedido" con su flecha y, al abrirlo, cada producto elegido con su
 - cantidad y el subtotal.
  */
 export function ResumenPedido({ items }: { items: readonly ItemPedido[] }) {
@@ -48,7 +48,7 @@ export function ResumenPedido({ items }: { items: readonly ItemPedido[] }) {
   return (
     // Sin fondo propio: va directo sobre la pantalla con transición suave de altura
     <Animated.View layout={TRANSICION_SUAVE} style={styles.contenedor}>
-      {/* "Total: $X" a la izquierda y la flecha a la derecha. Sin achicarse al tocarlo: se
+      {/* El resumen y la flecha. Sin achicarse al tocarlo: se
           sentía como un rebote */}
       <Pressable
         accessibilityRole="button"
@@ -58,7 +58,7 @@ export function ResumenPedido({ items }: { items: readonly ItemPedido[] }) {
         style={styles.totalFila}
       >
         <Text style={[INTER.semibold, styles.total, { color: c.texto }]}>
-          Total: {formatearDinero(total)}
+          Resumen del pedido
         </Text>
         <Animated.View style={flecha}>
           <Ionicons name="chevron-down" size={18} color={c.texto} />
