@@ -131,12 +131,8 @@ export const TarjetaBancaria = memo(function TarjetaBancaria({
     // La sombra va por fuera: con `overflow: hidden` iOS la recorta
     <View style={[styles.sombra, { borderRadius: 14 * f }]}>
       <View
-        style={{
-          width: ancho,
-          height: alto,
-          borderRadius: 14 * f,
-          overflow: "hidden",
-        }}
+        className="overflow-hidden"
+        style={{ width: ancho, height: alto, borderRadius: 14 * f }}
       >
         <LinearGradient
           colors={DEGRADADOS[color]}
@@ -159,7 +155,7 @@ export const TarjetaBancaria = memo(function TarjetaBancaria({
           ))}
         </Svg>
 
-        <View style={{ position: "absolute", top: 20 * f, right: 20 * f }}>
+        <View className="absolute" style={{ top: 20 * f, right: 20 * f }}>
           <Chip ancho={38 * f} dorado={!oscura} />
         </View>
 
@@ -167,8 +163,8 @@ export const TarjetaBancaria = memo(function TarjetaBancaria({
           <>
             <Text
               numberOfLines={1}
+              className="absolute"
               style={{
-                position: "absolute",
                 top: 22 * f,
                 left: 20 * f,
                 right: 70 * f,
@@ -183,8 +179,8 @@ export const TarjetaBancaria = memo(function TarjetaBancaria({
             <NativeText
               numberOfLines={1}
               adjustsFontSizeToFit
+              className="absolute"
               style={{
-                position: "absolute",
                 // Centrada en el alto de la tarjeta
                 top: alto * 0.5 - 10 * f,
                 left: 20 * f,
@@ -199,8 +195,8 @@ export const TarjetaBancaria = memo(function TarjetaBancaria({
             </NativeText>
             <Text
               numberOfLines={1}
+              className="absolute"
               style={{
-                position: "absolute",
                 bottom: 14 * f,
                 left: 20 * f,
                 right: 20 * f,

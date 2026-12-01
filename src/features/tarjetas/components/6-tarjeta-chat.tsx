@@ -1,6 +1,6 @@
 import * as Clipboard from "expo-clipboard";
 import * as Haptics from "expo-haptics";
-import { StyleSheet, View } from "react-native";
+import { View } from "react-native";
 
 import { PressableScale } from "@/components/PressableScale";
 import { useAvisos } from "@/features/avisos/AvisosProvider";
@@ -8,8 +8,8 @@ import { useAppTheme } from "@/features/shared/AppThemeProvider";
 import { Text } from "@/features/shared/Text";
 import { showErrorAlert } from "@/utils/alerts";
 import { textoParaCopiar, type TarjetaCompartida } from "../formatoTarjeta";
-import { CopiarIcon } from "./IconosTarjetas";
-import { TarjetaBancaria } from "./TarjetaBancaria";
+import { CopiarIcon } from "./2-iconos";
+import { TarjetaBancaria } from "./1-cara-tarjeta";
 
 const ANCHO = 236;
 
@@ -49,10 +49,8 @@ export function TarjetaChat({
 
   return (
     <View
-      style={[
-        styles.contenedor,
-        { alignSelf: mia ? "flex-end" : "flex-start" },
-      ]}
+      className={`my-[5px] gap-[7px] ${mia ? "self-end" : "self-start"}`}
+      style={{ width: ANCHO }}
     >
       <TarjetaBancaria
         institucion={tarjeta.institucion}
@@ -62,43 +60,27 @@ export function TarjetaChat({
         ancho={ANCHO}
         claveVisible
       />
-      <View style={styles.fila}>
+      <View className="flex-row items-center justify-between">
         <PressableScale
           accessibilityRole="button"
           accessibilityLabel="Copiar el beneficiario, la institución y la CLABE"
           scaleTo={0.95}
           onPress={() => void copiar()}
-          style={[
-            styles.copiar,
-            { backgroundColor: isDark ? "#2A2B32" : "#FFFFFF" },
-          ]}
+          className={`h-[34px] flex-row items-center gap-1.5 rounded-full px-3.5 ${
+            isDark ? "bg-[#2A2B32]" : "bg-white"
+          }`}
         >
           <CopiarIcon size={15} color={tinta} />
-          <Text style={[styles.textoCopiar, { color: tinta }]}>
+          <Text
+            className={`top-px text-[13px] font-medium ${
+              isDark ? "text-[#F1F5F9]" : "text-[#101010]"
+            }`}
+          >
             Copiar datos
           </Text>
         </PressableScale>
-        <Text style={styles.hora}>{hora}</Text>
+        <Text className="top-px text-[11.5px] text-[#9CA3AF]">{hora}</Text>
       </View>
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  contenedor: { width: ANCHO, marginVertical: 5, gap: 7 },
-  fila: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-  },
-  copiar: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 6,
-    height: 34,
-    paddingHorizontal: 14,
-    borderRadius: 17,
-  },
-  textoCopiar: { fontSize: 13, fontWeight: "500", top: 1 },
-  hora: { fontSize: 11.5, color: "#9CA3AF", top: 1 },
-});

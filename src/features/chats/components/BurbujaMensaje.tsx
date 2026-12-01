@@ -20,7 +20,7 @@ import { useAppTheme } from "@/features/shared/AppThemeProvider";
 import { Text } from "@/features/shared/Text";
 import { PedidoChat } from "@/features/pedidos/components/PedidoChat";
 import { SolicitudChat } from "@/features/resenas/components/SolicitudChat";
-import { TarjetaChat } from "@/features/tarjetas/components/TarjetaChat";
+import { TarjetaChat } from "@/features/tarjetas/components/6-tarjeta-chat";
 import { optimizedImageUrl } from "@/lib/imageUrl";
 import { formatMessageTime } from "@/utils/time";
 

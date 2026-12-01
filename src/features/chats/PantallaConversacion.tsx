@@ -36,7 +36,7 @@ import type { EstadoPedido, Pedido } from "@/features/pedidos/formatoPedido";
 import { OlaCalificacion } from "@/features/resenas/components/OlaCalificacion";
 import { useEstadoResena } from "@/features/resenas/repositorioResenas";
 import { useSessionUser } from "@/features/session/SessionUserProvider";
-import { SelectorTarjetas } from "@/features/tarjetas/components/SelectorTarjetas";
+import { SelectorTarjetas } from "@/features/tarjetas/components/5-selector-tarjetas";
 import type { Tarjeta } from "@/features/tarjetas/formatoTarjeta";
 import { useTarjetas } from "@/features/tarjetas/repositorioTarjetas";
 import { useImagePicker } from "@/hooks/useImagePicker";

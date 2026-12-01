@@ -15,7 +15,7 @@ import { Text } from "@/features/shared/Text";
 import {
   ANCHO_BOTON_BILLETERA,
   BotonBilletera,
-} from "@/features/tarjetas/components/BotonBilletera";
+} from "@/features/tarjetas/components/4-boton-billetera";
 import { BackArrowIcon } from "./IconosConversacion";
 
 /** Fuera de iOS, lo que la neblina baja por debajo del encabezado al desvanecerse */

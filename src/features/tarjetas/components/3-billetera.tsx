@@ -29,8 +29,8 @@ import {
   type ColorVista,
   type Tarjeta,
 } from "../formatoTarjeta";
-import { OjoIcon, OjoTachadoIcon } from "./IconosTarjetas";
-import { PROPORCION_TARJETA, TarjetaBancaria } from "./TarjetaBancaria";
+import { OjoIcon, OjoTachadoIcon } from "./2-iconos";
+import { PROPORCION_TARJETA, TarjetaBancaria } from "./1-cara-tarjeta";
 
 /* Medidas de diseño (ancho 300): todo se escala junto con `escala` */
 const ANCHO = 300;
@@ -132,6 +132,8 @@ const SUBIR = { duration: 420, easing: EASE_OUT_CUBIC };
 /** Lugar arriba del recorte para la tarjeta alzada */
 const RESERVA = ALZADO + 40;
 const TEXTOS = FadeIn.duration(260).easing(EASE_OUT_CUBIC);
+/** Radio de la sombra de cada tarjeta: el de la tarjeta, que se escala con su ancho */
+const RADIO_SOMBRA = 14 * (ANCHO_TARJETA / 256);
 
 /**
  * Una tarjeta de la billetera. Se queda montada al cambiar de lugar (no parpadea): su `nivel`
@@ -196,7 +198,11 @@ function CartaAnimada({
   }));
 
   return (
-    <Animated.View style={[styles.carta, { top: arriba }, estilo]}>
+    <Animated.View
+      // Al encogerse detrás, la orilla de arriba se queda en su lugar
+      className="absolute origin-top"
+      style={[{ left: MARGEN_TARJETA, top: arriba }, estilo]}
+    >
       <TarjetaBancaria
         institucion={tarjeta.institucion}
         clave={tarjeta.clave}
@@ -207,7 +213,8 @@ function CartaAnimada({
       />
       <Animated.View
         pointerEvents="none"
-        style={[styles.sombraCarta, estiloSombra]}
+        className="absolute inset-0 bg-black"
+        style={[{ borderRadius: RADIO_SOMBRA }, estiloSombra]}
       />
     </Animated.View>
   );
@@ -286,24 +293,24 @@ export function Billetera({
       >
         {/* El respaldo de la funda, detrás de las tarjetas */}
         <View
-          style={[
-            styles.respaldo,
-            {
-              top: arriba + 18,
-              borderColor: c.borde,
-              backgroundColor: c.respaldo,
-            },
-          ]}
+          className="absolute inset-x-0 bottom-0 rounded-3xl border"
+          style={{
+            top: arriba + 18,
+            borderColor: c.borde,
+            backgroundColor: c.respaldo,
+          }}
         />
 
         {/* Recorte en la orilla de abajo de la funda: al hundirse, la tarjeta no se asoma por
             debajo. Arriba deja lugar de sobra para la tarjeta alzada */}
         <View
           pointerEvents="none"
-          style={[
-            styles.recorte,
-            { height: RESERVA + arriba + BOCA_FUNDA + ALTO_FUNDA - 4 },
-          ]}
+          className="absolute left-0 overflow-hidden"
+          style={{
+            top: -RESERVA,
+            width: ANCHO,
+            height: RESERVA + arriba + BOCA_FUNDA + ALTO_FUNDA - 4,
+          }}
         >
           <View style={{ marginTop: RESERVA }}>
             {/* Cada tarjeta en su lugar de la pila: la de enfrente se dibuja al final */}
@@ -324,10 +331,9 @@ export function Billetera({
 
         {/* La funda, encima de las tarjetas */}
         <View
+          className="absolute left-0"
           style={{
-            position: "absolute",
             top: arriba + BOCA_FUNDA,
-            left: 0,
             width: ANCHO,
             height: ALTO_FUNDA,
           }}
@@ -348,7 +354,7 @@ export function Billetera({
           </Svg>
 
           {onAlternarAbierta ? null : (
-            <View style={styles.ojo}>
+            <View className="absolute left-[30px] top-[22px]">
               <Ojo size={21} color={c.ojo} />
             </View>
           )}
@@ -357,20 +363,25 @@ export function Billetera({
           <Animated.View
             key={frente.id}
             entering={TEXTOS}
-            style={StyleSheet.absoluteFill}
+            className="absolute inset-0"
             pointerEvents="none"
           >
             {/* Derecha: la institución y, debajo (ya pasada la curva), la clave */}
-            <View style={styles.derecha}>
+            <View className="absolute right-6 top-5 items-end gap-4">
               <Text
                 numberOfLines={1}
-                style={[styles.institucion, { color: c.suave }]}
+                className="max-w-[92px] text-right text-[11px] font-semibold tracking-[1px]"
+                style={{ color: c.suave }}
               >
                 {frente.institucion || "INSTITUCIÓN"}
               </Text>
               <NativeText
                 numberOfLines={1}
-                style={[styles.clave, { color: abierta ? c.texto : c.suave }]}
+                className="text-[12px] tracking-[0.3px]"
+                style={{
+                  fontFamily: MONO,
+                  color: abierta ? c.texto : c.suave,
+                }}
               >
                 {claveEnFunda(frente.clave, abierta)}
               </NativeText>
@@ -379,12 +390,11 @@ export function Billetera({
             {/* Izquierda, abajo del ojo: el beneficiario, con todo el ancho */}
             <Text
               numberOfLines={1}
-              style={[
-                styles.beneficiario,
-                { color: c.texto },
-                // Deja lugar a la basura
-                onEliminar ? { right: 70 } : null,
-              ]}
+              // Con la basura, deja lugar a la derecha
+              className={`absolute bottom-4 left-[26px] text-[18px] font-semibold ${
+                onEliminar ? "right-[70px]" : "right-6"
+              }`}
+              style={{ color: c.texto }}
             >
               {frente.beneficiario
                 ? nombrePropio(frente.beneficiario)
@@ -398,7 +408,7 @@ export function Billetera({
             accessibilityRole="button"
             accessibilityLabel={etiquetaTocar}
             onPress={onTocar}
-            style={StyleSheet.absoluteFill}
+            className="absolute inset-0"
           />
         ) : null}
         {onAlternarAbierta ? (
@@ -409,7 +419,8 @@ export function Billetera({
             }
             onPress={onAlternarAbierta}
             hitSlop={12}
-            style={[styles.ojo, { top: arriba + BOCA_FUNDA + 22 }]}
+            className="absolute left-[30px]"
+            style={{ top: arriba + BOCA_FUNDA + 22 }}
           >
             <Ojo size={21} color={c.ojo} />
           </Pressable>
@@ -417,20 +428,15 @@ export function Billetera({
         {onEliminar ? (
           <Animated.View
             entering={TEXTOS}
-            style={[
-              styles.eliminar,
-              { top: arriba + BOCA_FUNDA + ALTO_FUNDA - 50 },
-            ]}
+            className="absolute right-[22px]"
+            style={{ top: arriba + BOCA_FUNDA + ALTO_FUNDA - 50 }}
           >
             <Pressable
               accessibilityRole="button"
               accessibilityLabel="Eliminar esta tarjeta"
               onPress={onEliminar}
               hitSlop={8}
-              style={({ pressed }) => [
-                styles.botonEliminar,
-                pressed && { transform: [{ scale: 0.9 }] },
-              ]}
+              className="size-[34px] items-center justify-center rounded-full bg-[#E5484D] active:scale-90"
             >
               <Ionicons name="trash-outline" size={19} color="#FFFFFF" />
             </Pressable>
@@ -440,69 +446,3 @@ export function Billetera({
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  eliminar: { position: "absolute", right: 22 },
-  botonEliminar: {
-    width: 34,
-    height: 34,
-    borderRadius: 17,
-    backgroundColor: "#E5484D",
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  recorte: {
-    position: "absolute",
-    top: -RESERVA,
-    left: 0,
-    width: ANCHO,
-    overflow: "hidden",
-  },
-  sombraCarta: {
-    position: "absolute",
-    top: 0,
-    left: 0,
-    right: 0,
-    bottom: 0,
-    backgroundColor: "#000000",
-    borderRadius: 14 * (ANCHO_TARJETA / 256),
-  },
-  carta: {
-    position: "absolute",
-    left: MARGEN_TARJETA,
-    // Al encogerse detrás, la orilla de arriba se queda en su lugar
-    transformOrigin: "top",
-  },
-  respaldo: {
-    position: "absolute",
-    left: 0,
-    right: 0,
-    bottom: 0,
-    borderRadius: 24,
-    borderWidth: 1,
-  },
-  ojo: { position: "absolute", left: 30, top: 22 },
-  derecha: {
-    position: "absolute",
-    right: 24,
-    top: 20,
-    alignItems: "flex-end",
-    gap: 16,
-  },
-  institucion: {
-    maxWidth: 92,
-    fontSize: 11,
-    letterSpacing: 1,
-    fontWeight: "600",
-    textAlign: "right",
-  },
-  clave: { fontFamily: MONO, fontSize: 12, letterSpacing: 0.3 },
-  beneficiario: {
-    position: "absolute",
-    left: 26,
-    right: 24,
-    bottom: 16,
-    fontSize: 18,
-    fontWeight: "600",
-  },
-});

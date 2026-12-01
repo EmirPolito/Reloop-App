@@ -2,7 +2,6 @@ import {
   Modal,
   Pressable,
   ScrollView,
-  StyleSheet,
   useWindowDimensions,
 } from "react-native";
 import Animated, { FadeInUp } from "react-native-reanimated";
@@ -12,8 +11,8 @@ import { PressableScale } from "@/components/PressableScale";
 import { EASE_OUT } from "@/constants/motion";
 import { useAppTheme } from "@/features/shared/AppThemeProvider";
 import type { Tarjeta } from "../formatoTarjeta";
-import { MasIcon } from "./IconosTarjetas";
-import { TarjetaBancaria } from "./TarjetaBancaria";
+import { MasIcon } from "./2-iconos";
+import { TarjetaBancaria } from "./1-cara-tarjeta";
 
 /** Un poco chicas, pero con los datos legibles */
 const ANCHO_TARJETA = 196;
@@ -54,15 +53,14 @@ export function SelectorTarjetas({
       animationType="fade"
       onRequestClose={onClose}
     >
-      <Pressable style={styles.fondo} onPress={onClose}>
+      <Pressable className="flex-1 bg-black/15" onPress={onClose}>
         <ScrollView
+          className="absolute right-[15px]"
           style={{
-            position: "absolute",
             top: arriba,
-            right: 15,
             maxHeight: height - arriba - insets.bottom - 16,
           }}
-          contentContainerStyle={styles.lista}
+          contentContainerClassName="items-end gap-2.5 pb-1"
           showsVerticalScrollIndicator={false}
         >
           {/* Primero el botón "+": circular si aún no hay tarjetas; si hay, del ancho de ellas */}
@@ -72,13 +70,13 @@ export function SelectorTarjetas({
               accessibilityLabel="Nueva tarjeta"
               scaleTo={0.95}
               onPress={onNueva}
-              style={[
-                styles.nueva,
-                {
-                  backgroundColor: isDark ? "#2A2B32" : "#FFFFFF",
-                  width: hayTarjetas ? ANCHO_TARJETA : ALTO_BOTON,
-                },
-              ]}
+              className={`items-center justify-center rounded-full ${
+                isDark ? "bg-[#2A2B32]" : "bg-white"
+              }`}
+              style={{
+                width: hayTarjetas ? ANCHO_TARJETA : ALTO_BOTON,
+                height: ALTO_BOTON,
+              }}
             >
               <MasIcon size={18} color={isDark ? "#F1F5F9" : "#101010"} />
             </PressableScale>
@@ -108,14 +106,3 @@ export function SelectorTarjetas({
     </Modal>
   );
 }
-
-const styles = StyleSheet.create({
-  fondo: { flex: 1, backgroundColor: "#00000028" },
-  lista: { gap: 10, alignItems: "flex-end", paddingBottom: 4 },
-  nueva: {
-    alignItems: "center",
-    justifyContent: "center",
-    height: ALTO_BOTON,
-    borderRadius: ALTO_BOTON / 2,
-  },
-});

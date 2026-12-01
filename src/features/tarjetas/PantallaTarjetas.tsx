@@ -2,7 +2,6 @@ import * as Haptics from "expo-haptics";
 import { useCallback, useRef, useState, type ComponentRef } from "react";
 import {
   ScrollView,
-  StyleSheet,
   useWindowDimensions,
   View,
   type TextInputProps,
@@ -23,8 +22,8 @@ import { useSessionUser } from "@/features/session/SessionUserProvider";
 import { useAppTheme } from "@/features/shared/AppThemeProvider";
 import { Text, TextInput } from "@/features/shared/Text";
 import { showAlert, showErrorAlert } from "@/utils/alerts";
-import { ALZADO, Billetera, type TarjetaVista } from "./components/Billetera";
-import { TarjetaBancaria } from "./components/TarjetaBancaria";
+import { ALZADO, Billetera, type TarjetaVista } from "./components/3-billetera";
+import { TarjetaBancaria } from "./components/1-cara-tarjeta";
 import {
   COLORES_TARJETA,
   DIGITOS_CLAVE,
@@ -94,9 +93,11 @@ function Campo({ etiqueta, ...props }: TextInputProps & { etiqueta: string }) {
   const { isDark } = useAppTheme();
   const texto = isDark ? "#F1F5F9" : "#101010";
   return (
-    <View style={{ gap: 6 }}>
+    <View className="gap-1.5">
       <Text
-        style={[styles.etiqueta, { color: isDark ? "#C4C7CC" : "#6B6B70" }]}
+        className={`text-[13px] font-medium ${
+          isDark ? "text-[#C4C7CC]" : "text-[#6B6B70]"
+        }`}
       >
         {etiqueta}
       </Text>
@@ -109,10 +110,9 @@ function Campo({ etiqueta, ...props }: TextInputProps & { etiqueta: string }) {
         selectionColor={texto}
         cursorColor={texto}
         underlineColorAndroid="transparent"
-        style={[
-          styles.input,
-          { color: texto, backgroundColor: isDark ? "#1F2026" : "#FFFFFF" },
-        ]}
+        className={`h-12 rounded-[14px] px-3.5 text-[15px] tracking-[0.4px] ${
+          isDark ? "bg-[#1F2026] text-[#F1F5F9]" : "bg-white text-[#101010]"
+        }`}
       />
     </View>
   );
@@ -141,14 +141,20 @@ export function PantallaTarjetas() {
   const [edicion, setEdicion] = useState<(Datos & { id: string }) | null>(null);
   const [abierta, setAbierta] = useState(false);
   const [guardando, setGuardando] = useState(false);
-  const [elegida, setElegida] = useState<string>(NUEVA);
+  /** Sin elegir todavía (`null`), enfrente va la última tarjeta creada */
+  const [elegida, setElegida] = useState<string | null>(null);
 
   const hayLugar = tarjetas.length < MAX_TARJETAS;
   const ids = hayLugar
     ? [NUEVA, ...tarjetas.map((t) => t.id)]
     : tarjetas.map((t) => t.id);
-  // Si la elegida ya no está (se borró, o se llenaron las cinco), la primera que haya
-  const indice = Math.max(ids.indexOf(elegida), 0);
+  // La última creada, o la nueva si aún no hay ninguna
+  const masReciente = tarjetas.at(-1)?.id ?? NUEVA;
+  // Si la elegida ya no está (se borró, o se llenaron las cinco), la más reciente
+  const indice = Math.max(
+    ids.indexOf(elegida && ids.includes(elegida) ? elegida : masReciente),
+    0,
+  );
   const idFrente = ids[indice];
   const esNueva = idFrente === NUEVA;
   const guardada = tarjetas.find((t) => t.id === idFrente);
@@ -273,7 +279,8 @@ export function PantallaTarjetas() {
       >
         {/* Al alzarse, la tarjeta queda justo debajo del título (sin tocarlo) */}
         <View
-          style={[styles.billetera, { marginTop: ALZADO * escala - ARRIBA }]}
+          className="items-center"
+          style={{ marginTop: ALZADO * escala - ARRIBA }}
         >
           <View>
             <Billetera
@@ -288,7 +295,7 @@ export function PantallaTarjetas() {
           </View>
         </View>
 
-        <View style={styles.formulario}>
+        <View className="mt-[18px] gap-4">
           <Campo
             etiqueta="Institución financiera"
             value={datos.institucion}
@@ -316,16 +323,15 @@ export function PantallaTarjetas() {
             autoCapitalize="characters"
           />
 
-          <View style={{ gap: 8 }}>
+          <View className="gap-2">
             <Text
-              style={[
-                styles.etiqueta,
-                { color: isDark ? "#C4C7CC" : "#6B6B70" },
-              ]}
+              className={`text-[13px] font-medium ${
+                isDark ? "text-[#C4C7CC]" : "text-[#6B6B70]"
+              }`}
             >
               Diseño
             </Text>
-            <View style={styles.colores}>
+            <View className="flex-row" style={{ gap: HUECO_COLORES }}>
               {COLORES_TARJETA.map((opcion) => (
                 <PressableScale
                   key={opcion}
@@ -335,12 +341,11 @@ export function PantallaTarjetas() {
                   onPress={() => cambiar({ color: opcion })}
                   scaleTo={0.94}
                   // La elegida se ve completa; las demás, atenuadas (sin elegir, todas igual)
-                  style={{
-                    opacity:
-                      datos.color === "gris" || opcion === datos.color
-                        ? 1
-                        : 0.38,
-                  }}
+                  className={
+                    datos.color === "gris" || opcion === datos.color
+                      ? "opacity-100"
+                      : "opacity-[0.38]"
+                  }
                 >
                   <TarjetaBancaria
                     color={opcion}
@@ -353,7 +358,7 @@ export function PantallaTarjetas() {
           </View>
 
           {!hayLugar && esNueva === false ? (
-            <Text style={styles.nota}>
+            <Text className="text-center text-[11.5px] text-[#8A8A8F]">
               Llegaste al máximo de {MAX_TARJETAS} tarjetas.
             </Text>
           ) : null}
@@ -369,19 +374,14 @@ export function PantallaTarjetas() {
               else void guardar();
             }}
             scaleTo={0.97}
-            style={[
-              styles.guardar,
-              {
-                backgroundColor: isDark ? "#F1F5F9" : "#101010",
-                opacity: faltante || guardando || sinCambios ? 0.45 : 1,
-              },
-            ]}
+            className={`mt-1 h-[52px] items-center justify-center rounded-full ${
+              isDark ? "bg-[#F1F5F9]" : "bg-[#101010]"
+            } ${faltante || guardando || sinCambios ? "opacity-45" : "opacity-100"}`}
           >
             <Text
-              style={[
-                styles.textoGuardar,
-                { color: isDark ? "#101010" : "#FFFFFF" },
-              ]}
+              className={`top-px text-[15.5px] font-semibold ${
+                isDark ? "text-[#101010]" : "text-white"
+              }`}
             >
               {guardando
                 ? "Guardando…"
@@ -399,23 +399,28 @@ export function PantallaTarjetas() {
         desplazado={desplazado}
         onAlto={setAltoCabecera}
       >
-        <View style={styles.cabecera}>
+        <View className="flex-row items-center justify-between px-[15px] pb-1">
           <BotonBarra etiqueta="Volver" onPress={volver}>
-            <View style={{ transform: [{ translateX: -1.5 }] }}>
+            <View className="-translate-x-[1.5px]">
               <BackArrowIcon size={28} color={tinta} />
             </View>
           </BotonBarra>
           <Text
             accessibilityRole="header"
             pointerEvents="none"
-            style={[styles.textoTitulo, { color: tinta }]}
+            className={`flex-1 text-center text-[18px] font-semibold ${
+              isDark ? "text-[#F1F5F9]" : "text-[#101010]"
+            }`}
           >
             {esNueva ? "Nueva tarjeta" : "Tarjetas"}
           </Text>
           {/* Del ancho del botón de volver, para que el título quede centrado */}
           <Text
             accessibilityLabel={`${tarjetas.length} de ${MAX_TARJETAS} tarjetas`}
-            style={[styles.contador, { color: isDark ? "#C4C7CC" : "#6B6B70" }]}
+            className={`text-right text-[15.5px] ${
+              isDark ? "text-[#C4C7CC]" : "text-[#6B6B70]"
+            }`}
+            style={{ width: LADO_BOTON_BARRA, fontFamily: "Inter_400Regular" }}
           >
             {tarjetas.length}/{MAX_TARJETAS}
           </Text>
@@ -424,45 +429,3 @@ export function PantallaTarjetas() {
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  cabecera: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    paddingHorizontal: 15,
-    paddingBottom: 4,
-  },
-  textoTitulo: {
-    flex: 1,
-    textAlign: "center",
-    fontSize: 18,
-    fontWeight: "600",
-  },
-  contador: {
-    width: LADO_BOTON_BARRA,
-    textAlign: "right",
-    fontSize: 15.5,
-    fontFamily: "Inter_400Regular",
-  },
-  billetera: { alignItems: "center" },
-  formulario: { gap: 16, marginTop: 18 },
-  etiqueta: { fontSize: 13, fontWeight: "500" },
-  input: {
-    height: 48,
-    borderRadius: 14,
-    paddingHorizontal: 14,
-    fontSize: 15,
-    letterSpacing: 0.4,
-  },
-  nota: { fontSize: 11.5, color: "#8A8A8F", textAlign: "center" },
-  colores: { flexDirection: "row", gap: HUECO_COLORES },
-  guardar: {
-    height: 52,
-    borderRadius: 26,
-    alignItems: "center",
-    justifyContent: "center",
-    marginTop: 4,
-  },
-  textoGuardar: { fontSize: 15.5, fontWeight: "600", top: 1 },
-});
