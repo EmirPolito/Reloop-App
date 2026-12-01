@@ -2,6 +2,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { useFocusEffect } from "expo-router";
 import { setStatusBarStyle } from "expo-status-bar";
 import { useCallback, useRef, useState } from "react";
+import { LinearGradient } from "expo-linear-gradient";
 import { Pressable, ScrollView, StyleSheet, View } from "react-native";
 import Animated, {
   FadeIn,
@@ -79,7 +80,8 @@ export function DetailScreen({ productId }: { productId: string }) {
   );
   const c = coloresPedido(isDark);
   const fondo = isDark ? "#111111" : "#FAFAFA";
-  const acento = "#A6C843";
+  /** Los dos azules del botón "Siguiente" (de arriba a abajo) */
+  const degradadoSiguiente = ["#4FC0FF", "#1673E8"] as const;
   const { favorites, reported } = useMarketplaceState();
   const toggleFavorite = useToggleFavorite();
   const { back, openThread } = useNavegacion();
@@ -164,7 +166,12 @@ export function DetailScreen({ productId }: { productId: string }) {
 
   return (
     <View style={[tema.fill, { backgroundColor: fondo }]}>
-      <View style={[styles.barra, { paddingTop: insets.top + 6 }]}>
+      <View
+        style={[
+          styles.barra,
+          { paddingTop: insets.top + 6, backgroundColor: fondo },
+        ]}
+      >
         <View style={styles.accionesCabecera}>
           <PressableScale
             accessibilityRole="button"
@@ -422,10 +429,7 @@ export function DetailScreen({ productId }: { productId: string }) {
         <View
           style={[
             styles.pie,
-            {
-              paddingBottom: Math.max(insets.bottom, 12),
-              backgroundColor: fondo,
-            },
+            { paddingBottom: Math.max(insets.bottom, 12) },
           ]}
         >
           <View
@@ -450,10 +454,14 @@ export function DetailScreen({ productId }: { productId: string }) {
               scaleTo={0.97}
               style={[
                 styles.botonSiguiente,
-                { backgroundColor: acento, opacity: items.length === 0 ? 0.5 : 1 },
+                { opacity: items.length === 0 ? 0.5 : 1 },
               ]}
             >
-              <Ionicons name="bag-handle-outline" size={19} color="#171717" />
+              <LinearGradient
+                colors={degradadoSiguiente}
+                style={StyleSheet.absoluteFill}
+              />
+              <Ionicons name="bag-handle-outline" size={19} color="#FFFFFF" />
               <Text style={[INTER.semibold, styles.textoSiguiente]}>
                 Siguiente
               </Text>
@@ -490,6 +498,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "space-between",
     paddingBottom: 8,
+    zIndex: 1,
   },
   accionesCabecera: { flexDirection: "row", alignItems: "center", gap: 4 },
   tituloBarra: {
@@ -514,7 +523,7 @@ const styles = StyleSheet.create({
   tituloBarraTexto: { textAlign: "center", fontSize: 18 },
   portada: { borderRadius: 24, overflow: "hidden" },
   foto: { aspectRatio: 0.96, borderRadius: 24 },
-  info: { gap: 5 },
+  info: { gap: 12 },
   filaTitulo: {
     flexDirection: "row",
     alignItems: "center",
@@ -542,7 +551,6 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 8,
-    marginTop: 4,
   },
   detalle: {
     flex: 1,
@@ -623,6 +631,7 @@ const styles = StyleSheet.create({
     gap: 7,
     paddingHorizontal: 16,
     borderRadius: 25,
+    overflow: "hidden",
   },
-  textoSiguiente: { color: "#171717", fontSize: 15 },
+  textoSiguiente: { color: "#FFFFFF", fontSize: 15 },
 });
