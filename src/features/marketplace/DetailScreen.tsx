@@ -1,15 +1,8 @@
 import { Ionicons } from "@expo/vector-icons";
-import { LinearGradient } from "expo-linear-gradient";
 import { useFocusEffect } from "expo-router";
 import { setStatusBarStyle } from "expo-status-bar";
 import { useCallback, useRef, useState } from "react";
-import {
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  View,
-  useWindowDimensions,
-} from "react-native";
+import { Pressable, ScrollView, StyleSheet, View } from "react-native";
 import Animated, {
   FadeIn,
   FadeOut,
@@ -22,10 +15,8 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { PressableScale } from "@/components/PressableScale";
 import { conSalida } from "@/components/salidaModulo";
 import { BackHeader } from "@/components/ui/BackHeader";
-import { LADO_BOTON_BARRA } from "@/components/ui/BotonBarra";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { EASE_OUT_CUBIC } from "@/constants/motion";
-import { BackArrowIcon } from "@/features/chats/components/IconosConversacion";
 import { useAbrirChat } from "@/features/chats/hooks/useAbrirChat";
 import { useNavegacion } from "@/features/navigation/useNavegacion";
 import { AZUL_PEDIR, coloresPedido } from "@/features/pedidos/colores";
@@ -34,6 +25,7 @@ import { ResumenPedido } from "@/features/pedidos/components/ResumenPedido";
 import { SheetPago } from "@/features/pedidos/components/SheetPago";
 import {
   MAX_POR_ITEM,
+  formatearDinero,
   type ItemPedido,
 } from "@/features/pedidos/formatoPedido";
 import { useMandarPedido } from "@/features/pedidos/useMandarPedido";
@@ -42,6 +34,7 @@ import { TarjetaResenas } from "@/features/resenas/components/TarjetaResenas";
 import { useResenas } from "@/features/resenas/repositorioResenas";
 import { useAppTheme } from "@/features/shared/AppThemeProvider";
 import { Text } from "@/features/shared/Text";
+import { AvatarVendedor } from "./components/AvatarVendedor";
 import { EsqueletoDetalle } from "./components/EsqueletoDetalle";
 import { GaleriaPublicacion } from "./components/GaleriaPublicacion";
 import {
@@ -57,13 +50,7 @@ import { useMarketplaceState } from "./MarketplaceProvider";
 import { allowsProductRating, formatProductPrice } from "./rules";
 import type { Product, ProductOption } from "./types";
 
-/** Aire a los lados del contenido */
 const MARGEN_LADOS = 18;
-/** La foto de arriba: aire con las orillas de la pantalla (a los lados y arriba) */
-const ORILLA = 8;
-/** Alto de la foto respecto a su ancho (un poco más larga hacia abajo) */
-const PROPORCION_PORTADA = 0.92;
-
 const TRANSICION_SUAVE = LinearTransition.duration(260).easing(EASE_OUT_CUBIC);
 
 /** Sin productos guardados, la publicación misma es lo único que se pide */
@@ -83,16 +70,16 @@ function opcionesDe(producto: Product): ProductOption[] {
 
 export function DetailScreen({ productId }: { productId: string }) {
   const insets = useSafeAreaInsets();
-  const { width: anchoPantalla } = useWindowDimensions();
   const { styles: tema, isDark } = useAppTheme();
-  // La hora y los iconos de arriba en blanco: van sobre la foto (y su velo oscuro)
   useFocusEffect(
     useCallback(() => {
-      setStatusBarStyle("light");
+      setStatusBarStyle(isDark ? "light" : "dark");
       return () => setStatusBarStyle(isDark ? "light" : "dark");
     }, [isDark]),
   );
   const c = coloresPedido(isDark);
+  const fondo = isDark ? "#111111" : "#FAFAFA";
+  const acento = "#A6C843";
   const { favorites, reported } = useMarketplaceState();
   const toggleFavorite = useToggleFavorite();
   const { back, openThread } = useNavegacion();
@@ -176,185 +163,150 @@ export function DetailScreen({ productId }: { productId: string }) {
   }
 
   return (
-    <View style={tema.fill}>
+    <View style={[tema.fill, { backgroundColor: fondo }]}>
+      <View style={[styles.barra, { paddingTop: insets.top + 6 }]}>
+        <View style={styles.accionesCabecera}>
+          <PressableScale
+            accessibilityRole="button"
+            accessibilityLabel="Volver"
+            onPress={volver}
+            scaleTo={0.92}
+            style={[styles.botonCabecera, { backgroundColor: c.tarjeta }]}
+          >
+            <Ionicons name="chevron-back" size={22} color={c.texto} />
+          </PressableScale>
+        </View>
+        {product.isMine ? null : (
+          <PressableScale
+            accessibilityRole="button"
+            accessibilityLabel={
+              isReported ? "Publicación reportada" : "Reportar publicación"
+            }
+            accessibilityState={{ disabled: isReported }}
+            disabled={isReported}
+            onPress={() => reportProduct(product)}
+            scaleTo={0.9}
+            style={styles.botonReportar}
+          >
+            <Ionicons
+              name="flag"
+              size={21}
+              color={c.texto}
+              style={isReported ? styles.reportado : null}
+            />
+          </PressableScale>
+        )}
+        <View
+          pointerEvents="none"
+          style={[
+            styles.tituloBarra,
+            { top: insets.top + 6, height: 42 },
+          ]}
+        >
+          <Text
+            accessibilityRole="header"
+            style={[INTER.semibold, styles.tituloBarraTexto, { color: c.texto }]}
+          >
+            Pedir
+          </Text>
+        </View>
+      </View>
       <ScrollView
         style={tema.fill}
         contentContainerStyle={[
           styles.contenido,
           {
-            paddingTop: insets.top + 8,
-            paddingBottom: Math.max(insets.bottom + 24, 28),
+            paddingBottom:
+              Math.max(insets.bottom + 24, 28) +
+              (conPedido && !product.isMine ? 112 : 0),
           },
         ]}
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
       >
-        {/* La foto casi de orilla a orilla y desde arriba (detrás de la hora), con un poco de
-            aire a los lados y arriba y las cuatro esquinas redondas; encima, volver, el título y
-            reportar en blanco (solo iconos), sobre un velo oscuro para que se lean */}
-        <View
-          style={[
-            styles.portada,
-            {
-              marginTop: -(insets.top + 8) + ORILLA,
-              marginHorizontal: -(MARGEN_LADOS - ORILLA),
-            },
-          ]}
-        >
+        <View style={styles.vendedor}>
+          <AvatarVendedor
+            ownerId={product.ownerId}
+            fallbackName={product.seller}
+            size={40}
+          />
+          <View style={styles.vendedorTexto}>
+            <Text
+              numberOfLines={1}
+              style={[
+                INTER.semibold,
+                styles.nombreVendedor,
+                { color: c.texto },
+              ]}
+            >
+              {product.seller}
+            </Text>
+            <Text
+              style={[
+                INTER.regular,
+                styles.etiquetaVendedor,
+                { color: c.suave },
+              ]}
+            >
+              Vendedor
+            </Text>
+          </View>
+        </View>
+
+        <View style={styles.portada}>
           <GaleriaPublicacion
             imagenes={product.images}
             categoria={product.category}
             favorito={favorite}
             onFavorito={() => toggleFavorite(product.id)}
-            estilo={{
-              aspectRatio: undefined,
-              height: Math.round(
-                (anchoPantalla - ORILLA * 2) * PROPORCION_PORTADA +
-                  insets.top / 2,
-              ),
-            }}
+            estilo={styles.foto}
           />
-          <LinearGradient
-            pointerEvents="none"
-            colors={["rgba(0,0,0,0.26)", "rgba(0,0,0,0)"]}
-            style={[styles.veloArriba, { height: insets.top + 80 }]}
-          />
-          <View
-            style={[
-              styles.barra,
-              // Un poco más arriba
-              { top: insets.top - ORILLA - 6, left: 10, right: 10 },
-            ]}
-          >
-            {/* Centrado en toda la barra (no entre los botones): queda al medio aunque no
-                haya botón de reportar */}
-            <View pointerEvents="none" style={styles.tituloBarra}>
-              <Text
-                accessibilityRole="header"
-                style={[INTER.semibold, styles.tituloBarraTexto]}
-              >
-                Pedir
-              </Text>
-            </View>
-            <PressableScale
-              accessibilityRole="button"
-              accessibilityLabel="Volver"
-              onPress={volver}
-              scaleTo={0.88}
-              hitSlop={8}
-              style={styles.botonIcono}
-            >
-              <BackArrowIcon size={28} color="#FFFFFF" />
-            </PressableScale>
-            {product.isMine ? null : (
-              <PressableScale
-                accessibilityRole="button"
-                accessibilityLabel={
-                  isReported ? "Publicación reportada" : "Reportar publicación"
-                }
-                accessibilityState={{ disabled: isReported }}
-                disabled={isReported}
-                onPress={() => reportProduct(product)}
-                scaleTo={0.88}
-                hitSlop={8}
-                style={styles.botonIcono}
-              >
-                {/* Relleno, para que se vea sobre la foto; ya reportada se ve apagado */}
-                <Ionicons
-                  name="flag"
-                  size={22}
-                  color="#FFFFFF"
-                  style={isReported ? styles.reportado : null}
-                />
-              </PressableScale>
-            )}
-          </View>
         </View>
 
         <View style={styles.info}>
-          {/* El precio a la derecha, a la altura del título: si el título es largo baja de
-              línea en su columna y el precio no se mueve */}
           <View style={styles.filaTitulo}>
             <Text style={[INTER.semibold, styles.titulo, { color: c.texto }]}>
               {product.name}
             </Text>
             {price ? (
-              <Text style={[INTER.semibold, styles.precio, { color: c.texto }]}>
+              <Text
+                numberOfLines={1}
+                style={[INTER.semibold, styles.precio, { color: c.texto }]}
+              >
                 {price}
               </Text>
             ) : null}
           </View>
-          {/* Debajo del título: estrellas a la izquierda, categoría al centro y ubicación a la
-              derecha, cada una con su icono de color */}
           <View style={styles.filaDetalles}>
-            {[
-              conPedido ? (
-                <>
-                  <IconoEstrellaDetalle size={18} color="#FFB800" />
-                  <Text
-                    style={[
-                      INTER.regular,
-                      styles.detalleTexto,
-                      { color: c.texto },
-                    ]}
-                  >
-                    {(product.rating ?? 0).toFixed(1)}
-                  </Text>
-                </>
-              ) : null,
-              <>
-                <IconoCategoriaDetalle size={18} color="#101010" />
+            {conPedido ? (
+              <View style={[styles.detalle, styles.detalleInicio]}>
+                <IconoEstrellaDetalle size={17} color="#FFB800" />
+                <Text style={[INTER.regular, styles.detalleTexto, { color: c.texto }]}>
+                  {(product.rating ?? 0).toFixed(1)}
+                  {totalResenas > 0 ? ` (${totalResenas})` : ""}
+                </Text>
+              </View>
+            ) : null}
+            <View style={[styles.detalle, styles.detalleCentro]}>
+              <IconoCategoriaDetalle size={17} color={c.texto} />
+              <Text
+                numberOfLines={1}
+                style={[INTER.regular, styles.detalleTexto, { color: c.texto }]}
+              >
+                {category.label}
+              </Text>
+            </View>
+            {product.ubicacion ? (
+              <View style={[styles.detalle, styles.detalleFinal]}>
+                <IconoUbicacionDetalle size={17} color="#FF4D67" />
                 <Text
                   numberOfLines={1}
-                  style={[
-                    INTER.regular,
-                    styles.detalleTexto,
-                    { color: c.texto },
-                  ]}
+                  style={[INTER.regular, styles.detalleTexto, { color: c.texto }]}
                 >
-                  {category.label}
+                  {product.ubicacion}
                 </Text>
-              </>,
-              product.ubicacion ? (
-                <>
-                  {/* Más pegado a su texto que los demás iconos */}
-                  <View style={styles.iconoPegado}>
-                    <IconoUbicacionDetalle size={18} color="#FF4D67" />
-                  </View>
-                  <Text
-                    numberOfLines={1}
-                    style={[
-                      INTER.regular,
-                      styles.detalleTexto,
-                      { color: c.texto },
-                    ]}
-                  >
-                    {product.ubicacion}
-                  </Text>
-                </>
-              ) : null,
-            ]
-              .filter((detalle) => detalle !== null)
-              .map((detalle, i, todos) => (
-                <View
-                  key={i}
-                  style={[
-                    styles.detalle,
-                    {
-                      // El primero a la izquierda, el último a la derecha y, si son tres, el
-                      // de en medio al centro
-                      justifyContent:
-                        i === 0
-                          ? "flex-start"
-                          : i === todos.length - 1
-                            ? "flex-end"
-                            : "center",
-                    },
-                  ]}
-                >
-                  {detalle}
-                </View>
-              ))}
+              </View>
+            ) : null}
           </View>
         </View>
 
@@ -371,6 +323,20 @@ export function DetailScreen({ productId }: { productId: string }) {
           <>
             {product.isMine ? null : (
               <>
+                <View style={styles.seccionProductos}>
+                  <Text
+                    style={[INTER.semibold, styles.subtitulo, { color: c.texto }]}
+                  >
+                    {product.options.length > 0
+                      ? "Elige tus productos"
+                      : "Elige la cantidad"}
+                  </Text>
+                  <Text style={[INTER.regular, styles.ayuda, { color: c.suave }]}>
+                    {product.options.length > 0
+                      ? "Selecciona las opciones que quieres pedir."
+                      : `${product.availableQuantity} disponibles`}
+                  </Text>
+                </View>
                 <ListaProductos
                   opciones={opciones}
                   cantidades={cantidades}
@@ -380,22 +346,6 @@ export function DetailScreen({ productId }: { productId: string }) {
                   }
                 />
                 <ResumenPedido items={items} />
-                <PressableScale
-                  accessibilityRole="button"
-                  accessibilityState={{ disabled: items.length === 0 }}
-                  disabled={items.length === 0}
-                  onPress={() => setPagando(true)}
-                  scaleTo={0.97}
-                  style={[
-                    styles.botonAzul,
-                    styles.ancho,
-                    { opacity: items.length === 0 ? 0.45 : 1 },
-                  ]}
-                >
-                  <Text style={[INTER.semibold, styles.botonAzulTexto]}>
-                    Siguiente
-                  </Text>
-                </PressableScale>
               </>
             )}
 
@@ -468,6 +418,50 @@ export function DetailScreen({ productId }: { productId: string }) {
         )}
       </ScrollView>
 
+      {conPedido && !product.isMine ? (
+        <View
+          style={[
+            styles.pie,
+            {
+              paddingBottom: Math.max(insets.bottom, 12),
+              backgroundColor: fondo,
+            },
+          ]}
+        >
+          <View
+            style={[
+              styles.pieTarjeta,
+              { backgroundColor: c.tarjeta, borderColor: c.linea },
+            ]}
+          >
+            <View style={styles.total}>
+              <Text style={[INTER.regular, styles.etiquetaTotal, { color: c.suave }]}>
+                Total
+              </Text>
+              <Text style={[INTER.semibold, styles.valorTotal, { color: c.texto }]}>
+                {formatearDinero(total)}
+              </Text>
+            </View>
+            <PressableScale
+              accessibilityRole="button"
+              accessibilityState={{ disabled: items.length === 0 }}
+              disabled={items.length === 0}
+              onPress={() => setPagando(true)}
+              scaleTo={0.97}
+              style={[
+                styles.botonSiguiente,
+                { backgroundColor: acento, opacity: items.length === 0 ? 0.5 : 1 },
+              ]}
+            >
+              <Ionicons name="bag-handle-outline" size={19} color="#171717" />
+              <Text style={[INTER.semibold, styles.textoSiguiente]}>
+                Siguiente
+              </Text>
+            </PressableScale>
+          </View>
+        </View>
+      ) : null}
+
       {conPedido ? (
         <SheetPago
           visible={pagando}
@@ -485,53 +479,71 @@ export function DetailScreen({ productId }: { productId: string }) {
 }
 
 const styles = StyleSheet.create({
-  // Más cerca de la imagen de arriba
-  contenido: { paddingHorizontal: MARGEN_LADOS, gap: 14 },
-  // Encima de la foto, a la altura de la hora
+  contenido: {
+    paddingHorizontal: MARGEN_LADOS,
+    paddingTop: 8,
+    gap: 16,
+  },
   barra: {
-    position: "absolute",
+    paddingHorizontal: MARGEN_LADOS,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
+    paddingBottom: 8,
   },
-  veloArriba: { position: "absolute", top: 0, left: 0, right: 0 },
-  // Recorta la foto y su velo con las mismas esquinas
-  portada: { borderRadius: 30, overflow: "hidden" },
-  // Solo el icono, sin fondo: del mismo tamaño que los botones de siempre para tocarlo fácil
-  botonIcono: {
-    width: LADO_BOTON_BARRA,
-    height: LADO_BOTON_BARRA,
-    alignItems: "center",
-    justifyContent: "center",
-  },
+  accionesCabecera: { flexDirection: "row", alignItems: "center", gap: 4 },
   tituloBarra: {
     position: "absolute",
-    top: 0,
-    bottom: 0,
     left: 0,
     right: 0,
     alignItems: "center",
     justifyContent: "center",
   },
-  tituloBarraTexto: { fontSize: 20, color: "#FFFFFF" },
-  info: { gap: 6 },
+  botonCabecera: {
+    width: 42,
+    height: 42,
+    borderRadius: 21,
+    alignItems: "center",
+    justifyContent: "center",
+    elevation: 2,
+    shadowColor: "#000000",
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.06,
+    shadowRadius: 8,
+  },
+  tituloBarraTexto: { textAlign: "center", fontSize: 18 },
+  portada: { borderRadius: 24, overflow: "hidden" },
+  foto: { aspectRatio: 0.96, borderRadius: 24 },
+  info: { gap: 5 },
   filaTitulo: {
     flexDirection: "row",
-    alignItems: "flex-start",
+    alignItems: "center",
     justifyContent: "space-between",
-    gap: 12,
+    gap: 10,
   },
-  titulo: { flex: 1, fontSize: 22, lineHeight: 28 },
-  // Con el mismo alto de línea que el título: queda centrado con su primera línea
-  precio: { fontSize: 17, lineHeight: 28, flexShrink: 0 },
-  // Un poco más abajo del título
+  titulo: { flex: 1, fontSize: 21, lineHeight: 27 },
+  botonReportar: {
+    width: 42,
+    height: 42,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  precio: { fontSize: 16.5, flexShrink: 0 },
+  vendedor: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 10,
+    minHeight: 42,
+  },
+  vendedorTexto: { flex: 1, gap: 2 },
+  nombreVendedor: { fontSize: 14.5 },
+  etiquetaVendedor: { fontSize: 12 },
   filaDetalles: {
     flexDirection: "row",
     alignItems: "center",
     gap: 8,
-    marginTop: 8,
+    marginTop: 4,
   },
-  // Cada detalle ocupa lo mismo: así quedan a la izquierda, al centro y a la derecha
   detalle: {
     flex: 1,
     minWidth: 0,
@@ -539,13 +551,16 @@ const styles = StyleSheet.create({
     alignItems: "center",
     gap: 5,
   },
-  iconoPegado: { marginRight: -3 },
+  detalleInicio: { justifyContent: "flex-start" },
+  detalleCentro: { justifyContent: "center" },
+  detalleFinal: { justifyContent: "flex-end" },
   reportado: { opacity: 0.5 },
   detalleTexto: { flexShrink: 1, fontSize: 13.5 },
-  // La descripción, un poco más abajo de los detalles
-  bloque: { gap: 6, marginTop: 10 },
+  bloque: { gap: 6, marginTop: 4 },
   subtitulo: { fontSize: 16 },
   descripcion: { fontSize: 14.5, lineHeight: 22 },
+  seccionProductos: { gap: 3, marginTop: 2 },
+  ayuda: { fontSize: 13 },
   pestanaContenedor: { overflow: "hidden", marginTop: 4 },
   pestanaFila: {
     flexDirection: "row",
@@ -571,6 +586,43 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  ancho: { width: "100%" },
   botonAzulTexto: { color: "#FFFFFF", fontSize: 15.5 },
+  pie: {
+    position: "absolute",
+    bottom: 0,
+    left: 0,
+    right: 0,
+    paddingHorizontal: MARGEN_LADOS,
+    paddingTop: 10,
+  },
+  pieTarjeta: {
+    minHeight: 76,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: 12,
+    paddingVertical: 11,
+    paddingHorizontal: 16,
+    borderWidth: 1,
+    borderRadius: 30,
+    elevation: 8,
+    shadowColor: "#000000",
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.08,
+    shadowRadius: 16,
+  },
+  total: { flex: 1, gap: 1 },
+  etiquetaTotal: { fontSize: 12.5 },
+  valorTotal: { fontSize: 21 },
+  botonSiguiente: {
+    minWidth: 142,
+    height: 50,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 7,
+    paddingHorizontal: 16,
+    borderRadius: 25,
+  },
+  textoSiguiente: { color: "#171717", fontSize: 15 },
 });

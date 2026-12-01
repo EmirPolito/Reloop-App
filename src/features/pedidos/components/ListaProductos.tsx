@@ -21,7 +21,7 @@ import { optimizedImageUrl } from "@/lib/imageUrl";
 import { coloresPedido } from "../colores";
 import { formatearDinero } from "../formatoPedido";
 
-const LADO_FOTO = 92;
+const LADO_FOTO = 78;
 const SIN_FOTOS: string[] = [];
 /** El número entra desde abajo al subir y desde arriba al bajar, corto y suave */
 const SUBE = FadeInDown.duration(170).easing(EASE_OUT_CUBIC);
@@ -127,7 +127,7 @@ export function ListaProductos({
         return (
           <View
             key={opcion.id}
-            style={[styles.fila, { backgroundColor: c.tarjeta }]}
+            style={[styles.fila, { backgroundColor: c.neutro }]}
           >
             <PressableScale
               accessibilityRole="imagebutton"
@@ -220,30 +220,26 @@ export function ListaProductos({
 }
 
 const styles = StyleSheet.create({
-  // Un poco más separadas
-  lista: { gap: 14 },
-  // Tarjeta blanca del alto de la foto: la foto va pegada a la orilla
+  lista: { gap: 12 },
   fila: {
     flexDirection: "row",
-    gap: 14,
+    gap: 12,
     borderRadius: 18,
     overflow: "hidden",
   },
-  // Cuadrada con sus cuatro esquinas redondas (las mismas de la tarjeta)
   foto: {
     width: LADO_FOTO,
     height: LADO_FOTO,
-    borderRadius: 18,
+    borderRadius: 16,
     overflow: "hidden",
     alignItems: "center",
     justifyContent: "center",
   },
-  // Los datos ocupan la altura de la foto: el nombre arriba y el precio abajo
   datos: {
     flex: 1,
     justifyContent: "space-between",
     paddingVertical: 8,
-    paddingRight: 10,
+    paddingRight: 12,
   },
   arriba: {
     flexDirection: "row",
@@ -261,7 +257,6 @@ const styles = StyleSheet.create({
   },
   precio: { fontSize: 16 },
   cantidad: { flexDirection: "row", alignItems: "center", gap: 8 },
-  // Cuadrado con esquinas redondas; el gris lo pone el tema
   cantidadBoton: {
     width: 30,
     height: 30,
