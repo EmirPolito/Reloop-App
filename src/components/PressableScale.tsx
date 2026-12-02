@@ -30,18 +30,21 @@ const AnimatedPressable = Animated.createAnimatedComponent(
 
 // Igual que PressableFeedback de HeroUI: scale con withTiming (sin rebote),
 // controlado por un shared value `isPressed`. Duración acortada para sentirse ágil.
-const PRESS_TIMING = { duration: 90, easing: EASE_OUT };
+const PRESS_DURATION = 90;
 
 export type PressableScaleProps = Omit<PressableProps, "style"> &
   LayoutAnimProps & {
     /** Escala al presionar (1 = sin cambio). */
     scaleTo?: number;
+    /** Duración de la transición en ms. */
+    duration?: number;
     style?: StyleProp<ViewStyle>;
   };
 
 /** Pressable que se encoge al presionarlo, animado en el hilo de UI con Reanimated. */
 export function PressableScale({
   scaleTo = 0.95,
+  duration = PRESS_DURATION,
   style,
   onPressIn,
   onPressOut,
@@ -51,7 +54,12 @@ export function PressableScale({
   const isPressed = useSharedValue(false);
   const animatedStyle = useAnimatedStyle(() => ({
     transform: [
-      { scale: withTiming(isPressed.value ? scaleTo : 1, PRESS_TIMING) },
+      {
+        scale: withTiming(isPressed.value ? scaleTo : 1, {
+          duration,
+          easing: EASE_OUT,
+        }),
+      },
     ],
   }));
 

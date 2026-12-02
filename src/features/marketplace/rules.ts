@@ -15,6 +15,7 @@ const CATEGORY_RULES: Record<CategoryId, CategoryRule> = {
   cambio: { allowsRating: false, price: "optional" },
   donacion: { allowsRating: false, price: "none" },
   mascota: { allowsRating: false, price: "none" },
+  servicio: { allowsRating: true, price: "required" },
 };
 
 export function allowsProductRating(category: CategoryId): boolean {

@@ -274,7 +274,7 @@ service cloud.firestore {
         && d.seller is string && d.seller.size() > 0 && d.seller.size() <= 30
         && d.name is string && d.name.size() > 0 && d.name.size() <= 40
         && d.description is string && d.description.size() <= 500
-        && d.category in ['venta', 'cambio', 'donacion', 'mascota', 'comida']
+        && d.category in ['venta', 'cambio', 'donacion', 'mascota', 'comida', 'servicio']
         && d.price is number && d.price >= 0 && d.price <= 1000000
         && (d.imageUrl == null || (d.imageUrl is string && d.imageUrl.matches('https://.*')))
         && (!('imagenes' in d) || validImages(d.imagenes))
@@ -309,7 +309,7 @@ service cloud.firestore {
         && (!('availableQuantity' in changed) || validQuantity(d.availableQuantity))
         && d.name is string && d.name.size() > 0 && d.name.size() <= 40
         && d.description is string && d.description.size() <= 500
-        && d.category in ['venta', 'cambio', 'donacion', 'mascota', 'comida']
+        && d.category in ['venta', 'cambio', 'donacion', 'mascota', 'comida', 'servicio']
         && d.price is number && d.price >= 0 && d.price <= 1000000
         && (d.imageUrl == null || (d.imageUrl is string && d.imageUrl.matches('https://.*')))
         && (!('imagenes' in changed) || validImages(d.imagenes))

@@ -17,9 +17,10 @@ import Animated, {
 
 import { TRANSICION_MODULO } from "@/constants/motion";
 import { IconoBusqueda } from "@/features/home/components/IconosTarjeta";
-import type { Product } from "@/features/marketplace/types";
+import type { CategoryId, Product } from "@/features/marketplace/types";
 import { AppIcon } from "@/features/shared/AppIcon";
 import { Text } from "@/features/shared/Text";
+import { CategoriasBusqueda } from "./components/CategoriasBusqueda";
 import { GROSOR_LUPA } from "./components/PildoraCristal";
 import { TarjetaDestacada } from "./components/TarjetaDestacada";
 import { estilos, type ColoresBusqueda } from "./estilos";
@@ -48,6 +49,7 @@ export const VistaSinTexto = memo(function VistaSinTexto({
   alHacerScroll,
   onElegirReciente,
   onElegirIdea,
+  onElegirCategoria,
   onQuitarReciente,
   destacadas,
   anchoTarjeta,
@@ -61,6 +63,7 @@ export const VistaSinTexto = memo(function VistaSinTexto({
   alHacerScroll: ReturnType<typeof useAnimatedScrollHandler>;
   onElegirReciente: (texto: string) => void;
   onElegirIdea: (texto: string) => void;
+  onElegirCategoria: (categoria: CategoryId) => void;
   onQuitarReciente: (texto: string) => void;
   /** Lo más destacado (ya ordenado) */
   destacadas: Product[];
@@ -140,6 +143,15 @@ export const VistaSinTexto = memo(function VistaSinTexto({
             onElegir={onElegirIdea}
           />
         ))}
+      </Animated.View>
+      <Animated.View
+        layout={acomodando ? ACOMODO : undefined}
+        style={estilos.seccionSiguiente}
+      >
+        <Text style={[estilos.tituloSeccion, { color: colores.suave }]}>
+          Categorías
+        </Text>
+        <CategoriasBusqueda onElegirCategoria={onElegirCategoria} />
       </Animated.View>
       {destacadas.length > 0 ? (
         <Animated.View

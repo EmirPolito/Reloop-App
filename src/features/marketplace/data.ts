@@ -10,6 +10,7 @@ export const CATEGORIES: {
   { id: "donacion", label: "Donaciones", color: "#F44350" },
   { id: "mascota", label: "Adopciones", color: "#F45AA3" },
   { id: "comida", label: "Comidas", color: "#F5A332" },
+  { id: "servicio", label: "Servicios", color: "#9B6BE0" },
 ];
 
 export function categoryFor(id: CategoryId) {

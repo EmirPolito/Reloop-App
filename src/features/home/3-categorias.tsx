@@ -17,7 +17,16 @@ const MARGEN_LISTA = 16;
 /** Las mismas píldoras que favoritos: Todas, Comidas y luego las demás */
 const OPCIONES: OpcionFiltro<Filtro>[] = [
   { id: "todas", texto: "Todas" },
-  ...(["comida", "donacion", "cambio", "venta", "mascota"] as const).map(
+  ...(
+    [
+      "comida",
+      "donacion",
+      "cambio",
+      "venta",
+      "mascota",
+      "servicio",
+    ] as const
+  ).map(
     (id) => ({ id, texto: categoryFor(id).label }),
   ),
 ];

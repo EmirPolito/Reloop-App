@@ -266,6 +266,7 @@ export function PantallaBusqueda() {
               alHacerScroll={alHacerScroll}
               onElegirReciente={elegirTexto}
               onElegirIdea={elegirIdea}
+              onElegirCategoria={alternarCategoria}
               onQuitarReciente={quitar}
               destacadas={masDestacadas}
               anchoTarjeta={cardWidth}

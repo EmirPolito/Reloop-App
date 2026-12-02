@@ -41,6 +41,7 @@ const CATEGORY_DESCRIPTIONS = {
   donacion: "Regálalo a alguien de la comunidad",
   mascota: "Encuentra un hogar para una mascota",
   comida: "Vende o comparte comida",
+  servicio: "Ofrece algo que sabes hacer",
 } as const;
 
 export function PantallaCrearPublicacion() {

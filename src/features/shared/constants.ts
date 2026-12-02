@@ -27,7 +27,8 @@ export type IconName =
   | "back"
   | "attach"
   | "filter"
-  | "flag";
+  | "flag"
+  | "services";
 
 export const ICONS = {
   sell: { ios: "tag.fill", android: "sell", web: "sell" },
@@ -74,6 +75,11 @@ export const ICONS = {
   attach: { ios: "paperclip", android: "attach_file", web: "attach_file" },
   filter: { ios: "line.3.horizontal.decrease", android: "tune", web: "tune" },
   flag: { ios: "flag", android: "flag", web: "flag" },
+  services: {
+    ios: "wrench.and.screwdriver.fill",
+    android: "handyman",
+    web: "handyman",
+  },
 } satisfies Record<IconName, SymbolViewProps["name"]>;
 
 // ─── Categorías ──────────────────────────────────────────────────────────────
@@ -84,6 +90,7 @@ export const PRODUCT_ICONS: Record<CategoryId, IconName> = {
   donacion: "gift",
   mascota: "paw",
   comida: "restaurant",
+  servicio: "services",
 };
 
 export const PRODUCT_COLORS: Record<CategoryId, [string, string]> = {
@@ -92,6 +99,7 @@ export const PRODUCT_COLORS: Record<CategoryId, [string, string]> = {
   donacion: ["#FFBBD3", "#FF7FA9"],
   mascota: ["#FFE0A4", "#FFB52E"],
   comida: ["#FFC1B1", "#F58168"],
+  servicio: ["#CDB8FF", "#8B5CF6"],
 };
 
 export const CATEGORY_IMAGES: Record<CategoryId, number> = {
@@ -100,6 +108,8 @@ export const CATEGORY_IMAGES: Record<CategoryId, number> = {
   donacion: require("@/assets/images/home-iconos-opciones/DONACIONES.png"),
   mascota: require("@/assets/images/home-iconos-opciones/ADOPCIONES.png"),
   comida: require("@/assets/images/home-iconos-opciones/COMIDAS.png"),
+  // Provisional: falta el icono cuadrado de servicios
+  servicio: require("@/assets/images/busqueda-categorias/servicios.png"),
 };
 
 /** Iconos de cristal de las categorías (tarjetas del inicio y píldoras flotantes) */
@@ -109,6 +119,8 @@ export const CATEGORY_IMAGES_CRISTAL: Record<CategoryId, number> = {
   donacion: require("@/assets/images/home-iconos-opciones2/DONACIONES.png"),
   mascota: require("@/assets/images/home-iconos-opciones2/ADOPCIONES.png"),
   comida: require("@/assets/images/home-iconos-opciones2/COMIDAS.png"),
+  // Provisional: falta el icono de cristal de servicios
+  servicio: require("@/assets/images/busqueda-categorias/servicios.png"),
 };
 
 /** Fondo general de la app (gris tipo Apple en claro); igual en todos los módulos */

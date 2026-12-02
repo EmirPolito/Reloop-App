@@ -16,6 +16,7 @@ export const FORM_CATEGORY_LABELS: Record<CategoryId, string> = {
   donacion: "Donar",
   mascota: "Adopción",
   comida: "Comida",
+  servicio: "Servicio",
 };
 
 /** Cuántas fotos puede tener una publicación: la grande y 4 chicas (opcionales) */
