@@ -54,7 +54,7 @@ interface ChatActions {
     messageId: string,
     pedido: Pedido,
     estado: EstadoPedido,
-  ) => Promise<void>;
+  ) => Promise<boolean>;
   /** El vendedor le pide a la otra persona una calificación de su publicación. */
   requestReview: (
     chatId: string,
@@ -130,7 +130,13 @@ export function ChatProvider({ children }: PropsWithChildren) {
         notify(otherId, { type: "mensaje", chatId, text });
       },
       respondOrder: async (chatId, messageId, pedido, estado) => {
-        await responderPedido(chatId, messageId, estado);
+        const agotado = await responderPedido(
+          uid,
+          chatId,
+          messageId,
+          pedido,
+          estado,
+        );
         const chat = chatsRef.current.find((item) => item.id === chatId);
         // Si el comprador tiene el chat abierto, el banner no sale (`ContenedorBanners`)
         if (chat) {
@@ -140,6 +146,7 @@ export function ChatProvider({ children }: PropsWithChildren) {
             text: textoRespuestaPedido(estado, pedido.producto),
           });
         }
+        return agotado;
       },
       requestReview: async (chatId, producto) => {
         const chat = chatsRef.current.find((item) => item.id === chatId);

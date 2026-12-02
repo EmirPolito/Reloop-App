@@ -16,8 +16,17 @@ import {
   type Unsubscribe,
 } from "firebase/firestore";
 
+import {
+  cambiarInventarioPorPedido,
+  type InventarioProducto,
+} from "@/features/marketplace/inventario";
+import { mapProduct } from "@/features/marketplace/productMappers";
 import type { Chat, ChatMessage, Product } from "@/features/marketplace/types";
-import type { EstadoPedido, Pedido } from "@/features/pedidos/formatoPedido";
+import {
+  leerPedido,
+  type EstadoPedido,
+  type Pedido,
+} from "@/features/pedidos/formatoPedido";
 import type { SolicitudCalificacion } from "@/features/resenas/formatoResena";
 import { solicitudRef } from "@/features/resenas/repositorioResenas";
 import type { TarjetaCompartida } from "@/features/tarjetas/formatoTarjeta";
@@ -27,6 +36,7 @@ import { chatIdFor, introMessageFor, mapChat, mapMessage } from "./mapeoChats";
 
 const CHATS = "chats";
 const MESSAGES = "mensajes";
+const PRODUCTS = "productos";
 const MESSAGES_LIMIT = 300;
 /** Tope al contar mensajes sin leer: a partir de ahí la lista muestra "+9" */
 const MAX_SIN_LEER = 10;
@@ -280,14 +290,94 @@ function esOcultoPara(ocultoPara: unknown, uid: string): boolean {
 }
 
 /** "Elimina" un mensaje solo para esta persona: la otra lo sigue viendo. */
-/** El vendedor acepta o rechaza un pedido que le llegó (puede cambiar de opinión) */
+/** El vendedor acepta o rechaza un pedido; las existencias cambian en la misma transacción. */
 export async function responderPedido(
+  ownerId: string,
   chatId: string,
   messageId: string,
+  pedido: Pedido,
   estado: EstadoPedido,
-): Promise<void> {
-  await updateDoc(doc(db, CHATS, chatId, MESSAGES, messageId), {
-    "pedido.estado": estado,
+): Promise<boolean> {
+  const messageRef = doc(db, CHATS, chatId, MESSAGES, messageId);
+  const productRef = doc(db, PRODUCTS, pedido.productoId);
+  return runTransaction(db, async (transaction) => {
+    const [messageSnapshot, productSnapshot] = await Promise.all([
+      transaction.get(messageRef),
+      transaction.get(productRef),
+    ]);
+    if (!messageSnapshot.exists()) {
+      throw new Error("No se encontró el pedido.");
+    }
+    const mensaje = messageSnapshot.data();
+    const pedidoGuardado = leerPedido(mensaje.pedido);
+    if (
+      !pedidoGuardado ||
+      pedidoGuardado.productoId !== pedido.productoId ||
+      mensaje.from === ownerId
+    ) {
+      throw new Error("Este pedido ya no se puede responder.");
+    }
+    if (pedidoGuardado.estado === estado) return false;
+
+    let agotado = false;
+    const accionInventario =
+      estado === "aceptado" && !pedidoGuardado.inventarioAplicado
+        ? "descontar"
+        : estado === "rechazado" && pedidoGuardado.inventarioAplicado
+          ? "restaurar"
+          : null;
+    if (accionInventario) {
+      if (!productSnapshot.exists()) {
+        throw new Error("La publicación ya no existe.");
+      }
+      const producto = mapProduct(productSnapshot, ownerId);
+      if (!producto || producto.ownerId !== ownerId) {
+        throw new Error("No puedes actualizar el inventario de esta publicación.");
+      }
+      const inventario: InventarioProducto = {
+        name: producto.name,
+        price: producto.price,
+        availableQuantity: producto.availableQuantity,
+        options: producto.options,
+      };
+      const cambio = cambiarInventarioPorPedido(
+        inventario,
+        pedidoGuardado,
+        accionInventario,
+      );
+      const actualizaciones: Record<string, unknown> = {
+        availableQuantity: cambio.availableQuantity,
+      };
+      if (
+        producto.options.length > 0 &&
+        producto.options.every((opcion) => opcion.available !== undefined)
+      ) {
+        const guardadas = productSnapshot.data()?.opciones;
+        if (
+          !Array.isArray(guardadas) ||
+          guardadas.length !== cambio.options.length
+        ) {
+          throw new Error("No se pudo actualizar el inventario de las opciones.");
+        }
+        actualizaciones.opciones = guardadas.map((opcion, indice) => {
+          if (!opcion || typeof opcion !== "object") {
+            throw new Error("El inventario de las opciones no es válido.");
+          }
+          return {
+            ...(opcion as Record<string, unknown>),
+            disponibles: cambio.options[indice].available,
+          };
+        });
+      }
+      transaction.update(productRef, actualizaciones);
+      agotado = cambio.agotado;
+    }
+
+    transaction.update(messageRef, {
+      "pedido.estado": estado,
+      "pedido.inventarioAplicado": estado === "aceptado",
+    });
+    return agotado;
   });
 }
 

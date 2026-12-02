@@ -99,6 +99,7 @@ export const VistaSinTexto = memo(function VistaSinTexto({
     <Animated.ScrollView
       style={estilos.lista}
       contentContainerStyle={contenido}
+      showsVerticalScrollIndicator={false}
       onScroll={alHacerScroll}
       scrollEventThrottle={16}
       keyboardShouldPersistTaps="handled"
@@ -131,6 +132,15 @@ export const VistaSinTexto = memo(function VistaSinTexto({
         style={recientes.length > 0 ? estilos.seccionSiguiente : null}
       >
         <Text style={[estilos.tituloSeccion, { color: colores.suave }]}>
+          Categorías
+        </Text>
+        <CategoriasBusqueda onElegirCategoria={onElegirCategoria} />
+      </Animated.View>
+      <Animated.View
+        layout={acomodando ? ACOMODO : undefined}
+        style={estilos.seccionSiguiente}
+      >
+        <Text style={[estilos.tituloSeccion, { color: colores.suave }]}>
           Ideas para buscar
         </Text>
         {IDEAS_BUSQUEDA.map((idea) => (
@@ -143,15 +153,6 @@ export const VistaSinTexto = memo(function VistaSinTexto({
             onElegir={onElegirIdea}
           />
         ))}
-      </Animated.View>
-      <Animated.View
-        layout={acomodando ? ACOMODO : undefined}
-        style={estilos.seccionSiguiente}
-      >
-        <Text style={[estilos.tituloSeccion, { color: colores.suave }]}>
-          Categorías
-        </Text>
-        <CategoriasBusqueda onElegirCategoria={onElegirCategoria} />
       </Animated.View>
       {destacadas.length > 0 ? (
         <Animated.View

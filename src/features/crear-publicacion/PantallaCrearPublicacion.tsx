@@ -11,11 +11,11 @@ import {
 } from "react-native";
 import Animated, { FadeIn } from "react-native-reanimated";
 
-import { CATEGORIES } from "@/features/marketplace/data";
 import { categoryPriceMode } from "@/features/marketplace/rules";
+import type { CategoryId } from "@/features/marketplace/types";
 import { useNavegacion } from "@/features/navigation/useNavegacion";
 import { AppIcon } from "@/features/shared/AppIcon";
-import { CATEGORY_IMAGES } from "@/features/shared/constants";
+import { CATEGORY_COVER_IMAGES } from "@/features/shared/constants";
 import { useAppTheme } from "@/features/shared/AppThemeProvider";
 import { FuenteTexto, Text, TextInput } from "@/features/shared/Text";
 import { useImagePicker } from "@/hooks/useImagePicker";
@@ -36,13 +36,19 @@ import { ProductosPublicacion } from "./ProductosPublicacion";
 import { usePublishProduct } from "./hooks/usePublishProduct";
 
 const CATEGORY_DESCRIPTIONS = {
-  venta: "Vende algo que ya no usas",
+  venta: "Emprende con tus productos",
   cambio: "Cámbialo por algo que necesites",
-  donacion: "Regálalo a alguien de la comunidad",
-  mascota: "Encuentra un hogar para una mascota",
-  comida: "Vende o comparte comida",
-  servicio: "Ofrece algo que sabes hacer",
+  donacion: "Regálalo a alguien de tu comunidad",
+  mascota: "Encuentra un hogar",
+  comida: "Ofrece y emprende tus alimentos",
+  servicio: "Ofrece tus servicios de streaming",
 } as const;
+
+const CREATE_CATEGORY_ROWS: readonly (readonly CategoryId[])[] = [
+  ["mascota", "cambio"],
+  ["donacion", "servicio"],
+  ["comida", "venta"],
+];
 
 export function PantallaCrearPublicacion() {
   const { styles, isDark } = useAppTheme();
@@ -119,6 +125,7 @@ export function PantallaCrearPublicacion() {
       >
         <ScrollView
           keyboardShouldPersistTaps="handled"
+          showsVerticalScrollIndicator={false}
           contentContainerStyle={styles.createContent}
         >
           <View style={styles.createHeader}>
@@ -158,42 +165,40 @@ export function PantallaCrearPublicacion() {
                 fotos y los datos.
               </Text>
 
-              <View style={styles.createOptions}>
-                {CATEGORIES.map((item) => (
-                  <Pressable
-                    key={item.id}
-                    accessibilityRole="button"
-                    accessibilityLabel={`${FORM_CATEGORY_LABELS[item.id]}. ${CATEGORY_DESCRIPTIONS[item.id]}`}
-                    onPress={() => {
-                      updateDraft({ category: item.id });
-                      setStep("details");
-                    }}
-                    style={({ pressed }) => [
-                      styles.createOption,
-                      pressed && styles.pressed,
-                    ]}
-                  >
-                    <View style={styles.createOptionIcon}>
-                      <Image
-                        source={CATEGORY_IMAGES[item.id]}
-                        contentFit="contain"
-                        style={styles.createOptionImage}
-                      />
-                    </View>
-                    <View style={styles.createOptionCopy}>
-                      <Text style={styles.createOptionTitle}>
-                        {FORM_CATEGORY_LABELS[item.id]}
-                      </Text>
-                      <Text style={styles.createOptionDescription}>
-                        {CATEGORY_DESCRIPTIONS[item.id]}
-                      </Text>
-                    </View>
-                    <AppIcon
-                      name="chevronRight"
-                      size={19}
-                      color={isDark ? "#A9A5B7" : "#586170"}
-                    />
-                  </Pressable>
+              <View style={estilosLocales.categorias}>
+                {CREATE_CATEGORY_ROWS.map((row) => (
+                  <View key={row.join("-")} style={estilosLocales.filaCategorias}>
+                    {row.map((id) => (
+                      <Pressable
+                        key={id}
+                        accessibilityRole="button"
+                        accessibilityLabel={`${FORM_CATEGORY_LABELS[id]}. ${CATEGORY_DESCRIPTIONS[id]}`}
+                        onPress={() => {
+                          updateDraft({ category: id });
+                          setStep("details");
+                        }}
+                        style={({ pressed }) => [
+                          estilosLocales.tarjetaCategoria,
+                          pressed && estilosLocales.tarjetaCategoriaPresionada,
+                        ]}
+                      >
+                        <Image
+                          source={CATEGORY_COVER_IMAGES[id]}
+                          contentFit="cover"
+                          style={estilosLocales.imagenCategoria}
+                        />
+                        <Text
+                          numberOfLines={1}
+                          style={[
+                            estilosLocales.descripcionCategoria,
+                            { color: isDark ? "#C6C4CD" : "#747780" },
+                          ]}
+                        >
+                          {CATEGORY_DESCRIPTIONS[id]}
+                        </Text>
+                      </Pressable>
+                    ))}
+                  </View>
                 ))}
               </View>
             </>
@@ -398,6 +403,21 @@ export function PantallaCrearPublicacion() {
 }
 
 const estilosLocales = StyleSheet.create({
+  categorias: { gap: 30 },
+  filaCategorias: { flexDirection: "row", gap: 12 },
+  tarjetaCategoria: { flex: 1, minWidth: 0, alignItems: "stretch" },
+  tarjetaCategoriaPresionada: { opacity: 0.82 },
+  imagenCategoria: {
+    width: "100%",
+    aspectRatio: 321 / 199,
+    borderRadius: 18,
+  },
+  descripcionCategoria: {
+    fontSize: 10,
+    lineHeight: 13,
+    textAlign: "center",
+    marginTop: 7,
+  },
   // Más aire entre una sección y otra
   etiqueta: { marginTop: 10 },
   ayudaFotos: { marginTop: 12, marginBottom: 8 },

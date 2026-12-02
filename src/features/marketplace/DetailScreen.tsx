@@ -3,21 +3,13 @@ import { useFocusEffect } from "expo-router";
 import { setStatusBarStyle } from "expo-status-bar";
 import { useCallback, useRef, useState } from "react";
 import { LinearGradient } from "expo-linear-gradient";
-import { Pressable, ScrollView, StyleSheet, View } from "react-native";
-import Animated, {
-  FadeIn,
-  FadeOut,
-  LinearTransition,
-  useAnimatedStyle,
-  withTiming,
-} from "react-native-reanimated";
+import { ScrollView, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { PressableScale } from "@/components/PressableScale";
 import { conSalida } from "@/components/salidaModulo";
 import { BackHeader } from "@/components/ui/BackHeader";
 import { EmptyState } from "@/components/ui/EmptyState";
-import { EASE_OUT_CUBIC } from "@/constants/motion";
 import { useAbrirChat } from "@/features/chats/hooks/useAbrirChat";
 import { useNavegacion } from "@/features/navigation/useNavegacion";
 import { AZUL_PEDIR, coloresPedido } from "@/features/pedidos/colores";
@@ -25,7 +17,6 @@ import { ListaProductos } from "@/features/pedidos/components/ListaProductos";
 import { ResumenPedido } from "@/features/pedidos/components/ResumenPedido";
 import { SheetPago } from "@/features/pedidos/components/SheetPago";
 import {
-  MAX_POR_ITEM,
   formatearDinero,
   type ItemPedido,
 } from "@/features/pedidos/formatoPedido";
@@ -52,7 +43,6 @@ import { allowsProductRating, formatProductPrice } from "./rules";
 import type { Product, ProductOption } from "./types";
 
 const MARGEN_LADOS = 18;
-const TRANSICION_SUAVE = LinearTransition.duration(260).easing(EASE_OUT_CUBIC);
 
 /** Sin productos guardados, la publicación misma es lo único que se pide */
 function opcionesDe(producto: Product): ProductOption[] {
@@ -93,21 +83,9 @@ export function DetailScreen({ productId }: { productId: string }) {
   const { mandar, enviando } = useMandarPedido();
   const [cantidades, setCantidades] = useState<Record<string, number>>({});
   const [pagando, setPagando] = useState(false);
-  const [resenasAbiertas, setResenasAbiertas] = useState(false);
   // El chat del pedido recién mandado: se abre al terminar la ola
   const chatPedido = useRef<string | null>(null);
   const volver = () => conSalida(back);
-
-  const flechaResenas = useAnimatedStyle(() => ({
-    transform: [
-      {
-        rotate: withTiming(resenasAbiertas ? "180deg" : "0deg", {
-          duration: 260,
-          easing: EASE_OUT_CUBIC,
-        }),
-      },
-    ],
-  }));
 
   if (!product) {
     // Mientras se lee: la forma del detalle (no una ruedita bajo un encabezado)
@@ -131,12 +109,18 @@ export function DetailScreen({ productId }: { productId: string }) {
   const seller = { id: product.ownerId, name: product.seller };
   const opciones = opcionesDe(product);
   // Sin productos aparte, lo que se puede pedir es lo que hay disponible
-  const maximo =
-    product.options.length > 0 ? MAX_POR_ITEM : product.availableQuantity;
+  const maximo = product.availableQuantity;
   const items: ItemPedido[] = opciones.flatMap((opcion) => {
     const cantidad = cantidades[opcion.id] ?? 0;
     return cantidad > 0
-      ? [{ nombre: opcion.name, precio: opcion.price, cantidad }]
+      ? [
+          {
+            opcionId: opcion.id,
+            nombre: opcion.name,
+            precio: opcion.price,
+            cantidad,
+          },
+        ]
       : [];
   });
   const total = items.reduce((s, i) => s + i.precio * i.cantidad, 0);
@@ -271,15 +255,12 @@ export function DetailScreen({ productId }: { productId: string }) {
         </View>
 
         <View style={styles.info}>
-          <View style={styles.filaTitulo}>
+          <View style={styles.tituloPrecio}>
             <Text style={[INTER.semibold, styles.titulo, { color: c.texto }]}>
               {product.name}
             </Text>
             {price ? (
-              <Text
-                numberOfLines={1}
-                style={[INTER.semibold, styles.precio, { color: c.texto }]}
-              >
+              <Text style={[INTER.semibold, styles.precio, { color: c.texto }]}>
                 {price}
               </Text>
             ) : null}
@@ -339,7 +320,9 @@ export function DetailScreen({ productId }: { productId: string }) {
                       : "Elige la cantidad"}
                   </Text>
                   <Text style={[INTER.regular, styles.ayuda, { color: c.suave }]}>
-                    {product.options.length > 0
+                    {product.availableQuantity === 0
+                      ? "Sin productos disponibles."
+                      : product.options.length > 0
                       ? "Selecciona las opciones que quieres pedir."
                       : `${product.availableQuantity} disponibles`}
                   </Text>
@@ -356,47 +339,19 @@ export function DetailScreen({ productId }: { productId: string }) {
               </>
             )}
 
-            <Animated.View
-              layout={TRANSICION_SUAVE}
-              style={styles.pestanaContenedor}
-            >
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel={
-                  resenasAbiertas ? "Ocultar reseñas" : "Ver reseñas"
-                }
-                accessibilityState={{ expanded: resenasAbiertas }}
-                onPress={() => setResenasAbiertas((valor) => !valor)}
-                style={styles.pestanaFila}
+            <View style={styles.seccionResenas}>
+              <Text
+                accessibilityRole="header"
+                style={[INTER.semibold, styles.subtitulo, { color: c.texto }]}
               >
-                <Text
-                  style={[
-                    INTER.semibold,
-                    styles.pestanaTitulo,
-                    { color: c.texto },
-                  ]}
-                >
-                  Reseñas{totalResenas > 0 ? ` (${totalResenas})` : ""}
-                </Text>
-                <Animated.View style={flechaResenas}>
-                  <Ionicons name="chevron-down" size={18} color={c.texto} />
-                </Animated.View>
-              </Pressable>
-
-              {resenasAbiertas ? (
-                <Animated.View
-                  entering={FadeIn.duration(240).easing(EASE_OUT_CUBIC)}
-                  exiting={FadeOut.duration(160).easing(EASE_OUT_CUBIC)}
-                  style={styles.pestanaContenido}
-                >
-                  <TarjetaResenas
-                    resenas={resenas}
-                    promedio={product.rating}
-                    total={product.reviewCount}
-                  />
-                </Animated.View>
-              ) : null}
-            </Animated.View>
+                Reseñas{totalResenas > 0 ? ` (${totalResenas})` : ""}
+              </Text>
+              <TarjetaResenas
+                resenas={resenas}
+                promedio={product.rating}
+                total={product.reviewCount}
+              />
+            </View>
           </>
         ) : product.isMine ? null : (
           // Donaciones, intercambios y adopciones: chat y pedir, del mismo tamaño
@@ -524,20 +479,15 @@ const styles = StyleSheet.create({
   portada: { borderRadius: 24, overflow: "hidden" },
   foto: { aspectRatio: 0.96, borderRadius: 24 },
   info: { gap: 12 },
-  filaTitulo: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    gap: 10,
-  },
-  titulo: { flex: 1, fontSize: 21, lineHeight: 27 },
+  tituloPrecio: { gap: 2 },
+  titulo: { fontSize: 21, lineHeight: 27 },
   botonReportar: {
     width: 42,
     height: 42,
     alignItems: "center",
     justifyContent: "center",
   },
-  precio: { fontSize: 16.5, flexShrink: 0 },
+  precio: { fontSize: 23, lineHeight: 29 },
   vendedor: {
     flexDirection: "row",
     alignItems: "center",
@@ -569,15 +519,7 @@ const styles = StyleSheet.create({
   descripcion: { fontSize: 14.5, lineHeight: 22 },
   seccionProductos: { gap: 3, marginTop: 2 },
   ayuda: { fontSize: 13 },
-  pestanaContenedor: { overflow: "hidden", marginTop: 4 },
-  pestanaFila: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    paddingVertical: 10,
-  },
-  pestanaTitulo: { fontSize: 16 },
-  pestanaContenido: { paddingTop: 4, paddingBottom: 8 },
+  seccionResenas: { gap: 10, marginTop: 4 },
   botones: { flexDirection: "row", gap: 12, marginTop: 4 },
   boton: {
     flex: 1,

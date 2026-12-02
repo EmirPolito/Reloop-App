@@ -245,9 +245,13 @@ service cloud.firestore {
     }
 
     // ─── Publicaciones ───────────────────────────────────────────────────────
-    // Unidades disponibles (1 a 9999, igual que el formulario de la app)
+    // Unidades al publicar (1 a 9999, igual que el formulario de la app)
     function validQuantity(q) {
       return q is int && q >= 1 && q <= 9999;
+    }
+
+    function validAvailableQuantity(q) {
+      return q is int && q >= 0 && q <= 9999;
     }
 
     // Hasta 4 fotos de Cloudinary (las reglas no recorren listas: se revisan una por una)
@@ -306,7 +310,7 @@ service cloud.firestore {
       return resource.data.ownerId == request.auth.uid
         && changed.hasOnly(['name', 'description', 'category', 'price', 'imageUrl', 'imagenes',
                             'opciones', 'creadoEn', 'availableQuantity'])
-        && (!('availableQuantity' in changed) || validQuantity(d.availableQuantity))
+        && (!('availableQuantity' in changed) || validAvailableQuantity(d.availableQuantity))
         && d.name is string && d.name.size() > 0 && d.name.size() <= 40
         && d.description is string && d.description.size() <= 500
         && d.category in ['venta', 'cambio', 'donacion', 'mascota', 'comida', 'servicio']
@@ -514,7 +518,7 @@ service cloud.firestore {
         // Eliminar un mensaje solo para mí: cada participante solo puede agregarse a sí mismo
         // a `ocultoPara`; el mensaje no cambia en nada más.
         // Responder un pedido: solo quien lo recibió lo acepta o lo rechaza (puede cambiar de
-        // opinión); del pedido solo cambia `estado`
+        // opinión); solo cambian `estado` e `inventarioAplicado`
         allow update: if signedIn()
           && request.auth.uid in get(/databases/$(database)/documents/chats/$(chatId)).data.participants
           && ((request.resource.data.diff(resource.data).affectedKeys().hasOnly(['ocultoPara'])
@@ -525,8 +529,13 @@ service cloud.firestore {
             || ('pedido' in resource.data
                 && resource.data.from != request.auth.uid
                 && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['pedido'])
-                && request.resource.data.pedido.diff(resource.data.pedido).affectedKeys().hasOnly(['estado'])
-                && request.resource.data.pedido.estado in ['aceptado', 'rechazado']));
+                && request.resource.data.pedido.diff(resource.data.pedido).affectedKeys()
+                     .hasOnly(['estado', 'inventarioAplicado'])
+                && request.resource.data.pedido.estado in ['aceptado', 'rechazado']
+                && (!('inventarioAplicado' in
+                      request.resource.data.pedido.diff(resource.data.pedido).affectedKeys())
+                    || request.resource.data.pedido.inventarioAplicado
+                         == (request.resource.data.pedido.estado == 'aceptado'))));
       }
     }
   }

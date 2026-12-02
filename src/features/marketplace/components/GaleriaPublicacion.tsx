@@ -1,8 +1,15 @@
 import { Ionicons } from "@expo/vector-icons";
 import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
-import { useState } from "react";
-import { StyleSheet, View, type StyleProp, type ViewStyle } from "react-native";
+import { useRef, useState, type ComponentRef } from "react";
+import {
+  ScrollView,
+  StyleSheet,
+  View,
+  type LayoutChangeEvent,
+  type StyleProp,
+  type ViewStyle,
+} from "react-native";
 
 import { PressableScale } from "@/components/PressableScale";
 import { AppIcon } from "@/features/shared/AppIcon";
@@ -14,7 +21,7 @@ import type { CategoryId } from "../types";
 const ANCHO_GRANDE = 1000;
 
 /**
- * La foto principal de la publicación con indicadores debajo para cambiar entre imágenes.
+ * Galería deslizable de la publicación con indicadores para elegir una imagen.
  */
 export function GaleriaPublicacion({
   imagenes,
@@ -32,19 +39,78 @@ export function GaleriaPublicacion({
 }) {
   const { isDark } = useAppTheme();
   const [elegida, setElegida] = useState(0);
-  const actual = imagenes[Math.min(elegida, imagenes.length - 1)];
-  const grande = optimizedImageUrl(actual ?? null, ANCHO_GRANDE);
+  const [ancho, setAncho] = useState(0);
+  const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
+  const unaImagen =
+    imagenes.length === 1
+      ? optimizedImageUrl(imagenes[0], ANCHO_GRANDE)
+      : null;
+
+  function medirMarco(event: LayoutChangeEvent) {
+    setAncho(event.nativeEvent.layout.width);
+  }
+
+  function elegirImagen(indice: number) {
+    setElegida(indice);
+    scrollRef.current?.scrollTo({ x: ancho * indice, y: 0, animated: true });
+  }
 
   return (
     <View>
-      <View style={[styles.marco, estilo]}>
+      <View onLayout={medirMarco} style={[styles.marco, estilo]}>
         <LinearGradient
           colors={PRODUCT_COLORS[categoria]}
           style={StyleSheet.absoluteFill}
         />
-        {grande ? (
+        {imagenes.length > 1 ? (
+          <ScrollView
+            ref={scrollRef}
+            horizontal
+            pagingEnabled
+            nestedScrollEnabled
+            directionalLockEnabled
+            showsHorizontalScrollIndicator={false}
+            style={StyleSheet.absoluteFill}
+            onMomentumScrollEnd={(event) => {
+              const anchoPagina = event.nativeEvent.layoutMeasurement.width;
+              if (anchoPagina > 0) {
+                setElegida(
+                  Math.round(event.nativeEvent.contentOffset.x / anchoPagina),
+                );
+              }
+            }}
+          >
+            {imagenes.map((imagen, indice) => {
+              const grande = optimizedImageUrl(imagen, ANCHO_GRANDE);
+              return (
+                <View
+                  key={`${imagen}-${indice}`}
+                  style={[styles.pagina, { width: ancho || "100%" }]}
+                >
+                  {grande ? (
+                    <Image
+                      source={{ uri: grande }}
+                      contentFit="cover"
+                      cachePolicy="memory-disk"
+                      transition={220}
+                      style={StyleSheet.absoluteFill}
+                    />
+                  ) : (
+                    <View style={styles.sinFoto}>
+                      <AppIcon
+                        name={PRODUCT_ICONS[categoria]}
+                        size={58}
+                        color="#FFFFFF"
+                      />
+                    </View>
+                  )}
+                </View>
+              );
+            })}
+          </ScrollView>
+        ) : unaImagen ? (
           <Image
-            source={{ uri: grande }}
+            source={{ uri: unaImagen }}
             contentFit="cover"
             cachePolicy="memory-disk"
             transition={220}
@@ -80,7 +146,8 @@ export function GaleriaPublicacion({
               accessibilityRole="button"
               accessibilityLabel={`Ver foto ${i + 1} de ${imagenes.length}`}
               accessibilityState={{ selected: i === elegida }}
-              onPress={() => setElegida(i)}
+              onPress={() => elegirImagen(i)}
+              hitSlop={8}
               scaleTo={0.9}
               style={[
                 styles.punto,
@@ -110,6 +177,7 @@ const styles = StyleSheet.create({
     borderRadius: 28,
     overflow: "hidden",
   },
+  pagina: { height: "100%" },
   sinFoto: {
     ...StyleSheet.absoluteFill,
     alignItems: "center",

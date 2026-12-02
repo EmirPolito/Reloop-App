@@ -19,7 +19,7 @@ import { useAppTheme } from "@/features/shared/AppThemeProvider";
 import { Text } from "@/features/shared/Text";
 import { optimizedImageUrl } from "@/lib/imageUrl";
 import { coloresPedido } from "../colores";
-import { formatearDinero } from "../formatoPedido";
+import { formatearDinero, MAX_POR_ITEM } from "../formatoPedido";
 
 const LADO_FOTO = 78;
 const SIN_FOTOS: string[] = [];
@@ -114,6 +114,10 @@ export function ListaProductos({
   const c = coloresPedido(isDark);
   // La foto que se ve en grande (ninguna: el visor cerrado)
   const [enGrande, setEnGrande] = useState<string[]>(SIN_FOTOS);
+  const seleccionTotal = Object.values(cantidades).reduce(
+    (total, cantidad) => total + cantidad,
+    0,
+  );
   return (
     <View style={styles.lista}>
       {opciones.map((opcion) => {
@@ -122,8 +126,12 @@ export function ListaProductos({
         // Lo que tiene el vendedor (las de antes no lo dicen: solo el máximo general)
         const tope =
           opcion.available === undefined
-            ? maximo
-            : Math.min(opcion.available, maximo);
+            ? Math.min(MAX_POR_ITEM, maximo)
+            : opcion.available;
+        const topeConExistencias = Math.min(
+          tope,
+          Math.max(0, maximo - seleccionTotal + cantidad),
+        );
         return (
           <View
             key={opcion.id}
@@ -201,7 +209,7 @@ export function ListaProductos({
                   <BotonCantidad
                     icono="add"
                     etiqueta={`Agregar uno de ${opcion.name}`}
-                    disabled={cantidad >= tope}
+                    disabled={cantidad >= topeConExistencias}
                     onPress={() => onCambiar(opcion.id, cantidad + 1)}
                   />
                 </View>

@@ -33,6 +33,7 @@ import {
   validarUsername,
 } from "@/features/perfil/nombreUsuario";
 import { mapProduct, mapReview } from "@/features/marketplace/productMappers";
+import { cambiarInventarioPorPedido } from "@/features/marketplace/inventario";
 import {
   faltantePedido,
   formatearDinero,
@@ -49,7 +50,6 @@ import {
   formatProductPrice,
   formatPublicationTime,
   productBadgeLabel,
-  publicacionVencida,
 } from "@/features/marketplace/rules";
 import type { Chat, Product } from "@/features/marketplace/types";
 import {
@@ -334,7 +334,7 @@ describe("borrador de publicación", () => {
   });
 });
 
-describe("hora y duración de las publicaciones", () => {
+describe("hora de las publicaciones", () => {
   const ahora = Date.UTC(2026, 10, 26, 12, 0, 0);
   const min = 60_000;
   it("dice hace cuánto se publicó, en minutos y horas", () => {
@@ -344,12 +344,6 @@ describe("hora y duración de las publicaciones", () => {
     assert.equal(formatPublicationTime(ahora - 60 * min, ahora), "Hace 1 h");
     assert.equal(formatPublicationTime(ahora - 23 * 60 * min, ahora), "Hace 23 h");
     assert.equal(formatPublicationTime(ahora - 48 * 60 * min, ahora), "Hace 2 días");
-  });
-  it("vence a las 24 horas", () => {
-    assert.equal(publicacionVencida(ahora - (24 * 60 - 1) * min, ahora), false);
-    assert.equal(publicacionVencida(ahora - 24 * 60 * min, ahora), true);
-    // Sin fecha todavía (recién creada) no vence
-    assert.equal(publicacionVencida(0, ahora), false);
   });
 });
 
@@ -448,6 +442,20 @@ describe("mapeo de publicaciones", () => {
     assert.equal(mapProduct(snap("x", undefined), "u"), null);
     assert.equal(mapProduct(snap("x", { name: "a", category: "armas" }), "u"), null);
     assert.equal(mapProduct(snap("x", { category: "venta" }), "u"), null);
+  });
+  it("conserva una publicación agotada con cero unidades", () => {
+    assert.equal(
+      mapProduct(
+        snap("agotado", {
+          ownerId: "u1",
+          name: "Calc",
+          category: "venta",
+          availableQuantity: 0,
+        }),
+        "u1",
+      )?.availableQuantity,
+      0,
+    );
   });
   it("un servidor aún sin hora (escritura pendiente) no rompe la fecha", () => {
     assert.equal(mapProduct(snap("x", { name: "a", category: "venta", creadoEn: null }), "u")?.createdAt, 0);
@@ -771,15 +779,98 @@ describe("pedidos", () => {
   it("lee el pedido de un mensaje y descarta lo mal formado", () => {
     const valido = { productoId: "p", producto: "R", items: [...items, { nombre: 3 }], total: 58.5, metodo: "transferencia", nota: "n" };
     assert.deepEqual(leerPedido(valido)?.items, items);
+    assert.deepEqual(
+      leerPedido({
+        ...valido,
+        items: [{ nombre: "Cola", precio: 20, cantidad: 1, opcionId: "cola" }],
+      })?.items,
+      [{ opcionId: "cola", nombre: "Cola", precio: 20, cantidad: 1 }],
+    );
     assert.equal(leerPedido({ ...valido, metodo: "cripto" }), undefined);
     assert.equal(leerPedido(null), undefined);
     assert.equal(leerPedido(valido)?.estado, undefined);
     assert.equal(leerPedido({ ...valido, estado: "aceptado" })?.estado, "aceptado");
     assert.equal(leerPedido({ ...valido, estado: "otro" })?.estado, undefined);
+    assert.equal(
+      leerPedido({ ...valido, inventarioAplicado: true })?.inventarioAplicado,
+      true,
+    );
   });
   it("lo que le llega al comprador cuando el vendedor responde", () => {
     assert.equal(textoRespuestaPedido("aceptado", "Postres"), "✅ Aceptó tu pedido de Postres");
     assert.equal(textoRespuestaPedido("rechazado", "Postres"), "❌ Rechazó tu pedido de Postres");
+  });
+  it("descuenta existencias y detecta cuándo se agota una publicación", () => {
+    const cambio = cambiarInventarioPorPedido(
+      { name: "Calculadora", price: 10, availableQuantity: 2, options: [] },
+      {
+        productoId: "p",
+        producto: "Calculadora",
+        items: [
+          { opcionId: "principal", nombre: "Calculadora", precio: 10, cantidad: 2 },
+        ],
+        total: 20,
+        metodo: "efectivo",
+        nota: "Edificio B",
+      },
+      "descontar",
+    );
+    assert.equal(cambio.availableQuantity, 0);
+    assert.equal(cambio.agotado, true);
+  });
+  it("descuenta la opción solicitada y puede restaurarla al revertir la aceptación", () => {
+    const inventario = {
+      name: "Bebidas",
+      price: 0,
+      availableQuantity: 3,
+      options: [
+        { id: "cola", name: "Cola", description: "", price: 20, imageUri: null, available: 2 },
+        { id: "limon", name: "Limón", description: "", price: 18, imageUri: null, available: 1 },
+      ],
+    };
+    const pedido = {
+      productoId: "p",
+      producto: "Bebidas",
+      items: [{ opcionId: "cola", nombre: "Cola", precio: 20, cantidad: 2 }],
+      total: 40,
+      metodo: "efectivo" as const,
+      nota: "Edificio B",
+    };
+    const descontado = cambiarInventarioPorPedido(
+      inventario,
+      pedido,
+      "descontar",
+    );
+    assert.equal(descontado.availableQuantity, 1);
+    assert.equal(descontado.options[0].available, 0);
+    assert.equal(descontado.agotado, false);
+    const restaurado = cambiarInventarioPorPedido(
+      { ...inventario, ...descontado },
+      pedido,
+      "restaurar",
+    );
+    assert.equal(restaurado.availableQuantity, 3);
+    assert.equal(restaurado.options[0].available, 2);
+  });
+  it("no deja aceptar pedidos que superen las existencias", () => {
+    assert.throws(
+      () =>
+        cambiarInventarioPorPedido(
+          { name: "Calculadora", price: 10, availableQuantity: 1, options: [] },
+          {
+            productoId: "p",
+            producto: "Calculadora",
+            items: [
+              { opcionId: "principal", nombre: "Calculadora", precio: 10, cantidad: 2 },
+            ],
+            total: 20,
+            metodo: "efectivo",
+            nota: "Edificio B",
+          },
+          "descontar",
+        ),
+      /suficientes unidades/,
+    );
   });
 });
 
