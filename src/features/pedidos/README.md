@@ -27,5 +27,5 @@ Pedir en las publicaciones de venta y comida: elegir productos y cantidades, ver
 
 - **Sin productos aparte**, la publicación misma es lo único que se pide, hasta las unidades disponibles. Con productos, hasta `MAX_POR_ITEM` de cada uno.
 - **El pedido** se guarda en el mensaje (`pedido`: productos, total, método y descripción). Las reglas revisan su forma.
-- **El estado** (`pedido.estado`: `aceptado` o `rechazado`; sin él, pendiente) solo lo pone quien recibió el pedido, y del mensaje no cambia nada más (`responderPedido`).
+- **El estado** (`pedido.estado`: `aceptado` o `rechazado`; sin él, pendiente) solo lo pone quien recibió el pedido. `inventarioAplicado` registra si la aceptación ya descontó existencias y evita restaurar inventario de pedidos antiguos que no lo descontaban (`responderPedido`).
 - Quien publica no ve los controles para pedir en su propia publicación.

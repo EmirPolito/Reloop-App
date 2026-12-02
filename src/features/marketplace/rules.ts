@@ -42,15 +42,7 @@ export function averageRatingLabel(products: Product[]): string {
   return resenas === 0 ? "0" : (estrellas / resenas).toFixed(1);
 }
 
-/** Cuánto dura una publicación: 24 horas desde que se publicó (o se republicó) */
-export const DURACION_PUBLICACION_MS = 24 * 60 * 60 * 1000;
-
-/** Si ya pasaron sus 24 horas: los demás ya no la ven (la dueña sí, para republicarla) */
-export function publicacionVencida(createdAt: number, now: number): boolean {
-  return createdAt > 0 && now - createdAt >= DURACION_PUBLICACION_MS;
-}
-
-/** "Hace un momento", "Hace 5 min", "Hace 3 h" (o "Hace 2 días" si ya venció) */
+/** "Hace un momento", "Hace 5 min", "Hace 3 h" o "Hace 2 días" */
 export function formatPublicationTime(createdAt: number, now: number): string {
   const minutos = Math.floor(Math.max(0, now - createdAt) / 60_000);
   if (!createdAt || minutos < 1) return "Hace un momento";

@@ -112,6 +112,15 @@ export const CATEGORY_IMAGES: Record<CategoryId, number> = {
   servicio: require("@/assets/images/busqueda-categorias/servicios.png"),
 };
 
+export const CATEGORY_COVER_IMAGES: Record<CategoryId, number> = {
+  mascota: require("@/assets/images/busqueda-categorias/adopciones.png"),
+  cambio: require("@/assets/images/busqueda-categorias/intercambios.png"),
+  donacion: require("@/assets/images/busqueda-categorias/donaciones.png"),
+  servicio: require("@/assets/images/busqueda-categorias/servicios.png"),
+  comida: require("@/assets/images/busqueda-categorias/comidas.png"),
+  venta: require("@/assets/images/busqueda-categorias/ventas.png"),
+};
+
 /** Iconos de cristal de las categorías (tarjetas del inicio y píldoras flotantes) */
 export const CATEGORY_IMAGES_CRISTAL: Record<CategoryId, number> = {
   venta: require("@/assets/images/home-iconos-opciones2/VENTAS.png"),

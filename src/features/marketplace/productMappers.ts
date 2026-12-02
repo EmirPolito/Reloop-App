@@ -79,7 +79,7 @@ export function mapProduct(
     ...(rating !== undefined ? { rating } : {}),
     reviewCount,
     availableQuantity: Math.max(
-      1,
+      0,
       Math.floor(
         Number.isFinite(Number(data.availableQuantity))
           ? Number(data.availableQuantity)

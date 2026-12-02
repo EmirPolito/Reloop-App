@@ -292,6 +292,9 @@ await expectDenied("A publica con ubicación vacía", () => createProduct(A, "p-
 await expectDenied("A publica con ubicación de más de 40 letras", () => createProduct(A, "p-x14", { ubicacion: "x".repeat(41) }));
 await expectOk("B publica con cantidad disponible (como la app)", () => createProduct(B, "p-cant", { availableQuantity: 3 }));
 await expectDenied("A publica con cantidad 0", () => createProduct(A, "p-x6", { availableQuantity: 0 }));
+await expectDenied("A cambia a cero la cantidad de B", () => updateDoc(doc(A.db, "productos", "p-cant"), { availableQuantity: 0 }));
+await expectOk("B deja su publicación sin existencias", () => updateDoc(doc(B.db, "productos", "p-cant"), { availableQuantity: 0 }));
+await expectOk("B restaura sus existencias", () => updateDoc(doc(B.db, "productos", "p-cant"), { availableQuantity: 3 }));
 await expectDenied("A publica con cantidad decimal", () => createProduct(A, "p-x7", { availableQuantity: 1.5 }));
 await expectDenied("A publica con foto http", () => createProduct(A, "p-x6", { imageUrl: "http://x.com/a.png" }));
 await expectDenied("A publica con categoría inventada", () => createProduct(A, "p-x7", { category: "armas" }));
@@ -469,12 +472,51 @@ await expectDenied("B acepta su propio pedido", () => updateDoc(doc(B.db, pedido
 await expectDenied("A responde con un estado inventado", () => updateDoc(doc(A.db, pedidoRef.path), { "pedido.estado": "quizas" }));
 await expectDenied("A acepta y de paso cambia el total", () => updateDoc(doc(A.db, pedidoRef.path), { "pedido.estado": "aceptado", "pedido.total": 1 }));
 await expectDenied("C acepta un pedido de otro chat", () => updateDoc(doc(C.db, pedidoRef.path), { "pedido.estado": "aceptado" }));
-await expectOk("A acepta el pedido de B (como la app)", () => updateDoc(doc(A.db, pedidoRef.path), { "pedido.estado": "aceptado" }));
-await expectOk("A cambia de opinión y lo rechaza", () => updateDoc(doc(A.db, pedidoRef.path), { "pedido.estado": "rechazado" }));
+await expectOk("A acepta un pedido con una versión anterior de la app", () => updateDoc(doc(A.db, pedidoRef.path), { "pedido.estado": "aceptado" }));
+await expectOk("A rechaza el pedido con una versión anterior de la app", () => updateDoc(doc(A.db, pedidoRef.path), { "pedido.estado": "rechazado" }));
 await expectDenied("A le pone estado a un mensaje sin pedido", () => updateDoc(doc(A.db, "chats", chatAB, "mensajes", mensajesAB[1].id), { "pedido.estado": "aceptado" }));
 await expectDenied("B manda un pedido sin descripción", () => mandarPedido(B, { ...pedidoB, nota: "" }));
 await expectDenied("B manda un pedido con un método inventado", () => mandarPedido(B, { ...pedidoB, metodo: "cripto" }));
 await expectDenied("B manda un pedido sin productos", () => mandarPedido(B, { ...pedidoB, items: [] }));
+await expectOk("A publica existencias por opción", () => createProduct(A, "p-stock", {
+  availableQuantity: 2,
+  opciones: [{ id: "calc", nombre: "Calculadora", descripcion: "", precio: 280, imagenUrl: null, disponibles: 2 }],
+}));
+const pedidoStock = {
+  ...pedidoB,
+  productoId: "p-stock",
+  items: [{ opcionId: "calc", nombre: "Calculadora", precio: 280, cantidad: 2 }],
+  total: 560,
+};
+let pedidoStockRef;
+await expectOk("B pide las últimas unidades", async () => { pedidoStockRef = await mandarPedido(B, pedidoStock); });
+await expectOk("A acepta el pedido y descuenta existencias en la misma transacción", () =>
+  runTransaction(A.db, async (t) => {
+    const productRef = doc(A.db, "productos", "p-stock");
+    const [order, product] = await Promise.all([t.get(pedidoStockRef), t.get(productRef)]);
+    const opciones = product.data().opciones;
+    t.update(productRef, {
+      availableQuantity: 0,
+      opciones: opciones.map((opcion) => ({ ...opcion, disponibles: 0 })),
+    });
+    t.update(pedidoStockRef, { "pedido.estado": "aceptado", "pedido.inventarioAplicado": true });
+  }),
+);
+await expectOk("la publicación agotada conserva cero unidades", async () => {
+  if ((await getDoc(doc(A.db, "productos", "p-stock"))).data().availableQuantity !== 0) throw new Error("existencias");
+});
+await expectOk("A revierte la aceptación y restaura existencias", () =>
+  runTransaction(A.db, async (t) => {
+    const productRef = doc(A.db, "productos", "p-stock");
+    const [order, product] = await Promise.all([t.get(pedidoStockRef), t.get(productRef)]);
+    const opciones = product.data().opciones;
+    t.update(productRef, {
+      availableQuantity: 2,
+      opciones: opciones.map((opcion) => ({ ...opcion, disponibles: 2 })),
+    });
+    t.update(pedidoStockRef, { "pedido.estado": "rechazado", "pedido.inventarioAplicado": false });
+  }),
+);
 const pedirCalificacion = (u, productoId) => addDoc(collection(u.db, "chats", chatAB, "mensajes"), { from: u.uid, text: "⭐", images: [], calificacion: { productoId, producto: "Calculadora" }, creadoEn: serverTimestamp() });
 await expectOk("A (vendedora) pide calificación en el chat", () => pedirCalificacion(A, "p-venta"));
 await expectDenied("B pide calificación de una publicación ajena", () => pedirCalificacion(B, "p-venta"));

@@ -3,7 +3,6 @@ import {
   deleteDoc,
   doc,
   getDocs,
-  limit,
   onSnapshot,
   orderBy,
   query,
@@ -19,67 +18,24 @@ import {
 import { db } from "@/lib/firebase";
 import { commitInChunks } from "@/lib/firestoreBatch";
 import { mapProduct } from "./productMappers";
-import { DURACION_PUBLICACION_MS, publicacionVencida } from "./rules";
 import type { CategoryId, Product } from "./types";
 
 const PRODUCTS = "productos";
 const USERS = "usuarios";
 const REPORTS = "reportes";
-const FEED_LIMIT = 200;
 
 type OnError = (error: unknown) => void;
 
-/**
- * Las publicaciones duran 24 horas: convierte los documentos y quita las vencidas (las propias
- * solo si `ocultarPropias`). Como vencen con el tiempo y no con un cambio en Firestore, vuelve a
- * emitir cuando vence la próxima. `emitir` se llama con cada foto nueva de Firestore.
- */
-function conVencimiento(
+function mapProducts(
+  docs: DocumentSnapshot<DocumentData>[],
   uid: string,
-  ocultarPropias: boolean,
-  onData: (products: Product[]) => void,
-) {
-  let docs: DocumentSnapshot<DocumentData>[] = [];
-  let temporizador: ReturnType<typeof setTimeout> | undefined;
-
-  const publicar = () => {
-    clearTimeout(temporizador);
-    const ahora = Date.now();
-    const visibles = docs
-      .map((item) => mapProduct(item, uid))
-      .filter(
-        (product): product is Product =>
-          product !== null &&
-          (!publicacionVencida(product.createdAt, ahora) ||
-            (product.isMine && !ocultarPropias)),
-      );
-    onData(visibles);
-    // La próxima que vence entre las que se ven (las que se quedan aunque venzan no cuentan)
-    const proxima = Math.min(
-      ...visibles
-        .filter((p) => p.createdAt > 0 && !(p.isMine && !ocultarPropias))
-        .map((p) => p.createdAt + DURACION_PUBLICACION_MS),
-    );
-    if (Number.isFinite(proxima)) esperar(proxima);
-  };
-  // Revisa a lo más cada minuto: un temporizador largo se atrasa si la app se suspende
-  const esperar = (proxima: number) => {
-    temporizador = setTimeout(
-      () => (Date.now() >= proxima ? publicar() : esperar(proxima)),
-      Math.min(60_000, Math.max(0, proxima - Date.now()) + 50),
-    );
-  };
-
-  return {
-    emitir: (nuevos: DocumentSnapshot<DocumentData>[]) => {
-      docs = nuevos;
-      publicar();
-    },
-    cancelar: () => clearTimeout(temporizador),
-  };
+): Product[] {
+  return docs
+    .map((item) => mapProduct(item, uid))
+    .filter((product): product is Product => product !== null);
 }
 
-/** Las publicaciones más recientes de las últimas 24 horas, en tiempo real. */
+/** Todas las publicaciones, de la más reciente a la más antigua, en tiempo real. */
 export function subscribeProducts(
   uid: string,
   onData: (products: Product[]) => void,
@@ -88,24 +44,16 @@ export function subscribeProducts(
   const feed = query(
     collection(db, PRODUCTS),
     orderBy("creadoEn", "desc"),
-    limit(FEED_LIMIT),
   );
-  // En el inicio tampoco salen las propias vencidas: se republican desde el perfil
-  const vencimiento = conVencimiento(uid, true, onData);
-  const dejar = onSnapshot(
+  return onSnapshot(
     feed,
-    (snapshot) => vencimiento.emitir(snapshot.docs),
+    (snapshot) => onData(mapProducts(snapshot.docs, uid)),
     onError,
   );
-  return () => {
-    dejar();
-    vencimiento.cancelar();
-  };
 }
 
 /**
- * Una publicación en tiempo real; `null` si no existe o ya no es visible (una ajena vencida;
- * la propia sí, para poder verla y republicarla).
+ * Una publicación en tiempo real; `null` si no existe.
  */
 export function subscribeProduct(
   productId: string,
@@ -113,24 +61,17 @@ export function subscribeProduct(
   onData: (product: Product | null) => void,
   onError: OnError,
 ): Unsubscribe {
-  const vencimiento = conVencimiento(uid, false, (products) =>
-    onData(products[0] ?? null),
-  );
-  const dejar = onSnapshot(
+  return onSnapshot(
     doc(db, PRODUCTS, productId),
-    (snapshot) => vencimiento.emitir([snapshot]),
+    (snapshot) =>
+      onData(snapshot.exists() ? mapProduct(snapshot, uid) : null),
     onError,
   );
-  return () => {
-    dejar();
-    vencimiento.cancelar();
-  };
 }
 
 /**
  * Publicaciones de una persona, de la más reciente a la más antigua (se ordena aquí para no
- * pedir un índice). En el perfil ajeno solo las de las últimas 24 horas; en el propio todas,
- * para poder republicar las vencidas.
+ * pedir un índice).
  */
 export function subscribeUserProducts(
   ownerId: string,
@@ -142,18 +83,16 @@ export function subscribeUserProducts(
     collection(db, PRODUCTS),
     where("ownerId", "==", ownerId),
   );
-  const vencimiento = conVencimiento(uid, false, (products) =>
-    onData([...products].sort((a, b) => b.createdAt - a.createdAt)),
-  );
-  const dejar = onSnapshot(
+  return onSnapshot(
     owned,
-    (snapshot) => vencimiento.emitir(snapshot.docs),
+    (snapshot) =>
+      onData(
+        mapProducts(snapshot.docs, uid).sort(
+          (a, b) => b.createdAt - a.createdAt,
+        ),
+      ),
     onError,
   );
-  return () => {
-    dejar();
-    vencimiento.cancelar();
-  };
 }
 
 export interface NewProductData {

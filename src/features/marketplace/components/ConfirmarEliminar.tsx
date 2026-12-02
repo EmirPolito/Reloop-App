@@ -13,12 +13,16 @@ import type { Product } from "../types";
 export function ConfirmarEliminar({
   producto,
   eliminando,
+  titulo = "¿Eliminar publicación?",
+  mensaje,
   onCancelar,
   onConfirmar,
 }: {
   /** La publicación por eliminar; `null` con el modal cerrado */
   producto: Product | null;
   eliminando: boolean;
+  titulo?: string;
+  mensaje?: string;
   onCancelar: () => void;
   onConfirmar: () => void;
 }) {
@@ -51,13 +55,12 @@ export function ConfirmarEliminar({
             { backgroundColor: isDark ? "#1C202B" : "#FFFFFF" },
           ]}
         >
-          <Text style={[estilos.titulo, { color: texto }]}>
-            ¿Eliminar publicación?
-          </Text>
+          <Text style={[estilos.titulo, { color: texto }]}>{titulo}</Text>
           <Text style={[estilos.mensaje, { color: suave }]}>
-            {producto
+            {mensaje ??
+              (producto
               ? `"${producto.name}" se eliminará y ya no la verá nadie. Esta acción no se puede deshacer.`
-              : ""}
+              : "")}
           </Text>
           <View style={estilos.botones}>
             <PressableScale

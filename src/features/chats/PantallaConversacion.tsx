@@ -26,7 +26,9 @@ import { useAvisos } from "@/features/avisos/AvisosProvider";
 import { BackHeader } from "@/components/ui/BackHeader";
 import { DeslizarConBoton } from "@/components/ui/DeslizarConBoton";
 import { EmptyState } from "@/components/ui/EmptyState";
+import { ConfirmarEliminar } from "@/features/marketplace/components/ConfirmarEliminar";
 import { useProduct } from "@/features/marketplace/hooks/useProductsByIds";
+import { deleteProduct } from "@/features/marketplace/productRepository";
 import { useNavegacion } from "@/features/navigation/useNavegacion";
 import { useAppTheme } from "@/features/shared/AppThemeProvider";
 import { useDraft } from "@/features/shared/DraftsProvider";
@@ -111,6 +113,10 @@ export function PantallaConversacion({ chatId }: { chatId: string }) {
   // había en la primera tanda: Firestore entrega primero los del teléfono y luego los del
   // servidor, y los de esa segunda tanda entraban animados como si fueran nuevos
   const [abiertoEn] = useState(() => Date.now());
+  const [productoAgotadoId, setProductoAgotadoId] = useState<string | null>(
+    null,
+  );
+  const [eliminandoAgotada, setEliminandoAgotada] = useState(false);
   // La lista se muestra cuando ya quedó en el último mensaje: si no, se veía arriba y brincaba
   const [enPosicion, setEnPosicion] = useState(false);
   // Se muestra en cuanto cargan los mensajes, dos cuadros después (ya acomodada y en el último).
@@ -188,7 +194,39 @@ export function PantallaConversacion({ chatId }: { chatId: string }) {
     return { transform: [{ translateY: -subir }] };
   });
 
-  const { product: relatedProduct } = useProduct(activeChat?.productId);
+  const { product: relatedProduct } = useProduct(
+    productoAgotadoId ?? activeChat?.productId,
+  );
+  const eliminarAgotada = useCallback(async () => {
+    if (
+      !productoAgotadoId ||
+      relatedProduct?.id !== productoAgotadoId ||
+      eliminandoAgotada
+    ) {
+      return;
+    }
+    const producto = relatedProduct;
+    setEliminandoAgotada(true);
+    try {
+      await deleteProduct(producto.id);
+      setProductoAgotadoId(null);
+      mostrar({
+        tipo: "eliminada",
+        titulo: "Publicación eliminada",
+        descripcion: `"${producto.name}" se eliminó correctamente.`,
+      });
+    } catch (error) {
+      setProductoAgotadoId(null);
+      showErrorAlert("No se pudo eliminar la publicación", error);
+    } finally {
+      setEliminandoAgotada(false);
+    }
+  }, [
+    productoAgotadoId,
+    relatedProduct,
+    eliminandoAgotada,
+    mostrar,
+  ]);
   const unread = activeChat?.unread ?? false;
   // Si me pidieron calificar esta publicación: mientras no sepa si ya la califiqué, o si ya lo
   // hice, la solicitud no sale en el chat (la reseña se ve en la publicación)
@@ -261,10 +299,14 @@ export function PantallaConversacion({ chatId }: { chatId: string }) {
   );
   // El vendedor acepta o rechaza un pedido (estable: las burbujas no se vuelven a dibujar)
   const responderPedido = useCallback(
-    (messageId: string, pedido: Pedido, estado: EstadoPedido) =>
-      respondOrder(chatId, messageId, pedido, estado).catch((error) =>
-        showErrorAlert("No se pudo responder el pedido", error),
-      ),
+    async (messageId: string, pedido: Pedido, estado: EstadoPedido) => {
+      try {
+        const agotado = await respondOrder(chatId, messageId, pedido, estado);
+        if (agotado) setProductoAgotadoId(pedido.productoId);
+      } catch (error) {
+        showErrorAlert("No se pudo responder el pedido", error);
+      }
+    },
     [respondOrder, chatId],
   );
 
@@ -404,6 +446,19 @@ export function PantallaConversacion({ chatId }: { chatId: string }) {
           openCards();
         }}
         onClose={() => setShowCards(false)}
+      />
+
+      <ConfirmarEliminar
+        producto={
+          productoAgotadoId && relatedProduct?.id === productoAgotadoId
+            ? relatedProduct
+            : null
+        }
+        eliminando={eliminandoAgotada}
+        titulo="Producto inexistente"
+        mensaje="Ya no hay unidades disponibles. ¿Deseas eliminar la publicación?"
+        onCancelar={() => setProductoAgotadoId(null)}
+        onConfirmar={() => void eliminarAgotada()}
       />
 
       <VisorImagenes

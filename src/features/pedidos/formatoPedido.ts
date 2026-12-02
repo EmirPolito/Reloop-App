@@ -15,6 +15,7 @@ export const MAX_ITEMS = 10;
 export const MAX_POR_ITEM = 20;
 
 export interface ItemPedido {
+  opcionId?: string;
   nombre: string;
   precio: number;
   cantidad: number;
@@ -33,6 +34,8 @@ export interface Pedido {
   nota: string;
   /** La respuesta del vendedor (solo él la pone); sin ella está pendiente */
   estado?: EstadoPedido;
+  /** Marca si este pedido ya cambió el inventario; ausente en pedidos anteriores. */
+  inventarioAplicado?: boolean;
 }
 
 export function totalDe(items: readonly ItemPedido[]): number {
@@ -87,8 +90,16 @@ export function faltantePedido(datos: {
 /** Lo que llega de Firestore como pedido, o `undefined` si no es válido */
 export function leerPedido(valor: unknown): Pedido | undefined {
   if (!valor || typeof valor !== "object") return undefined;
-  const { productoId, producto, items, total, metodo, nota, estado } =
-    valor as Record<string, unknown>;
+  const {
+    productoId,
+    producto,
+    items,
+    total,
+    metodo,
+    nota,
+    estado,
+    inventarioAplicado,
+  } = valor as Record<string, unknown>;
   if (
     typeof productoId !== "string" ||
     typeof producto !== "string" ||
@@ -100,11 +111,18 @@ export function leerPedido(valor: unknown): Pedido | undefined {
     return undefined;
   const leidos = items.flatMap((item): ItemPedido[] => {
     if (!item || typeof item !== "object") return [];
-    const { nombre, precio, cantidad } = item as Record<string, unknown>;
+    const { opcionId, nombre, precio, cantidad } = item as Record<string, unknown>;
     return typeof nombre === "string" &&
       typeof precio === "number" &&
       typeof cantidad === "number"
-      ? [{ nombre, precio, cantidad }]
+      ? [
+          {
+            ...(typeof opcionId === "string" ? { opcionId } : {}),
+            nombre,
+            precio,
+            cantidad,
+          },
+        ]
       : [];
   });
   return {
@@ -115,5 +133,6 @@ export function leerPedido(valor: unknown): Pedido | undefined {
     metodo,
     nota,
     ...(estado === "aceptado" || estado === "rechazado" ? { estado } : {}),
+    ...(typeof inventarioAplicado === "boolean" ? { inventarioAplicado } : {}),
   };
 }
