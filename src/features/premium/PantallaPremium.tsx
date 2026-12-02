@@ -1,13 +1,16 @@
 import { LinearGradient } from "expo-linear-gradient";
+import { useFocusEffect } from "expo-router";
+import { setStatusBarStyle } from "expo-status-bar";
+import { useCallback } from "react";
 import { StyleSheet, View } from "react-native";
 import Animated, { FadeInDown } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import Svg, { Path } from "react-native-svg";
+import Svg, { Defs, Path, RadialGradient, Rect, Stop } from "react-native-svg";
 
 import { PressableScale } from "@/components/PressableScale";
 import { PremiumBadge } from "@/components/ui/PremiumBadge";
 import { ENTRADA_MODULO } from "@/constants/motion";
-import { BackArrowIcon } from "@/features/chats/components/IconosConversacion";
+import { CloseXIcon } from "@/features/chats/components/IconosConversacion";
 import { useNavegacion } from "@/features/navigation/useNavegacion";
 import { useSessionUser } from "@/features/session/SessionUserProvider";
 import { useAppTheme } from "@/features/shared/AppThemeProvider";
@@ -21,25 +24,38 @@ const ENTRADA = FadeInDown.duration(ENTRADA_MODULO.timing.duration)
     transform: [{ translateY: ENTRADA_MODULO.desplazamiento }],
   });
 
-const AZUL = "#0785FF";
-const GRADIENTE_AZUL: [string, string] = ["#2075fd", "#00aafe"];
-const AMARILLO_PALOMITA = "#00aafe";
+const FONDO_OSCURO = "#101010";
+const BLANCO = "#FFFFFF";
+const TEXTO_HOJA = "#101010";
+const SUAVE_HOJA = "#6B6B6B";
+const AMARILLO_PALOMITA = "#ffffffff";
+
+/** Transición del fondo oscuro a la hoja blanca del pie */
+const FUNDIDO_HOJA: [string, string, string] = [
+  "rgba(255,255,255,0)",
+  "rgba(205,236,255,0.6)",
+  BLANCO,
+];
 
 const PREMIUM = {
+  precio: "$99.99 MXN",
+  periodo: "/ mes",
   titulo: "Reloop premium",
   puntos: [
-    "Insignia de verificación en tus avatares.",
-    "Insignia de verificación junto a tu nombre.",
-    "Tus publicaciones de primero en el feed.",
-    "8 banners de anuncios durante el mes.",
-    "24 horas disponibles por cada anuncio.",
+    "Insignia de verificación en tus avatares",
+    "Insignia de verificación junto a tu nombre",
+    "Tus publicaciones de primero en el feed",
+    "8 banners de anuncios durante el mes",
+    "24 horas disponibles por cada anuncio",
   ],
+  descripcion:
+    "Gana la confianza de más personas y vende más rápido. Cancela cuando quieras.",
   accionSecundaria: "Ver ejemplos de los beneficios",
   accion: "Obtener Premium",
 };
 
 function IconoPalomita({
-  size = 19,
+  size = 18,
   color = AMARILLO_PALOMITA,
 }: {
   size?: number;
@@ -57,9 +73,40 @@ function IconoPalomita({
   );
 }
 
+/** Fondo oscuro con brillos azules redondos en las esquinas */
+function FondoBrillos() {
+  return (
+    <Svg style={StyleSheet.absoluteFill} width="100%" height="100%">
+      <Defs>
+        {/* Brillo arriba a la izquierda */}
+        <RadialGradient id="brilloArriba" cx="0" cy="0" rx="0.85" ry="0.42">
+          <Stop offset="0" stopColor="#2A8BFF" stopOpacity="1" />
+          <Stop offset="0.45" stopColor="#0A52D6" stopOpacity="0.65" />
+          <Stop offset="1" stopColor="#0A52D6" stopOpacity="0" />
+        </RadialGradient>
+        {/* Brillo abajo a la derecha */}
+        <RadialGradient id="brilloAbajo" cx="1" cy="0.72" rx="0.8" ry="0.32">
+          <Stop offset="0" stopColor="#5CCBFF" stopOpacity="1" />
+          <Stop offset="0.45" stopColor="#0A6CFF" stopOpacity="0.6" />
+          <Stop offset="1" stopColor="#0A6CFF" stopOpacity="0" />
+        </RadialGradient>
+        {/* Brillo cian abajo a la izquierda, junto a la hoja */}
+        <RadialGradient id="brilloCian" cx="0" cy="0.78" rx="0.55" ry="0.12">
+          <Stop offset="0" stopColor="#7FE3FF" stopOpacity="0.9" />
+          <Stop offset="1" stopColor="#7FE3FF" stopOpacity="0" />
+        </RadialGradient>
+      </Defs>
+      <Rect width="100%" height="100%" fill={FONDO_OSCURO} />
+      <Rect width="100%" height="100%" fill="url(#brilloArriba)" />
+      <Rect width="100%" height="100%" fill="url(#brilloAbajo)" />
+      <Rect width="100%" height="100%" fill="url(#brilloCian)" />
+    </Svg>
+  );
+}
+
 /**
-- ReLoop Premium y anuncios: pantalla sin scroll con contenido posicionado arriba,
-- botón neutro, enlaces legales y opciones de suscripción fijas al pie.
+- ReLoop Premium: pantalla sin scroll. Arriba fondo oscuro con brillos azules en
+- las esquinas y el contenido centrado; abajo una hoja blanca con precio y botones.
  */
 export function PantallaPremium() {
   const insets = useSafeAreaInsets();
@@ -68,309 +115,301 @@ export function PantallaPremium() {
   const { uid } = useSessionUser();
   const premiumActivo = useIsPremium(uid);
 
-  const texto = isDark ? "#F1F5F9" : "#101010";
-  const suave = isDark ? "#94A3B8" : "#6B6B6B";
-  const boton = {
-    backgroundColor: isDark ? "#ffffff1a" : "#ffffffb7",
-    borderColor: "transparent",
-  };
-  /** Botón neutro debajo de los puntos: neutral-200 en claro y gris oscuro en oscuro */
-  const botonNeutroFondo = isDark ? "#262626" : "#E5E5E5";
-  const botonNeutroTexto = isDark ? "#FFFFFF" : "#171717";
+  // Fondo siempre oscuro arriba: barra de estado clara mientras está enfocada
+  useFocusEffect(
+    useCallback(() => {
+      setStatusBarStyle("light");
+      return () => setStatusBarStyle(isDark ? "light" : "dark");
+    }, [isDark]),
+  );
 
   const yaEsPremium = premiumActivo;
-  const mostrarRestaurar = !premiumActivo;
-  const paddingInferior =
-    insets.bottom > 0
-      ? Math.max(insets.bottom - (mostrarRestaurar ? 6 : 10), 6)
-      : 10;
+  const accionPrincipal = yaEsPremium ? "Reactivar membresía" : PREMIUM.accion;
+  const paddingInferior = Math.max(insets.bottom, 12);
 
   return (
     <View style={styles.pantalla}>
-      <Animated.View
-        entering={ENTRADA}
-        style={[
-          styles.contenido,
-          {
-            paddingTop: insets.top + 4,
-            paddingBottom: paddingInferior,
-          },
-        ]}
-      >
-        {/* Bloque superior */}
-        <View style={styles.zonaSuperior}>
-          <View style={styles.encabezado}>
-            {/* Parte superior con altura fija para mantener fijos el botón y enlaces legales */}
-            <View style={styles.encabezadoArriba}>
-              <View style={styles.icono}>
-                <PremiumBadge size={164} color="#00aeffff" />
-              </View>
-              <Text
-                accessibilityRole="header"
-                style={[styles.titulo, { color: texto }]}
-              >
-                {PREMIUM.titulo}
-              </Text>
-              <View style={styles.puntos}>
-                {PREMIUM.puntos.map((punto) => (
-                  <View key={punto} style={styles.punto}>
-                    <View style={styles.puntoIcono}>
-                      <IconoPalomita />
-                    </View>
-                    <Text style={[styles.puntoTexto, { color: texto }]}>
-                      {punto}
-                    </Text>
-                  </View>
-                ))}
-              </View>
-            </View>
+      <FondoBrillos />
 
-            {/* Botón neutro y enlaces legales: posición vertical fija */}
-            <View style={styles.encabezadoAbajo}>
-              <PressableScale
-                accessibilityRole="button"
-                accessibilityLabel={PREMIUM.accionSecundaria}
-                onPress={() => showComingSoonAlert(PREMIUM.accionSecundaria)}
-                scaleTo={0.97}
-                style={[
-                  styles.botonNeutro,
-                  { backgroundColor: botonNeutroFondo },
-                ]}
-              >
-                <Text
-                  style={[styles.botonNeutroTexto, { color: botonNeutroTexto }]}
-                >
-                  {PREMIUM.accionSecundaria}
-                </Text>
-              </PressableScale>
-              <View style={styles.legales}>
-                <Text
-                  onPress={() => showComingSoonAlert("Términos y condiciones")}
-                  style={styles.legalLink}
-                >
-                  Términos y condiciones
-                </Text>
-
-                <Text
-                  onPress={() => showComingSoonAlert("Política de privacidad")}
-                  style={styles.legalLink}
-                >
-                  Política de privacidad
-                </Text>
-              </View>
-            </View>
-          </View>
-        </View>
-
-        {/* Bloque inferior pegado al pie: espacio lateral de 15 */}
-        <View style={styles.zonaInferior}>
-          <View style={styles.botones}>
-            {yaEsPremium ? (
-              <PressableScale
-                accessibilityRole="button"
-                accessibilityLabel="Reactivar membresía"
-                onPress={() => showComingSoonAlert("Reactivar membresía")}
-                scaleTo={0.97}
-                style={[
-                  styles.cta,
-                  styles.ctaSecundario,
-                  { borderColor: AZUL },
-                ]}
-              >
-                <Text style={[styles.ctaTexto, { color: AZUL }]}>
-                  Reactivar membresía
-                </Text>
-              </PressableScale>
-            ) : (
-              <PressableScale
-                accessibilityRole="button"
-                accessibilityLabel={PREMIUM.accion}
-                onPress={() => showComingSoonAlert(PREMIUM.accion)}
-                scaleTo={0.97}
-                style={styles.cta}
-              >
-                <LinearGradient
-                  colors={GRADIENTE_AZUL}
-                  start={{ x: 0, y: 0 }}
-                  end={{ x: 1, y: 0 }}
-                  style={StyleSheet.absoluteFill}
-                />
-                <Text style={styles.ctaTexto}>{PREMIUM.accion}</Text>
-              </PressableScale>
-            )}
-          </View>
-
-          {mostrarRestaurar ? (
-            <Text
-              onPress={() => showComingSoonAlert("Restaurar compra")}
-              style={[styles.restaurar, { color: suave }]}
-            >
-              ¿Ya lo tienes?{" "}
-              <Text style={[styles.restaurar, { color: AZUL }]}>
-                Restaurar compra
-              </Text>
-            </Text>
-          ) : null}
-        </View>
-      </Animated.View>
-
-      {/* Barra flotante sin fondo */}
-      <View style={[styles.barra, { top: insets.top + 8 }]}>
+      {/* Botón de cerrar arriba a la derecha */}
+      <View style={[styles.barra, { marginTop: insets.top + 4 }]}>
         <PressableScale
           accessibilityRole="button"
-          accessibilityLabel="Volver"
+          accessibilityLabel="Cerrar"
           onPress={back}
           scaleTo={0.92}
-          style={[styles.botonBarra, boton]}
+          style={styles.botonCerrar}
         >
-          <View style={{ transform: [{ translateX: -1.5 }] }}>
-            <BackArrowIcon size={26} color={texto} />
-          </View>
+          <CloseXIcon size={15} color={BLANCO} />
         </PressableScale>
+      </View>
+
+      {/* Contenido centrado sobre el fondo oscuro */}
+      <View style={styles.zonaSuperior}>
+        {/* Insignia fuera de la animación de entrada para que su brillo no se congele */}
+        <View style={styles.icono}>
+          <PremiumBadge size={140} color="#00aeffff" />
+        </View>
+
+        <Animated.View entering={ENTRADA} style={styles.textos}>
+          <View style={styles.precioFila}>
+            <Text style={styles.precio}>{PREMIUM.precio}</Text>
+            <Text style={styles.periodo}>{PREMIUM.periodo}</Text>
+          </View>
+
+          <Text accessibilityRole="header" style={styles.titulo}>
+            {PREMIUM.titulo}
+          </Text>
+
+          <View style={styles.puntos}>
+            {PREMIUM.puntos.map((punto) => (
+              <View key={punto} style={styles.punto}>
+                <IconoPalomita />
+                <Text style={styles.puntoTexto}>{punto}</Text>
+              </View>
+            ))}
+          </View>
+
+          <Text style={styles.descripcion}>{PREMIUM.descripcion}</Text>
+
+          <PressableScale
+            accessibilityRole="button"
+            accessibilityLabel={PREMIUM.accionSecundaria}
+            onPress={() => showComingSoonAlert(PREMIUM.accionSecundaria)}
+            scaleTo={0.97}
+            style={styles.botonEjemplos}
+          >
+            <Text style={styles.botonEjemplosTexto}>
+              {PREMIUM.accionSecundaria}
+            </Text>
+          </PressableScale>
+        </Animated.View>
+      </View>
+
+      {/* Hoja blanca del pie */}
+      <View>
+        <LinearGradient
+          colors={FUNDIDO_HOJA}
+          locations={[0, 0.6, 1]}
+          style={styles.fundido}
+        />
+
+        <View style={[styles.hoja, { paddingBottom: paddingInferior }]}>
+          <PressableScale
+            accessibilityRole="button"
+            accessibilityLabel={accionPrincipal}
+            onPress={() => showComingSoonAlert(accionPrincipal)}
+            scaleTo={0.97}
+            style={styles.cta}
+          >
+            <Text style={styles.ctaTexto}>{accionPrincipal}</Text>
+          </PressableScale>
+
+          <View style={styles.enlaces}>
+            {!yaEsPremium ? (
+              <Text
+                onPress={() => showComingSoonAlert("Restaurar compra")}
+                style={styles.enlaceTexto}
+              >
+                Restaurar compra
+              </Text>
+            ) : null}
+            <Text
+              onPress={() => showComingSoonAlert("Términos y condiciones")}
+              style={styles.enlaceTexto}
+            >
+              Términos y condiciones
+            </Text>
+            <Text
+              onPress={() => showComingSoonAlert("Política de privacidad")}
+              style={styles.enlaceTexto}
+            >
+              Política de privacidad
+            </Text>
+          </View>
+        </View>
       </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  // Pantalla completa sin scroll
-  pantalla: { flex: 1 },
-  // Barra flotante con el botón de volver
+  // Pantalla completa sin scroll sobre base oscura
+  pantalla: { flex: 1, backgroundColor: FONDO_OSCURO },
+  // Fila del botón de cerrar
   barra: {
-    position: "absolute",
-    left: 0,
-    right: 0,
-    height: 52,
+    height: 40,
     paddingHorizontal: 16,
     flexDirection: "row",
     alignItems: "center",
+    justifyContent: "flex-end",
   },
-  // Botón redondo de volver
-  botonBarra: {
-    width: 45,
-    height: 45,
-    borderRadius: 30,
-    borderWidth: 2,
-    borderColor: "transparent",
+  botonCerrar: {
+    width: 30,
+    height: 30,
+    borderRadius: 9999,
+    backgroundColor: "rgba(255,255,255,0.1)",
     alignItems: "center",
     justifyContent: "center",
   },
-  // Contenedor principal repartido en toda la pantalla
-  contenido: {
-    flex: 1,
-    justifyContent: "space-between",
-  },
-  // Área superior alineada hacia arriba
+  // Contenido centrado que ocupa el espacio sobrante
   zonaSuperior: {
     flex: 1,
+    alignItems: "center",
+    // Arriba, cerca de la barra, en vez de centrado en el espacio libre
     justifyContent: "flex-start",
-    alignItems: "center",
-    paddingTop: 62,
+    paddingHorizontal: 24,
+    paddingTop: 0,
   },
-  // Encabezado del plan
-  encabezado: {
-    width: "100%",
+  // Título, descripción y puntos (con la animación de entrada)
+  textos: { alignSelf: "stretch", alignItems: "center" },
+  // Pastilla blanca "Reloop Premium"
+  etiqueta: {
+    flexDirection: "row",
     alignItems: "center",
+    gap: 5,
+    paddingLeft: 9,
+    paddingRight: 3,
+    paddingVertical: 3,
+    borderRadius: 9999,
+    backgroundColor: BLANCO,
   },
-  // Contenido de arriba con altura fija para que el botón neutro no salte entre planes
-  encabezadoArriba: {
-    width: "100%",
-    height: 365,
-    alignItems: "center",
-    paddingHorizontal: 15,
+  etiquetaMarca: {
+    fontFamily: "Inter_600SemiBold",
+    fontSize: 11.5,
+    color: TEXTO_HOJA,
   },
-  // Contenido inferior del bloque superior con margen lateral de 15
-  encabezadoAbajo: {
-    width: "100%",
-    alignItems: "center",
-    paddingHorizontal: 15,
+  etiquetaChip: {
+    paddingHorizontal: 6,
+    paddingVertical: 1,
+    borderRadius: 9999,
+    borderWidth: 1,
+    borderColor: "#00aafe",
   },
-  // Icono grande de arriba
+  etiquetaChipTexto: {
+    fontFamily: "Inter_500Medium",
+    fontSize: 10.5,
+    color: "#0785FF",
+  },
+  // Insignia
   icono: {
-    height: 160,
+    marginTop: 0,
+    height: 140,
     justifyContent: "center",
     alignItems: "center",
   },
-  // Título del plan
+  // Título grande en dos líneas
   titulo: {
-    marginTop: -5,
+    marginTop: 2,
+    maxWidth: 260,
     textAlign: "center",
     fontFamily: "Inter_500Medium",
-    fontSize: 29,
-    lineHeight: 34,
-    letterSpacing: -0.4,
+    fontSize: 31,
+    lineHeight: 36,
+    letterSpacing: -0.6,
+    color: BLANCO,
   },
-  // Lista de palomitas centrada
+  // Descripción debajo de los puntos
+  descripcion: {
+    marginTop: 52,
+    maxWidth: 290,
+    textAlign: "center",
+    fontFamily: "Inter_400Regular",
+    fontSize: 13.5,
+    lineHeight: 19,
+    color: "#DCE4F0",
+  },
+  // Puntos alineados a la izquierda en un bloque centrado, misma distancia entre ellos
   puntos: {
-    marginTop: 14,
-    gap: 8.5,
+    marginTop: 22,
     alignSelf: "center",
-    maxWidth: "92%",
+    alignItems: "flex-start",
+    gap: 10,
   },
-  // Una palomita con su texto
   punto: {
     flexDirection: "row",
-    alignItems: "flex-start",
-    gap: 7,
+    alignItems: "center",
+    gap: 6,
   },
-  puntoIcono: { flexShrink: 0, marginTop: 1 },
   puntoTexto: {
-    flexShrink: 1,
     fontFamily: "Inter_400Regular",
     fontSize: 14,
-    lineHeight: 19,
+    color: "#E6ECF5",
   },
-  // Botón neutro largo debajo de las palomitas
-  botonNeutro: {
-    marginTop: 17,
-    width: "100%",
-    height: 54,
+  // Fundido del fondo oscuro a la hoja blanca
+  fundido: {
+    position: "absolute",
+    left: 0,
+    right: 0,
+    // Termina justo donde empieza la hoja para que no se vea un corte
+    top: -150,
+    height: 150,
+  },
+  // Hoja blanca del pie
+  hoja: {
+    backgroundColor: BLANCO,
+    paddingTop: 14,
+    paddingHorizontal: 18,
+    gap: 12,
+  },
+  // Precio arriba del título, en blanco sobre el fondo oscuro
+  precioFila: {
+    marginTop: 0,
+    flexDirection: "row",
+    alignItems: "baseline",
+    justifyContent: "center",
+    gap: 6,
+  },
+  precio: {
+    fontFamily: "Inter_600SemiBold",
+    fontSize: 20,
+    letterSpacing: -0.4,
+    color: BLANCO,
+  },
+  periodo: {
+    fontFamily: "Inter_400Regular",
+    fontSize: 13,
+    color: BLANCO,
+  },
+  // Botón translúcido de ejemplos debajo de la descripción
+  botonEjemplos: {
+    marginTop: 16,
+    alignSelf: "stretch",
+    height: 56,
     borderRadius: 9999,
     alignItems: "center",
     justifyContent: "center",
-    paddingHorizontal: 20,
+    backgroundColor: "rgba(255,255,255,0.12)",
   },
-  botonNeutroTexto: {
-    fontFamily: "Inter_500Medium",
+  botonEjemplosTexto: {
+    fontFamily: "Inter_600SemiBold",
     fontSize: 15,
+    color: BLANCO,
   },
-  // Enlaces legales debajo del botón neutro
-  legales: {
-    marginTop: 13.5,
+  // Botón principal negro con texto blanco
+  cta: {
+    height: 56,
+    borderRadius: 9999,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: TEXTO_HOJA,
+  },
+  ctaTexto: {
+    fontFamily: "Inter_600SemiBold",
+    fontSize: 15,
+    color: BLANCO,
+  },
+  // Enlaces de texto simples
+  enlaces: {
     flexDirection: "row",
     flexWrap: "wrap",
     justifyContent: "center",
-    gap: 20,
+    columnGap: 16,
+    rowGap: 4,
   },
-  legalLink: {
+  enlaceTexto: {
     fontFamily: "Inter_400Regular",
-    fontSize: 13,
-    color: AZUL,
-  },
-  // Área inferior anclada abajo sin espacio sobrante al pie (margen lateral de 15)
-  zonaInferior: {
-    paddingHorizontal: 15,
-    justifyContent: "flex-end",
-    gap: 11,
-  },
-  // Columna de botones
-  botones: { gap: 10 },
-  // Botón principal
-  cta: {
-    height: 58,
-    borderRadius: 9999,
-    overflow: "hidden",
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  ctaSecundario: { borderWidth: 1.5 },
-  ctaTexto: { fontFamily: "Inter_600SemiBold", fontSize: 16, color: "#FFFFFF" },
-  // Enlace "¿Ya lo tienes? Restaurar compra"
-  restaurar: {
-    marginTop: -2,
-    marginBottom: 2,
-    textAlign: "center",
-    fontFamily: "Inter_500Medium",
-    fontSize: 13,
+    fontSize: 11.5,
+    color: SUAVE_HOJA,
   },
 });
