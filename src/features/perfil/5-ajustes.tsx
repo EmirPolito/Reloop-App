@@ -15,7 +15,6 @@ import { universidadPorId } from "@/features/marketplace/universidades";
 import { useNavegacion } from "@/features/navigation/useNavegacion";
 import { useAppTheme } from "@/features/shared/AppThemeProvider";
 import { Text } from "@/features/shared/Text";
-import { showComingSoonAlert } from "@/utils/alerts";
 import { coloresTarjeta } from "./estilos";
 import {
   IconoCandadoLinea,
@@ -27,6 +26,10 @@ import {
   IconoNotificacionLinea,
   IconoSolLinea,
 } from "./iconosPerfil";
+import {
+  CambiarCredencial,
+  type Credencial,
+} from "./components/CambiarCredencial";
 import { ConfirmarCerrarSesion } from "./components/ConfirmarCerrarSesion";
 import { ConfirmarEliminarCuenta } from "./components/ConfirmarEliminarCuenta";
 import { FilaAjuste, ListaAjustes } from "./components/FilaAjuste";
@@ -52,6 +55,7 @@ export function AjustesPerfil({ isDark }: { isDark: boolean }) {
   const [eligiendoUniversidad, setEligiendoUniversidad] = useState(false);
   const [cerrando, setCerrando] = useState(false);
   const [eliminandoCuenta, setEliminandoCuenta] = useState(false);
+  const [cambiando, setCambiando] = useState<Credencial | null>(null);
 
   const handleSignOut = useCallback(() => {
     setCerrando(true);
@@ -83,7 +87,7 @@ export function AjustesPerfil({ isDark }: { isDark: boolean }) {
             }
             label="Cambiar correo"
             textColor={textoFila}
-            onPress={() => showComingSoonAlert("Cambiar correo")}
+            onPress={() => setCambiando("correo")}
             right={<IconoFlecha size={22} color={flecha} />}
           />
           <FilaAjuste
@@ -91,7 +95,7 @@ export function AjustesPerfil({ isDark }: { isDark: boolean }) {
             icon={<IconoCandadoLinea size={24.5} color={colorIcono} />}
             label="Cambiar contraseña"
             textColor={textoFila}
-            onPress={() => showComingSoonAlert("Cambiar contraseña")}
+            onPress={() => setCambiando("contrasena")}
             right={<IconoFlecha size={22} color={flecha} />}
           />
 
@@ -247,6 +251,7 @@ export function AjustesPerfil({ isDark }: { isDark: boolean }) {
         visible={eliminandoCuenta}
         onCancelar={() => setEliminandoCuenta(false)}
       />
+      <CambiarCredencial tipo={cambiando} onCerrar={() => setCambiando(null)} />
     </View>
   );
 }

@@ -170,6 +170,30 @@ export const PantallaInicio = memo(function PantallaInicio() {
       altoCategorias.set(event.nativeEvent.layout.height),
     [altoCategorias],
   );
+  // Alto del título y de la primera tarjeta grande (las de vendedor van justo después del
+  // título): hasta ahí la cabecera va en oscuro en tema claro; luego, sobre las publicaciones,
+  // en blanco
+  const altoTitulo = useSharedValue(0);
+  const altoPrimeraTarjeta = useSharedValue(0);
+  const hayTarjeta = rows[3]?.type === "seller";
+  const alMedirTitulo = useCallback(
+    (event: LayoutChangeEvent) =>
+      altoTitulo.set(event.nativeEvent.layout.height),
+    [altoTitulo],
+  );
+  const alMedirPrimeraTarjeta = useCallback(
+    (event: LayoutChangeEvent) =>
+      altoPrimeraTarjeta.set(event.nativeEvent.layout.height),
+    [altoPrimeraTarjeta],
+  );
+  const finZonaClara = useDerivedValue(() =>
+    altoCategorias.get() > 0 && altoTitulo.get() > 0
+      ? altoBanner.get() +
+        altoCategorias.get() +
+        altoTitulo.get() +
+        (hayTarjeta ? altoPrimeraTarjeta.get() : 0)
+      : 0,
+  );
   const umbralPildoras = useDerivedValue(() =>
     altoCategorias.get() > 0
       ? altoBanner.get() + altoCategorias.get() - ALTO_FILA_PILDORAS
@@ -206,7 +230,7 @@ export const PantallaInicio = memo(function PantallaInicio() {
   // Cada tipo de fila tiene su componente memorizado: aunque esta función se cree de nuevo,
   // las filas que no cambiaron no se vuelven a dibujar
   const renderItem = useCallback(
-    ({ item }: { item: HomeFeedRow }) => {
+    ({ item, index }: { item: HomeFeedRow; index: number }) => {
       switch (item.type) {
         case "banner":
           return (
@@ -225,7 +249,12 @@ export const PantallaInicio = memo(function PantallaInicio() {
           );
         case "sectionTitle":
           return (
-            <TituloSeccion activeCategory={activeCategory} count={item.count} />
+            <View onLayout={alMedirTitulo}>
+              <TituloSeccion
+                activeCategory={activeCategory}
+                count={item.count}
+              />
+            </View>
           );
         case "users":
           return (
@@ -248,8 +277,8 @@ export const PantallaInicio = memo(function PantallaInicio() {
               activeCategory={activeCategory}
             />
           );
-        case "seller":
-          return (
+        case "seller": {
+          const fila = (
             <FilaVendedor
               ownerId={item.ownerId}
               products={item.products}
@@ -257,6 +286,13 @@ export const PantallaInicio = memo(function PantallaInicio() {
               onOpen={openProduct}
             />
           );
+          // La primera (justo después del título) se mide: ahí termina la zona clara
+          return index === 3 ? (
+            <View onLayout={alMedirPrimeraTarjeta}>{fila}</View>
+          ) : (
+            fila
+          );
+        }
         case "products":
           return (
             <FilaPublicaciones
@@ -285,6 +321,8 @@ export const PantallaInicio = memo(function PantallaInicio() {
       reload,
       alMedirBanner,
       alMedirCategorias,
+      alMedirTitulo,
+      alMedirPrimeraTarjeta,
     ],
   );
 
@@ -296,7 +334,10 @@ export const PantallaInicio = memo(function PantallaInicio() {
             <Animated.FlatList
               animatedProps={propsBloqueo}
               // Empieza debajo de la hora; el anuncio sube por detrás de ella (ver `2-banner`)
-              style={[estilos.lista, { marginTop: arriba, overflow: "visible" }]}
+              style={[
+                estilos.lista,
+                { marginTop: arriba, overflow: "visible" },
+              ]}
               data={rows}
               keyExtractor={homeRowKey}
               keyboardShouldPersistTaps="handled"
@@ -325,6 +366,7 @@ export const PantallaInicio = memo(function PantallaInicio() {
               arrastre={arrastre}
               arriba={arriba}
               umbralPildoras={umbralPildoras}
+              finZonaClara={finZonaClara}
               activeCategory={activeCategory}
               onToggleCategory={elegirCategoria}
               onBuscar={openSearch}

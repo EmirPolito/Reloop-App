@@ -68,7 +68,7 @@ function BotonCantidad({
         { backgroundColor: c.neutro, opacity: disabled ? 0.45 : 1 },
       ]}
     >
-      <Ionicons name={icono} size={14} color={c.texto} />
+      <Ionicons name={icono} size={15} color={c.texto} />
     </PressableScale>
   );
 }
@@ -251,7 +251,8 @@ const styles = StyleSheet.create({
   datos: {
     flex: 1,
     justifyContent: "space-between",
-    paddingVertical: 8,
+    // 6 (antes 8): compensa el título y los botones un poco más grandes sin crecer la tarjeta
+    paddingVertical: 6,
     paddingRight: 10,
   },
   arriba: {
@@ -261,27 +262,27 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   textos: { flex: 1, gap: 2 },
-  nombre: { fontSize: 14 },
+  nombre: { fontSize: 15 },
   descripcion: { fontSize: 12, lineHeight: 16 },
   abajo: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
   },
-  precio: { fontSize: 15 },
+  precio: { fontSize: 16 },
   cantidad: { flexDirection: "row", alignItems: "center", gap: 6 },
   cantidadBoton: {
-    width: 26,
-    height: 26,
-    borderRadius: 8,
+    width: 28,
+    height: 28,
+    borderRadius: 9,
     alignItems: "center",
     justifyContent: "center",
   },
   numeroCaja: {
-    width: 20,
-    height: 20,
+    width: 22,
+    height: 21,
     overflow: "hidden",
     alignItems: "center",
   },
-  numero: { fontSize: 14, lineHeight: 20, textAlign: "center" },
+  numero: { fontSize: 15, lineHeight: 21, textAlign: "center" },
 });

@@ -15,27 +15,20 @@ import Animated, {
   withTiming,
 } from "react-native-reanimated";
 
-/**
- * Capturas de publicaciones de la app (ventas, intercambios, etc.).
- * Por ahora son imágenes provisionales: reemplázalas aquí por las capturas reales.
- */
+/** Publicaciones de ejemplo (comida, ventas, etc.) que pasan de fondo. */
 const PUBLICACIONES = [
-  require("@/assets/images/categorias/ventas.jpeg"),
-  require("@/assets/images/onbording/fondo1.jpeg"),
-  require("@/assets/images/categorias/intercambios.jpeg"),
-  require("@/assets/images/onbording/fondo2.jpeg"),
-  require("@/assets/images/categorias/comidas.jpeg"),
-  require("@/assets/images/onbording/fondo3.jpeg"),
-  require("@/assets/images/categorias/donaciones.jpeg"),
-  require("@/assets/images/onbording/fondo4.jpeg"),
-  require("@/assets/images/categorias/adopciones.jpeg"),
-  require("@/assets/images/onbording/fondo5.jpeg"),
-  require("@/assets/images/categorias/servicios.jpeg"),
-  require("@/assets/images/onbording/fondo6.jpeg"),
-  require("@/assets/images/onbording/fondo7.jpeg"),
-  require("@/assets/images/onbording/fondo8.jpeg"),
-  require("@/assets/images/onbording/fondo9.jpeg"),
-  require("@/assets/images/onbording/fondo10.jpeg"),
+  require("@/assets/images/auth/Nueva carpeta/1.jpeg"),
+  require("@/assets/images/auth/Nueva carpeta/2.jpeg"),
+  require("@/assets/images/auth/Nueva carpeta/3.jpeg"),
+  require("@/assets/images/auth/Nueva carpeta/4.jpeg"),
+  require("@/assets/images/auth/Nueva carpeta/5.jpeg"),
+  require("@/assets/images/auth/Nueva carpeta/6.jpeg"),
+  require("@/assets/images/auth/Nueva carpeta/7.jpeg"),
+  require("@/assets/images/auth/Nueva carpeta/8.jpeg"),
+  require("@/assets/images/auth/Nueva carpeta/9.jpeg"),
+  require("@/assets/images/auth/Nueva carpeta/10.jpeg"),
+  require("@/assets/images/auth/Nueva carpeta/11.jpeg"),
+  require("@/assets/images/auth/Nueva carpeta/13.jpeg"),
 ];
 
 /** Inclinación de las columnas: positiva = la parte de arriba se va a la derecha ( / ). */

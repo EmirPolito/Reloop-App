@@ -147,6 +147,8 @@ const LOGO_BLANCO = require("@/assets/images/logos-reloop/reloop-logo.png");
 const LOGO_OSCURO = require("@/assets/images/logos-reloop/logoo.png");
 const COLOR_SOBRE_FOTO = "#FFFFFF";
 const COLOR_ICONO_CLARO = "#23242C";
+/** Scroll en el que la cabecera pasa de oscuro a blanco al terminar la zona clara */
+const TRAMO_ZONA = 24;
 const LADO_BOTON = 44;
 
 /**
@@ -166,7 +168,9 @@ function Cruce({
   const estiloFondo = useAnimatedStyle(() => ({ opacity: fondo.get() }));
   return (
     <>
-      <Animated.View style={[styles.cruce, estiloFoto]}>{sobreFoto}</Animated.View>
+      <Animated.View style={[styles.cruce, estiloFoto]}>
+        {sobreFoto}
+      </Animated.View>
       <Animated.View style={[styles.cruce, estiloFondo]}>
         {sobreFondo}
       </Animated.View>
@@ -176,14 +180,15 @@ function Cruce({
 
 /**
  * La fila de arriba: la búsqueda (lleva al módulo de búsqueda), el logo al centro y la
- * campana. Sobre el anuncio va en blanco; al pasarlo, en oscuro (en tema oscuro, siempre blanco).
+ * campana. En tema claro: blanco sobre el anuncio, oscuro sobre las categorías y la primera
+ * tarjeta grande, y blanco otra vez sobre las publicaciones (en tema oscuro, siempre blanco).
  */
 const BarraLogo = memo(function BarraLogo({
   onBuscar,
   fondo,
 }: {
   onBuscar: () => void;
-  /** 0 sobre el anuncio, 1 ya sobre el fondo de la pantalla */
+  /** 0 en blanco, 1 en oscuro (ver `oscuro` en `CabeceraInicio`) */
   fondo: SharedValue<number>;
 }) {
   const { isDark } = useAppTheme();
@@ -207,7 +212,11 @@ const BarraLogo = memo(function BarraLogo({
         <Cruce
           fondo={fondo}
           sobreFoto={
-            <IconoBusqueda size={25} color={COLOR_SOBRE_FOTO} grosorExtra={0.6} />
+            <IconoBusqueda
+              size={25}
+              color={COLOR_SOBRE_FOTO}
+              grosorExtra={0.6}
+            />
           }
           sobreFondo={
             <IconoBusqueda size={25} color={colorFondo} grosorExtra={0.6} />
@@ -275,6 +284,7 @@ export const CabeceraInicio = memo(function CabeceraInicio({
   arrastre,
   arriba,
   umbralPildoras,
+  finZonaClara,
   activeCategory,
   onToggleCategory,
   onBuscar,
@@ -286,6 +296,8 @@ export const CabeceraInicio = memo(function CabeceraInicio({
   arriba: number;
   /** Scroll desde el que salen las píldoras (ya pasaron las categorías cuadradas); 0 sin medir */
   umbralPildoras: SharedValue<number>;
+  /** Scroll donde termina la zona clara (categorías y primera tarjeta grande); 0 sin medir */
+  finZonaClara: SharedValue<number>;
   activeCategory: CategoryId | null;
   onToggleCategory: (category: CategoryId) => void;
   onBuscar: () => void;
@@ -372,11 +384,27 @@ export const CabeceraInicio = memo(function CabeceraInicio({
   const fondo = useDerivedValue(() =>
     Math.min(Math.max(scrollY.get() / TRAMO_NEBLINA, 0), 1),
   );
+  // Tema claro: 1 (oscuro) sobre las categorías y la primera tarjeta grande; al pasarlas,
+  // sobre las publicaciones, vuelve a 0 (blanco). Cambia cuando el final de la zona pasa por
+  // la mitad de la barra del logo. La parte oscura entra con `fondo`
+  const oscuro = useDerivedValue(() => {
+    const fin = finZonaClara.get();
+    if (fin <= 0) return fondo.get();
+    const salida = Math.min(
+      Math.max(
+        (scrollY.get() - (fin - ALTO_CABECERA / 2 - TRAMO_ZONA / 2)) /
+          TRAMO_ZONA,
+        0,
+      ),
+      1,
+    );
+    return fondo.get() * (1 - salida);
+  });
   // Barra de estado en blanco sobre el anuncio (en tema claro); al pasarlo, o al salir del
   // inicio, vuelve a la de siempre. Solo avisa a React cuando cruza la mitad
   const [sobreFondo, setSobreFondo] = useState(false);
   useAnimatedReaction(
-    () => fondo.get() > 0.5,
+    () => oscuro.get() > 0.5,
     (ahora, antes) => {
       if (ahora !== antes) scheduleOnRN(setSobreFondo, ahora);
     },
@@ -476,7 +504,7 @@ export const CabeceraInicio = memo(function CabeceraInicio({
       </Animated.View>
       <View pointerEvents="box-none" style={[styles.capa, { top: arriba }]}>
         <View style={styles.cabecera}>
-          <BarraLogo onBuscar={onBuscar} fondo={fondo} />
+          <BarraLogo onBuscar={onBuscar} fondo={oscuro} />
         </View>
         {conPildoras ? (
           <Animated.View entering={ENTRADA_PILDORAS} exiting={SALIDA_PILDORAS}>

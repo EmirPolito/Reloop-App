@@ -153,7 +153,8 @@ export function DetailScreen({ productId }: { productId: string }) {
           {
             paddingBottom:
               Math.max(insets.bottom + 24, 28) +
-              (conPedido && !product.isMine ? 112 : 0),
+              // Lo justo para que la barra de pedir no tape lo último (antes 112: sobraba)
+              (conPedido && !product.isMine ? 76 : 0),
           },
         ]}
         keyboardShouldPersistTaps="handled"
@@ -476,9 +477,11 @@ const styles = StyleSheet.create({
     shadowRadius: 8,
   },
   tituloBarraTexto: { textAlign: "center", fontSize: 18 },
-  portada: { borderRadius: 24, overflow: "hidden" },
+  // Un poco más cerca del vendedor (el hueco del contenido es de 20)
+  portada: { borderRadius: 24, overflow: "hidden", marginTop: -8 },
   foto: { aspectRatio: 0.96, borderRadius: 24 },
-  info: { gap: 18 },
+  // Un poco más cerca de la foto
+  info: { gap: 18, marginTop: -6 },
   titulo: { fontSize: 18, lineHeight: 24 },
   botonReportar: {
     width: 42,
@@ -513,9 +516,9 @@ const styles = StyleSheet.create({
   },
   reportado: { opacity: 0.5 },
   detalleTexto: { flexShrink: 1, fontSize: 13 },
-  tituloDescripcion: { gap: 6 },
+  tituloDescripcion: { gap: 2 },
   subtitulo: { fontSize: 15 },
-  descripcion: { fontSize: 13.5, lineHeight: 20 },
+  descripcion: { fontSize: 14.5, lineHeight: 21 },
   seccionProductos: { gap: 4, marginTop: 14 },
   ayuda: { fontSize: 13 },
   seccionResenas: { gap: 14, marginTop: 18 },

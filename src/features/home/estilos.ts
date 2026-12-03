@@ -10,7 +10,7 @@ function crearEstilos(isDark: boolean) {
     // La lista: ancho completo hasta 760 y centrada
     lista: { flex: 1, width: "100%", maxWidth: 760, alignSelf: "center" },
     // Margen a los lados y espacio abajo para que el nav no tape la última publicación
-    contenido: { width: "100%", paddingHorizontal: 16, paddingBottom: 120 },
+    contenido: { width: "100%", paddingHorizontal: 16, paddingBottom: 96 },
     // Dos publicaciones sueltas lado a lado
     filaPublicaciones: {
       width: "100%",

@@ -1,18 +1,30 @@
 import { Ionicons } from "@expo/vector-icons";
+import { useState } from "react";
 import { StyleSheet, View } from "react-native";
 
 import { PressableSuave } from "@/components/PressableSuave";
 import { UNIVERSIDADES } from "@/features/marketplace/universidades";
-import { Text } from "@/features/shared/Text";
+import { Text, TextInput } from "@/features/shared/Text";
+import { PALETA } from "../drawer/temaDrawer";
 import { HOST_SESION, SheetEditar } from "../editar/SheetEditar";
 import { ListaAjustes } from "./FilaAjuste";
 
 const AZUL_ELEGIDA = "#1c77ff";
 
+/** Sin acentos ni mayúsculas: "veracruzána" encuentra "Veracruzana" */
+function normalizar(texto: string): string {
+  return texto
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .trim();
+}
+
 /**
  * Drawer para cambiar de universidad (desde los ajustes del perfil): las universidades sueltas
  * sobre el drawer (sin tarjeta), separadas por una línea como las opciones del perfil. Elegir una cambia las
- * publicaciones del inicio a las de esa universidad y cierra el drawer.
+ * publicaciones del inicio a las de esa universidad y cierra el drawer. Arriba, un buscador
+ * (con el fondo del botón de cerrar) filtra por siglas o nombre.
  */
 export function SheetUniversidad({
   visible,
@@ -30,18 +42,58 @@ export function SheetUniversidad({
 }) {
   const colorTexto = isDark ? "#F1F5F9" : "#101010";
   const colorSuave = isDark ? "#C4C7CC" : "#7A7D88";
+  const [busqueda, setBusqueda] = useState("");
+  const termino = normalizar(busqueda);
+  const visibles = termino
+    ? UNIVERSIDADES.filter(
+        (u) =>
+          normalizar(u.sigla).includes(termino) ||
+          normalizar(u.nombre).includes(termino),
+      )
+    : UNIVERSIDADES;
+  // Al cerrar se limpia: la próxima vez se ven todas
+  const cerrar = () => {
+    setBusqueda("");
+    onClose();
+  };
 
   return (
     <SheetEditar
       visible={visible}
       titulo="Universidad"
       isDark={isDark}
-      onClose={onClose}
+      onClose={cerrar}
       hostName={HOST_SESION}
     >
       <View style={styles.cuerpo}>
+        <View
+          style={[
+            styles.buscador,
+            {
+              backgroundColor: PALETA[isDark ? "oscuro" : "claro"].cerrarFondo,
+            },
+          ]}
+        >
+          <Ionicons name="search" size={17} color={colorSuave} />
+          <TextInput
+            accessibilityLabel="Buscar universidad"
+            value={busqueda}
+            onChangeText={setBusqueda}
+            placeholder="Buscar universidad"
+            placeholderTextColor={colorSuave}
+            autoCorrect={false}
+            returnKeyType="search"
+            selectionColor={AZUL_ELEGIDA}
+            style={[styles.buscadorTexto, { color: colorTexto }]}
+          />
+        </View>
+        {visibles.length === 0 ? (
+          <Text style={[styles.sinResultados, { color: colorSuave }]}>
+            No encontramos esa universidad
+          </Text>
+        ) : null}
         <ListaAjustes isDark={isDark}>
-          {UNIVERSIDADES.map((u) => {
+          {visibles.map((u) => {
             const elegida = u.id === universidad;
             return (
               <PressableSuave
@@ -51,7 +103,7 @@ export function SheetUniversidad({
                 accessibilityLabel={`${u.sigla}, ${u.nombre}`}
                 onPress={() => {
                   onElegir(u.id);
-                  onClose();
+                  cerrar();
                 }}
                 style={styles.fila}
               >
@@ -105,6 +157,28 @@ export function SheetUniversidad({
 const styles = StyleSheet.create({
   // Metidas: más margen a los lados, las opciones y sus líneas no llegan a la orilla
   cuerpo: { paddingHorizontal: 34, paddingTop: 4, paddingBottom: 16 },
+  buscador: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    height: 44,
+    paddingHorizontal: 14,
+    borderRadius: 22,
+    marginBottom: 6,
+  },
+  buscadorTexto: {
+    flex: 1,
+    height: "100%",
+    paddingVertical: 0,
+    fontFamily: "Inter_400Regular",
+    fontSize: 14.5,
+  },
+  sinResultados: {
+    fontFamily: "Inter_400Regular",
+    fontSize: 13.5,
+    textAlign: "center",
+    paddingVertical: 18,
+  },
   fila: {
     flexDirection: "row",
     alignItems: "center",

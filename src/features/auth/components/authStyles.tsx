@@ -9,12 +9,10 @@ import { Image } from "expo-image";
 import { StatusBar } from "expo-status-bar";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import {
-  KeyboardAvoidingView,
-  Platform,
+  Keyboard,
   Pressable,
   ScrollView,
   StyleSheet,
-  useColorScheme,
   useWindowDimensions,
   View,
   type StyleProp,
@@ -28,6 +26,7 @@ import Animated, {
   FadeInDown,
   FadeOut,
   interpolate,
+  useAnimatedKeyboard,
   useAnimatedStyle,
   useReducedMotion,
   useSharedValue,
@@ -38,6 +37,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Svg, { Path } from "react-native-svg";
 
 import { useIntroRevelada } from "@/features/intro/efecto-entrada";
+import { useAppTheme } from "@/features/shared/AppThemeProvider";
 import { Text, TextInput } from "@/features/shared/Text";
 import { validarPorCampo } from "@/utils/validation";
 import { CarruselFondo } from "./CarruselFondo";
@@ -63,9 +63,22 @@ const LINK_HIT_SLOP = { top: 8, bottom: 8, left: 8, right: 8 };
 const ANCHO_MAXIMO = 420;
 const CURVA_SUAVE = Easing.bezier(0.22, 1, 0.36, 1);
 
-/** Modo oscuro del sistema: el degradado del fondo va a negro en vez de a blanco. */
+/**
+ * Sube la pantalla junto con el teclado, cuadro a cuadro en el hilo de UI. Sustituye a
+ * KeyboardAvoidingView: ese cambiaba el alto de golpe al tocar un campo y todo brincaba.
+ */
+function useSubirConTeclado() {
+  const insets = useSafeAreaInsets();
+  const teclado = useAnimatedKeyboard();
+  const inferior = insets.bottom;
+  return useAnimatedStyle(() => ({
+    transform: [{ translateY: -Math.max(teclado.height.get() - inferior, 0) }],
+  }));
+}
+
+/** Modo oscuro elegido en la app (no el del teléfono): el degradado del fondo va a negro en vez de a blanco. */
 export function useFondoOscuro(): boolean {
-  return useColorScheme() === "dark";
+  return useAppTheme().isDark;
 }
 
 /** Degradado sobre el carrusel: transparente arriba y sólido donde va el formulario. */
@@ -82,8 +95,34 @@ const DEGRADADO_OSCURO = [
 const PARADAS_DEGRADADO = [0.2, 0.42, 0.56] as const;
 
 /**
- * Pantalla de acceso con carrusel de publicaciones de fondo, degradado
- * (blanco o negro según el modo del sistema), logo, título y formulario.
+ * Fondo de Iniciar sesión y Registrarse: el carrusel de publicaciones con el degradado
+ * (blanco o negro según el tema de la app). Va en el layout de acceso, detrás de las pantallas,
+ * y no dentro de `PantallaCristal`, para que el carrusel siga corriendo al cambiar entre
+ * Iniciar sesión y Registrarse.
+ */
+export function FondoCristal() {
+  const oscuro = useFondoOscuro();
+  return (
+    <View
+      pointerEvents="none"
+      style={[
+        StyleSheet.absoluteFill,
+        styles.root,
+        !oscuro && styles.rootClaro,
+      ]}
+    >
+      <CarruselFondo />
+      <LinearGradient
+        colors={oscuro ? DEGRADADO_OSCURO : DEGRADADO_CLARO}
+        locations={PARADAS_DEGRADADO}
+        style={StyleSheet.absoluteFill}
+      />
+    </View>
+  );
+}
+
+/**
+ * Pantalla de acceso (sobre `FondoCristal`): logo, título y formulario.
  * El contenido de la card (campos y botón) y lo que va debajo se pasan desde cada pantalla.
  */
 export function PantallaCristal({
@@ -101,6 +140,7 @@ export function PantallaCristal({
   const insets = useSafeAreaInsets();
   const sinMovimiento = useReducedMotion();
   const oscuro = useFondoOscuro();
+  const subirConTeclado = useSubirConTeclado();
 
   // Entrada de la card solo con translateY (sin scale) para evitar que los textos de las píldoras brinquen
   const entradaCard = useSharedValue(sinMovimiento ? 1 : 0);
@@ -157,36 +197,26 @@ export function PantallaCristal({
       : FadeIn.duration(520).delay(delayMs).easing(CURVA_SUAVE);
 
   return (
-    <View style={[styles.root, !oscuro && styles.rootClaro]}>
+    // Transparente: el carrusel y el degradado van detrás, en el layout (ver `FondoCristal`)
+    <View style={styles.flex}>
       <StatusBar style={oscuro ? "light" : "dark"} />
 
-      <CarruselFondo />
-
-      <LinearGradient
-        pointerEvents="none"
-        colors={oscuro ? DEGRADADO_OSCURO : DEGRADADO_CLARO}
-        locations={PARADAS_DEGRADADO}
-        style={StyleSheet.absoluteFill}
-      />
-
-      <KeyboardAvoidingView
-        style={styles.flex}
-        behavior={Platform.OS === "ios" ? "padding" : undefined}
-      >
+      <Animated.View style={[styles.flex, subirConTeclado]}>
         <View style={styles.pantalla}>
-          <ScrollView
-            style={styles.flex}
-            contentContainerStyle={[
+          {/* Sin ScrollView: el formulario cabe en la pantalla y solo sube con el teclado. Con
+              scroll, iOS y Android además lo recorrían solos hacia el campo tocado y todo
+              brincaba dos veces. Tocar fuera de los campos cierra el teclado */}
+          <Pressable
+            accessible={false}
+            onPress={Keyboard.dismiss}
+            style={[
+              styles.flex,
               styles.contenido,
               {
                 paddingTop: insets.top + 4,
                 paddingBottom: insets.bottom + 14,
               },
             ]}
-            keyboardShouldPersistTaps="handled"
-            showsVerticalScrollIndicator={false}
-            showsHorizontalScrollIndicator={false}
-            bounces={false}
           >
             {/* ── BLOQUE CENTRAL ELEVADO ─────────────────────────── */}
             <View style={styles.centroContenedor}>
@@ -232,9 +262,9 @@ export function PantallaCristal({
                 ) : null}
               </Animated.View>
             </View>
-          </ScrollView>
+          </Pressable>
         </View>
-      </KeyboardAvoidingView>
+      </Animated.View>
     </View>
   );
 }
@@ -265,6 +295,7 @@ export function PantallaCurva({
   const insets = useSafeAreaInsets();
   const { height } = useWindowDimensions();
   const sinMovimiento = useReducedMotion();
+  const subirConTeclado = useSubirConTeclado();
 
   const aparecer = (delayMs: number) =>
     sinMovimiento
@@ -275,10 +306,7 @@ export function PantallaCurva({
     <View style={styles.curvaRoot}>
       <StatusBar style="light" />
 
-      <KeyboardAvoidingView
-        style={styles.flex}
-        behavior={Platform.OS === "ios" ? "padding" : undefined}
-      >
+      <Animated.View style={[styles.flex, subirConTeclado]}>
         <ScrollView
           style={styles.flex}
           contentContainerStyle={styles.curvaContenido}
@@ -345,7 +373,7 @@ export function PantallaCurva({
             </View>
           </Animated.View>
         </ScrollView>
-      </KeyboardAvoidingView>
+      </Animated.View>
     </View>
   );
 }
