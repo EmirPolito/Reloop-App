@@ -1,3 +1,4 @@
+import { Image } from "expo-image";
 import * as SplashScreen from "expo-splash-screen";
 import {
   useEffect,
@@ -5,65 +6,239 @@ import {
   useSyncExternalStore,
   type ReactNode,
 } from "react";
-import { Image, StyleSheet, View, useWindowDimensions } from "react-native";
+import { Pressable, StyleSheet, View, useWindowDimensions } from "react-native";
 import Animated, {
   Easing,
-  Extrapolation,
-  interpolate,
   useAnimatedStyle,
+  useReducedMotion,
   useSharedValue,
   withDelay,
+  withRepeat,
+  withSequence,
+  withSpring,
   withTiming,
+  type SharedValue,
 } from "react-native-reanimated";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { scheduleOnRN } from "react-native-worklets";
 
 // preventAutoHideAsync() ya se llama en app/_layout.tsx; aquí solo se oculta (hideAsync).
 
-/**
- * Una sola imagen basta: el logo es un contorno con el interior transparente. Al hacer zoom
- * hacia el centro del cuerpo, el aro sale de la pantalla por los bordes mientras el fondo
- * se desvanece, así que se "atraviesa" el logo hacia la app.
- */
-const LOGO = require("../../../assets/logos-intro/logo-negro2.png");
-
-/** Logo con el nombre ("reloop"), justo debajo del icono. */
-const LOGO_NOMBRE = require("../../../assets/images/logos-reloop/logoo.png");
-const LOGO_NOMBRE_ASPECTO = 1774 / 887; // ancho / alto del PNG
-const LOGO_NOMBRE_ANCHO_MAX = 220; // dp
-const LOGO_NOMBRE_SEPARACION = -4; // dp entre el icono y el nombre
-
-/** Cuánto sube el icono respecto al centro de la pantalla (dp). */
-const SUBIR_ICONO = 40;
-
-/* ------------------------------------------------------------------ */
-/* Geometría del PNG (px del lienzo original)                         */
-/* ------------------------------------------------------------------ */
-const CANVAS_W = 1245;
-const CANVAS_H = 1260;
-// Centro y radio interior del cuerpo del logo: el zoom se ancla ahí, de modo que el aro
-// del cuerpo es lo que acaba saliendo por los bordes de la pantalla.
-const ORIGIN_X = 620;
-const ORIGIN_Y = 680;
-const SAFE_RADIUS = 330;
-
 /* ------------------------------------------------------------------ */
 /* Ajustes                                                            */
 /* ------------------------------------------------------------------ */
-const FONDO = "#f8f8f8ff";
-const LOGO_WIDTH = 150; // ancho en dp del isotipo
-const INTRO_FROM = 0.82;
-const ANTICIPATION = 0.92; // pequeño "encogimiento" antes de entrar
-const INTRO_MS = 800;
-const HOLD_MS = 1200;
-const ANTICIPATE_MS = 240;
-const EXPAND_MS = 1100;
+const AZUL = "#ecececff";
 
-const SALIDA_SUAVE = Easing.out(Easing.cubic);
+/** Ícono de la app (cuadrado), centrado y con las esquinas redondeadas. */
+const LOGO = require("@/assets/images/iconos-app/favicon.jpg");
+const LOGO_LADO_MAX = 108; // dp
+const LOGO_LADO_FRACCION = 0.26; // del ancho de la pantalla, sin pasar del máximo
+const LOGO_RADIO = 0.225; // radio de las esquinas, en fracción del lado (como un ícono de app)
 
+/** Inicio de la salida (desde que arranca la entrada) y duraciones. */
+const SALIDA_EN_MS = 1300;
+/**
+ * TEMPORAL (para revisar el diseño): la animación se queda flotando hasta tocar la
+ * pantalla. Poner en `false` para que salga sola a los SALIDA_EN_MS.
+ */
+const ESPERAR_TOQUE = true;
+const IMPLOSION_MS = 420;
+/** Cuando los objetos entran al logo, este late un poco. */
+const LATIDO_MS = 140;
+/** Después, el logo crece y se desvanece junto con el fondo hacia el siguiente módulo. */
+const LOGO_SALE_MS = 380;
+const FONDO_MS = 420;
+
+const RESORTE_LOGO = { damping: 11, stiffness: 170, mass: 0.9 };
+const RESORTE_OBJETOS = { damping: 14, stiffness: 120, mass: 0.8 };
+
+/* ------------------------------------------------------------------ */
+/* Objetos flotantes                                                  */
+/* ------------------------------------------------------------------ */
+type ElementoFlotante = {
+  id: string;
+  /** Destino en fracciones del área segura: -1 = borde izquierdo/superior, 1 = derecho/inferior. */
+  targetX: number;
+  targetY: number;
+  /** Giro final en grados. */
+  rotation: number;
+  /** Retraso de salida desde el centro (ms). */
+  delay: number;
+  /** Lado del objeto como fracción del ancho de la pantalla. */
+  size: number;
+  /** Imagen PNG sin fondo (`require`). */
+  source: number;
+};
+
+/** Para cambiar un producto, reemplaza su `source` por tu PNG sin fondo. */
+const ELEMENTOS: ElementoFlotante[] = [
+  {
+    id: "p1",
+    source: require("@/assets/images/efecto-entrada/1.png"),
+    targetX: -0.8,
+    targetY: -0.8,
+    rotation: -18,
+    delay: 0,
+    size: 0.27,
+  },
+  {
+    id: "p2",
+    source: require("@/assets/images/efecto-entrada/2.png"),
+    targetX: 0.12,
+    targetY: -0.94,
+    rotation: 12,
+    delay: 40,
+    size: 0.22,
+  },
+  {
+    id: "p3",
+    source: require("@/assets/images/efecto-entrada/3.png"),
+    targetX: 0.84,
+    targetY: -0.64,
+    rotation: 20,
+    delay: 80,
+    size: 0.27,
+  },
+  {
+    id: "p4",
+    source: require("@/assets/images/efecto-entrada/4.png"),
+    targetX: -0.92,
+    targetY: -0.24,
+    rotation: -10,
+    delay: 120,
+    size: 0.22,
+  },
+  {
+    id: "p5",
+    source: require("@/assets/images/efecto-entrada/5.png"),
+    targetX: 0.92,
+    targetY: -0.12,
+    rotation: 14,
+    delay: 60,
+    size: 0.22,
+  },
+  {
+    id: "p6",
+    source: require("@/assets/images/efecto-entrada/6.png"),
+    targetX: -0.76,
+    targetY: 0.3,
+    rotation: -8,
+    delay: 100,
+    size: 0.28,
+  },
+  {
+    id: "p7",
+    source: require("@/assets/images/efecto-entrada/7.png"),
+    targetX: 0.78,
+    targetY: 0.38,
+    rotation: -16,
+    delay: 20,
+    size: 0.26,
+  },
+  {
+    id: "p8",
+    source: require("@/assets/images/efecto-entrada/8.png"),
+    targetX: -0.24,
+    targetY: 0.62,
+    rotation: 10,
+    delay: 140,
+    size: 0.24,
+  },
+  {
+    id: "p9",
+    source: require("@/assets/images/efecto-entrada/9.png"),
+    targetX: 0.3,
+    targetY: 0.84,
+    rotation: -12,
+    delay: 180,
+    size: 0.25,
+  },
+  {
+    id: "p10",
+    source: require("@/assets/images/efecto-entrada/10.png"),
+    targetX: -0.82,
+    targetY: 0.9,
+    rotation: 18,
+    delay: 160,
+    size: 0.24,
+  },
+  {
+    id: "p11",
+    source: require("@/assets/images/efecto-entrada/11.png"),
+    targetX: 0.88,
+    targetY: 0.92,
+    rotation: -6,
+    delay: 200,
+    size: 0.22,
+  },
+  {
+    id: "p12",
+    source: require("@/assets/images/efecto-entrada/12.png"),
+    targetX: -0.42,
+    targetY: -0.5,
+    rotation: 14,
+    delay: 70,
+    size: 0.2,
+  },
+  {
+    id: "p13",
+    source: require("@/assets/images/efecto-entrada/13.png"),
+    targetX: 0.48,
+    targetY: -0.4,
+    rotation: -12,
+    delay: 110,
+    size: 0.2,
+  },
+  {
+    id: "p14",
+    source: require("@/assets/images/efecto-entrada/14.png"),
+    targetX: -0.62,
+    targetY: 0.02,
+    rotation: 8,
+    delay: 150,
+    size: 0.17,
+  },
+  {
+    id: "p15",
+    source: require("@/assets/images/efecto-entrada/15.png"),
+    targetX: 0.52,
+    targetY: 0.14,
+    rotation: 10,
+    delay: 190,
+    size: 0.18,
+  },
+  {
+    id: "p16",
+    source: require("@/assets/images/efecto-entrada/16.png"),
+    targetX: 0.02,
+    targetY: 0.42,
+    rotation: -8,
+    delay: 230,
+    size: 0.2,
+  },
+];
+
+/** Ancho de referencia para que en tabletas los objetos no crezcan sin límite. */
+const ANCHO_REFERENCIA_MAX = 430;
+/** Cuánto más lejos del logo llegan los objetos respecto a su `targetX/targetY`. */
+const EXPANSION = 1.15;
+
+/* ------------------------------------------------------------------ */
+/* Estado compartido con la app                                       */
+/* ------------------------------------------------------------------ */
 // La animación se ve una vez por arranque de la app: si el árbol raíz se vuelve a montar
 // en la misma sesión (p. ej. recarga en caliente), no se repite.
 let hasPlayed = false;
+/** true desde que el fondo azul empieza a irse: el login puede animar su entrada. */
+let revelada = false;
 const oyentesFin = new Set<() => void>();
+const oyentesRevelada = new Set<() => void>();
+
+function marcarRevelada() {
+  if (revelada) return;
+  revelada = true;
+  oyentesRevelada.forEach((avisar) => avisar());
+}
 
 /**
  * `true` cuando la animación de entrada ya terminó (o ya se vio en este arranque). Sirve
@@ -76,6 +251,17 @@ export function useIntroTerminada(): boolean {
       return () => oyentesFin.delete(avisar);
     },
     () => hasPlayed,
+  );
+}
+
+/** `true` desde que la capa azul empieza a desvanecerse y deja ver la app. */
+export function useIntroRevelada(): boolean {
+  return useSyncExternalStore(
+    (avisar) => {
+      oyentesRevelada.add(avisar);
+      return () => oyentesRevelada.delete(avisar);
+    },
+    () => revelada,
   );
 }
 
@@ -94,6 +280,7 @@ export function AnimatedSplash({ children, isAppReady = true }: Props) {
 
   const handleFinish = () => {
     hasPlayed = true;
+    marcarRevelada();
     setShowOverlay(false);
     oyentesFin.forEach((avisar) => avisar());
   };
@@ -116,130 +303,136 @@ function SplashOverlay({
   onFinish: () => void;
 }) {
   const { width: winW, height: winH } = useWindowDimensions();
+  const insets = useSafeAreaInsets();
+  const sinMovimiento = useReducedMotion();
 
-  const k = LOGO_WIDTH / CANVAS_W;
-  const logoW = LOGO_WIDTH;
-  const logoH = CANVAS_H * k;
-  // Nombre: 50 % del ancho de la pantalla, sin pasar del máximo
-  const nombreW = Math.min(winW * 0.5, LOGO_NOMBRE_ANCHO_MAX);
-  const nombreH = nombreW / LOGO_NOMBRE_ASPECTO;
+  const logoLado = Math.min(winW * LOGO_LADO_FRACCION, LOGO_LADO_MAX);
 
-  const dx = (ORIGIN_X - CANVAS_W / 2) * k; // punto fijo del zoom respecto al centro
-  const dy = (ORIGIN_Y - CANVAS_H / 2) * k;
-  const safeR = SAFE_RADIUS * k;
-  // El icono está SUBIR_ICONO más arriba del centro: su punto de zoom queda más lejos del borde inferior
-  const farthest = Math.hypot(
-    winW / 2 + Math.abs(dx),
-    winH / 2 + SUBIR_ICONO + Math.abs(dy),
-  );
-  // Escala final: el hueco del cuerpo queda más grande que la diagonal de la pantalla
-  const maxExpand = (farthest * 1.15) / (safeR * ANTICIPATION);
+  // Semiejes del área segura alrededor del centro de la pantalla
+  const semiAncho = winW / 2;
+  const semiAlto = winH / 2 - Math.max(insets.top, insets.bottom);
+  const anchoRef = Math.min(winW, ANCHO_REFERENCIA_MAX);
 
-  const intro = useSharedValue(0);
-  const anticipate = useSharedValue(0);
-  const expand = useSharedValue(0);
+  const logoEntrada = useSharedValue(0);
+  const flotar = useSharedValue(0);
+  const salida = useSharedValue(0); // implosión de objetos
+  const latido = useSharedValue(0);
+  const logoSale = useSharedValue(0);
+  const fondo = useSharedValue(0);
 
-  const [ready, setReady] = useState({
-    logoLoaded: false,
-    nombreLoaded: false,
-    laidOut: false,
-  });
-  const [introDone, setIntroDone] = useState(false);
+  const [ready, setReady] = useState({ logoLoaded: false, laidOut: false });
+  const [iniciado, setIniciado] = useState(false);
+  const [puedeSalir, setPuedeSalir] = useState(false);
 
   // Si la imagen falla no se bloquea la app: se omite la animación
-  const onImageError = () => {
+  const terminarSinAnimar = () => {
     SplashScreen.hideAsync().catch(() => {});
     onFinish();
   };
 
-  // 1) Con la imagen cargada y la vista medida: se oculta la splash nativa y empieza la entrada
+  // 1) Logo cargado y vista medida: se oculta la splash nativa y empieza la entrada radial
   useEffect(() => {
-    // Espera a las dos imágenes para que el icono y el nombre entren a la vez
-    if (!ready.logoLoaded || !ready.nombreLoaded || !ready.laidOut) return;
+    if (!ready.logoLoaded || !ready.laidOut) return;
     let cancelled = false;
+    let timer: ReturnType<typeof setTimeout> | undefined;
     SplashScreen.hideAsync()
       .catch(() => {})
       .finally(() => {
         if (cancelled) return;
-        intro.set(
-          withTiming(1, { duration: INTRO_MS, easing: SALIDA_SUAVE }, (ok) => {
-            if (ok) scheduleOnRN(setIntroDone, true);
-          }),
-        );
+        if (sinMovimiento) {
+          logoEntrada.set(1);
+        } else {
+          logoEntrada.set(withSpring(1, RESORTE_LOGO));
+          flotar.set(
+            withRepeat(
+              withTiming(1, { duration: 1600, easing: Easing.linear }),
+              -1,
+            ),
+          );
+        }
+        // Cada objeto arranca su propio resorte (con su retraso) al ver `iniciado`
+        setIniciado(true);
+        if (!ESPERAR_TOQUE) {
+          timer = setTimeout(() => setPuedeSalir(true), SALIDA_EN_MS);
+        }
       });
     return () => {
       cancelled = true;
+      if (timer) clearTimeout(timer);
     };
-  }, [ready, intro]);
+  }, [ready, sinMovimiento, logoEntrada, flotar]);
 
-  // 2) Terminada la entrada y resuelta la sesión: pausa, anticipación y zoom hacia la app
+  // 2) Pasado el instante de flotación y resuelta la sesión: los objetos se meten al logo,
+  //    el logo late y luego crece y se desvanece con el fondo hacia el siguiente módulo.
   useEffect(() => {
-    if (!introDone || !isAppReady) return;
-    anticipate.set(
+    if (!puedeSalir || !isAppReady) return;
+    salida.set(
+      withTiming(1, {
+        duration: IMPLOSION_MS,
+        easing: Easing.in(Easing.cubic),
+      }),
+    );
+    // Late justo cuando los objetos lo alcanzan
+    latido.set(
       withDelay(
-        HOLD_MS,
+        IMPLOSION_MS - 80,
+        withSequence(
+          withTiming(1, {
+            duration: LATIDO_MS,
+            easing: Easing.out(Easing.quad),
+          }),
+          withTiming(0, {
+            duration: LATIDO_MS,
+            easing: Easing.inOut(Easing.quad),
+          }),
+        ),
+      ),
+    );
+    const inicioSalida = IMPLOSION_MS + LATIDO_MS * 2;
+    logoSale.set(
+      withDelay(
+        inicioSalida,
+        withTiming(1, {
+          duration: LOGO_SALE_MS,
+          easing: Easing.in(Easing.quad),
+        }),
+      ),
+    );
+    fondo.set(
+      withDelay(
+        inicioSalida,
         withTiming(
           1,
-          { duration: ANTICIPATE_MS, easing: Easing.out(Easing.quad) },
+          { duration: FONDO_MS, easing: Easing.out(Easing.quad) },
           (ok) => {
-            if (!ok) return;
-            expand.set(
-              withTiming(
-                1,
-                { duration: EXPAND_MS, easing: Easing.bezier(0.7, 0, 0.3, 1) },
-                (done) => {
-                  if (done) scheduleOnRN(onFinish);
-                },
-              ),
-            );
+            if (ok) scheduleOnRN(onFinish);
           },
         ),
       ),
     );
-  }, [introDone, isAppReady, anticipate, expand, onFinish]);
+    // El login empieza su entrada cuando el fondo empieza a irse
+    const timer = setTimeout(marcarRevelada, inicioSalida);
+    return () => clearTimeout(timer);
+  }, [puedeSalir, isAppReady, salida, latido, logoSale, fondo, onFinish]);
 
-  // Escala anclada en (dx, dy), interpolada en espacio logarítmico para que la velocidad
-  // percibida del zoom sea constante, sin acelerones al final.
-  const stageStyle = useAnimatedStyle(() => {
-    const base =
-      interpolate(intro.get(), [0, 1], [INTRO_FROM, 1]) *
-      interpolate(anticipate.get(), [0, 1], [1, ANTICIPATION]);
-    const s = base * Math.exp(Math.log(maxExpand) * expand.get());
-    return {
-      opacity:
-        interpolate(intro.get(), [0, 0.6], [0, 1], Extrapolation.CLAMP) *
-        interpolate(expand.get(), [0.55, 0.9], [1, 0], Extrapolation.CLAMP),
-      transform: [
-        { translateX: dx * (1 - s) },
-        { translateY: dy * (1 - s) },
-        { scale: s },
-      ],
-    };
-  });
+  const fondoStyle = useAnimatedStyle(() => ({ opacity: 1 - fondo.get() }));
 
-  // El fondo se desvanece mientras se atraviesa el logo: la app aparece dentro del aro
-  const fondoStyle = useAnimatedStyle(() => ({
-    opacity: interpolate(
-      expand.get(),
-      [0.15, 0.6],
-      [1, 0],
-      Extrapolation.CLAMP,
-    ),
-  }));
-
-  // El nombre entra igual que el icono (fundido + crece de INTRO_FROM a 1)
-  // y se va junto con el fondo (no hace zoom)
-  const nombreStyle = useAnimatedStyle(() => ({
-    opacity:
-      interpolate(intro.get(), [0, 0.6], [0, 1], Extrapolation.CLAMP) *
-      interpolate(expand.get(), [0, 0.4], [1, 0], Extrapolation.CLAMP),
-    transform: [{ scale: interpolate(intro.get(), [0, 1], [INTRO_FROM, 1]) }],
+  const logoStyle = useAnimatedStyle(() => ({
+    opacity: 1 - logoSale.get(),
+    transform: [
+      {
+        scale:
+          logoEntrada.get() *
+          (1 + latido.get() * 0.08) *
+          (1 + logoSale.get() * 0.5),
+      },
+    ],
   }));
 
   return (
     <View
       style={StyleSheet.absoluteFill}
-      pointerEvents="none"
+      pointerEvents={ESPERAR_TOQUE && !puedeSalir ? "auto" : "none"}
       onLayout={() => setReady((r) => ({ ...r, laidOut: true }))}
     >
       <Animated.View
@@ -247,36 +440,131 @@ function SplashOverlay({
       />
 
       <View style={styles.center}>
-        <Animated.View style={[{ width: logoW, height: logoH }, stageStyle]}>
+        {ELEMENTOS.map((el, i) => (
+          <Flotante
+            key={el.id}
+            elemento={el}
+            indice={i}
+            lado={el.size * anchoRef}
+            // Se resta parte del lado para que el objeto asome sin salirse de más
+            destinoX={
+              el.targetX * EXPANSION * (semiAncho - el.size * anchoRef * 0.3)
+            }
+            destinoY={
+              el.targetY * EXPANSION * (semiAlto - el.size * anchoRef * 0.3)
+            }
+            iniciado={iniciado}
+            sinMovimiento={Boolean(sinMovimiento)}
+            flotar={flotar}
+            salida={salida}
+          />
+        ))}
+
+        <Animated.View
+          style={[
+            styles.logo,
+            {
+              width: logoLado,
+              height: logoLado,
+              borderRadius: logoLado * LOGO_RADIO,
+            },
+            logoStyle,
+          ]}
+        >
           <Image
             source={LOGO}
-            style={{ width: logoW, height: logoH }}
-            resizeMode="contain"
-            fadeDuration={0}
+            style={{
+              width: logoLado,
+              height: logoLado,
+              borderRadius: logoLado * LOGO_RADIO,
+            }}
+            contentFit="cover"
+            transition={0}
+            accessibilityLabel="ReLoop"
             onLoad={() => setReady((r) => ({ ...r, logoLoaded: true }))}
-            onError={onImageError}
+            onError={terminarSinAnimar}
           />
         </Animated.View>
       </View>
 
-      <Animated.View
-        style={[
-          styles.nombre,
-          { top: winH / 2 - SUBIR_ICONO + logoH / 2 + LOGO_NOMBRE_SEPARACION },
-          nombreStyle,
-        ]}
-      >
-        <Image
-          source={LOGO_NOMBRE}
-          style={{ width: nombreW, height: nombreH }}
-          resizeMode="contain"
-          fadeDuration={0}
-          accessibilityLabel="ReLoop"
-          onLoad={() => setReady((r) => ({ ...r, nombreLoaded: true }))}
-          onError={onImageError}
+      {/* TEMPORAL: tocar en cualquier parte continúa hacia la app */}
+      {ESPERAR_TOQUE && iniciado && !puedeSalir ? (
+        <Pressable
+          style={StyleSheet.absoluteFill}
+          accessibilityRole="button"
+          accessibilityLabel="Continuar"
+          onPress={() => setPuedeSalir(true)}
         />
-      </Animated.View>
+      ) : null}
     </View>
+  );
+}
+
+/**
+ * Un objeto: nace en el centro (0, 0, escala 0) y sale con resorte hacia su destino tras
+ * su retraso; flota con una oscilación sutil y, en la salida, vuelve rápido al centro.
+ */
+function Flotante({
+  elemento,
+  indice,
+  lado,
+  destinoX,
+  destinoY,
+  iniciado,
+  sinMovimiento,
+  flotar,
+  salida,
+}: {
+  elemento: ElementoFlotante;
+  indice: number;
+  lado: number;
+  destinoX: number;
+  destinoY: number;
+  iniciado: boolean;
+  sinMovimiento: boolean;
+  flotar: SharedValue<number>;
+  salida: SharedValue<number>;
+}) {
+  const entrada = useSharedValue(0);
+
+  useEffect(() => {
+    if (!iniciado) return;
+    entrada.set(
+      sinMovimiento
+        ? 1
+        : withDelay(elemento.delay, withSpring(1, RESORTE_OBJETOS)),
+    );
+  }, [iniciado, sinMovimiento, elemento.delay, entrada]);
+
+  // Desfase distinto por objeto para que no oscilen todos a la vez
+  const fase = indice * 1.7;
+
+  const estilo = useAnimatedStyle(() => {
+    const p = entrada.get() * (1 - salida.get());
+    const oscilacion = Math.sin(flotar.get() * Math.PI * 2 + fase) * 4;
+    return {
+      // Siguen visibles mientras se encogen hacia el logo; solo se apagan al final
+      opacity: Math.min(1, (1 - salida.get()) / 0.2),
+      transform: [
+        { translateX: destinoX * p },
+        { translateY: destinoY * p + oscilacion * entrada.get() },
+        { rotate: `${elemento.rotation * p}deg` },
+        { scale: p },
+      ],
+    };
+  });
+
+  return (
+    <Animated.View
+      style={[styles.flotante, { width: lado, height: lado }, estilo]}
+    >
+      <Image
+        source={elemento.source}
+        style={{ width: lado, height: lado }}
+        contentFit="contain"
+        transition={0}
+      />
+    </Animated.View>
   );
 }
 
@@ -286,14 +574,15 @@ const styles = StyleSheet.create({
     ...StyleSheet.absoluteFill,
     alignItems: "center",
     justifyContent: "center",
-    // Centra el icono SUBIR_ICONO por encima de la mitad de la pantalla
-    paddingBottom: SUBIR_ICONO * 2,
   },
-  nombre: {
+  fondo: { backgroundColor: AZUL },
+  logo: {
+    backgroundColor: "#FFFFFF",
+  },
+  // Todos parten del centro de la pantalla (el contenedor los centra)
+  flotante: {
     position: "absolute",
-    left: 0,
-    right: 0,
     alignItems: "center",
+    justifyContent: "center",
   },
-  fondo: { backgroundColor: FONDO },
 });

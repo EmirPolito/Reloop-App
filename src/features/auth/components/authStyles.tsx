@@ -37,6 +37,7 @@ import Animated, {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Svg, { Path } from "react-native-svg";
 
+import { useIntroRevelada } from "@/features/intro/efecto-entrada";
 import { Text, TextInput } from "@/features/shared/Text";
 import { validarPorCampo } from "@/utils/validation";
 
@@ -151,6 +152,30 @@ export function PantallaCristal({
     ],
   }));
 
+  // Al irse la capa azul de la animación de entrada, el título y la card suben desde abajo.
+  // Si la animación ya se vio (o sin movimiento), empiezan en su sitio.
+  const introRevelada = useIntroRevelada();
+  const revelado = useSharedValue(introRevelada || sinMovimiento ? 1 : 0);
+
+  useEffect(() => {
+    if (introRevelada) {
+      revelado.set(withTiming(1, { duration: 520, easing: CURVA_SUAVE }));
+    }
+  }, [introRevelada, revelado]);
+
+  const estiloRevelarMarca = useAnimatedStyle(() => ({
+    opacity: revelado.get(),
+    transform: [{ translateY: interpolate(revelado.get(), [0, 1], [36, 0]) }],
+  }));
+  const estiloRevelarColumna = useAnimatedStyle(() => {
+    // Un poco después que el título
+    const p = interpolate(revelado.get(), [0.15, 1], [0, 1], "clamp");
+    return {
+      opacity: p,
+      transform: [{ translateY: interpolate(p, [0, 1], [56, 0]) }],
+    };
+  });
+
   const entradaSuave = (delayMs: number) =>
     sinMovimiento
       ? undefined
@@ -209,7 +234,7 @@ export function PantallaCristal({
             {/* ── BLOQUE CENTRAL ELEVADO ─────────────────────────── */}
             <View style={styles.centroContenedor}>
               {/* 3 tarjetas en abanico + Título + Descripción ancha */}
-              <View style={styles.marca}>
+              <Animated.View style={[styles.marca, estiloRevelarMarca]}>
                 <AbanicoTarjetas
                   tarjetas={tarjetas}
                   sinMovimiento={Boolean(sinMovimiento)}
@@ -226,9 +251,9 @@ export function PantallaCristal({
                     <Text style={styles.subtitulo}>{subtitulo}</Text>
                   ) : null}
                 </Animated.View>
-              </View>
+              </Animated.View>
 
-              <View style={styles.columna}>
+              <Animated.View style={[styles.columna, estiloRevelarColumna]}>
                 {/* Card de cristal translúcida */}
                 <Animated.View
                   style={[
@@ -253,7 +278,7 @@ export function PantallaCristal({
                     {pie}
                   </Animated.View>
                 ) : null}
-              </View>
+              </Animated.View>
             </View>
           </ScrollView>
         </View>
