@@ -1,4 +1,5 @@
 import { Ionicons } from "@expo/vector-icons";
+import { useBottomSheetAwareHandlers } from "heroui-native";
 import { useState } from "react";
 import { StyleSheet, View } from "react-native";
 
@@ -66,27 +67,13 @@ export function SheetUniversidad({
       hostName={HOST_SESION}
     >
       <View style={styles.cuerpo}>
-        <View
-          style={[
-            styles.buscador,
-            {
-              backgroundColor: PALETA[isDark ? "oscuro" : "claro"].cerrarFondo,
-            },
-          ]}
-        >
-          <Ionicons name="search" size={17} color={colorSuave} />
-          <TextInput
-            accessibilityLabel="Buscar universidad"
-            value={busqueda}
-            onChangeText={setBusqueda}
-            placeholder="Buscar universidad"
-            placeholderTextColor={colorSuave}
-            autoCorrect={false}
-            returnKeyType="search"
-            selectionColor={AZUL_ELEGIDA}
-            style={[styles.buscadorTexto, { color: colorTexto }]}
-          />
-        </View>
+        <BuscadorUniversidad
+          valor={busqueda}
+          onCambiar={setBusqueda}
+          isDark={isDark}
+          colorTexto={colorTexto}
+          colorSuave={colorSuave}
+        />
         {visibles.length === 0 ? (
           <Text style={[styles.sinResultados, { color: colorSuave }]}>
             No encontramos esa universidad
@@ -151,6 +138,49 @@ export function SheetUniversidad({
         </ListaAjustes>
       </View>
     </SheetEditar>
+  );
+}
+
+/**
+ * El buscador va en su propio componente, dibujado dentro del drawer: así le avisa al tocarlo y
+ * el drawer sube sobre el teclado (desde fuera del drawer el aviso no llega y se quedaba
+ * tapado). Al cerrar el teclado el drawer vuelve a su lugar.
+ */
+function BuscadorUniversidad({
+  valor,
+  onCambiar,
+  isDark,
+  colorTexto,
+  colorSuave,
+}: {
+  valor: string;
+  onCambiar: (texto: string) => void;
+  isDark: boolean;
+  colorTexto: string;
+  colorSuave: string;
+}) {
+  const teclado = useBottomSheetAwareHandlers();
+  return (
+    <View
+      style={[
+        styles.buscador,
+        { backgroundColor: PALETA[isDark ? "oscuro" : "claro"].cerrarFondo },
+      ]}
+    >
+      <Ionicons name="search" size={17} color={colorSuave} />
+      <TextInput
+        accessibilityLabel="Buscar universidad"
+        value={valor}
+        onChangeText={onCambiar}
+        placeholder="Buscar universidad"
+        placeholderTextColor={colorSuave}
+        autoCorrect={false}
+        returnKeyType="search"
+        selectionColor={AZUL_ELEGIDA}
+        {...teclado}
+        style={[styles.buscadorTexto, { color: colorTexto }]}
+      />
+    </View>
   );
 }
 

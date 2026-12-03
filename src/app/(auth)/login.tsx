@@ -1,5 +1,8 @@
 import { useRouter } from "expo-router";
 
+import { conSalida } from "@/components/salidaModulo";
+import { TabScene } from "@/components/TabScene";
+
 import { useAuthForm } from "@/features/auth/AuthFormProvider";
 import { IniciarSesionPage } from "@/features/auth/screens/IniciarSesion";
 
@@ -8,10 +11,13 @@ export default function LoginRoute() {
   const form = useAuthForm();
 
   return (
-    <IniciarSesionPage
-      {...form}
-      onNavigateRegister={() => router.replace("/register")}
-      onNavigateRecovery={() => router.replace("/recovery")}
-    />
+    // Entra y sale como los módulos de la app (ver `TabScene`)
+    <TabScene efecto="modulo">
+      <IniciarSesionPage
+        {...form}
+        onNavigateRegister={() => conSalida(() => router.replace("/register"))}
+        onNavigateRecovery={() => router.replace("/recovery")}
+      />
+    </TabScene>
   );
 }

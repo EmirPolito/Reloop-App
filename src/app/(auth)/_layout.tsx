@@ -25,8 +25,9 @@ export default function AuthLayout() {
             guard={status === "unauthenticated"}
             redirectTo="/verify"
           >
-            <Stack.Screen name="login" />
-            <Stack.Screen name="register" />
+            {/* Sin la animación de la pila: entran y salen como los módulos (TabScene) */}
+            <Stack.Screen name="login" options={{ animation: "none" }} />
+            <Stack.Screen name="register" options={{ animation: "none" }} />
             <Stack.Screen name="recovery" />
           </Stack.Protected>
           {/* Al cerrar sesión desde la verificación ("¿Te equivocaste de correo?") se vuelve

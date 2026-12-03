@@ -7,9 +7,17 @@
 import { LinearGradient } from "expo-linear-gradient";
 import { Image } from "expo-image";
 import { StatusBar } from "expo-status-bar";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type ComponentRef,
+  type ReactNode,
+  type RefObject,
+} from "react";
 import {
   Keyboard,
+  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -26,7 +34,6 @@ import Animated, {
   FadeInDown,
   FadeOut,
   interpolate,
-  useAnimatedKeyboard,
   useAnimatedStyle,
   useReducedMotion,
   useSharedValue,
@@ -63,17 +70,98 @@ const LINK_HIT_SLOP = { top: 8, bottom: 8, left: 8, right: 8 };
 const ANCHO_MAXIMO = 420;
 const CURVA_SUAVE = Easing.bezier(0.22, 1, 0.36, 1);
 
+/** Aire entre lo que debe quedar a la vista (el botón) y el teclado */
+const AIRE_SOBRE_TECLADO = 16;
 /**
- * Sube la pantalla junto con el teclado, cuadro a cuadro en el hilo de UI. Sustituye a
- * KeyboardAvoidingView: ese cambiaba el alto de golpe al tocar un campo y todo brincaba.
+ * Espera antes de bajar la pantalla cuando el teclado se cierra. En iPhone, al pasar de un
+ * campo normal a uno de contraseña (o al revés), iOS cierra y vuelve a abrir el teclado en el
+ * mismo instante: sin esta espera la pantalla bajaba y volvía a subir (el "salto").
  */
-function useSubirConTeclado() {
+const ESPERA_AL_BAJAR_MS = 80;
+const CURVA_TECLADO = Easing.out(Easing.cubic);
+
+/**
+ * Sube la pantalla cuando se abre el teclado, solo lo necesario para que `objetivo` (el
+ * formulario con su botón) quede encima de él; sin `objetivo`, la altura del teclado.
+ * Sigue los avisos del teclado (no su cuadro a cuadro), así que ignora el cierre momentáneo
+ * al cambiar de campo. Con el teclado ya abierto la pantalla no baja: el teclado del correo y
+ * el de la contraseña miden distinto (barra de sugerencias) y bajar unos puntos era el brinco.
+ * También devuelve `abierto` (0 a 1, con el mismo movimiento) para cambiar colores al subir.
+ */
+function useSubirConTeclado(
+  objetivo?: RefObject<ComponentRef<typeof View> | null>,
+) {
   const insets = useSafeAreaInsets();
-  const teclado = useAnimatedKeyboard();
   const inferior = insets.bottom;
-  return useAnimatedStyle(() => ({
-    transform: [{ translateY: -Math.max(teclado.height.get() - inferior, 0) }],
+  const subida = useSharedValue(0);
+  const abierto = useSharedValue(0);
+  const fondoEnReposo = useRef<number | null>(null);
+  // A dónde va la pantalla (no dónde está a media animación); 0 = abajo
+  const destinoActual = useRef(0);
+
+  useEffect(() => {
+    const ios = Platform.OS === "ios";
+    let bajar: ReturnType<typeof setTimeout> | undefined;
+    const mover = (destino: number, duracion: number) => {
+      const config = {
+        duration: duracion > 0 ? duracion : 250,
+        easing: CURVA_TECLADO,
+      };
+      // Ya arriba, solo sube más si hace falta: nunca baja hasta que se cierra el teclado
+      const final =
+        destino === 0 ? 0 : Math.max(destino, destinoActual.current);
+      destinoActual.current = final;
+      subida.set(withTiming(final, config));
+      abierto.set(withTiming(destino === 0 ? 0 : 1, config));
+    };
+    const abre = Keyboard.addListener(
+      ios ? "keyboardWillShow" : "keyboardDidShow",
+      (e) => {
+        clearTimeout(bajar);
+        const tope = e.endCoordinates.screenY;
+        const maximo = Math.max(e.endCoordinates.height - inferior, 0);
+        const vista = objetivo?.current;
+        if (!vista) {
+          // Sin objetivo se sigue el alto del teclado (sube o baja con él)
+          destinoActual.current = 0;
+          mover(maximo, e.duration);
+          return;
+        }
+        const subirHasta = (fondo: number) =>
+          mover(
+            Math.min(Math.max(fondo + AIRE_SOBRE_TECLADO - tope, 0), maximo),
+            e.duration,
+          );
+        // El final del formulario se mide con la pantalla en reposo (sin subir) y se guarda:
+        // ya subida, la medida podría incluir o no el desplazamiento
+        if (fondoEnReposo.current !== null && destinoActual.current !== 0) {
+          subirHasta(fondoEnReposo.current);
+          return;
+        }
+        vista.measureInWindow((_x, y, _ancho, alto) => {
+          fondoEnReposo.current = y + alto;
+          subirHasta(y + alto);
+        });
+      },
+    );
+    const cierra = Keyboard.addListener(
+      ios ? "keyboardWillHide" : "keyboardDidHide",
+      (e) => {
+        clearTimeout(bajar);
+        bajar = setTimeout(() => mover(0, e.duration), ESPERA_AL_BAJAR_MS);
+      },
+    );
+    return () => {
+      clearTimeout(bajar);
+      abre.remove();
+      cierra.remove();
+    };
+  }, [abierto, inferior, objetivo, subida]);
+
+  const estilo = useAnimatedStyle(() => ({
+    transform: [{ translateY: -subida.get() }],
   }));
+  return { estilo, abierto };
 }
 
 /** Modo oscuro elegido en la app (no el del teléfono): el degradado del fondo va a negro en vez de a blanco. */
@@ -121,6 +209,9 @@ export function FondoCristal() {
   );
 }
 
+/** Si ya se vio la entrada de `PantallaCristal` (dura lo que la app esté abierta) */
+let entradaVista = false;
+
 /**
  * Pantalla de acceso (sobre `FondoCristal`): logo, título y formulario.
  * El contenido de la card (campos y botón) y lo que va debajo se pasan desde cada pantalla.
@@ -139,14 +230,31 @@ export function PantallaCristal({
 }) {
   const insets = useSafeAreaInsets();
   const sinMovimiento = useReducedMotion();
+  // La entrada (textos que aparecen y formulario que sube) solo la primera vez: al cambiar
+  // entre Iniciar sesión y Registrarse la pantalla nueva se repetía encima del fundido y se
+  // veía trabado (título vacío un instante, el pie apareciendo después)
+  const [sinEntrada] = useState(() => sinMovimiento || entradaVista);
+  useEffect(() => {
+    entradaVista = true;
+  }, []);
   const oscuro = useFondoOscuro();
-  const subirConTeclado = useSubirConTeclado();
+  // El formulario (campos y botón): la pantalla sube solo lo que haga falta para verlo entero
+  const formulario = useRef<ComponentRef<typeof View>>(null);
+  const { estilo: subirConTeclado, abierto: tecladoAbierto } =
+    useSubirConTeclado(formulario);
+  // En claro, al subir el logo y los textos quedan sobre las fotos: se cambian a blanco
+  const estiloMarcaOscura = useAnimatedStyle(() => ({
+    opacity: 1 - tecladoAbierto.get(),
+  }));
+  const estiloMarcaBlanca = useAnimatedStyle(() => ({
+    opacity: tecladoAbierto.get(),
+  }));
 
   // Entrada de la card solo con translateY (sin scale) para evitar que los textos de las píldoras brinquen
-  const entradaCard = useSharedValue(sinMovimiento ? 1 : 0);
+  const entradaCard = useSharedValue(sinEntrada ? 1 : 0);
 
   useEffect(() => {
-    if (sinMovimiento) {
+    if (sinEntrada) {
       entradaCard.set(1);
       return;
     }
@@ -159,7 +267,7 @@ export function PantallaCristal({
         }),
       ),
     );
-  }, [sinMovimiento, entradaCard]);
+  }, [sinEntrada, entradaCard]);
 
   const estiloEntradaCard = useAnimatedStyle(() => ({
     transform: [
@@ -192,7 +300,7 @@ export function PantallaCristal({
   });
 
   const entradaSuave = (delayMs: number) =>
-    sinMovimiento
+    sinEntrada
       ? undefined
       : FadeIn.duration(520).delay(delayMs).easing(CURVA_SUAVE);
 
@@ -222,36 +330,39 @@ export function PantallaCristal({
             <View style={styles.centroContenedor}>
               {/* Título + Descripción ancha */}
               <Animated.View style={[styles.marca, estiloRevelarMarca]}>
-                <Animated.View
-                  entering={entradaSuave(140)}
-                  style={styles.textosMarca}
-                >
-                  <Image
-                    source={oscuro ? LOGO_MARCA_BLANCO : LOGO_MARCA_OSCURO}
-                    contentFit="contain"
-                    transition={0}
-                    accessibilityLabel="Logo de ReLoop"
-                    style={styles.logoMarca}
-                  />
-                  <Text
-                    accessibilityRole="header"
-                    style={[styles.titulo, !oscuro && styles.textoClaro]}
-                  >
-                    {titulo}
-                  </Text>
-                  {subtitulo ? (
-                    <Text
-                      style={[styles.subtitulo, !oscuro && styles.textoClaro]}
+                <Animated.View entering={entradaSuave(140)}>
+                  <Animated.View style={oscuro ? null : estiloMarcaOscura}>
+                    <TextosMarca
+                      blancos={oscuro}
+                      titulo={titulo}
+                      subtitulo={subtitulo}
+                    />
+                  </Animated.View>
+                  {/* Copia en blanco encima (solo en claro): aparece al subir con el teclado */}
+                  {oscuro ? null : (
+                    <Animated.View
+                      pointerEvents="none"
+                      accessibilityElementsHidden
+                      aria-hidden
+                      importantForAccessibility="no-hide-descendants"
+                      style={[StyleSheet.absoluteFill, estiloMarcaBlanca]}
                     >
-                      {subtitulo}
-                    </Text>
-                  ) : null}
+                      <TextosMarca
+                        blancos
+                        titulo={titulo}
+                        subtitulo={subtitulo}
+                      />
+                    </Animated.View>
+                  )}
                 </Animated.View>
               </Animated.View>
 
               <Animated.View style={[styles.columna, estiloRevelarColumna]}>
                 {/* Formulario directo sobre el degradado */}
-                <Animated.View style={[styles.tarjeta, estiloEntradaCard]}>
+                <Animated.View
+                  ref={formulario}
+                  style={[styles.tarjeta, estiloEntradaCard]}
+                >
                   {children}
                 </Animated.View>
 
@@ -265,6 +376,40 @@ export function PantallaCristal({
           </Pressable>
         </View>
       </Animated.View>
+    </View>
+  );
+}
+
+/** Logo, título y subtítulo de `PantallaCristal`: blancos (con sombra) o negros. */
+function TextosMarca({
+  blancos,
+  titulo,
+  subtitulo,
+}: {
+  blancos: boolean;
+  titulo: string;
+  subtitulo?: string;
+}) {
+  return (
+    <View style={styles.textosMarca}>
+      <Image
+        source={blancos ? LOGO_MARCA_BLANCO : LOGO_MARCA_OSCURO}
+        contentFit="contain"
+        transition={0}
+        accessibilityLabel="Logo de ReLoop"
+        style={styles.logoMarca}
+      />
+      <Text
+        accessibilityRole="header"
+        style={[styles.titulo, !blancos && styles.textoClaro]}
+      >
+        {titulo}
+      </Text>
+      {subtitulo ? (
+        <Text style={[styles.subtitulo, !blancos && styles.textoClaro]}>
+          {subtitulo}
+        </Text>
+      ) : null}
     </View>
   );
 }
@@ -295,7 +440,7 @@ export function PantallaCurva({
   const insets = useSafeAreaInsets();
   const { height } = useWindowDimensions();
   const sinMovimiento = useReducedMotion();
-  const subirConTeclado = useSubirConTeclado();
+  const { estilo: subirConTeclado } = useSubirConTeclado();
 
   const aparecer = (delayMs: number) =>
     sinMovimiento
@@ -617,7 +762,8 @@ const styles = StyleSheet.create({
   logoMarca: {
     width: 124,
     height: 40,
-    marginBottom: 14,
+    // Pegado al título (antes 14)
+    marginBottom: 6,
   },
 
   // El título y el formulario van abajo, sobre la parte sólida del degradado
