@@ -173,6 +173,8 @@ export function SolicitudChat({
               placeholderTextColor={c.placeholder}
               multiline
               maxLength={LARGO_RESENA}
+              // Sin el subrayado rojo de ortografía mientras se escribe (se ve como un error)
+              spellCheck={false}
               textAlignVertical="top"
               style={[
                 INTER.regular,

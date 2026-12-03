@@ -30,7 +30,7 @@ import type { CategoryId } from "@/features/marketplace/types";
 import { UNIVERSIDAD_PROPIA } from "@/features/marketplace/universidades";
 import { useNavegacion } from "@/features/navigation/useNavegacion";
 import { useAppTheme } from "@/features/shared/AppThemeProvider";
-import { TextInput } from "@/features/shared/Text";
+import { FuenteTexto, TextInput } from "@/features/shared/Text";
 import { useLatestRef } from "@/hooks/useLatestRef";
 import { useProductCardWidth } from "@/hooks/useProductCardWidth";
 import { CabeceraBusqueda } from "./1-cabecera";
@@ -227,72 +227,75 @@ export function PantallaBusqueda() {
   );
 
   return (
-    <Animated.View
-      style={[estilos.pantalla, { backgroundColor: colores.fondo }, estilo]}
-    >
-      {/* Cada vista entra y sale con la transición de los módulos; al abrir el módulo ya
+    // Todo el módulo en Inter (los textos sin fuente propia usaban Poppins)
+    <FuenteTexto.Provider value="inter">
+      <Animated.View
+        style={[estilos.pantalla, { backgroundColor: colores.fondo }, estilo]}
+      >
+        {/* Cada vista entra y sale con la transición de los módulos; al abrir el módulo ya
           entra con él, sin repetirla */}
-      <LayoutAnimationConfig skipEntering>
-        <Animated.View
-          key={vista}
-          entering={ENTRADA_VISTA}
-          exiting={SALIDA_VISTA}
-          style={StyleSheet.absoluteFill}
-        >
-          {vista === "personas" ? (
-            <VistaPersonas
-              termino={busqueda.termino}
-              isDark={isDark}
-              contenido={contenido}
-              alHacerScroll={alHacerScroll}
-              onOpenUser={abrirPersona}
-            />
-          ) : vista === "resultados" ? (
-            <VistaResultados
-              filas={filas}
-              cardWidth={cardWidth}
-              favoritos={favoritos}
-              contenido={contenido}
-              alHacerScroll={alHacerScroll}
-              onOpen={abrirProducto}
-              onOpenSeller={abrirPersona}
-              onToggleFavorite={toggleFavorite}
-            />
-          ) : (
-            <VistaSinTexto
-              recientes={recientes}
-              colores={colores}
-              contenido={contenido}
-              alHacerScroll={alHacerScroll}
-              onElegirReciente={elegirTexto}
-              onElegirIdea={elegirIdea}
-              onElegirCategoria={alternarCategoria}
-              onQuitarReciente={quitar}
-              destacadas={masDestacadas}
-              anchoTarjeta={cardWidth}
-              favoritos={favoritos}
-              onOpen={abrirProducto}
-              onToggleFavorite={toggleFavorite}
-            />
-          )}
-        </Animated.View>
-      </LayoutAnimationConfig>
+        <LayoutAnimationConfig skipEntering>
+          <Animated.View
+            key={vista}
+            entering={ENTRADA_VISTA}
+            exiting={SALIDA_VISTA}
+            style={StyleSheet.absoluteFill}
+          >
+            {vista === "personas" ? (
+              <VistaPersonas
+                termino={busqueda.termino}
+                isDark={isDark}
+                contenido={contenido}
+                alHacerScroll={alHacerScroll}
+                onOpenUser={abrirPersona}
+              />
+            ) : vista === "resultados" ? (
+              <VistaResultados
+                filas={filas}
+                cardWidth={cardWidth}
+                favoritos={favoritos}
+                contenido={contenido}
+                alHacerScroll={alHacerScroll}
+                onOpen={abrirProducto}
+                onOpenSeller={abrirPersona}
+                onToggleFavorite={toggleFavorite}
+              />
+            ) : (
+              <VistaSinTexto
+                recientes={recientes}
+                colores={colores}
+                contenido={contenido}
+                alHacerScroll={alHacerScroll}
+                onElegirReciente={elegirTexto}
+                onElegirIdea={elegirIdea}
+                onElegirCategoria={alternarCategoria}
+                onQuitarReciente={quitar}
+                destacadas={masDestacadas}
+                anchoTarjeta={cardWidth}
+                favoritos={favoritos}
+                onOpen={abrirProducto}
+                onToggleFavorite={toggleFavorite}
+              />
+            )}
+          </Animated.View>
+        </LayoutAnimationConfig>
 
-      <CabeceraBusqueda
-        texto={texto}
-        onCambiarTexto={setTexto}
-        onEnviar={enviar}
-        entradaRef={entradaRef}
-        colores={colores}
-        buscaUsuarios={buscaUsuarios}
-        conResultados={conResultados}
-        categoria={categoria}
-        onAlternarCategoria={alternarCategoria}
-        onVolver={volver}
-        altoCabecera={altoCabecera}
-        onMedir={alMedirCabecera}
-        desplazado={desplazado}
-      />
-    </Animated.View>
+        <CabeceraBusqueda
+          texto={texto}
+          onCambiarTexto={setTexto}
+          onEnviar={enviar}
+          entradaRef={entradaRef}
+          colores={colores}
+          buscaUsuarios={buscaUsuarios}
+          conResultados={conResultados}
+          categoria={categoria}
+          onAlternarCategoria={alternarCategoria}
+          onVolver={volver}
+          altoCabecera={altoCabecera}
+          onMedir={alMedirCabecera}
+          desplazado={desplazado}
+        />
+      </Animated.View>
+    </FuenteTexto.Provider>
   );
 }

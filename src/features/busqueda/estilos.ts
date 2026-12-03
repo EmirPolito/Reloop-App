@@ -1,6 +1,7 @@
 import { useMemo } from "react";
 import { StyleSheet } from "react-native";
 
+import { PRODUCT_GRID_GAP } from "@/constants/layout";
 import { useAppTheme } from "@/features/shared/AppThemeProvider";
 import { APP_BACKGROUND } from "@/features/shared/constants";
 import { ALTO_PILDORA } from "./components/PildoraCristal";
@@ -127,7 +128,7 @@ export const estilos = StyleSheet.create({
   filaProductos: {
     flexDirection: "row",
     alignItems: "stretch",
-    gap: 16,
+    gap: PRODUCT_GRID_GAP,
     marginBottom: 16,
   },
   // Lo más destacado: de dos en dos, con la misma separación que los resultados
@@ -136,7 +137,7 @@ export const estilos = StyleSheet.create({
   destacadas: {
     flexDirection: "row",
     flexWrap: "wrap",
-    columnGap: 16,
+    columnGap: PRODUCT_GRID_GAP,
     rowGap: 26,
   },
 });

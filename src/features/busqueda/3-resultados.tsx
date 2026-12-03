@@ -58,6 +58,7 @@ const FilaProductos = memo(
             onOpen={onOpen}
             onOpenSeller={onOpenSeller}
             onToggleFavorite={onToggleFavorite}
+            semibold
           />
         ))}
       </View>

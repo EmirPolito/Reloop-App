@@ -4,12 +4,15 @@ import MaskedViewOriginal, {
 import { BlurView } from "expo-blur";
 import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
+import { useFocusEffect } from "expo-router";
+import { setStatusBarStyle } from "expo-status-bar";
 import {
   memo,
   useCallback,
   useMemo,
   useState,
   type ComponentType,
+  type ReactNode,
 } from "react";
 import { Platform, StyleSheet, View } from "react-native";
 import Animated, {
@@ -18,14 +21,18 @@ import Animated, {
   FadeOut,
   useAnimatedReaction,
   useAnimatedStyle,
+  useDerivedValue,
   useSharedValue,
   withTiming,
   type SharedValue,
 } from "react-native-reanimated";
 import { scheduleOnRN } from "react-native-worklets";
 
-import { BotonBarra } from "@/components/ui/BotonBarra";
-import { NotificationBellButton } from "@/components/ui/NotificationBellButton";
+import { PressableScale } from "@/components/PressableScale";
+import {
+  IconoNotificacion,
+  IconoNotificacionRellena,
+} from "@/components/ui/IconoNotificacion";
 import { COLA_NEBLINA, Neblina } from "@/features/busqueda/components/Neblina";
 import { CON_DESENFOQUE } from "@/features/busqueda/components/PildoraCristal";
 import {
@@ -36,8 +43,12 @@ import {
 import { ETIQUETA_BUSQUEDA } from "@/features/busqueda/frasesBusqueda";
 import { CATEGORIES } from "@/features/marketplace/data";
 import type { CategoryId } from "@/features/marketplace/types";
+import { useNavegacion } from "@/features/navigation/useNavegacion";
+import { unreadBadgeLabel } from "@/features/notificaciones/reglasNotificaciones";
+import { useNotifications } from "@/features/notificaciones/ProveedorNotificaciones";
 import { useAppTheme } from "@/features/shared/AppThemeProvider";
 import { CATEGORY_IMAGES_CRISTAL } from "@/features/shared/constants";
+import { Text } from "@/features/shared/Text";
 import { IconoBusqueda } from "./components/IconosTarjeta";
 import { useEstilosInicio } from "./estilos";
 
@@ -55,7 +66,7 @@ const EASE = Easing.out(Easing.cubic);
 /** Lo que hay que moverse en un sentido para que cuente como cambio de dirección */
 const UMBRAL_DIRECCION = 6;
 /** Sin píldoras, lo que la neblina baja de más bajo la cabecera */
-const BAJO_SIN_PILDORAS = 24;
+const BAJO_SIN_PILDORAS = 6;
 /** Las píldoras de categorías del header, apagadas por ahora (en `true` vuelven a salir) */
 const PILDORAS_ACTIVAS = false;
 /** Las píldoras bajan desde detrás de la cabecera; al irse, solo se desvanecen */
@@ -65,14 +76,14 @@ const ENTRADA_PILDORAS = FadeInDown.duration(220)
 const SALIDA_PILDORAS = FadeOut.duration(160).easing(EASE);
 
 /** Lo que la neblina baja de más, además de su cola normal */
-const EXTRA_NEBLINA = 16;
+const EXTRA_NEBLINA = 4;
 /**
  * Velo del color de fondo en muchas capas: muy blanco desde arriba hasta el inicio de las
  * píldoras (de `OPACIDAD_ARRIBA` a `OPACIDAD_PILDORAS`, apenas baja) y de ahí se desvanece a
  * nada, con una curva que arranca y termina despacio (sin escalones ni final recto)
  */
-const OPACIDAD_ARRIBA = 0.76;
-const OPACIDAD_PILDORAS = 0.6;
+const OPACIDAD_ARRIBA = 0.6;
+const OPACIDAD_PILDORAS = 0.45;
 const CAPAS_VELO = 32;
 /** `inicioPildoras`: dónde empiezan las píldoras, como fracción del alto del velo */
 function veloPorCapas(rgb: string, inicioPildoras: number) {
@@ -132,47 +143,124 @@ const CAPAS_DESENFOQUE = [
 /** Debajo de las píldoras, lo que baja el desvanecido del desenfoque (nada: termina en ellas) */
 const COLA_DESENFOQUE = 0;
 
+const LOGO_BLANCO = require("@/assets/images/logos-reloop/reloop-logo.png");
+const LOGO_OSCURO = require("@/assets/images/logos-reloop/logoo.png");
+const COLOR_SOBRE_FOTO = "#FFFFFF";
+const COLOR_ICONO_CLARO = "#23242C";
+const LADO_BOTON = 44;
+
 /**
- * La fila de arriba: el logo y, a la derecha, la búsqueda (lleva al módulo de búsqueda) a la
- * izquierda de la campana, con los mismos botones de los demás módulos (`BotonBarra`)
+ * Dos versiones de lo mismo (sobre la foto del anuncio y sobre el fondo) que se cruzan con
+ * `fondo` (0 sobre la foto, 1 sobre el fondo), en el hilo de UI y sin redibujar.
+ */
+function Cruce({
+  fondo,
+  sobreFoto,
+  sobreFondo,
+}: {
+  fondo: SharedValue<number>;
+  sobreFoto: ReactNode;
+  sobreFondo: ReactNode;
+}) {
+  const estiloFoto = useAnimatedStyle(() => ({ opacity: 1 - fondo.get() }));
+  const estiloFondo = useAnimatedStyle(() => ({ opacity: fondo.get() }));
+  return (
+    <>
+      <Animated.View style={[styles.cruce, estiloFoto]}>{sobreFoto}</Animated.View>
+      <Animated.View style={[styles.cruce, estiloFondo]}>
+        {sobreFondo}
+      </Animated.View>
+    </>
+  );
+}
+
+/**
+ * La fila de arriba: la búsqueda (lleva al módulo de búsqueda), el logo al centro y la
+ * campana. Sobre el anuncio va en blanco; al pasarlo, en oscuro (en tema oscuro, siempre blanco).
  */
 const BarraLogo = memo(function BarraLogo({
   onBuscar,
+  fondo,
 }: {
   onBuscar: () => void;
+  /** 0 sobre el anuncio, 1 ya sobre el fondo de la pantalla */
+  fondo: SharedValue<number>;
 }) {
   const { isDark } = useAppTheme();
   const estilos = useEstilosInicio();
+  const { openNotifications } = useNavegacion();
+  const { unreadCount } = useNotifications();
+  const colorFondo = isDark ? COLOR_SOBRE_FOTO : COLOR_ICONO_CLARO;
+  const Campana =
+    unreadCount > 0 ? IconoNotificacionRellena : IconoNotificacion;
+
   return (
-    <View className="w-full flex-row items-center justify-between gap-3">
-      <View className="flex-1 min-w-0 flex-row items-center gap-2">
-        <Image
-          accessibilityLabel="Logo ReLoop"
-          // En oscuro, el logo blanco
-          source={
-            isDark
-              ? require("@/assets/images/logos-reloop/reloop-logo.png")
-              : require("@/assets/images/logos-reloop/logoo.png")
+    <View style={styles.barra}>
+      <PressableScale
+        accessibilityRole="button"
+        accessibilityLabel={ETIQUETA_BUSQUEDA}
+        onPress={onBuscar}
+        scaleTo={0.9}
+        hitSlop={6}
+        style={styles.boton}
+      >
+        <Cruce
+          fondo={fondo}
+          sobreFoto={
+            <IconoBusqueda size={25} color={COLOR_SOBRE_FOTO} grosorExtra={0.6} />
           }
-          contentFit="contain"
-          style={estilos.logo}
+          sobreFondo={
+            <IconoBusqueda size={25} color={colorFondo} grosorExtra={0.6} />
+          }
+        />
+      </PressableScale>
+
+      <View style={estilos.logo}>
+        <Cruce
+          fondo={fondo}
+          sobreFoto={
+            <Image
+              accessibilityLabel="Logo ReLoop"
+              source={LOGO_BLANCO}
+              contentFit="contain"
+              style={estilos.logo}
+            />
+          }
+          sobreFondo={
+            <Image
+              source={isDark ? LOGO_BLANCO : LOGO_OSCURO}
+              contentFit="contain"
+              style={estilos.logo}
+            />
+          }
         />
       </View>
-      <View className="flex-row items-center gap-2">
-        {/* Más blanco: sobre el desenfoque de la cabecera el cristal se veía gris */}
-        <BotonBarra
-          etiqueta={ETIQUETA_BUSQUEDA}
-          onPress={onBuscar}
-          opaco={!isDark}
-        >
-          <IconoBusqueda
-            size={23}
-            color={isDark ? "#FFFFFF" : "#23242C"}
-            grosorExtra={0.5}
-          />
-        </BotonBarra>
-        <NotificationBellButton />
-      </View>
+
+      <PressableScale
+        accessibilityRole="button"
+        accessibilityLabel={
+          unreadCount > 0
+            ? `Notificaciones, ${unreadCount} sin leer`
+            : "Notificaciones"
+        }
+        onPress={openNotifications}
+        scaleTo={0.9}
+        hitSlop={6}
+        style={styles.boton}
+      >
+        <Cruce
+          fondo={fondo}
+          sobreFoto={<Campana size={26} color={COLOR_SOBRE_FOTO} />}
+          sobreFondo={<Campana size={26} color={colorFondo} />}
+        />
+        {unreadCount > 0 ? (
+          <View style={styles.contador}>
+            <Text style={styles.contadorTexto}>
+              {unreadBadgeLabel(unreadCount)}
+            </Text>
+          </View>
+        ) : null}
+      </PressableScale>
     </View>
   );
 });
@@ -279,8 +367,41 @@ export const CabeceraInicio = memo(function CabeceraInicio({
 
   // Sin píldoras, la neblina sube pero no del todo: baja `BAJO_SIN_PILDORAS` más que la
   // cabecera para que se sienta. Con píldoras termina en el borde de abajo de ellas
+  // 0 arriba del todo (la cabecera va sobre el anuncio, en blanco); al hacer scroll aparece
+  // la neblina y la cabecera pasa a oscuro
+  const fondo = useDerivedValue(() =>
+    Math.min(Math.max(scrollY.get() / TRAMO_NEBLINA, 0), 1),
+  );
+  // Barra de estado en blanco sobre el anuncio (en tema claro); al pasarlo, o al salir del
+  // inicio, vuelve a la de siempre. Solo avisa a React cuando cruza la mitad
+  const [sobreFondo, setSobreFondo] = useState(false);
+  useAnimatedReaction(
+    () => fondo.get() > 0.5,
+    (ahora, antes) => {
+      if (ahora !== antes) scheduleOnRN(setSobreFondo, ahora);
+    },
+  );
+  useFocusEffect(
+    useCallback(() => {
+      if (isDark) return;
+      setStatusBarStyle(sobreFondo ? "dark" : "light");
+      return () => setStatusBarStyle("dark");
+    }, [isDark, sobreFondo]),
+  );
+
+  // La neblina solo existe mientras hay scroll: en iOS el desenfoque (UIVisualEffectView) no
+  // respeta la opacidad 0 de la capa que lo contiene y se veía borroso sobre el anuncio sin
+  // haber hecho scroll. Solo avisa a React al aparecer o irse, no en cada cuadro
+  const [conNeblina, setConNeblina] = useState(false);
+  useAnimatedReaction(
+    () => fondo.get() > 0,
+    (ahora, antes) => {
+      if (ahora !== antes) scheduleOnRN(setConNeblina, ahora);
+    },
+  );
+
   const estiloNeblina = useAnimatedStyle(() => ({
-    opacity: Math.min(Math.max(scrollY.get() / TRAMO_NEBLINA, 0), 1),
+    opacity: fondo.get(),
     transform: [
       {
         translateY:
@@ -295,7 +416,7 @@ export const CabeceraInicio = memo(function CabeceraInicio({
         pointerEvents="none"
         style={[styles.neblina, { height: altoNeblina }, estiloNeblina]}
       >
-        {CON_DESENFOQUE ? (
+        {!conNeblina ? null : CON_DESENFOQUE ? (
           <>
             {/* Desenfoque por capas: cada una con su máscara en degradado, más cortas
                 conforme se apilan, así es más fuerte arriba y se desvanece hacia abajo */}
@@ -355,7 +476,7 @@ export const CabeceraInicio = memo(function CabeceraInicio({
       </Animated.View>
       <View pointerEvents="box-none" style={[styles.capa, { top: arriba }]}>
         <View style={styles.cabecera}>
-          <BarraLogo onBuscar={onBuscar} />
+          <BarraLogo onBuscar={onBuscar} fondo={fondo} />
         </View>
         {conPildoras ? (
           <Animated.View entering={ENTRADA_PILDORAS} exiting={SALIDA_PILDORAS}>
@@ -380,6 +501,37 @@ export const CabeceraInicio = memo(function CabeceraInicio({
 });
 
 const styles = StyleSheet.create({
+  barra: {
+    width: "100%",
+    height: ALTO_CABECERA,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+  },
+  boton: {
+    width: LADO_BOTON,
+    height: LADO_BOTON,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  cruce: {
+    ...StyleSheet.absoluteFill,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  contador: {
+    position: "absolute",
+    top: 4,
+    right: 3,
+    minWidth: 17,
+    height: 17,
+    paddingHorizontal: 4,
+    borderRadius: 9,
+    backgroundColor: "#FF3366",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  contadorTexto: { color: "#FFFFFF", fontSize: 10, fontWeight: "700" },
   capa: { position: "absolute", left: 0, right: 0 },
   // La cabecera con el mismo ancho y márgenes que la lista del inicio
   cabecera: {
@@ -387,6 +539,8 @@ const styles = StyleSheet.create({
     maxWidth: 760,
     alignSelf: "center",
     paddingHorizontal: 16,
+    // Botones y logo un poco más arriba, sin mover lo que va debajo (las píldoras)
+    transform: [{ translateY: -4 }],
   },
   // Del borde de arriba de la pantalla hasta un poco más abajo de las píldoras
   neblina: { position: "absolute", top: 0, left: 0, right: 0 },

@@ -25,7 +25,7 @@ import type { Product } from "@/features/marketplace/types";
 import { ALTO_PORTADA, PortadaEstirable } from "./1-portada";
 import { ALTO_HEADER, BarraSuperior, RECORRIDO } from "./2-barra-superior";
 import { InformacionPerfil } from "./3-informacion";
-import { PublicacionesPerfil, SIN_ANUNCIOS } from "./4-publicaciones";
+import { PublicacionesPerfil } from "./4-publicaciones";
 import { fondoPerfil } from "./estilos";
 import { gradienteCieloPerfil, type DatosPerfil } from "./temasPerfil";
 
@@ -33,8 +33,8 @@ import { gradienteCieloPerfil, type DatosPerfil } from "./temasPerfil";
 const ENTRADA_TITULO = 28;
 /** Píxeles de anticipación para que el desenfoque y el título salgan un poco antes */
 const ADELANTO_HEADER = 22;
-/** Margen a los lados de las publicaciones */
-const MARGEN_LATERAL = 15;
+/** Margen a los lados de las publicaciones: el mismo de home */
+const MARGEN_LATERAL = 16;
 
 /**
  * El perfil (propio y público), al estilo de los perfiles de X (ver `README.md`): la portada
@@ -196,13 +196,16 @@ export function VistaPerfil({
           <Animated.ScrollView
             ref={scrollRef}
             animatedProps={propsBloqueo}
-            style={estilos.scroll}
+            // El marco del scroll empieza bajo la barra de estado y la portada se dibuja hacia
+            // arriba (`overflow: visible`): en iOS 26 la pestaña aplica su efecto de borde
+            // (el nublado blanco) al scroll que toca la hora, y así no queda nada debajo de ella
+            style={[estilos.scroll, { marginTop: insets.top }]}
             onScroll={onScroll}
             // Sin `scrollEventThrottle`: Animated.ScrollView usa 1 (un evento por cuadro); con
             // 16 las animaciones del header iban a ~60 Hz en pantallas de 120 Hz
             showsVerticalScrollIndicator={false}
             contentContainerStyle={{
-              paddingTop: altoPortada,
+              paddingTop: ALTO_PORTADA,
               paddingBottom: 115,
             }}
           >
@@ -231,7 +234,6 @@ export function VistaPerfil({
 
             <PublicacionesPerfil
               publicaciones={publicaciones.items}
-              anuncios={SIN_ANUNCIOS}
               perfil={profile}
               status={publicaciones.status}
               isOwn={publicaciones.isOwn}
@@ -264,6 +266,6 @@ export function VistaPerfil({
 }
 
 const estilos = StyleSheet.create({
-  scroll: { flex: 1 },
+  scroll: { flex: 1, overflow: "visible" },
   pestanas: { marginTop: 40, paddingHorizontal: MARGEN_LATERAL },
 });

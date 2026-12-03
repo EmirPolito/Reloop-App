@@ -167,7 +167,10 @@ export function PantallaEditarPerfil() {
   return (
     <View style={{ flex: 1, backgroundColor: fondo }}>
       <Animated.View entering={ENTRADA} style={{ flex: 1 }}>
+        {/* Empieza bajo la hora y la portada se dibuja hacia arriba (`overflow: visible`): en
+            iOS 26 el scroll que toca la hora lleva el efecto de borde (un nublado blanco) */}
         <ScrollView
+          style={{ marginTop: insets.top, overflow: "visible" }}
           contentContainerStyle={{ paddingBottom: insets.bottom + 40 }}
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}

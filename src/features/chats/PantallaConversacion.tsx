@@ -1,3 +1,4 @@
+import * as DocumentPicker from "expo-document-picker";
 import { Skeleton } from "heroui-native";
 import {
   useCallback,
@@ -49,6 +50,7 @@ import { VisorImagenes } from "./components/VisorImagenes";
 import { BurbujaMensaje } from "./components/BurbujaMensaje";
 import { HUECO_SOBRE_TECLADO, CajaMensaje } from "./components/CajaMensaje";
 import { CabeceraConversacion } from "./components/CabeceraConversacion";
+import { SheetCamara } from "./components/SheetCamara";
 import { useMensajesConversacion } from "./hooks/useMensajesConversacion";
 import {
   THREAD_CONTENT_GAP,
@@ -91,7 +93,7 @@ function EsqueletoConversacion() {
 export function PantallaConversacion({ chatId }: { chatId: string }) {
   const insets = useSafeAreaInsets();
   const headerHeight = useThreadHeaderHeight();
-  const { styles } = useAppTheme();
+  const { styles, isDark } = useAppTheme();
   const { chats, status: chatsStatus } = useChats();
   const {
     sendMessage,
@@ -142,6 +144,7 @@ export function PantallaConversacion({ chatId }: { chatId: string }) {
   const volver = useCallback(() => conSalida(back), [back]);
 
   const [showCards, setShowCards] = useState(false);
+  const [showCamara, setShowCamara] = useState(false);
   const [selectedImages, setSelectedImages] = useState<string[]>(NO_IMAGES);
   const [sending, setSending] = useState(false);
   const [viewer, setViewer] = useState({ images: NO_IMAGES, initialIndex: 0 });
@@ -221,12 +224,27 @@ export function PantallaConversacion({ chatId }: { chatId: string }) {
     } finally {
       setEliminandoAgotada(false);
     }
-  }, [
-    productoAgotadoId,
-    relatedProduct,
-    eliminandoAgotada,
-    mostrar,
-  ]);
+  }, [productoAgotadoId, relatedProduct, eliminandoAgotada, mostrar]);
+  // Al vendedor de venta o comida: el botón para pedir que lo califiquen, sobre el input. Solo
+  // sale si en este chat aceptó un pedido de esa publicación (uno rechazado no cuenta) y se va
+  // en cuanto la otra persona ya lo calificó
+  const ventaAceptada =
+    relatedProduct?.isMine === true &&
+    allowsProductRating(relatedProduct.category) &&
+    messages.some(
+      (message) =>
+        message.pedido?.productoId === relatedProduct.id &&
+        message.pedido.estado === "aceptado",
+    );
+  const estadoVendedor = useEstadoResena(
+    ventaAceptada ? relatedProduct?.id : undefined,
+    activeChat?.otherId,
+    { conSolicitud: true },
+  );
+  const pideCalificacion =
+    ventaAceptada &&
+    estadoVendedor !== undefined &&
+    estadoVendedor.resena === null;
   const unread = activeChat?.unread ?? false;
   // Si me pidieron calificar esta publicación: mientras no sepa si ya la califiqué, o si ya lo
   // hice, la solicitud no sale en el chat (la reseña se ve en la publicación)
@@ -317,9 +335,28 @@ export function PantallaConversacion({ chatId }: { chatId: string }) {
     );
   }
 
-  async function handlePickImages() {
-    const uris = await pickImages();
+  const agregarImagenes = (uris: string[]) => {
     if (uris.length > 0) setSelectedImages((current) => [...current, ...uris]);
+  };
+
+  async function handlePickImages() {
+    agregarImagenes(await pickImages());
+  }
+
+  // Archivos: fotos guardadas en Archivos (iPhone) o en las carpetas del teléfono; el chat solo
+  // manda imágenes, así que solo deja elegir esas
+  async function handlePickFiles() {
+    try {
+      const resultado = await DocumentPicker.getDocumentAsync({
+        type: "image/*",
+        multiple: true,
+        copyToCacheDirectory: true,
+      });
+      if (!resultado.canceled)
+        agregarImagenes(resultado.assets.map((archivo) => archivo.uri));
+    } catch (error) {
+      showErrorAlert("No se pudieron abrir tus archivos", error);
+    }
   }
 
   const removeSelectedImage = (indexToRemove: number) =>
@@ -349,10 +386,6 @@ export function PantallaConversacion({ chatId }: { chatId: string }) {
   }
 
   const fixedTop = headerHeight;
-  // Al vendedor de venta o comida: el botón para pedir que lo califiquen, sobre el input
-  const pideCalificacion =
-    relatedProduct?.isMine === true &&
-    allowsProductRating(relatedProduct.category);
 
   return (
     <View style={styles.fill}>
@@ -461,6 +494,16 @@ export function PantallaConversacion({ chatId }: { chatId: string }) {
         onConfirmar={() => void eliminarAgotada()}
       />
 
+      <SheetCamara
+        visible={showCamara}
+        isDark={isDark}
+        onClose={() => setShowCamara(false)}
+        onTomada={(uri) => {
+          setShowCamara(false);
+          agregarImagenes([uri]);
+        }}
+      />
+
       <VisorImagenes
         images={viewer.images}
         initialIndex={viewer.initialIndex}
@@ -474,14 +517,15 @@ export function PantallaConversacion({ chatId }: { chatId: string }) {
         onSendPress={onSendPress}
         sending={sending}
         images={selectedImages}
-        onPickImages={handlePickImages}
+        onCamara={() => setShowCamara(true)}
+        onGaleria={() => void handlePickImages()}
+        onArchivos={() => void handlePickFiles()}
         onRemoveImage={removeSelectedImage}
         onOpenImage={openImageViewer}
         encima={
           pideCalificacion && relatedProduct ? (
             <BotonPedirCalificacion
-              productoId={relatedProduct.id}
-              compradorId={activeChat.otherId}
+              solicitada={estadoVendedor?.solicitada ?? false}
               onPedir={() =>
                 requestReview(chatId, relatedProduct)
                   .then(() =>

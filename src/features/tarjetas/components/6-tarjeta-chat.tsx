@@ -1,6 +1,6 @@
 import * as Clipboard from "expo-clipboard";
 import * as Haptics from "expo-haptics";
-import { View } from "react-native";
+import { StyleSheet, View } from "react-native";
 
 import { PressableScale } from "@/components/PressableScale";
 import { useAvisos } from "@/features/avisos/AvisosProvider";
@@ -66,9 +66,12 @@ export function TarjetaChat({
           accessibilityLabel="Copiar el beneficiario, la institución y la CLABE"
           scaleTo={0.95}
           onPress={() => void copiar()}
-          className={`h-[34px] flex-row items-center gap-1.5 rounded-full px-3.5 ${
-            isDark ? "bg-[#2A2B32]" : "bg-white"
-          }`}
+          // Con estilos y no con clases: en iPhone las clases en este botón animado dejaban un
+          // fondo oscuro con un borde marcado abajo
+          style={[
+            styles.copiar,
+            { backgroundColor: isDark ? "#2A2B32" : "#FFFFFF" },
+          ]}
         >
           <CopiarIcon size={15} color={tinta} />
           <Text
@@ -84,3 +87,15 @@ export function TarjetaChat({
     </View>
   );
 }
+
+const styles = StyleSheet.create({
+  copiar: {
+    height: 34,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+    paddingHorizontal: 14,
+    borderRadius: 17,
+    overflow: "hidden",
+  },
+});

@@ -1,5 +1,7 @@
 import { memo, useMemo, useState } from "react";
-import { StyleSheet, View, useWindowDimensions } from "react-native";
+import { StyleSheet, View } from "react-native";
+
+import { PRODUCT_GRID_GAP } from "@/constants/layout";
 
 import { TarjetaPublicacion } from "@/features/home/components/TarjetaPublicacion";
 import { AccionesPublicacion } from "@/features/marketplace/components/AccionesPublicacion";
@@ -11,16 +13,17 @@ import { deleteProduct } from "@/features/marketplace/productRepository";
 import type { Product } from "@/features/marketplace/types";
 import { useAvisos } from "@/features/avisos/AvisosProvider";
 import { useNavegacion } from "@/features/navigation/useNavegacion";
+import { useProductCardWidth } from "@/hooks/useProductCardWidth";
 import { describeFirestoreError } from "@/lib/firestoreValues";
 
-/** Separación entre las tarjetas (a los lados y entre filas) */
-const SEPARACION = 14;
+/** Separación entre filas: la misma de home */
+const SEPARACION_FILAS = 14;
 
 /**
- * Publicaciones del perfil una por una, de dos en dos. En el perfil propio cada tarjeta lleva
- * solo la imagen y debajo los botones de republicar, editar (abre un drawer) y eliminar (pide
- * confirmar); cada acción avisa arriba al terminar. En el de otra persona, la tarjeta normal
- * sin encabezado (ya se sabe de quién es).
+ * Publicaciones del perfil una por una, de dos en dos y del mismo tamaño que en home, sin
+ * encabezado (ya se sabe de quién es). En el perfil propio, dentro de la foto y abajo, los
+ * botones de republicar, editar (abre un drawer) y eliminar (pide confirmar); cada acción avisa
+ * arriba al terminar.
  */
 export const ListaPublicaciones = memo(function ListaPublicaciones({
   items,
@@ -35,17 +38,12 @@ export const ListaPublicaciones = memo(function ListaPublicaciones({
   const toggleFavorite = useToggleFavorite();
   const { openUserProfile } = useNavegacion();
   const { mostrar } = useAvisos();
-  // Desde el primer dibujo con el ancho de la pantalla (menos los márgenes del perfil), así las
-  // tarjetas salen junto con lo demás; al medir se corrige si cambia
-  const { width: anchoPantalla } = useWindowDimensions();
-  const [ancho, setAncho] = useState(() => Math.min(anchoPantalla, 760) - 30);
+  const cardWidth = useProductCardWidth(2);
   // Buscar en un Set es directo (en el arreglo había que recorrerlo por cada tarjeta)
   const favoritos = useMemo(() => new Set(favorites), [favorites]);
   const [editando, setEditando] = useState<Product | null>(null);
   const [porEliminar, setPorEliminar] = useState<Product | null>(null);
   const [eliminando, setEliminando] = useState(false);
-
-  const cardWidth = Math.floor((ancho - SEPARACION) / 2);
 
   const eliminar = async () => {
     if (!porEliminar || eliminando) return;
@@ -72,7 +70,7 @@ export const ListaPublicaciones = memo(function ListaPublicaciones({
   };
 
   return (
-    <View onLayout={(e) => setAncho(e.nativeEvent.layout.width)}>
+    <View>
       {cardWidth > 0 ? (
         <View style={styles.cuadricula}>
           {items.map((item) => (
@@ -118,10 +116,11 @@ export const ListaPublicaciones = memo(function ListaPublicaciones({
 });
 
 const styles = StyleSheet.create({
-  // Dos por fila: la tarjeta mide la mitad del ancho menos la separación
+  // Dos por fila, como en home
   cuadricula: {
     flexDirection: "row",
     flexWrap: "wrap",
-    gap: SEPARACION,
+    columnGap: PRODUCT_GRID_GAP,
+    rowGap: SEPARACION_FILAS,
   },
 });

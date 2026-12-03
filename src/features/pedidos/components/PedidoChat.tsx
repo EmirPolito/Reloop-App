@@ -135,11 +135,14 @@ export function PedidoChat({
   pedido,
   hora,
   mia,
+  onVerFotos,
   onResponder,
 }: {
   pedido: Pedido;
   hora: string;
   mia: boolean;
+  /** Abre en grande las fotos de los artículos, empezando por la tocada */
+  onVerFotos: (fotos: string[], indice: number) => void;
   /** Solo para el vendedor: acepta o rechaza */
   onResponder?: (estado: EstadoPedido) => Promise<void>;
 }) {
@@ -161,7 +164,8 @@ export function PedidoChat({
   // La foto de cada producto, si la publicación la tiene
   const fotoDe = (nombre: string) =>
     product?.options.find((opcion) => opcion.name === nombre)?.imageUri ?? null;
-  const conFotos = pedido.items.some((item) => fotoDe(item.nombre) !== null);
+  const fotos = pedido.items.flatMap((item) => fotoDe(item.nombre) ?? []);
+  const conFotos = fotos.length > 0;
 
   const colorPapel = isDark ? "#1E1E22" : "#FFFFFF";
   const colorMuesca = isDark ? "#0D0D0F" : "#f4f4f4ff";
@@ -262,22 +266,14 @@ export function PedidoChat({
                   disabled={respondiendo}
                   onPress={() => responder("rechazado")}
                 >
-                  <IconoTache
-                    size={LADO_BOTON}
-                    color={ROJO}
-                    relleno="#FFFFFF"
-                  />
+                  <IconoTache size={LADO_BOTON} color={ROJO} />
                 </BotonResorte>
                 <BotonResorte
                   accessibilityLabel="Aceptar pedido"
                   disabled={respondiendo}
                   onPress={() => responder("aceptado")}
                 >
-                  <IconoPalomita
-                    size={LADO_BOTON}
-                    color={VERDE}
-                    relleno="#FFFFFF"
-                  />
+                  <IconoPalomita size={LADO_BOTON} color={VERDE} />
                 </BotonResorte>
               </Animated.View>
             ) : null
@@ -442,7 +438,17 @@ export function PedidoChat({
               return (
                 <View key={item.nombre} style={styles.itemFila}>
                   {conFotos ? (
-                    <View
+                    // Al tocarla se abre en grande
+                    <Pressable
+                      accessibilityRole={foto ? "imagebutton" : undefined}
+                      accessibilityLabel={
+                        foto ? `Ver foto de ${item.nombre}` : undefined
+                      }
+                      disabled={!foto}
+                      hitSlop={6}
+                      onPress={() =>
+                        foto && onVerFotos(fotos, fotos.indexOf(foto))
+                      }
                       style={[styles.itemFoto, { backgroundColor: c.neutro }]}
                     >
                       {foto ? (
@@ -452,7 +458,7 @@ export function PedidoChat({
                           style={StyleSheet.absoluteFill}
                         />
                       ) : null}
-                    </View>
+                    </Pressable>
                   ) : null}
                   <Text
                     style={[

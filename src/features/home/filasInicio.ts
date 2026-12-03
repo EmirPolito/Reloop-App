@@ -9,7 +9,7 @@ export type HomeFeedRow =
   /** `count`: publicaciones mostradas (`null` mientras cargan) */
   | { type: "sectionTitle"; count: number | null }
   | { type: "products"; products: Product[] }
-  /** Quien tiene insignia y 3 o más publicaciones a la vista: todas en su tarjeta */
+  /** Quien tiene insignia y más de 3 publicaciones a la vista: todas en su tarjeta */
   | { type: "seller"; ownerId: string; products: Product[] }
   /** Modo "@" del buscador: resultados de personas en lugar del feed */
   | { type: "users"; term: string }
@@ -25,12 +25,12 @@ export function buildHomeFeedRows(
 ): HomeFeedRow[] {
   const rows: HomeFeedRow[] = [
     { type: "banner" },
-    // Las píldoras de categorías van debajo del título
+    // Las píldoras de categorías van entre el anuncio y el título
+    { type: "categories" },
     {
       type: "sectionTitle",
       count: status === "loading" ? null : products.length,
     },
-    { type: "categories" },
   ];
   if (status === "loading") {
     rows.push({ type: "loading" });

@@ -1,7 +1,10 @@
 import type { Product } from "./types";
 
-/** Con tantas publicaciones de la misma persona (en la lista que se ve) o más, se agrupan en su tarjeta */
-export const MIN_PARA_TARJETA = 3;
+/**
+ * Con tantas publicaciones de la misma persona (en la lista que se ve) o más, se agrupan en su
+ * tarjeta: al pasar de 3 (desde la cuarta), no desde la tercera.
+ */
+export const MIN_PARA_TARJETA = 4;
 
 /** Una tarjeta de vendedor, o hasta dos publicaciones sueltas lado a lado */
 export type BloqueVendedor =
@@ -12,9 +15,9 @@ const POR_FILA = 2;
 
 /**
  * Acomoda una lista de publicaciones en bloques: quien tiene insignia (Premium, en
- * `conInsignia`) y `MIN_PARA_TARJETA` o más publicaciones sale en una sola tarjeta (en el
- * lugar de su primera publicación) y el resto, de dos en dos, como antes. No cambia el orden
- * en que aparece cada persona o publicación.
+ * `conInsignia`) y `MIN_PARA_TARJETA` o más publicaciones sale en una sola tarjeta, y esas
+ * tarjetas van primero (tienen prioridad); después, el resto de dos en dos. Entre tarjetas y
+ * entre publicaciones sueltas se respeta el orden de la lista.
  */
 export function agruparPorVendedor(
   products: Product[],
@@ -28,17 +31,7 @@ export function agruparPorVendedor(
   }
 
   const bloques: BloqueVendedor[] = [];
-  let sueltas: Product[] = [];
-  const vaciarSueltas = () => {
-    for (let i = 0; i < sueltas.length; i += POR_FILA) {
-      bloques.push({
-        type: "products",
-        products: sueltas.slice(i, i + POR_FILA),
-      });
-    }
-    sueltas = [];
-  };
-
+  const sueltas: Product[] = [];
   const emitidos = new Set<string>();
   for (const product of products) {
     const suyas = porDueno.get(product.ownerId) ?? [];
@@ -46,7 +39,6 @@ export function agruparPorVendedor(
       sueltas.push(product);
     } else if (!emitidos.has(product.ownerId)) {
       emitidos.add(product.ownerId);
-      vaciarSueltas();
       bloques.push({
         type: "seller",
         ownerId: product.ownerId,
@@ -54,6 +46,11 @@ export function agruparPorVendedor(
       });
     }
   }
-  vaciarSueltas();
+  for (let i = 0; i < sueltas.length; i += POR_FILA) {
+    bloques.push({
+      type: "products",
+      products: sueltas.slice(i, i + POR_FILA),
+    });
+  }
   return bloques;
 }

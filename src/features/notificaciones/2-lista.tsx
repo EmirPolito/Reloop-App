@@ -12,6 +12,11 @@ import {
 } from "react-native";
 
 import { DeslizarConBoton } from "@/components/ui/DeslizarConBoton";
+import {
+  fondoCristalSuave,
+  RADIO_TARJETA_CRISTAL,
+} from "@/components/ui/cristalSuave";
+import { coloresCristal } from "@/features/busqueda/components/PildoraCristal";
 import type { Disolvedor } from "@/components/ui/Disolvible";
 import { IconoNotificacionRellena } from "@/components/ui/IconoNotificacion";
 import { IllustratedEmptyState } from "@/components/ui/IllustratedEmptyState";
@@ -27,7 +32,8 @@ const claveNotificacion = (item: AppNotification) => item.id;
 
 /**
  * Las notificaciones agrupadas por antigüedad (Hoy, Esta semana...). Cada tarjeta se desliza
- * a la izquierda para eliminarla y se registra para el efecto de volar al bote.
+ * a la izquierda para eliminarla igual que un chat (el rojo con "Eliminar" pegado a su borde
+ * derecho) y se registra para el efecto de volar al bote.
  */
 export function ListaNotificaciones({
   secciones,
@@ -75,10 +81,10 @@ export function ListaNotificaciones({
   const renderFila = useCallback(
     ({ item }: { item: AppNotification }) => (
       <DeslizarConBoton
-        forma="tarjeta"
         disabled={seleccionando}
-        radio={22}
-        sombra={estilos.sombraTarjeta}
+        // El rojo respeta las esquinas redondas de la tarjeta, como en la tarjeta de chats
+        radioArriba={RADIO_TARJETA_CRISTAL}
+        radioAbajo={RADIO_TARJETA_CRISTAL}
         separacion={9}
         onDelete={() => onEliminar(item.id)}
       >
@@ -139,7 +145,10 @@ export function EsqueletoNotificaciones({ isDark }: { isDark: boolean }) {
           key={i}
           style={[
             estilos.esqueletoFila,
-            { backgroundColor: isDark ? "#1E293B" : "#FFFFFF" },
+            {
+              backgroundColor: fondoCristalSuave(isDark),
+              borderColor: coloresCristal(isDark).borde,
+            },
           ]}
         >
           <Skeleton className="size-11 rounded-full" />
@@ -154,13 +163,6 @@ export function EsqueletoNotificaciones({ isDark }: { isDark: boolean }) {
 }
 
 const estilos = StyleSheet.create({
-  // La misma sombra de la tarjeta: va por fuera de su recorte al deslizarla
-  sombraTarjeta: {
-    shadowColor: "#000000",
-    shadowOpacity: 0.07,
-    shadowRadius: 10,
-    shadowOffset: { width: 0, height: 3 },
-  },
   seccion: {
     fontFamily: "Inter_500Medium",
     fontSize: 12.5,
@@ -177,7 +179,8 @@ const estilos = StyleSheet.create({
     alignItems: "center",
     gap: 12,
     padding: 14,
-    borderRadius: 22,
+    borderWidth: 1,
+    borderRadius: RADIO_TARJETA_CRISTAL,
   },
   esqueletoTextos: { flex: 1, gap: 8 },
 });

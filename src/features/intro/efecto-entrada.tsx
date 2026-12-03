@@ -1,4 +1,6 @@
+import * as Haptics from "expo-haptics";
 import { Image } from "expo-image";
+import { LinearGradient } from "expo-linear-gradient";
 import * as SplashScreen from "expo-splash-screen";
 import {
   useEffect,
@@ -15,11 +17,11 @@ import Animated, {
   withDelay,
   withRepeat,
   withSequence,
-  withSpring,
   withTiming,
   type SharedValue,
 } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import Svg, { Circle, Defs, RadialGradient, Stop } from "react-native-svg";
 import { scheduleOnRN } from "react-native-worklets";
 
 // preventAutoHideAsync() ya se llama en app/_layout.tsx; aquí solo se oculta (hideAsync).
@@ -27,7 +29,7 @@ import { scheduleOnRN } from "react-native-worklets";
 /* ------------------------------------------------------------------ */
 /* Ajustes                                                            */
 /* ------------------------------------------------------------------ */
-const AZUL = "#ecececff";
+const FONDO = "#FFFFFF";
 
 /** Ícono de la app (cuadrado), centrado y con las esquinas redondeadas. */
 const LOGO = require("@/assets/images/iconos-app/favicon.jpg");
@@ -35,22 +37,40 @@ const LOGO_LADO_MAX = 108; // dp
 const LOGO_LADO_FRACCION = 0.26; // del ancho de la pantalla, sin pasar del máximo
 const LOGO_RADIO = 0.225; // radio de las esquinas, en fracción del lado (como un ícono de app)
 
-/** Inicio de la salida (desde que arranca la entrada) y duraciones. */
-const SALIDA_EN_MS = 1300;
 /**
- * TEMPORAL (para revisar el diseño): la animación se queda flotando hasta tocar la
- * pantalla. Poner en `false` para que salga sola a los SALIDA_EN_MS.
+ * Curvas: todo frena suave al llegar, sin rebotes (los rebotes se sentían de caricatura).
+ * Salida rápida y decidida hacia el centro.
  */
-const ESPERAR_TOQUE = true;
-const IMPLOSION_MS = 420;
-/** Cuando los objetos entran al logo, este late un poco. */
-const LATIDO_MS = 140;
-/** Después, el logo crece y se desvanece junto con el fondo hacia el siguiente módulo. */
-const LOGO_SALE_MS = 380;
-const FONDO_MS = 420;
+const EXPO_SALE = Easing.bezier(0.16, 1, 0.3, 1);
+const EXPO_ENTRA = Easing.bezier(0.7, 0, 0.84, 0);
+const SUAVE = Easing.bezier(0.45, 0, 0.55, 1);
 
-const RESORTE_LOGO = { damping: 11, stiffness: 170, mass: 0.9 };
-const RESORTE_OBJETOS = { damping: 14, stiffness: 120, mass: 0.8 };
+/** Inicio de la salida (desde que arranca la entrada). */
+const SALIDA_EN_MS = 1250;
+/**
+ * Para revisar el diseño: en `true` la animación se queda flotando hasta tocar la pantalla.
+ * En `false` (lo normal) sale sola a los SALIDA_EN_MS.
+ */
+const ESPERAR_TOQUE = false;
+
+/** Entrada: el logo aparece y los objetos se abren en onda desde el centro. */
+const LOGO_ENTRA_MS = 700;
+const OBJETO_ENTRA_MS = 950;
+/** Los de cerca salen primero y los de las orillas después (onda hacia fuera) */
+const ONDA_INICIO_MS = 90;
+const ONDA_RETRASO_MS = 260;
+/** Brillo que cruza el logo una vez, ya asentado */
+const BRILLO_EN_MS = 380;
+const BRILLO_MS = 1000;
+/** Vaivén lento de los objetos mientras flotan */
+const FLOTAR_MS = 5200;
+const FLOTAR_PX = 3;
+
+/** Salida: los objetos vuelven al logo, este late y luego crece y se desvanece con el fondo. */
+const IMPLOSION_MS = 460;
+const LATIDO_MS = 150;
+const LOGO_SALE_MS = 360;
+const FONDO_MS = 400;
 
 /* ------------------------------------------------------------------ */
 /* Objetos flotantes                                                  */
@@ -62,8 +82,6 @@ type ElementoFlotante = {
   targetY: number;
   /** Giro final en grados. */
   rotation: number;
-  /** Retraso de salida desde el centro (ms). */
-  delay: number;
   /** Lado del objeto como fracción del ancho de la pantalla. */
   size: number;
   /** Imagen PNG sin fondo (`require`). */
@@ -78,7 +96,6 @@ const ELEMENTOS: ElementoFlotante[] = [
     targetX: -0.8,
     targetY: -0.8,
     rotation: -18,
-    delay: 0,
     size: 0.27,
   },
   {
@@ -87,7 +104,6 @@ const ELEMENTOS: ElementoFlotante[] = [
     targetX: 0.12,
     targetY: -0.94,
     rotation: 12,
-    delay: 40,
     size: 0.22,
   },
   {
@@ -96,7 +112,6 @@ const ELEMENTOS: ElementoFlotante[] = [
     targetX: 0.84,
     targetY: -0.64,
     rotation: 20,
-    delay: 80,
     size: 0.27,
   },
   {
@@ -105,7 +120,6 @@ const ELEMENTOS: ElementoFlotante[] = [
     targetX: -0.92,
     targetY: -0.24,
     rotation: -10,
-    delay: 120,
     size: 0.22,
   },
   {
@@ -114,7 +128,6 @@ const ELEMENTOS: ElementoFlotante[] = [
     targetX: 0.92,
     targetY: -0.12,
     rotation: 14,
-    delay: 60,
     size: 0.22,
   },
   {
@@ -123,7 +136,6 @@ const ELEMENTOS: ElementoFlotante[] = [
     targetX: -0.76,
     targetY: 0.3,
     rotation: -8,
-    delay: 100,
     size: 0.28,
   },
   {
@@ -132,7 +144,6 @@ const ELEMENTOS: ElementoFlotante[] = [
     targetX: 0.78,
     targetY: 0.38,
     rotation: -16,
-    delay: 20,
     size: 0.26,
   },
   {
@@ -141,7 +152,6 @@ const ELEMENTOS: ElementoFlotante[] = [
     targetX: -0.24,
     targetY: 0.62,
     rotation: 10,
-    delay: 140,
     size: 0.24,
   },
   {
@@ -150,7 +160,6 @@ const ELEMENTOS: ElementoFlotante[] = [
     targetX: 0.3,
     targetY: 0.84,
     rotation: -12,
-    delay: 180,
     size: 0.25,
   },
   {
@@ -159,7 +168,6 @@ const ELEMENTOS: ElementoFlotante[] = [
     targetX: -0.82,
     targetY: 0.9,
     rotation: 18,
-    delay: 160,
     size: 0.24,
   },
   {
@@ -168,7 +176,6 @@ const ELEMENTOS: ElementoFlotante[] = [
     targetX: 0.88,
     targetY: 0.92,
     rotation: -6,
-    delay: 200,
     size: 0.22,
   },
   {
@@ -177,7 +184,6 @@ const ELEMENTOS: ElementoFlotante[] = [
     targetX: -0.42,
     targetY: -0.5,
     rotation: 14,
-    delay: 70,
     size: 0.2,
   },
   {
@@ -186,7 +192,6 @@ const ELEMENTOS: ElementoFlotante[] = [
     targetX: 0.48,
     targetY: -0.4,
     rotation: -12,
-    delay: 110,
     size: 0.2,
   },
   {
@@ -195,7 +200,6 @@ const ELEMENTOS: ElementoFlotante[] = [
     targetX: -0.62,
     targetY: 0.02,
     rotation: 8,
-    delay: 150,
     size: 0.17,
   },
   {
@@ -204,7 +208,6 @@ const ELEMENTOS: ElementoFlotante[] = [
     targetX: 0.52,
     targetY: 0.14,
     rotation: 10,
-    delay: 190,
     size: 0.18,
   },
   {
@@ -213,7 +216,6 @@ const ELEMENTOS: ElementoFlotante[] = [
     targetX: 0.02,
     targetY: 0.42,
     rotation: -8,
-    delay: 230,
     size: 0.2,
   },
 ];
@@ -229,7 +231,7 @@ const EXPANSION = 1.15;
 // La animación se ve una vez por arranque de la app: si el árbol raíz se vuelve a montar
 // en la misma sesión (p. ej. recarga en caliente), no se repite.
 let hasPlayed = false;
-/** true desde que el fondo azul empieza a irse: el login puede animar su entrada. */
+/** true desde que el fondo empieza a irse: el login puede animar su entrada. */
 let revelada = false;
 const oyentesFin = new Set<() => void>();
 const oyentesRevelada = new Set<() => void>();
@@ -254,7 +256,7 @@ export function useIntroTerminada(): boolean {
   );
 }
 
-/** `true` desde que la capa azul empieza a desvanecerse y deja ver la app. */
+/** `true` desde que la capa de la animación empieza a desvanecerse y deja ver la app. */
 export function useIntroRevelada(): boolean {
   return useSyncExternalStore(
     (avisar) => {
@@ -314,8 +316,9 @@ function SplashOverlay({
   const anchoRef = Math.min(winW, ANCHO_REFERENCIA_MAX);
 
   const logoEntrada = useSharedValue(0);
+  const brillo = useSharedValue(0);
   const flotar = useSharedValue(0);
-  const salida = useSharedValue(0); // implosión de objetos
+  const salida = useSharedValue(0); // los objetos vuelven al logo
   const latido = useSharedValue(0);
   const logoSale = useSharedValue(0);
   const fondo = useSharedValue(0);
@@ -330,7 +333,7 @@ function SplashOverlay({
     onFinish();
   };
 
-  // 1) Logo cargado y vista medida: se oculta la splash nativa y empieza la entrada radial
+  // 1) Logo cargado y vista medida: se oculta la splash nativa y empieza la entrada
   useEffect(() => {
     if (!ready.logoLoaded || !ready.laidOut) return;
     let cancelled = false;
@@ -342,15 +345,23 @@ function SplashOverlay({
         if (sinMovimiento) {
           logoEntrada.set(1);
         } else {
-          logoEntrada.set(withSpring(1, RESORTE_LOGO));
+          logoEntrada.set(
+            withTiming(1, { duration: LOGO_ENTRA_MS, easing: EXPO_SALE }),
+          );
+          brillo.set(
+            withDelay(
+              BRILLO_EN_MS,
+              withTiming(1, { duration: BRILLO_MS, easing: SUAVE }),
+            ),
+          );
           flotar.set(
             withRepeat(
-              withTiming(1, { duration: 1600, easing: Easing.linear }),
+              withTiming(1, { duration: FLOTAR_MS, easing: Easing.linear }),
               -1,
             ),
           );
         }
-        // Cada objeto arranca su propio resorte (con su retraso) al ver `iniciado`
+        // Cada objeto arranca su entrada (con su retraso de la onda) al ver `iniciado`
         setIniciado(true);
         if (!ESPERAR_TOQUE) {
           timer = setTimeout(() => setPuedeSalir(true), SALIDA_EN_MS);
@@ -360,74 +371,105 @@ function SplashOverlay({
       cancelled = true;
       if (timer) clearTimeout(timer);
     };
-  }, [ready, sinMovimiento, logoEntrada, flotar]);
+  }, [ready, sinMovimiento, logoEntrada, brillo, flotar]);
 
-  // 2) Pasado el instante de flotación y resuelta la sesión: los objetos se meten al logo,
-  //    el logo late y luego crece y se desvanece con el fondo hacia el siguiente módulo.
+  // 2) Pasado el instante de flotación y resuelta la sesión: los objetos vuelven al logo,
+  //    este late (con un toque háptico suave) y crece y se desvanece junto con el fondo.
+  //    Sin movimiento, solo se desvanece todo.
   useEffect(() => {
     if (!puedeSalir || !isAppReady) return;
-    salida.set(
-      withTiming(1, {
-        duration: IMPLOSION_MS,
-        easing: Easing.in(Easing.cubic),
-      }),
-    );
+    const terminar = (ok?: boolean) => {
+      "worklet";
+      if (ok) scheduleOnRN(onFinish);
+    };
+    if (sinMovimiento) {
+      marcarRevelada();
+      fondo.set(withTiming(1, { duration: FONDO_MS }, terminar));
+      return;
+    }
+    salida.set(withTiming(1, { duration: IMPLOSION_MS, easing: EXPO_ENTRA }));
     // Late justo cuando los objetos lo alcanzan
     latido.set(
       withDelay(
-        IMPLOSION_MS - 80,
+        IMPLOSION_MS - 60,
         withSequence(
-          withTiming(1, {
-            duration: LATIDO_MS,
-            easing: Easing.out(Easing.quad),
-          }),
-          withTiming(0, {
-            duration: LATIDO_MS,
-            easing: Easing.inOut(Easing.quad),
-          }),
+          withTiming(1, { duration: LATIDO_MS, easing: EXPO_SALE }),
+          withTiming(0, { duration: LATIDO_MS + 60, easing: SUAVE }),
         ),
       ),
     );
-    const inicioSalida = IMPLOSION_MS + LATIDO_MS * 2;
+    const toque = setTimeout(
+      () =>
+        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Soft).catch(
+          () => undefined,
+        ),
+      IMPLOSION_MS - 60,
+    );
+    const inicioSalida = IMPLOSION_MS + LATIDO_MS;
     logoSale.set(
       withDelay(
         inicioSalida,
-        withTiming(1, {
-          duration: LOGO_SALE_MS,
-          easing: Easing.in(Easing.quad),
-        }),
+        withTiming(1, { duration: LOGO_SALE_MS, easing: EXPO_ENTRA }),
       ),
     );
     fondo.set(
       withDelay(
         inicioSalida,
-        withTiming(
-          1,
-          { duration: FONDO_MS, easing: Easing.out(Easing.quad) },
-          (ok) => {
-            if (ok) scheduleOnRN(onFinish);
-          },
-        ),
+        withTiming(1, { duration: FONDO_MS, easing: SUAVE }, terminar),
       ),
     );
     // El login empieza su entrada cuando el fondo empieza a irse
     const timer = setTimeout(marcarRevelada, inicioSalida);
-    return () => clearTimeout(timer);
-  }, [puedeSalir, isAppReady, salida, latido, logoSale, fondo, onFinish]);
+    return () => {
+      clearTimeout(timer);
+      clearTimeout(toque);
+    };
+  }, [
+    puedeSalir,
+    isAppReady,
+    sinMovimiento,
+    salida,
+    latido,
+    logoSale,
+    fondo,
+    onFinish,
+  ]);
 
   const fondoStyle = useAnimatedStyle(() => ({ opacity: 1 - fondo.get() }));
 
-  const logoStyle = useAnimatedStyle(() => ({
-    opacity: 1 - logoSale.get(),
+  // Aparece sin escala desde cero: de 0.88 a 1, con el fundido (más sobrio)
+  const logoStyle = useAnimatedStyle(() => {
+    const e = logoEntrada.get();
+    const sale = logoSale.get();
+    return {
+      opacity: e * (1 - sale),
+      transform: [
+        {
+          scale:
+            (0.88 + 0.12 * e) * (1 + latido.get() * 0.05) * (1 + sale * 0.14),
+        },
+      ],
+    };
+  });
+
+  // Halo de color detrás del logo: se enciende con él y respira con el latido
+  const haloStyle = useAnimatedStyle(() => ({
+    opacity:
+      logoEntrada.get() * (0.55 + latido.get() * 0.45) * (1 - logoSale.get()),
+    transform: [{ scale: 0.9 + logoEntrada.get() * 0.1 + latido.get() * 0.12 }],
+  }));
+
+  // Brillo diagonal que cruza el logo una sola vez
+  const brilloStyle = useAnimatedStyle(() => ({
+    opacity: Math.sin(brillo.get() * Math.PI),
     transform: [
-      {
-        scale:
-          logoEntrada.get() *
-          (1 + latido.get() * 0.08) *
-          (1 + logoSale.get() * 0.5),
-      },
+      { translateX: (brillo.get() * 2.2 - 1.1) * logoLado },
+      { rotate: "20deg" },
     ],
   }));
+
+  const halo = logoLado * 2.6;
+  const radio = logoLado * LOGO_RADIO;
 
   return (
     <View
@@ -440,6 +482,27 @@ function SplashOverlay({
       />
 
       <View style={styles.center}>
+        <Animated.View
+          pointerEvents="none"
+          style={[styles.flotante, { width: halo, height: halo }, haloStyle]}
+        >
+          <Svg width={halo} height={halo}>
+            <Defs>
+              <RadialGradient id="halo-logo" cx="50%" cy="50%" r="50%">
+                <Stop offset="0" stopColor="#3FA9FF" stopOpacity={0.32} />
+                <Stop offset="0.45" stopColor="#2DD4BF" stopOpacity={0.12} />
+                <Stop offset="1" stopColor="#2DD4BF" stopOpacity={0} />
+              </RadialGradient>
+            </Defs>
+            <Circle
+              cx={halo / 2}
+              cy={halo / 2}
+              r={halo / 2}
+              fill="url(#halo-logo)"
+            />
+          </Svg>
+        </Animated.View>
+
         {ELEMENTOS.map((el, i) => (
           <Flotante
             key={el.id}
@@ -460,30 +523,51 @@ function SplashOverlay({
           />
         ))}
 
+        {/* La sombra va por fuera: el recorte de las esquinas (para el brillo) la cortaría */}
         <Animated.View
           style={[
-            styles.logo,
-            {
-              width: logoLado,
-              height: logoLado,
-              borderRadius: logoLado * LOGO_RADIO,
-            },
+            styles.logoSombra,
+            { width: logoLado, height: logoLado, borderRadius: radio },
             logoStyle,
           ]}
         >
-          <Image
-            source={LOGO}
-            style={{
-              width: logoLado,
-              height: logoLado,
-              borderRadius: logoLado * LOGO_RADIO,
-            }}
-            contentFit="cover"
-            transition={0}
-            accessibilityLabel="ReLoop"
-            onLoad={() => setReady((r) => ({ ...r, logoLoaded: true }))}
-            onError={terminarSinAnimar}
-          />
+          <View
+            style={[
+              styles.logo,
+              { width: logoLado, height: logoLado, borderRadius: radio },
+            ]}
+          >
+            <Image
+              source={LOGO}
+              style={{ width: logoLado, height: logoLado }}
+              contentFit="cover"
+              transition={0}
+              accessibilityLabel="ReLoop"
+              onLoad={() => setReady((r) => ({ ...r, logoLoaded: true }))}
+              onError={terminarSinAnimar}
+            />
+            {sinMovimiento ? null : (
+              <Animated.View
+                pointerEvents="none"
+                style={[
+                  styles.brillo,
+                  { width: logoLado * 0.45, height: logoLado * 1.8 },
+                  brilloStyle,
+                ]}
+              >
+                <LinearGradient
+                  colors={[
+                    "rgba(255,255,255,0)",
+                    "rgba(255,255,255,0.55)",
+                    "rgba(255,255,255,0)",
+                  ]}
+                  start={{ x: 0, y: 0.5 }}
+                  end={{ x: 1, y: 0.5 }}
+                  style={StyleSheet.absoluteFill}
+                />
+              </Animated.View>
+            )}
+          </View>
         </Animated.View>
       </View>
 
@@ -501,8 +585,9 @@ function SplashOverlay({
 }
 
 /**
- * Un objeto: nace en el centro (0, 0, escala 0) y sale con resorte hacia su destino tras
- * su retraso; flota con una oscilación sutil y, en la salida, vuelve rápido al centro.
+ * Un objeto: nace cerca del centro (pequeño y transparente) y se abre hacia su destino,
+ * frenando suave; los de cerca salen antes que los de las orillas (onda). Flota con un vaivén
+ * lento y, en la salida, vuelve rápido al logo.
  */
 function Flotante({
   elemento,
@@ -526,30 +611,41 @@ function Flotante({
   salida: SharedValue<number>;
 }) {
   const entrada = useSharedValue(0);
+  // Qué tan lejos del centro queda (0 en el centro, ~1 en las esquinas)
+  const distancia = Math.min(
+    1,
+    Math.hypot(elemento.targetX, elemento.targetY) / Math.SQRT2,
+  );
+  const retraso = ONDA_INICIO_MS + distancia * ONDA_RETRASO_MS;
 
   useEffect(() => {
     if (!iniciado) return;
     entrada.set(
       sinMovimiento
         ? 1
-        : withDelay(elemento.delay, withSpring(1, RESORTE_OBJETOS)),
+        : withDelay(
+            retraso,
+            withTiming(1, { duration: OBJETO_ENTRA_MS, easing: EXPO_SALE }),
+          ),
     );
-  }, [iniciado, sinMovimiento, elemento.delay, entrada]);
+  }, [iniciado, sinMovimiento, retraso, entrada]);
 
   // Desfase distinto por objeto para que no oscilen todos a la vez
   const fase = indice * 1.7;
 
   const estilo = useAnimatedStyle(() => {
-    const p = entrada.get() * (1 - salida.get());
-    const oscilacion = Math.sin(flotar.get() * Math.PI * 2 + fase) * 4;
+    const e = entrada.get();
+    const s = salida.get();
+    const p = e * (1 - s);
+    const vaiven = Math.sin(flotar.get() * Math.PI * 2 + fase) * FLOTAR_PX;
     return {
-      // Siguen visibles mientras se encogen hacia el logo; solo se apagan al final
-      opacity: Math.min(1, (1 - salida.get()) / 0.2),
+      // Se encienden en la primera parte de su viaje y se apagan al final del regreso
+      opacity: Math.min(1, e / 0.35) * Math.min(1, (1 - s) / 0.3),
       transform: [
         { translateX: destinoX * p },
-        { translateY: destinoY * p + oscilacion * entrada.get() },
+        { translateY: destinoY * p + vaiven * e },
         { rotate: `${elemento.rotation * p}deg` },
-        { scale: p },
+        { scale: 0.35 + 0.65 * p },
       ],
     };
   });
@@ -575,10 +671,23 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  fondo: { backgroundColor: AZUL },
-  logo: {
+  fondo: { backgroundColor: FONDO },
+  // Sombra suave y amplia, como un ícono apoyado sobre el fondo
+  logoSombra: {
     backgroundColor: "#FFFFFF",
+    shadowColor: "#1E3A8A",
+    shadowOpacity: 0.16,
+    shadowRadius: 22,
+    shadowOffset: { width: 0, height: 10 },
+    elevation: 10,
   },
+  logo: {
+    overflow: "hidden",
+    backgroundColor: "#FFFFFF",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  brillo: { position: "absolute" },
   // Todos parten del centro de la pantalla (el contenedor los centra)
   flotante: {
     position: "absolute",

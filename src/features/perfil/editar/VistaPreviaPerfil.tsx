@@ -39,7 +39,14 @@ export const VistaPreviaPerfil = memo(function VistaPreviaPerfil({
 
   return (
     <View>
-      <View style={{ height: insets.top + ALTO_PORTADA, overflow: "hidden" }}>
+      {/* El scroll empieza bajo la hora: la portada sube detrás de ella */}
+      <View
+        style={{
+          height: insets.top + ALTO_PORTADA,
+          marginTop: -insets.top,
+          overflow: "hidden",
+        }}
+      >
         <CapaPortada
           cover={profile.cover}
           cielo={gradienteCieloPerfil(profile.color, isDark)}

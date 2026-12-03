@@ -3,6 +3,11 @@ import { StyleSheet, View } from "react-native";
 
 import { PressableSuave } from "@/components/PressableSuave";
 import { Disolvible, type Disolvedor } from "@/components/ui/Disolvible";
+import {
+  fondoCristalSuave,
+  RADIO_TARJETA_CRISTAL,
+} from "@/components/ui/cristalSuave";
+import { coloresCristal } from "@/features/busqueda/components/PildoraCristal";
 import { useAppTheme } from "@/features/shared/AppThemeProvider";
 import { Text } from "@/features/shared/Text";
 import {
@@ -13,8 +18,6 @@ import {
 import type { AppNotification } from "../tipos";
 import { AvatarNotificacion } from "./AvatarNotificacion";
 
-/** Hasta dónde llega la sombra de la tarjeta (radio 10 + desplazamiento 3) */
-const SOMBRA = 14;
 const COLOR_PUNTO = "#1C77FF";
 /** Punto de una notificación ya leída: un gris casi blanco (neutral-100) */
 const COLOR_PUNTO_LEIDO = "#ECECEE";
@@ -52,11 +55,10 @@ export function FilaNotificacion({
   const time = formatNotificationTime(notification.createdAt, now);
 
   return (
-    // El margen va en el envoltorio y la sombra dentro de su captura (ver Disolvible)
+    // El margen va en el envoltorio (ver Disolvible)
     <Disolvible
       id={notification.id}
       registrar={registrar}
-      sombra={SOMBRA}
       margenInferior={0}
     >
       <PressableSuave
@@ -67,8 +69,11 @@ export function FilaNotificacion({
         onLongPress={onLongPress ? () => onLongPress(notification) : undefined}
         style={[
           styles.tarjeta,
-          // Blanco liso en claro; en oscuro, el mismo tono translúcido del buscador
-          { backgroundColor: isDark ? "rgba(255,255,255,0.08)" : "#FFFFFF" },
+          // El mismo cristal que la tarjeta de los chats, sin sombra
+          {
+            backgroundColor: fondoCristalSuave(isDark),
+            borderColor: coloresCristal(isDark).borde,
+          },
         ]}
       >
         {seleccionando ? (
@@ -130,15 +135,8 @@ const styles = StyleSheet.create({
     alignItems: "center",
     gap: 11,
     padding: 12,
-    borderRadius: 22,
-    // El fondo de abajo es casi blanco: un borde fino y una sombra suave separan cada tarjeta
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: "rgba(0, 0, 0, 0.01)",
-    shadowColor: "#000000",
-    shadowOpacity: 0.07,
-    shadowRadius: 10,
-    shadowOffset: { width: 0, height: 3 },
-    elevation: 1,
+    borderWidth: 1,
+    borderRadius: RADIO_TARJETA_CRISTAL,
   },
   check: {
     width: 24,

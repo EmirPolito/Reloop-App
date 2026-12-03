@@ -21,7 +21,7 @@ Las dos pantallas usan la misma vista, `VistaPerfil.tsx`. Los archivos numerados
 | `1-portada.tsx`             | La portada (imagen o degradado), que se estira al jalar hacia abajo.                                                                                                      |
 | `2-barra-superior.tsx`      | Lo fijo de arriba: el header en que se convierte la portada, el título pequeño y los botones.                                                                             |
 | `3-informacion.tsx`         | Avatar, píldoras, nombre, @usuario, descripción, estadísticas y acciones.                                                                                                 |
-| `4-publicaciones.tsx`       | Las pestañas Publicaciones y Anuncios: la tarjeta grande (con insignia y 3 o más) y debajo las publicaciones de dos en dos.                                               |
+| `4-publicaciones.tsx`       | Solo las publicaciones (sin pestañas): la tarjeta grande (con insignia y 4 o más) y debajo las publicaciones de dos en dos, del tamaño de home. |
 | `5-ajustes.tsx`             | Los ajustes al final del perfil propio: correo, contraseña, notificaciones, modo oscuro, legal, universidad y cerrar sesión.                                              |
 | `components/`               | Piezas de esas partes, como `TarjetaVendedor` (la tarjeta grande, que también usa el inicio), `ListaPublicaciones`, `FilaAjuste`, `TogglesAnimados` y `SheetUniversidad`. |
 | `editar/`                   | Editar perfil y sus drawers: foto, avatar, fondo, textos, etiquetas y diseño de la tarjeta.                                                                               |

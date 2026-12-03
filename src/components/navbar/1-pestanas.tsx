@@ -91,7 +91,7 @@ export const BotonPestana = memo(function BotonPestana({
   }));
 
   const colorInactivo = isDark ? "#A1A1AA" : "#52525B";
-  const colorActivo = isDark ? "#11a8ffff" : "#11a8ffff";
+  const colorActivo = isDark ? "#ffffffff" : "#101010";
   const IconoLinea = ICONOS_LINEA[tab.id];
 
   return (

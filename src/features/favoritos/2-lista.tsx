@@ -9,9 +9,13 @@ import {
   type ViewStyle,
 } from "react-native";
 
+import { PRODUCT_GRID_GAP } from "@/constants/layout";
 import { Disolvible, type Disolvedor } from "@/components/ui/Disolvible";
 import { IllustratedEmptyState } from "@/components/ui/IllustratedEmptyState";
-import { TarjetaPublicacion } from "@/features/home/components/TarjetaPublicacion";
+import {
+  RADIO_TARJETA,
+  TarjetaPublicacion,
+} from "@/features/home/components/TarjetaPublicacion";
 import type { Product } from "@/features/marketplace/types";
 import { CapaSeleccion } from "./CapaSeleccion";
 import { IconoCorazonVacio } from "./components/IconoCorazonVacio";
@@ -26,9 +30,6 @@ export type Bloque =
 export const PREFIJO_VENDEDOR = "v:";
 
 const SEPARACION = 16;
-/** Esquinas de la tarjeta de una publicación (las de TarjetaPublicacion) */
-const RADIO_PUBLICACION = 22;
-
 const claveBloque = (bloque: Bloque) =>
   bloque.type === "seller"
     ? `seller-${bloque.ownerId}`
@@ -105,7 +106,7 @@ export function ListaFavoritos({
                 />
                 {seleccionando ? (
                   <CapaSeleccion
-                    radio={RADIO_PUBLICACION}
+                    radio={RADIO_TARJETA}
                     etiqueta={`Seleccionar ${item.name}`}
                     marcada={marcados.has(item.id)}
                     onPress={() => onAlternar(item.id)}
@@ -154,7 +155,7 @@ export function ListaFavoritos({
 
 const estilos = StyleSheet.create({
   // Dos publicaciones sueltas lado a lado
-  fila: { flexDirection: "row", gap: SEPARACION },
+  fila: { flexDirection: "row", gap: PRODUCT_GRID_GAP },
   // Un poco más arriba: menos espacio sobre el icono que debajo
   vacio: { paddingTop: 110, paddingBottom: 140 },
 });

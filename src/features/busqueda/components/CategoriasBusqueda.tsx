@@ -5,7 +5,7 @@ import { StyleSheet, View } from "react-native";
 import { PressableScale } from "@/components/PressableScale";
 import { categoryFor } from "@/features/marketplace/data";
 import type { CategoryId } from "@/features/marketplace/types";
-import { CATEGORY_COVER_IMAGES } from "@/features/shared/constants";
+import { portadaCategoria } from "../precargaPortadas";
 
 /** Separación entre tarjetas, de lado y hacia abajo */
 const SEPARACION = 12;
@@ -40,8 +40,10 @@ export const CategoriasBusqueda = memo(function CategoriasBusqueda({
               style={styles.tarjeta}
             >
               <Image
-                source={CATEGORY_COVER_IMAGES[id]}
+                source={portadaCategoria(id)}
                 contentFit="cover"
+                cachePolicy="memory"
+                transition={0}
                 style={styles.imagen}
               />
             </PressableScale>

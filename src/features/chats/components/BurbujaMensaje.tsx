@@ -194,6 +194,7 @@ export const BurbujaMensaje = memo(function BurbujaMensaje({
       pedido={pedido}
       hora={hora}
       mia={isMe}
+      onVerFotos={onOpenImages}
       onResponder={
         !isMe && onResponderPedido
           ? (estado) => onResponderPedido(message.id, pedido, estado)

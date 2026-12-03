@@ -20,6 +20,7 @@ import { TRANSICION_MODULO } from "@/constants/motion";
 import type { CategoryId } from "@/features/marketplace/types";
 import { ResultadosUsuarios } from "@/features/busqueda/components/ResultadosUsuarios";
 import { modoDeBusqueda } from "@/features/busqueda/modoBusqueda";
+import { precargarPortadasBusqueda } from "@/features/busqueda/precargaPortadas";
 import {
   filterProducts,
   premiumPrimero,
@@ -82,6 +83,10 @@ export const PantallaInicio = memo(function PantallaInicio() {
   const cardWidth = useProductCardWidth(2);
   // La pestaña llega hasta arriba del todo: la lista deja libre la barra de estado
   const { top: arriba } = useSafeAreaInsets();
+  // La búsqueda se abre desde aquí: sus portadas quedan listas en memoria desde antes
+  useEffect(() => {
+    void precargarPortadasBusqueda();
+  }, []);
 
   const busqueda = modoDeBusqueda(filters.query);
   const buscaUsuarios = busqueda.modo === "usuarios";
@@ -290,14 +295,20 @@ export const PantallaInicio = memo(function PantallaInicio() {
           <View style={{ flex: 1 }}>
             <Animated.FlatList
               animatedProps={propsBloqueo}
-              style={estilos.lista}
+              // Empieza debajo de la hora; el anuncio sube por detrás de ella (ver `2-banner`)
+              style={[estilos.lista, { marginTop: arriba, overflow: "visible" }]}
               data={rows}
               keyExtractor={homeRowKey}
               keyboardShouldPersistTaps="handled"
               contentContainerStyle={[
                 estilos.contenido,
-                // Empieza debajo de la cabecera fija
-                { paddingTop: arriba + ALTO_CABECERA + ESPACIO_BAJO_CABECERA },
+                // El anuncio va arriba del todo (la cabecera queda encima de él); sin anuncio
+                // (búsqueda de personas), la lista empieza debajo de la cabecera fija
+                {
+                  paddingTop: buscaUsuarios
+                    ? ALTO_CABECERA + ESPACIO_BAJO_CABECERA
+                    : 0,
+                },
               ]}
               onScroll={alHacerScroll}
               scrollEventThrottle={16}

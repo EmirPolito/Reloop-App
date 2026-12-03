@@ -1,10 +1,7 @@
-/** Frases que rotan en el input vacío del inicio (se cambian solo aquí) */
-export const FRASES_BUSQUEDA = ["Busca productos", "Busca @usuario"] as const;
-
-/** Texto fijo cuando el sistema pide reducir el movimiento */
+/** Texto del buscador vacío (fijo, sin animar) */
 export const FRASE_BUSQUEDA_FIJA = "Buscar productos o @usuario";
 
-/** Lo que oye el lector de pantalla (el texto que rota es decorativo) */
+/** Lo que oye el lector de pantalla */
 export const ETIQUETA_BUSQUEDA = "Buscar productos o usuarios con @";
 export const PISTA_BUSQUEDA =
   "Escribe @ al inicio para buscar personas por su usuario";

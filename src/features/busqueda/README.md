@@ -14,7 +14,7 @@ Los archivos numerados siguen el orden de la pantalla: la cabecera arriba y, deb
 | `3-resultados.tsx`       | Con texto o categoría: las publicaciones que coinciden, de dos en dos.                                                                   |
 | `4-personas.tsx`         | Con "@" al inicio: las personas que coinciden.                                                                                           |
 | `estilos.ts`             | Los estilos del módulo y sus colores según el tema (`useColoresBusqueda`).                                                               |
-| `frasesBusqueda.ts`      | Los textos: frases que rotan e ideas.                                                                                                    |
+| `frasesBusqueda.ts`      | Los textos: frase del buscador e ideas.                                                                                                    |
 | `modoBusqueda.ts`        | Si el texto busca publicaciones o personas ("@"). Lógica pura, con pruebas en `tests/domain.test.ts`.                                    |
 | `repositorioPersonas.ts` | La consulta a Firestore para buscar personas por nombre o @usuario.                                                                      |
 | `hooks/`                 | `useBusquedasRecientes`, que guarda las recientes en el teléfono, y `useBuscarPersonas`, la búsqueda de personas con su estado de carga. |
@@ -25,7 +25,6 @@ Piezas de `components/`:
 - **`PildoraCristal`:** el cristal de los buscadores, las píldoras y los botones redondos de toda la app.
 - **`PildoraOpcion`:** las píldoras de opciones.
 - **`Neblina` y `NeblinaDesenfocada`:** las neblinas de las cabeceras.
-- **`PlaceholderRotativo`:** las frases que rotan en el buscador.
 - **`ResultadosUsuarios`:** la lista de personas, con las mismas filas de seguidores y seguidos (`FilaSeguidor` y su esqueleto).
 
 ## Cómo funciona

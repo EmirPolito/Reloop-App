@@ -17,9 +17,12 @@ import { TextInput } from "@/features/shared/Text";
 import { NeblinaDesenfocada } from "./components/NeblinaDesenfocada";
 import { GROSOR_LUPA, PildoraCristal } from "./components/PildoraCristal";
 import { FilaPildoras, PildoraOpcion } from "./components/PildoraOpcion";
-import { PlaceholderRotativo } from "./components/PlaceholderRotativo";
 import { estilos, type ColoresBusqueda } from "./estilos";
-import { ETIQUETA_BUSQUEDA, PISTA_BUSQUEDA } from "./frasesBusqueda";
+import {
+  ETIQUETA_BUSQUEDA,
+  FRASE_BUSQUEDA_FIJA,
+  PISTA_BUSQUEDA,
+} from "./frasesBusqueda";
 
 /** Scroll en el que la neblina termina de aparecer */
 const TRAMO_NEBLINA = 24;
@@ -112,16 +115,7 @@ export const CabeceraBusqueda = memo(function CabeceraBusqueda({
             color={isDark ? "#E3DEED" : "#4A4D57"}
             grosorExtra={GROSOR_LUPA}
           />
-          {/* Mientras está vacío, frases animadas (el placeholder nativo no se puede animar) */}
           <View style={estilos.cajaEntrada}>
-            <PlaceholderRotativo
-              activo={!texto}
-              style={{
-                fontFamily: "Inter_500Medium",
-                fontSize: 15,
-                color: isDark ? "#B3AEC0" : "#828690",
-              }}
-            />
             <TextInput
               ref={entradaRef}
               accessibilityLabel={ETIQUETA_BUSQUEDA}
@@ -129,6 +123,9 @@ export const CabeceraBusqueda = memo(function CabeceraBusqueda({
               value={texto}
               onChangeText={onCambiarTexto}
               onSubmitEditing={onEnviar}
+              // Una frase fija, sin animar: el cambio de frases trababa la escritura
+              placeholder={FRASE_BUSQUEDA_FIJA}
+              placeholderTextColor={isDark ? "#B3AEC0" : "#828690"}
               autoCapitalize="none"
               autoCorrect={!buscaUsuarios}
               returnKeyType="search"

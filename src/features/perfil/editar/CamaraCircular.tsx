@@ -12,14 +12,25 @@ export interface FotoTomada {
   height: number;
 }
 
-/** Cámara frontal dentro de un círculo y, debajo, solo el botón para tomar la foto */
+/**
+ * Cámara frontal dentro de un círculo y, debajo, solo el botón para tomar la foto. Con `marco`
+ * la vista es un cuadro de ese lado y radio (la cámara del chat, con la cámara trasera).
+ */
 export function CamaraCircular({
   isDark,
   onTomada,
+  marco,
+  textoPermiso = "Permite el acceso a la cámara para tomar tu foto de perfil.",
 }: {
   isDark: boolean;
   onTomada: (foto: FotoTomada) => void;
+  marco?: { lado: number; radio: number };
+  textoPermiso?: string;
 }) {
+  const frontal = marco === undefined;
+  const estiloMarco = marco
+    ? { width: marco.lado, height: marco.lado, borderRadius: marco.radio }
+    : null;
   const c = coloresEditar(isDark);
   const [permiso, pedirPermiso] = useCameraPermissions();
   const camaraRef = useRef<CameraView>(null);
@@ -27,7 +38,7 @@ export function CamaraCircular({
   const [tomando, setTomando] = useState(false);
 
   if (!permiso) {
-    return <View style={styles.circulo} />;
+    return <View style={[styles.circulo, estiloMarco]} />;
   }
 
   if (!permiso.granted) {
@@ -39,7 +50,7 @@ export function CamaraCircular({
             { fontSize: 13.5, color: c.suave, textAlign: "center" },
           ]}
         >
-          Permite el acceso a la cámara para tomar tu foto de perfil.
+          {textoPermiso}
         </Text>
         <Pressable
           accessibilityRole="button"
@@ -75,11 +86,17 @@ export function CamaraCircular({
 
   return (
     <View style={styles.wrap}>
-      <View style={[styles.circulo, { backgroundColor: c.avatarFondo }]}>
+      <View
+        style={[
+          styles.circulo,
+          estiloMarco,
+          { backgroundColor: c.avatarFondo },
+        ]}
+      >
         <CameraView
           ref={camaraRef}
-          facing="front"
-          mirror
+          facing={frontal ? "front" : "back"}
+          mirror={frontal}
           style={StyleSheet.absoluteFill}
           onCameraReady={() => setLista(true)}
         />

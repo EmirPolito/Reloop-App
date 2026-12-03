@@ -230,7 +230,7 @@ export function DeslizarConBoton({
   radio?: number;
   /** tarjeta: su sombra va por fuera del recorte (si no, se cortaría) */
   sombra?: StyleProp<ViewStyle>;
-  /** tarjeta: espacio debajo (entre tarjetas): se cierra con ella al eliminarla */
+  /** fila y tarjeta: espacio debajo (entre tarjetas sueltas): se cierra con ella al eliminarla */
   separacion?: number;
   /** burbuja: de qué lado de la conversación está */
   alineacion?: "flex-start" | "flex-end";
@@ -496,7 +496,7 @@ export function DeslizarConBoton({
 
   return (
     <EliminarContext.Provider value={estado}>
-      <Animated.View style={estiloEnvoltura}>
+      <Animated.View style={[{ paddingBottom: separacion }, estiloEnvoltura]}>
         <GestureDetector gesture={arrastre}>
           {/* Vista normal: guarda el ref de la captura del polvo */}
           <View

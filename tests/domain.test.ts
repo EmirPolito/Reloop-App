@@ -352,32 +352,45 @@ describe("filas del inicio", () => {
   const lista = [
     product({ id: "a", ownerId: "u1" }), product({ id: "x", ownerId: "u2" }),
     product({ id: "b", ownerId: "u1" }), product({ id: "y", ownerId: "u3" }), product({ id: "c", ownerId: "u1" }),
+    product({ id: "d", ownerId: "u1" }),
   ];
+  // Con solo 3 de la misma persona todavía no se agrupan: la tarjeta sale al pasar de 3
+  const tres = lista.slice(0, 5);
   const sinInsignia = new Set<string>();
-  it("quien tiene insignia y 3 o más publicaciones sale en una sola tarjeta, en el lugar de su primera", () => {
+  it("las tarjetas grandes van primero, antes de las publicaciones sueltas", () => {
+    const sueltaPrimero = [product({ id: "x", ownerId: "u2" }), ...lista.filter((p) => p.ownerId === "u1"), product({ id: "y", ownerId: "u3" })];
+    const rows = buildHomeFeedRows(sueltaPrimero, "ready", new Set(["u1"]));
+    assert.deepEqual(rows.slice(3).map((r) => r.type), ["seller", "products"]);
+    assert.deepEqual(rows[4].type === "products" && rows[4].products.map((p) => p.id), ["x", "y"]);
+  });
+  it("quien tiene insignia y más de 3 publicaciones sale en una sola tarjeta", () => {
     const rows = buildHomeFeedRows(lista, "ready", new Set(["u1"]));
     assert.deepEqual(rows.slice(3).map((r) => r.type), ["seller", "products"]);
     const tarjeta = rows[3];
-    assert.equal(tarjeta.type === "seller" && tarjeta.products.length, 3);
+    assert.equal(tarjeta.type === "seller" && tarjeta.products.length, 4);
     assert.equal(homeRowKey(rows[3], 3), "seller-u1");
     assert.equal(rows[4].type === "products" && rows[4].products.length, 2);
   });
-  it("sin insignia, aunque tenga 3 o más, sus publicaciones van sueltas", () => {
+  it("con insignia pero solo 3 publicaciones, van sueltas", () => {
+    const rows = buildHomeFeedRows(tres, "ready", new Set(["u1"]));
+    assert.deepEqual(rows.slice(3).map((r) => r.type), ["products", "products", "products"]);
+  });
+  it("sin insignia, aunque tenga más de 3, sus publicaciones van sueltas", () => {
     const rows = buildHomeFeedRows(lista, "ready", sinInsignia);
     assert.deepEqual(rows.slice(3).map((r) => r.type), ["products", "products", "products"]);
   });
-  it("cargando: banner, título, categorías y espera", () => {
-    assert.deepEqual(buildHomeFeedRows([], "loading", sinInsignia).map((r) => r.type), ["banner", "sectionTitle", "categories", "loading"]);
+  it("cargando: banner, categorías, título y espera", () => {
+    assert.deepEqual(buildHomeFeedRows([], "loading", sinInsignia).map((r) => r.type), ["banner", "categories", "sectionTitle", "loading"]);
   });
   it("sin publicaciones: vacío; con error: error", () => {
-    assert.deepEqual(buildHomeFeedRows([], "ready", sinInsignia).map((r) => r.type), ["banner", "sectionTitle", "categories", "empty"]);
-    assert.deepEqual(buildHomeFeedRows([], "error", sinInsignia).map((r) => r.type), ["banner", "sectionTitle", "categories", "error"]);
+    assert.deepEqual(buildHomeFeedRows([], "ready", sinInsignia).map((r) => r.type), ["banner", "categories", "sectionTitle", "empty"]);
+    assert.deepEqual(buildHomeFeedRows([], "error", sinInsignia).map((r) => r.type), ["banner", "categories", "sectionTitle", "error"]);
   });
   it("con publicaciones: de dos en dos, aunque haya habido un error después", () => {
     const rows = buildHomeFeedRows(two, "error", sinInsignia);
-    assert.deepEqual(rows.map((r) => r.type), ["banner", "sectionTitle", "categories", "products", "products"]);
+    assert.deepEqual(rows.map((r) => r.type), ["banner", "categories", "sectionTitle", "products", "products"]);
     assert.deepEqual(homeRowKey(rows[3], 3), "products-a");
-    assert.equal(homeRowKey(rows[2], 2), "categories");
+    assert.equal(homeRowKey(rows[1], 1), "categories");
   });
 });
 

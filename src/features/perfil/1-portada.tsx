@@ -75,7 +75,10 @@ export function PortadaEstirable({
         pointerEvents="none"
         style={[
           estilos.relleno,
-          { backgroundColor: cover ? "#000000" : cielo[0] },
+          {
+            top: -RELLENO_PORTADA - insetTop,
+            backgroundColor: cover ? "#000000" : cielo[0],
+          },
         ]}
       >
         {cover ? (
@@ -94,7 +97,8 @@ export function PortadaEstirable({
         pointerEvents="none"
         style={[
           estilos.portada,
-          { height: alto, transform: [{ scale: escala }] },
+          // El scroll empieza bajo la barra de estado: la portada sube hasta la hora
+          { top: -insetTop, height: alto, transform: [{ scale: escala }] },
         ]}
       >
         <CapaPortada

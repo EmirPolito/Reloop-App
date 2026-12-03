@@ -51,7 +51,7 @@ export function crearEstilos(isDark: boolean) {
         borde: vidrio.borde,
         bordeSuperior: vidrio.borde,
         separador: "rgba(0, 0, 0, 0.06)",
-        indicador: "rgba(120, 120, 128, 0.14)",
+        indicador: "rgba(30, 30, 30, 0.14)",
         sombra: SOMBRA_CRISTAL,
         fondoContador: "#EBEBEF",
         text: "#101010",

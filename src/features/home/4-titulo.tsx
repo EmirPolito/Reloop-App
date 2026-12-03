@@ -29,14 +29,19 @@ export const TituloSeccion = memo(function TituloSeccion({
             estilos.tituloSeccion,
             {
               flexShrink: 1,
-              fontFamily: "Inter_600SemiBold",
-              fontWeight: "600",
+              fontFamily: "Inter_700Bold",
+              fontWeight: "700",
             },
           ]}
         >
-          {activeCategory
-            ? `Filtrada por ${categoryFor(activeCategory).label.toLowerCase()}`
-            : "Todas las publicaciones"}
+          {activeCategory ? (
+            `Filtrada por ${categoryFor(activeCategory).label.toLowerCase()}`
+          ) : (
+            <>
+              <Text style={estilos.tituloSeccionSuave}>Todas las </Text>
+              publicaciones
+            </>
+          )}
         </Text>
         {count !== null ? (
           <Text

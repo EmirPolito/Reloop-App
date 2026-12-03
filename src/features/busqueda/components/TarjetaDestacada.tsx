@@ -96,6 +96,9 @@ export const TarjetaDestacada = memo(function TarjetaDestacada({
             source={{ uri: foto }}
             contentFit="cover"
             cachePolicy="memory-disk"
+            // La misma URL que en el inicio (mismo ancho): suele estar ya en memoria
+            priority="high"
+            transition={0}
             style={StyleSheet.absoluteFill}
           />
         ) : (

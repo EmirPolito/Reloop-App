@@ -8,17 +8,19 @@ import Animated, {
   withTiming,
 } from "react-native-reanimated";
 import Svg, { Path } from "react-native-svg";
+import { scheduleOnRN } from "react-native-worklets";
 
 import { PressableScale } from "@/components/PressableScale";
 import { useAvisos } from "@/features/avisos/AvisosProvider";
 import { IconoEditar } from "@/features/perfil/iconosPerfil";
-import { useAppTheme } from "@/features/shared/AppThemeProvider";
 import { describeFirestoreError } from "@/lib/firestoreValues";
 import { republishProduct } from "../productRepository";
 import type { Product } from "../types";
 
-const COLOR_ELIMINAR = "#E5484D";
-const LADO = 30;
+const COLOR_ELIMINAR = "#FF6B6F";
+/** Van sobre la foto oscurecida: blancos */
+const COLOR_ICONO = "#FFFFFF";
+const LADO = 38;
 const GIRO = { duration: 520, easing: Easing.out(Easing.cubic) };
 
 /** Dos flechas en círculo (republicar) — Lucide "repeat-2" */
@@ -43,8 +45,8 @@ function IconoRepetir({ size = 20, color = "#000000" }) {
 }
 
 /**
- * Lo que va debajo de la foto de una publicación en el perfil propio, en lugar del avatar,
- * el título y el precio: republicar, editar y eliminar. Republicar gira su icono 360° al
+ * Lo que va dentro de la foto de una publicación en el perfil propio, abajo, sobre el velo
+ * oscuro y sin fondo: republicar, editar y eliminar. Republicar gira su icono 360° al
  * tocarlo y, si no se pudo, lo gira otra vez en sentido contrario; en ambos casos avisa arriba.
  */
 export function AccionesPublicacion({
@@ -56,7 +58,6 @@ export function AccionesPublicacion({
   onEditar: (item: Product) => void;
   onEliminar: (item: Product) => void;
 }) {
-  const { isDark } = useAppTheme();
   const { mostrar } = useAvisos();
   const giro = useSharedValue(0);
   const ocupado = useRef(false);
@@ -65,11 +66,10 @@ export function AccionesPublicacion({
     transform: [{ rotate: `${giro.get()}deg` }],
   }));
 
-  const republicar = async () => {
-    if (ocupado.current) return;
-    ocupado.current = true;
-    // Gira 360° hacia adelante al tocarlo
-    giro.set(withTiming(giro.get() + 360, GIRO));
+  // Se guarda al terminar el giro, no al tocar: la escritura se aplica al instante en la lista
+  // (la publicación sube a la primera posición y todo se vuelve a dibujar) y, a mitad del giro,
+  // el icono saltaba de lugar y se trababa
+  const guardar = async () => {
     try {
       await republishProduct(item.id);
       mostrar({
@@ -85,25 +85,37 @@ export function AccionesPublicacion({
         titulo: "No se pudo republicar",
         descripcion: describeFirestoreError(error),
       });
-    } finally {
-      ocupado.current = false;
     }
   };
 
-  const fondo = isDark ? "#ffffff14" : "#F1F1F3";
-  const icono = isDark ? "#E2E8F0" : "#3F3F46";
+  const alTerminarGiro = () => {
+    ocupado.current = false;
+    void guardar();
+  };
+
+  const republicar = () => {
+    if (ocupado.current) return;
+    ocupado.current = true;
+    // Gira 360° hacia adelante; al terminar se libera el botón (sin esperar al servidor, que sin
+    // conexión no confirma hasta reconectar) y se guarda
+    giro.set(
+      withTiming(giro.get() + 360, GIRO, (terminado) => {
+        if (terminado) scheduleOnRN(alTerminarGiro);
+      }),
+    );
+  };
 
   return (
     <View style={estilos.fila}>
       <PressableScale
         accessibilityRole="button"
         accessibilityLabel="Republicar"
-        onPress={() => void republicar()}
+        onPress={republicar}
         scaleTo={0.9}
-        style={[estilos.boton, { backgroundColor: fondo }]}
+        style={estilos.boton}
       >
         <Animated.View style={estiloGiro}>
-          <IconoRepetir size={18} color={icono} />
+          <IconoRepetir size={22} color={COLOR_ICONO} />
         </Animated.View>
       </PressableScale>
 
@@ -112,9 +124,9 @@ export function AccionesPublicacion({
         accessibilityLabel="Editar"
         onPress={() => onEditar(item)}
         scaleTo={0.9}
-        style={[estilos.boton, { backgroundColor: fondo }]}
+        style={estilos.boton}
       >
-        <IconoEditar size={18} color={icono} />
+        <IconoEditar size={22} color={COLOR_ICONO} />
       </PressableScale>
 
       <PressableScale
@@ -122,12 +134,9 @@ export function AccionesPublicacion({
         accessibilityLabel="Eliminar"
         onPress={() => onEliminar(item)}
         scaleTo={0.9}
-        style={[
-          estilos.boton,
-          { backgroundColor: isDark ? "rgba(229,72,77,0.18)" : "#FDECEC" },
-        ]}
+        style={estilos.boton}
       >
-        <Ionicons name="trash-outline" size={18} color={COLOR_ELIMINAR} />
+        <Ionicons name="trash-outline" size={22} color={COLOR_ELIMINAR} />
       </PressableScale>
     </View>
   );
@@ -138,9 +147,6 @@ const estilos = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    paddingHorizontal: 0,
-    paddingTop: 17,
-    paddingBottom: 6,
   },
   boton: {
     width: LADO,

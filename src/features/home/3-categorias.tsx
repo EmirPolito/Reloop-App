@@ -73,11 +73,10 @@ export const CategoriasInicio = memo(function CategoriasInicio({
 });
 
 const styles = StyleSheet.create({
-  // Las píldoras traen 20 arriba y 16 abajo: quedan a unos 18 del título y a 30 de las
-  // publicaciones
+  // Las píldoras traen 20 arriba y 16 abajo: quedan a unos 26 del anuncio
   contenedor: {
-    marginTop: -14,
-    marginBottom: 14,
+    marginTop: 6,
+    marginBottom: 0,
     marginHorizontal: -MARGEN_LISTA,
   },
 });

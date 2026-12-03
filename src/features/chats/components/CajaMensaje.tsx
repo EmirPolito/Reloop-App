@@ -1,5 +1,6 @@
+import { Ionicons } from "@expo/vector-icons";
 import { Image } from "expo-image";
-import { useMemo, type ReactNode } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import { Pressable, View } from "react-native";
 import Animated, {
   Easing,
@@ -10,6 +11,8 @@ import Animated, {
   LinearTransition,
   useAnimatedKeyboard,
   useAnimatedStyle,
+  useDerivedValue,
+  withSpring,
 } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -18,7 +21,6 @@ import {
   ALTO_PILDORA,
   PildoraCristal,
 } from "@/features/busqueda/components/PildoraCristal";
-import { AppIcon } from "@/features/shared/AppIcon";
 import { useAppTheme } from "@/features/shared/AppThemeProvider";
 import { TextInput } from "@/features/shared/Text";
 import { BotonEnviar } from "./BotonEnviar";
@@ -44,6 +46,21 @@ const ESTILO_INPUT = {
   paddingVertical: 0,
 } as const;
 
+/** Las opciones del botón +, de arriba hacia abajo (la última queda junto al +) */
+type Adjuntar = "camara" | "galeria" | "archivos";
+const OPCIONES: {
+  id: Adjuntar;
+  texto: string;
+  icono: keyof typeof Ionicons.glyphMap;
+}[] = [
+  { id: "camara", texto: "Cámara", icono: "camera" },
+  { id: "galeria", texto: "Galería", icono: "image" },
+  { id: "archivos", texto: "Archivos", icono: "document-text" },
+];
+const LADO_OPCION = 43;
+/** El + gira a × al abrir, con un resorte corto */
+const RESORTE_MAS = { damping: 16, stiffness: 260, mass: 0.6 };
+
 /** Cuánto sube de más el composer cuando el teclado está abierto (px) */
 export const HUECO_SOBRE_TECLADO = 8;
 
@@ -60,7 +77,7 @@ function usePreviewKeys(images: string[]): string[] {
 
 /**
  * Zona inferior del chat: lo que va anclado encima (`encima`), fotos por enviar, campo de
- * texto, adjuntar y enviar. Todo sube junto con el teclado.
+ * texto, el + (cámara, galería y archivos) y enviar. Todo sube junto con el teclado.
  */
 export function CajaMensaje({
   draft,
@@ -69,7 +86,9 @@ export function CajaMensaje({
   onSendPress,
   sending,
   images,
-  onPickImages,
+  onCamara,
+  onGaleria,
+  onArchivos,
   onRemoveImage,
   onOpenImage,
   encima,
@@ -83,7 +102,9 @@ export function CajaMensaje({
   /** Las fotos se están subiendo: el botón muestra un indicador. */
   sending: boolean;
   images: string[];
-  onPickImages: () => void;
+  onCamara: () => void;
+  onGaleria: () => void;
+  onArchivos: () => void;
   onRemoveImage: (index: number) => void;
   onOpenImage: (images: string[], index: number) => void;
   /** Anclado arriba del input (p. ej. el botón de pedir calificación) */
@@ -92,6 +113,22 @@ export function CajaMensaje({
   const insets = useSafeAreaInsets();
   const { isDark } = useAppTheme();
   const previewKeys = usePreviewKeys(images);
+  // El botón + abre las opciones (cámara, galería y archivos) una encima de otra
+  const [menuAbierto, setMenuAbierto] = useState(false);
+  const giro = useDerivedValue(() =>
+    withSpring(menuAbierto ? 45 : 0, RESORTE_MAS),
+  );
+  const estiloMas = useAnimatedStyle(() => ({
+    transform: [{ rotate: `${giro.get()}deg` }],
+  }));
+  const elegir = (opcion: Adjuntar) => {
+    setMenuAbierto(false);
+    if (opcion === "camara") onCamara();
+    else if (opcion === "galeria") onGaleria();
+    else onArchivos();
+  };
+  const fondoOpcion = isDark ? "#2A2B32" : "#FFFFFF";
+  const tinta = isDark ? "#F1F5F9" : "#101010";
   // Sube el composer sobre el teclado (iOS y Android edge-to-edge); sin teclado no se mueve
   const keyboard = useAnimatedKeyboard();
   const bottomInset = insets.bottom;
@@ -122,6 +159,46 @@ export function CajaMensaje({
       ]}
     >
       {encima ? <View style={{ marginBottom: 10 }}>{encima}</View> : null}
+
+      {/* Opciones del +: círculos uno encima de otro, sobre el botón (van dentro de la caja y
+          no flotando fuera: en iPhone lo que sale de su contenedor no recibe toques) */}
+      {menuAbierto ? (
+        <View style={{ gap: 10, marginBottom: 12, alignItems: "flex-start" }}>
+          {OPCIONES.map((opcion, i) => (
+            <Animated.View
+              key={opcion.id}
+              // La de abajo (junto al +) sale primero
+              entering={FadeInDown.delay((OPCIONES.length - 1 - i) * 45)
+                .springify()
+                .damping(16)
+                .stiffness(240)}
+              exiting={FadeOutDown.duration(140)}
+            >
+              <PressableScale
+                accessibilityRole="button"
+                accessibilityLabel={opcion.texto}
+                onPress={() => elegir(opcion.id)}
+                scaleTo={0.92}
+                style={{
+                  width: LADO_OPCION,
+                  height: LADO_OPCION,
+                  borderRadius: LADO_OPCION / 2,
+                  backgroundColor: fondoOpcion,
+                  alignItems: "center",
+                  justifyContent: "center",
+                  shadowColor: "#000000",
+                  shadowOpacity: isDark ? 0 : 0.1,
+                  shadowRadius: 8,
+                  shadowOffset: { width: 0, height: 3 },
+                  elevation: 3,
+                }}
+              >
+                <Ionicons name={opcion.icono} size={19} color={tinta} />
+              </PressableScale>
+            </Animated.View>
+          ))}
+        </View>
+      ) : null}
 
       {/* Previsualizador horizontal de imágenes seleccionadas (aparición suave) */}
       {images.length > 0 && (
@@ -198,8 +275,13 @@ export function CajaMensaje({
         <PildoraCristal style={{ flex: 1 }} contentStyle={ESTILO_INPUT}>
           <PressableScale
             accessibilityRole="button"
-            accessibilityLabel="Adjuntar fotos"
-            onPress={onPickImages}
+            accessibilityLabel={
+              menuAbierto
+                ? "Cerrar opciones"
+                : "Adjuntar: cámara, galería o archivos"
+            }
+            accessibilityState={{ expanded: menuAbierto }}
+            onPress={() => setMenuAbierto((abierto) => !abierto)}
             scaleTo={0.9}
             style={{
               width: LADO_ADJUNTAR,
@@ -210,17 +292,17 @@ export function CajaMensaje({
               justifyContent: "center",
             }}
           >
-            <AppIcon
-              name="attach"
-              size={24}
-              color={isDark ? "#F1F5F9" : "#101010"}
-            />
+            <Animated.View style={estiloMas}>
+              <Ionicons name="add" size={26} color={tinta} />
+            </Animated.View>
           </PressableScale>
 
           <TextInput
             accessibilityLabel="Escribe un mensaje"
             value={draft}
             onChangeText={onChangeDraft}
+            // Al escribir se cierran las opciones del +
+            onFocus={() => setMenuAbierto(false)}
             placeholder="Escribe un mensaje..."
             placeholderTextColor={isDark ? "#B3AEC0" : "#828690"}
             returnKeyType="send"
