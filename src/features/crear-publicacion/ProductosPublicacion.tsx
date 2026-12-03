@@ -3,18 +3,15 @@ import { Image } from "expo-image";
 import { StyleSheet, View } from "react-native";
 
 import { PressableScale } from "@/components/PressableScale";
+import { estiloTarjetaCristal } from "@/components/ui/cristalSuave";
 import { useAppTheme } from "@/features/shared/AppThemeProvider";
 import { Text, TextInput } from "@/features/shared/Text";
-import {
-  LARGO_DESCRIPCION_OPCION,
-  MAX_OPCIONES,
-  type DraftOption,
-} from "./draftRules";
+import { MAX_OPCIONES, type DraftOption } from "./draftRules";
 
 /**
  * Venta y comida: los productos que se pueden pedir (p. ej., cada sabor de refresco). Cada
  * producto lleva su imagen a la izquierda (tocarla elige la foto), el nombre con una X para
- * quitarlo, una descripción corta y, abajo, el precio y cuántos tiene.
+ * quitarlo y, abajo, el precio y cuántos tiene.
  */
 export function ProductosPublicacion({
   opciones,
@@ -39,7 +36,11 @@ export function ProductosPublicacion({
   return (
     <View style={styles.lista}>
       {opciones.map((opcion, i) => (
-        <View key={opcion.key} style={[styles.tarjeta]}>
+        <View
+          key={opcion.key}
+          // Blanca como la tarjeta del producto en el pedido
+          style={[estiloTarjetaCristal(isDark), styles.tarjeta]}
+        >
           <PressableScale
             accessibilityRole="button"
             accessibilityLabel={
@@ -80,20 +81,9 @@ export function ProductosPublicacion({
                 scaleTo={0.88}
                 hitSlop={8}
               >
-                <Ionicons name="close-circle-outline" size={20} color={suave} />
+                <Ionicons name="close-circle-outline" size={19} color={suave} />
               </PressableScale>
             </View>
-            <TextInput
-              accessibilityLabel={`Descripción corta del producto ${i + 1}`}
-              value={opcion.description}
-              onChangeText={(description) =>
-                onCambiar(opcion.key, { description })
-              }
-              placeholder="Descripción corta (opcional)"
-              placeholderTextColor={suave}
-              maxLength={LARGO_DESCRIPCION_OPCION}
-              style={[styles.descripcion, { color: texto }]}
-            />
             <View style={styles.filaPrecio}>
               <TextInput
                 accessibilityLabel={`Precio del producto ${i + 1}`}
@@ -150,45 +140,68 @@ export function ProductosPublicacion({
   );
 }
 
+/** Mismas medidas que la tarjeta del producto en el pedido (`ListaProductos`) */
+const RADIO_TARJETA = 18;
+const LADO_FOTO = 72;
+
 const styles = StyleSheet.create({
-  lista: { gap: 10 },
+  lista: { gap: 12 },
   tarjeta: {
     flexDirection: "row",
     gap: 12,
-    padding: 8,
+    borderRadius: RADIO_TARJETA,
   },
+  // Cuadrada, pegada a la orilla izquierda y con las cuatro esquinas redondas
   foto: {
-    width: 84,
-    height: 84,
-    borderRadius: 13,
+    width: LADO_FOTO,
+    // Llena todo el alto de la tarjeta (sin franjas arriba ni abajo)
+    minHeight: LADO_FOTO,
+    alignSelf: "stretch",
+    // Menos 1 por el borde de la tarjeta
+    borderRadius: RADIO_TARJETA - 1,
     overflow: "hidden",
     alignItems: "center",
     justifyContent: "center",
   },
-  campos: { flex: 1, gap: 8, justifyContent: "center" },
+  // minWidth 0: sin él, los campos empujaban la tarjeta y "pzas." se salía por la derecha
+  campos: {
+    flex: 1,
+    minWidth: 0,
+    gap: 6,
+    justifyContent: "center",
+    // Nombre + precio + este relleno suman el alto de la foto: queda cuadrada
+    paddingVertical: 6,
+    paddingRight: 10,
+  },
   filaNombre: { flexDirection: "row", alignItems: "center", gap: 8 },
-  nombre: { flex: 1, fontSize: 14.5, paddingVertical: 2 },
-  descripcion: { fontSize: 12.5, paddingVertical: 0, marginTop: -4 },
-  filaPrecio: { flexDirection: "row", gap: 8 },
+  nombre: {
+    flex: 1,
+    minWidth: 0,
+    height: 22,
+    fontSize: 14,
+    paddingVertical: 0,
+  },
+  filaPrecio: { flexDirection: "row", gap: 6 },
   precio: {
     flex: 1,
-    height: 38,
-    borderRadius: 12,
-    paddingHorizontal: 12,
-    fontSize: 14,
+    minWidth: 0,
+    height: 32,
+    borderRadius: 9,
+    paddingHorizontal: 10,
+    fontSize: 13.5,
   },
   // Cuántas piezas tiene: el número y, a su lado, "pzas."
   cantidad: {
-    width: 86,
-    height: 38,
-    borderRadius: 12,
-    paddingHorizontal: 12,
+    width: 72,
+    height: 32,
+    borderRadius: 9,
+    paddingHorizontal: 10,
     flexDirection: "row",
     alignItems: "center",
     gap: 4,
   },
-  cantidadTexto: { flex: 1, fontSize: 14, paddingVertical: 0 },
-  cantidadEtiqueta: { fontSize: 12.5 },
+  cantidadTexto: { flex: 1, minWidth: 0, fontSize: 13.5, paddingVertical: 0 },
+  cantidadEtiqueta: { fontSize: 13 },
   agregar: {
     height: 46,
     borderRadius: 23,
@@ -197,5 +210,5 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     gap: 6,
   },
-  agregarTexto: { fontSize: 14, fontWeight: "500" },
+  agregarTexto: { fontSize: 15, fontWeight: "500" },
 });

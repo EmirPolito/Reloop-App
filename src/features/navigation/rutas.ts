@@ -35,6 +35,7 @@ export function estadoBarraParaRuta(pathname: string): EstadoBarra {
     (candidata) => TAB_HREFS[candidata] === pathname,
   );
   return tab
-    ? { visible: true, activeTab: tab, notificaciones: false }
+    ? // En crear publicación no sale la barra: se sale con la X de arriba
+      { visible: tab !== "create", activeTab: tab, notificaciones: false }
     : { visible: false, activeTab: null, notificaciones: false };
 }

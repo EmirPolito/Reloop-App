@@ -10,13 +10,15 @@ import {
   View,
 } from "react-native";
 import Animated, { FadeIn } from "react-native-reanimated";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { useAvisos } from "@/features/avisos/AvisosProvider";
 import { categoryPriceMode } from "@/features/marketplace/rules";
 import type { CategoryId } from "@/features/marketplace/types";
 import { useNavegacion } from "@/features/navigation/useNavegacion";
 import { AppIcon } from "@/features/shared/AppIcon";
-import { CATEGORY_COVER_IMAGES } from "@/features/shared/constants";
 import { useAppTheme } from "@/features/shared/AppThemeProvider";
+import { CATEGORY_COVER_IMAGES } from "@/features/shared/constants";
 import { FuenteTexto, Text, TextInput } from "@/features/shared/Text";
 import { useImagePicker } from "@/hooks/useImagePicker";
 import {
@@ -32,8 +34,8 @@ import {
   type ProductDraft,
 } from "./draftRules";
 import { FotosPublicacion, type OrigenFoto } from "./FotosPublicacion";
-import { ProductosPublicacion } from "./ProductosPublicacion";
 import { usePublishProduct } from "./hooks/usePublishProduct";
+import { ProductosPublicacion } from "./ProductosPublicacion";
 
 const CATEGORY_DESCRIPTIONS = {
   venta: "Emprende con tus productos",
@@ -44,6 +46,9 @@ const CATEGORY_DESCRIPTIONS = {
   servicio: "Ofrece tus servicios de streaming",
 } as const;
 
+/** Anuncios aún no se pueden crear: la opción sale apagada y avisa que viene pronto */
+const IMAGEN_ANUNCIOS = require("@/assets/images/home-banners/anuncio2.png");
+
 const CREATE_CATEGORY_ROWS: readonly (readonly CategoryId[])[] = [
   ["mascota", "cambio"],
   ["donacion", "servicio"],
@@ -52,8 +57,11 @@ const CREATE_CATEGORY_ROWS: readonly (readonly CategoryId[])[] = [
 
 export function PantallaCrearPublicacion() {
   const { styles, isDark } = useAppTheme();
+  const insets = useSafeAreaInsets();
   const { navigate } = useNavegacion();
-  const { isPicking, pickSquareImage, takeSquarePhoto } = useImagePicker();
+  const { mostrar } = useAvisos();
+  const { isPicking, pickSquareImage, pickPostImages, takeSquarePhoto } =
+    useImagePicker();
   const { publish, publishing } = usePublishProduct();
   const [draft, setDraft] = useState<ProductDraft>(EMPTY_DRAFT);
   const [step, setStep] = useState<"category" | "details">("category");
@@ -79,16 +87,22 @@ export function PantallaCrearPublicacion() {
     setProductosAbiertos((abierto) => !abierto);
   }
 
-  /** Pone la foto en ese cuadro: si ya tenía, la cambia; si no, la agrega al final */
+  /**
+   * Pone la foto en ese cuadro: si ya tenía, la cambia; si no, agrega al final. De la galería,
+   * en un cuadro vacío se pueden elegir varias de golpe (las que quepan).
+   */
   async function elegirFoto(indice: number, origen: OrigenFoto) {
-    const uri =
-      origen === "camara" ? await takeSquarePhoto() : await pickSquareImage();
-    if (!uri) return;
+    const cambiar = indice < draft.photos.length;
+    const uris =
+      origen === "camara"
+        ? [await takeSquarePhoto()].filter((uri): uri is string => !!uri)
+        : await pickPostImages(cambiar ? 1 : MAX_FOTOS - draft.photos.length);
+    if (uris.length === 0) return;
     setDraft((current) => {
       const photos =
         indice < current.photos.length
-          ? current.photos.map((foto, i) => (i === indice ? uri : foto))
-          : [...current.photos, uri];
+          ? current.photos.map((foto, i) => (i === indice ? uris[0] : foto))
+          : [...current.photos, ...uris];
       return { ...current, photos: photos.slice(0, MAX_FOTOS) };
     });
   }
@@ -126,7 +140,11 @@ export function PantallaCrearPublicacion() {
         <ScrollView
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
-          contentContainerStyle={styles.createContent}
+          contentContainerStyle={[
+            styles.createContent,
+            // Sin barra de navegación en esta pantalla: abajo solo la zona segura y un margen
+            { paddingBottom: insets.bottom + 24 },
+          ]}
         >
           <View style={styles.createHeader}>
             <Pressable
@@ -161,13 +179,15 @@ export function PantallaCrearPublicacion() {
             <>
               <Text style={styles.createStepTitle}>¿Qué quieres publicar?</Text>
               <Text style={styles.createStepDescription}>
-                Elige el tipo de publicación. En el siguiente paso agregas las
-                fotos y los datos.
+                Elige el tipo; luego agregas fotos y datos.
               </Text>
 
               <View style={estilosLocales.categorias}>
                 {CREATE_CATEGORY_ROWS.map((row) => (
-                  <View key={row.join("-")} style={estilosLocales.filaCategorias}>
+                  <View
+                    key={row.join("-")}
+                    style={estilosLocales.filaCategorias}
+                  >
                     {row.map((id) => (
                       <Pressable
                         key={id}
@@ -200,11 +220,46 @@ export function PantallaCrearPublicacion() {
                     ))}
                   </View>
                 ))}
+                <View style={estilosLocales.filaCategorias}>
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel="Anuncios. Próximamente"
+                    accessibilityState={{ disabled: true }}
+                    onPress={() =>
+                      mostrar({
+                        tipo: "proximamente",
+                        titulo: "Próximamente",
+                        descripcion: "Muy pronto podrás crear anuncios.",
+                      })
+                    }
+                    style={[
+                      estilosLocales.tarjetaCategoria,
+                      estilosLocales.tarjetaApagada,
+                    ]}
+                  >
+                    <Image
+                      source={IMAGEN_ANUNCIOS}
+                      contentFit="cover"
+                      style={estilosLocales.imagenCategoria}
+                    />
+                    <Text
+                      numberOfLines={1}
+                      style={[
+                        estilosLocales.descripcionCategoria,
+                        { color: isDark ? "#C6C4CD" : "#747780" },
+                      ]}
+                    >
+                      Anuncios · Próximamente
+                    </Text>
+                  </Pressable>
+                  {/* Mitad vacía: la tarjeta queda del mismo ancho que las demás */}
+                  <View style={estilosLocales.tarjetaCategoria} />
+                </View>
               </View>
             </>
           ) : (
             <>
-              <View style={styles.createSectionRow}>
+              <View style={[styles.createSectionRow, estilosLocales.primero]}>
                 <Text style={styles.createSectionLabel}>Fotos</Text>
                 <Text style={styles.createPhotoCount}>
                   {draft.photos.length}/{MAX_FOTOS}
@@ -221,11 +276,6 @@ export function PantallaCrearPublicacion() {
                   })
                 }
               />
-
-              <Text style={[styles.createPhotoHint, estilosLocales.ayudaFotos]}>
-                Toca un cuadro para agregar una foto de tu galería o tomarla con
-                la cámara. La grande es la principal; las chicas son opcionales.
-              </Text>
 
               <Text style={[styles.createFieldLabel, estilosLocales.etiqueta]}>
                 Nombre
@@ -247,7 +297,7 @@ export function PantallaCrearPublicacion() {
                 accessibilityLabel="Descripción"
                 value={draft.description}
                 onChangeText={(description) => updateDraft({ description })}
-                placeholder="Cuenta cómo está, cuánto se ha usado y otros detalles"
+                placeholder="Estado, uso y detalles"
                 placeholderTextColor={placeholderColor}
                 multiline
                 style={[styles.input, styles.descriptionInput]}
@@ -340,7 +390,7 @@ export function PantallaCrearPublicacion() {
                       <Text style={styles.createPhotoCount}>
                         {productosAbiertos
                           ? `${draft.options.length} de ${MAX_OPCIONES}`
-                          : "¿Tienes varias opciones? Agrega sabores, tamaños…"}
+                          : "Agrega sabores, tamaños…"}
                       </Text>
                     </View>
                     <Ionicons
@@ -355,9 +405,7 @@ export function PantallaCrearPublicacion() {
                       style={estilosLocales.contenido}
                     >
                       <Text style={styles.createPhotoHint}>
-                        Cada producto lleva su foto, su precio y cuántas piezas
-                        tienes. Si no agregas ninguno, se pide la publicación
-                        completa.
+                        Sin productos, se pide la publicación completa.
                       </Text>
                       <ProductosPublicacion
                         opciones={draft.options}
@@ -386,11 +434,19 @@ export function PantallaCrearPublicacion() {
                 onPress={handlePublish}
                 style={({ pressed }) => [
                   styles.primaryButton,
+                  estilosLocales.botonPublicar,
+                  // Siempre 26 px sobre el botón, haya productos o no
+                  { marginTop: conProductos ? 0 : 26 },
                   pressed && styles.pressed,
                   publishing && styles.disabledButton,
                 ]}
               >
-                <Text style={styles.primaryButtonText}>
+                <Text
+                  style={[
+                    styles.primaryButtonText,
+                    estilosLocales.textoPublicar,
+                  ]}
+                >
                   {publishing ? "Publicando..." : "Publicar"}
                 </Text>
               </Pressable>
@@ -407,6 +463,8 @@ const estilosLocales = StyleSheet.create({
   filaCategorias: { flexDirection: "row", gap: 12 },
   tarjetaCategoria: { flex: 1, minWidth: 0, alignItems: "stretch" },
   tarjetaCategoriaPresionada: { opacity: 0.82 },
+  // Desactivada: opaca, como algo que todavía no se puede usar
+  tarjetaApagada: { opacity: 0.4 },
   imagenCategoria: {
     width: "100%",
     aspectRatio: 321 / 199,
@@ -418,12 +476,18 @@ const estilosLocales = StyleSheet.create({
     textAlign: "center",
     marginTop: 7,
   },
+  // Redondo del todo y con el mismo azul del botón "Siguiente" del pedido
+  botonPublicar: { borderRadius: 999, backgroundColor: "#1673E8" },
+  // Sin tanto bold, y un poco más grande
+  textoPublicar: { fontSize: 15, fontWeight: "600" },
+  // Lo primero del paso 2, más abajo del encabezado
+  primero: { marginTop: 28 },
   // Más aire entre una sección y otra
-  etiqueta: { marginTop: 10 },
-  ayudaFotos: { marginTop: 12, marginBottom: 8 },
+  etiqueta: { marginTop: 24 },
+  ayudaFotos: { marginTop: 14, marginBottom: 14 },
   filaAbajo: { marginBottom: 0 },
   // Productos: una sección más (sin caja), alineada con las de arriba y separada de Publicar
-  productos: { marginTop: 22, marginBottom: 28 },
+  productos: { marginTop: 34, marginBottom: 26 },
   encabezado: {
     flexDirection: "row",
     alignItems: "center",

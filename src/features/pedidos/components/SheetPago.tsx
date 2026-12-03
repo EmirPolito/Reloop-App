@@ -239,7 +239,7 @@ function Contenido({
           accessibilityLabel="Descripción del pedido"
           value={nota}
           onChangeText={setNota}
-          placeholder="Hola, voy a querer unas gomitas en el edificio B, planta baja."
+          placeholder="Hola, voy a estar en el edificio B planta baja aula XII."
           placeholderTextColor={c.suave}
           multiline
           maxLength={LARGO_NOTA}

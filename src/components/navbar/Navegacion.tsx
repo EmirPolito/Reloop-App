@@ -1,12 +1,5 @@
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
-import {
-  BackHandler,
-  Platform,
-  Pressable,
-  StyleSheet,
-  View,
-  type LayoutChangeEvent,
-} from "react-native";
+import { Platform, View, type LayoutChangeEvent } from "react-native";
 import { Gesture, GestureDetector } from "react-native-gesture-handler";
 import Animated, {
   cancelAnimation,
@@ -26,13 +19,10 @@ import {
   ULTIMA_PESTANA,
 } from "./1-pestanas";
 import { BotonCrear } from "./2-crear";
-import { MenuCrear } from "./3-menu-crear";
 import {
   APARECER,
   CURVA_SEDOSA,
   MARGEN_CAPSULA,
-  MENU_ABRIR,
-  MENU_CERRAR,
   TIMING_PILDORA,
   crearEstilos,
 } from "./estilos";
@@ -53,7 +43,8 @@ const RETRASO_NAVEGAR = 45;
 
 /**
  * El nav de abajo (ver `README.md`): la cápsula de cristal con las pestañas y una píldora que
- * marca la activa, y a su derecha el botón de crear con su menú. La píldora se puede arrastrar
+ * marca la activa, y a su derecha el botón de crear, que lleva directo a elegir qué publicar
+ * (ya sin menú de anuncio o publicación). La píldora se puede arrastrar
  * entre pestañas; al soltarla, navega a la pestaña donde quedó.
  */
 function NavegacionBase({
@@ -67,11 +58,8 @@ function NavegacionBase({
   const bottomInset =
     Platform.OS === "web" ? 16 : Math.max(insets.bottom - 12, 8);
 
-  const [menuVisible, setMenuVisible] = useState(false);
-  const [menuAbierto, setMenuAbierto] = useState(false);
   // La pestaña tocada se marca antes de que la ruta cambie; se olvida al llegar
   const [pendingTab, setPendingTab] = useState<Tab | null>(null);
-  const menu = useSharedValue(0);
 
   const [tabPrevia, setTabPrevia] = useState(activeTab);
   if (tabPrevia !== activeTab) {
@@ -81,7 +69,7 @@ function NavegacionBase({
 
   const tabEfectivo = pendingTab ?? activeTab;
   const indiceTab = PESTANAS.findIndex((tab) => tab.id === tabEfectivo);
-  const crearActivo = menuAbierto || tabEfectivo === "create";
+  const crearActivo = tabEfectivo === "create";
   // -1: ninguna pestaña de la cápsula (la píldora se oculta)
   const huecoActivo = crearActivo ? -1 : indiceTab;
 
@@ -127,36 +115,6 @@ function NavegacionBase({
     huecoAnterior.current = huecoActivo;
   }, [huecoActivo, moverSuave, indicadorVisible]);
 
-  const abrirMenu = useCallback(() => {
-    setPendingTab(null);
-    setMenuAbierto(true);
-    setMenuVisible(true);
-    cancelAnimation(menu);
-    menu.set(withTiming(1, MENU_ABRIR));
-  }, [menu]);
-
-  const cerrarMenu = useCallback(() => {
-    setMenuAbierto(false);
-    cancelAnimation(menu);
-    menu.set(
-      withTiming(0, MENU_CERRAR, (finished) => {
-        if (finished) {
-          scheduleOnRN(setMenuVisible, false);
-        }
-      }),
-    );
-  }, [menu]);
-
-  // En Android, el botón de atrás cierra el menú
-  useEffect(() => {
-    if (!menuVisible) return;
-    const sub = BackHandler.addEventListener("hardwareBackPress", () => {
-      cerrarMenu();
-      return true;
-    });
-    return () => sub.remove();
-  }, [menuVisible, cerrarMenu]);
-
   const medirCapsula = useCallback(
     (e: LayoutChangeEvent) => {
       const nuevoAncho =
@@ -187,16 +145,9 @@ function NavegacionBase({
     return () => clearTimeout(temporizador);
   }, [salto, navegarRef]);
 
-  const crearPublicacion = useCallback(() => {
-    setPendingTab("create");
-    cerrarMenu();
-    navegarDesacoplado("create");
-  }, [cerrarMenu, navegarDesacoplado]);
-
-  /** Tocar una pestaña (o soltar la píldora en ella): cierra el menú y navega si es otra */
+  /** Tocar una pestaña (o soltar la píldora en ella, o el botón de crear): navega si es otra */
   const irAPestana = useCallback(
     (tabId: Tab) => {
-      if (menuAbierto) cerrarMenu();
       if (tabId !== activeTab) {
         setPendingTab(tabId);
         navegarDesacoplado(tabId);
@@ -204,7 +155,7 @@ function NavegacionBase({
         setPendingTab(null);
       }
     },
-    [activeTab, cerrarMenu, menuAbierto, navegarDesacoplado],
+    [activeTab, navegarDesacoplado],
   );
   const irAHueco = useCallback(
     (hueco: number) => {
@@ -213,14 +164,6 @@ function NavegacionBase({
     },
     [irAPestana],
   );
-
-  const alternarMenu = useCallback(() => {
-    if (menuAbierto) {
-      cerrarMenu();
-    } else {
-      abrirMenu();
-    }
-  }, [abrirMenu, cerrarMenu, menuAbierto]);
 
   /** Arrastrar la píldora: la sigue con resistencia en los bordes y al soltar elige un hueco */
   const arrastre = useMemo(
@@ -347,26 +290,6 @@ function NavegacionBase({
 
   return (
     <View pointerEvents="box-none" style={styles.contenedorPantalla}>
-      {/* Con el menú abierto, tocar fuera lo cierra */}
-      {menuVisible && (
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Cerrar menú"
-          onPress={cerrarMenu}
-          style={StyleSheet.absoluteFill}
-        />
-      )}
-
-      <MenuCrear
-        visible={menuVisible}
-        menu={menu}
-        isDark={isDark}
-        bottom={bottomInset}
-        onAnuncio={cerrarMenu}
-        onPublicacion={crearPublicacion}
-        styles={styles}
-      />
-
       <View style={[styles.navigationRow, { bottom: bottomInset }]}>
         <GestureDetector gesture={gestoCapsula}>
           <View style={[styles.sombra, styles.capsulaSombra]}>
@@ -391,7 +314,7 @@ function NavegacionBase({
                   key={tab.id}
                   tab={tab}
                   indice={indice}
-                  selected={!menuAbierto && tabEfectivo === tab.id}
+                  selected={tabEfectivo === tab.id}
                   posicion={posicion}
                   indicadorVisible={indicadorVisible}
                   showBadge={tab.id === "chats" && hasUnreadChats}
@@ -407,7 +330,8 @@ function NavegacionBase({
 
         <BotonCrear
           selected={crearActivo}
-          onPress={alternarMenu}
+          // Directo a elegir qué publicar
+          onPress={() => irAPestana("create")}
           isDark={isDark}
           styles={styles}
         />

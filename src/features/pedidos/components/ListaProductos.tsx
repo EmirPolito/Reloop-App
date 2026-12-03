@@ -11,6 +11,7 @@ import Animated, {
 } from "react-native-reanimated";
 
 import { PressableScale } from "@/components/PressableScale";
+import { estiloTarjetaCristal } from "@/components/ui/cristalSuave";
 import { EASE_OUT_CUBIC } from "@/constants/motion";
 import { VisorImagenes } from "@/features/chats/components/VisorImagenes";
 import type { ProductOption } from "@/features/marketplace/types";
@@ -21,7 +22,10 @@ import { optimizedImageUrl } from "@/lib/imageUrl";
 import { coloresPedido } from "../colores";
 import { formatearDinero, MAX_POR_ITEM } from "../formatoPedido";
 
-const LADO_FOTO = 78;
+/** Esquinas de la tarjeta */
+const RADIO_FILA = 18;
+/** Foto cuadrada a la izquierda: llena el alto de la tarjeta, con las cuatro esquinas redondas */
+const LADO_FOTO = 72;
 const SIN_FOTOS: string[] = [];
 /** El número entra desde abajo al subir y desde arriba al bajar, corto y suave */
 const SUBE = FadeInDown.duration(170).easing(EASE_OUT_CUBIC);
@@ -64,7 +68,7 @@ function BotonCantidad({
         { backgroundColor: c.neutro, opacity: disabled ? 0.45 : 1 },
       ]}
     >
-      <Ionicons name={icono} size={16} color={c.texto} />
+      <Ionicons name={icono} size={14} color={c.texto} />
     </PressableScale>
   );
 }
@@ -135,7 +139,8 @@ export function ListaProductos({
         return (
           <View
             key={opcion.id}
-            style={[styles.fila, { backgroundColor: c.neutro }]}
+            // Blanca como la tarjeta de los chats
+            style={[estiloTarjetaCristal(isDark), styles.fila]}
           >
             <PressableScale
               accessibilityRole="imagebutton"
@@ -189,7 +194,7 @@ export function ListaProductos({
                       scaleTo={0.84}
                       hitSlop={10}
                     >
-                      <Ionicons name="close-circle" size={21} color={c.suave} />
+                      <Ionicons name="close-circle" size={19} color={c.suave} />
                     </PressableScale>
                   </Animated.View>
                 ) : null}
@@ -232,13 +237,13 @@ const styles = StyleSheet.create({
   fila: {
     flexDirection: "row",
     gap: 12,
-    borderRadius: 18,
-    overflow: "hidden",
+    borderRadius: RADIO_FILA,
   },
   foto: {
     width: LADO_FOTO,
     height: LADO_FOTO,
-    borderRadius: 16,
+    // Menos 1 por el borde de la tarjeta
+    borderRadius: RADIO_FILA - 1,
     overflow: "hidden",
     alignItems: "center",
     justifyContent: "center",
@@ -247,7 +252,7 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: "space-between",
     paddingVertical: 8,
-    paddingRight: 12,
+    paddingRight: 10,
   },
   arriba: {
     flexDirection: "row",
@@ -256,19 +261,19 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   textos: { flex: 1, gap: 2 },
-  nombre: { fontSize: 15 },
-  descripcion: { fontSize: 12.5, lineHeight: 17 },
+  nombre: { fontSize: 14 },
+  descripcion: { fontSize: 12, lineHeight: 16 },
   abajo: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
   },
-  precio: { fontSize: 16 },
-  cantidad: { flexDirection: "row", alignItems: "center", gap: 8 },
+  precio: { fontSize: 15 },
+  cantidad: { flexDirection: "row", alignItems: "center", gap: 6 },
   cantidadBoton: {
-    width: 30,
-    height: 30,
-    borderRadius: 9,
+    width: 26,
+    height: 26,
+    borderRadius: 8,
     alignItems: "center",
     justifyContent: "center",
   },
@@ -278,5 +283,5 @@ const styles = StyleSheet.create({
     overflow: "hidden",
     alignItems: "center",
   },
-  numero: { fontSize: 15, lineHeight: 20, textAlign: "center" },
+  numero: { fontSize: 14, lineHeight: 20, textAlign: "center" },
 });

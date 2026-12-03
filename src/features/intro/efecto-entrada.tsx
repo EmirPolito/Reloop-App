@@ -8,7 +8,13 @@ import {
   useSyncExternalStore,
   type ReactNode,
 } from "react";
-import { Pressable, StyleSheet, View, useWindowDimensions } from "react-native";
+import {
+  Platform,
+  Pressable,
+  StyleSheet,
+  View,
+  useWindowDimensions,
+} from "react-native";
 import Animated, {
   Easing,
   useAnimatedStyle,
@@ -398,8 +404,10 @@ function SplashOverlay({
         ),
       ),
     );
+    // En web no: el navegador bloquea la vibración antes de que se toque la página
     const toque = setTimeout(
       () =>
+        Platform.OS !== "web" &&
         Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Soft).catch(
           () => undefined,
         ),

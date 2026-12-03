@@ -27,22 +27,9 @@ import {
   ROJO_ERROR,
   SOMBRA_TEXTO,
   TINTA_TENUE,
+  useFondoOscuro,
   validarPorCampo,
-  type TarjetaAbanico,
 } from "../components/authStyles";
-
-/**
- * Imágenes de las 3 tarjetas en abanico de registro (izquierda, centro, derecha).
- * Por ahora son las mismas que en la otra pantalla; se pueden cambiar aquí sin afectarla.
- */
-const TARJETAS_REGISTRO: [TarjetaAbanico, TarjetaAbanico, TarjetaAbanico] = [
-  { source: require("@/assets/images/auth/fondo.jpeg"), position: "left top" },
-  { source: require("@/assets/images/auth/fondo.jpeg"), position: "center" },
-  {
-    source: require("@/assets/images/auth/fondo.jpeg"),
-    position: "right bottom",
-  },
-];
 
 type DocumentoLegal = "privacidad" | "terminos";
 
@@ -60,6 +47,7 @@ export function RegistrarsePage({
   onNavigateLogin: () => void;
 }) {
   const { signUp } = useAuth();
+  const oscuro = useFondoOscuro();
   const [name, setName] = useState("");
   const [nameError, setNameError] = useState("");
   const [emailError, setEmailError] = useState("");
@@ -138,13 +126,13 @@ export function RegistrarsePage({
     <>
       <PantallaCristal
         titulo="Crea tu cuenta"
-        tarjetas={TARJETAS_REGISTRO}
         // subtitulo="Compra, intercambia y más dentro de tu campus."
         pie={
           <EnlaceCristal
             prefijo="¿Ya tienes una cuenta?"
             texto="Inicia sesión"
             onPress={onNavigateLogin}
+            oscuro={!oscuro}
           />
         }
       >
@@ -207,17 +195,25 @@ export function RegistrarsePage({
             marcada={aceptoTodo}
             error={casillaError}
             onPress={marcarTodo}
+            claro={!oscuro}
           />
-          <Text style={styles.leyendaTexto}>Acepto la </Text>
+          <Text style={[styles.leyendaTexto, !oscuro && styles.textoClaro]}>
+            Acepto la{" "}
+          </Text>
           <EnlaceLegal
             texto="Política de privacidad"
             error={casillaError}
+            claro={!oscuro}
             onPress={() => setLegal("privacidad")}
           />
-          <Text style={styles.leyendaTexto}> y los </Text>
+          <Text style={[styles.leyendaTexto, !oscuro && styles.textoClaro]}>
+            {" "}
+            y los{" "}
+          </Text>
           <EnlaceLegal
             texto="Términos y condiciones"
             error={casillaError}
+            claro={!oscuro}
             onPress={() => setLegal("terminos")}
           />
         </View>
@@ -231,10 +227,17 @@ export function RegistrarsePage({
           style={[
             estilosCristal.boton,
             styles.boton,
+            // En modo oscuro el botón es blanco para resaltar sobre el negro
+            oscuro && estilosCristal.botonSecundario,
             loading && estilosCristal.botonDeshabilitado,
           ]}
         >
-          <Text style={estilosCristal.botonTexto}>
+          <Text
+            style={[
+              estilosCristal.botonTexto,
+              oscuro && estilosCristal.botonSecundarioTexto,
+            ]}
+          >
             {loading ? "Creando cuenta..." : "Crear cuenta"}
           </Text>
         </PressableScale>
@@ -266,9 +269,12 @@ export function RegistrarsePage({
 function Casilla({
   marcada,
   error = false,
+  claro = false,
   onPress,
 }: {
   marcada: boolean;
+  /** Sobre el degradado blanco: borde oscuro y, marcada, fondo oscuro */
+  claro?: boolean;
   /** Borde rojo: se intentó registrar sin aceptar */
   error?: boolean;
   onPress: () => void;
@@ -285,11 +291,15 @@ function Casilla({
       onPress={onPress}
       style={[
         styles.casilla,
+        claro && styles.casillaClara,
         error && styles.casillaError,
         marcada && styles.casillaMarcada,
+        marcada && claro && styles.casillaMarcadaClara,
       ]}
     >
-      {marcada ? <IconoCheck size={12} color="#18181B" /> : null}
+      {marcada ? (
+        <IconoCheck size={12} color={claro ? BLANCO : "#18181B"} />
+      ) : null}
     </Pressable>
   );
 }
@@ -302,9 +312,12 @@ function Casilla({
 function EnlaceLegal({
   texto,
   error = false,
+  claro = false,
   onPress,
 }: {
   texto: string;
+  /** Texto oscuro sobre el degradado blanco */
+  claro?: boolean;
   /** En rojo junto con la casilla: se intentó registrar sin aceptar */
   error?: boolean;
   onPress: () => void;
@@ -317,7 +330,15 @@ function EnlaceLegal({
       onPress={onPress}
       style={({ pressed }) => pressed && { opacity: 0.6 }}
     >
-      <Text style={[styles.enlace, error && styles.enlaceError]}>{texto}</Text>
+      <Text
+        style={[
+          styles.enlace,
+          claro && styles.textoClaro,
+          error && styles.enlaceError,
+        ]}
+      >
+        {texto}
+      </Text>
     </Pressable>
   );
 }
@@ -343,12 +364,26 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
+  casillaClara: {
+    borderColor: "rgba(0, 0, 0, 0.45)",
+    backgroundColor: BLANCO,
+  },
   casillaError: {
     borderColor: ROJO_ERROR,
   },
   casillaMarcada: {
     backgroundColor: BLANCO,
     borderColor: BLANCO,
+  },
+  casillaMarcadaClara: {
+    backgroundColor: "#101010",
+    borderColor: "#101010",
+  },
+  // Textos oscuros sobre el degradado blanco
+  textoClaro: {
+    color: "#101010",
+    textShadowColor: "transparent",
+    textShadowRadius: 0,
   },
   leyendaTexto: {
     fontFamily: "Inter_400Regular",

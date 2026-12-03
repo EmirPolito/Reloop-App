@@ -1,20 +1,20 @@
 /**
  * Piezas y estilos compartidos por las pantallas de acceso:
- * - `PantallaCristal`: Iniciar sesión y Registrarse (fondo desenfocado y card de cristal).
+ * - `PantallaCristal`: Iniciar sesión y Registrarse (carrusel diagonal de publicaciones con degradado).
  * - `PantallaCurva`: Recuperar contraseña y Verificar correo (parte oscura y card blanca curva).
  * - `CampoCristal`, `EnlaceCristal`, `estilosCristal` y `validarPorCampo`: los usan todas.
  */
-import { BlurView } from "expo-blur";
+import { LinearGradient } from "expo-linear-gradient";
 import { Image } from "expo-image";
 import { StatusBar } from "expo-status-bar";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import {
-  AccessibilityInfo,
   KeyboardAvoidingView,
   Platform,
   Pressable,
   ScrollView,
   StyleSheet,
+  useColorScheme,
   useWindowDimensions,
   View,
   type StyleProp,
@@ -40,28 +40,14 @@ import Svg, { Path } from "react-native-svg";
 import { useIntroRevelada } from "@/features/intro/efecto-entrada";
 import { Text, TextInput } from "@/features/shared/Text";
 import { validarPorCampo } from "@/utils/validation";
+import { CarruselFondo } from "./CarruselFondo";
 
 // La validación vive en utils (sin React Native, se puede probar); se reexporta para las pantallas
 export { validarPorCampo };
 
-/** Imagen de fondo: se puede cambiar reemplazando este archivo. */
-const FONDO = require("@/assets/images/auth/fondo.jpeg");
-
 /** Logo que aparece hasta arriba de la pantalla. */
 const LOGO = require("@/assets/images/auth/logo.png");
 const LOGO_TAMANO = 78;
-
-/** Imagen de una de las 3 tarjetas del abanico; cada pantalla define las suyas. */
-export type TarjetaAbanico = {
-  source: number;
-  position?: "left top" | "center" | "right bottom";
-};
-
-/**
- * Desenfoque suave-medio: mantiene definidas las formas de fondo
- * sin perder la saturación de los colores.
- */
-const DESENFOQUE_IMAGEN = Platform.OS === "android" ? 16 : 12;
 
 export const BLANCO = "#FFFFFF";
 export const TINTA_TENUE = "#00000087";
@@ -74,58 +60,44 @@ const LINK_HIT_SLOP = { top: 8, bottom: 8, left: 8, right: 8 };
 const ANCHO_MAXIMO = 420;
 const CURVA_SUAVE = Easing.bezier(0.22, 1, 0.36, 1);
 
-/** "Reducir transparencia" del sistema (iOS) o `prefers-reduced-transparency` (web). */
-function useReducirTransparencia(): boolean {
-  const [reducir, setReducir] = useState(
-    () =>
-      Platform.OS === "web" &&
-      typeof window !== "undefined" &&
-      window.matchMedia("(prefers-reduced-transparency: reduce)").matches,
-  );
-  useEffect(() => {
-    if (Platform.OS === "web") {
-      const consulta = window.matchMedia(
-        "(prefers-reduced-transparency: reduce)",
-      );
-      const alCambiar = (e: MediaQueryListEvent) => setReducir(e.matches);
-      consulta.addEventListener("change", alCambiar);
-      return () => consulta.removeEventListener("change", alCambiar);
-    }
-    AccessibilityInfo.isReduceTransparencyEnabled().then(setReducir);
-    const suscripcion = AccessibilityInfo.addEventListener(
-      "reduceTransparencyChanged",
-      setReducir,
-    );
-    return () => suscripcion.remove();
-  }, []);
-  return reducir;
+/** Modo oscuro del sistema: el degradado del fondo va a negro en vez de a blanco. */
+export function useFondoOscuro(): boolean {
+  return useColorScheme() === "dark";
 }
 
+/** Degradado sobre el carrusel: transparente arriba y sólido donde va el formulario. */
+const DEGRADADO_CLARO = [
+  "rgba(255, 255, 255, 0)",
+  "rgba(255, 255, 255, 0.85)",
+  "#FFFFFF",
+] as const;
+const DEGRADADO_OSCURO = [
+  "rgba(0, 0, 0, 0)",
+  "rgba(0, 0, 0, 0.85)",
+  "#000000",
+] as const;
+const PARADAS_DEGRADADO = [0.2, 0.42, 0.56] as const;
+
 /**
- * Pantalla de acceso con fondo desenfocado, logo, abanico de tarjetas,
- * título y una card de cristal.
+ * Pantalla de acceso con carrusel de publicaciones de fondo, degradado
+ * (blanco o negro según el modo del sistema), logo, título y formulario.
  * El contenido de la card (campos y botón) y lo que va debajo se pasan desde cada pantalla.
  */
 export function PantallaCristal({
   titulo,
   subtitulo,
-  tarjetas,
   pie,
   children,
 }: {
   titulo: string;
   /** Descripción bajo el título; si no se pasa, no se muestra. */
   subtitulo?: string;
-  /** Imágenes del abanico: izquierda, centro y derecha. */
-  tarjetas: [TarjetaAbanico, TarjetaAbanico, TarjetaAbanico];
   pie?: ReactNode;
   children: ReactNode;
 }) {
   const insets = useSafeAreaInsets();
-  const sinTransparencia = useReducirTransparencia();
   const sinMovimiento = useReducedMotion();
-
-  const conDesenfoque = Platform.OS !== "android" && !sinTransparencia;
+  const oscuro = useFondoOscuro();
 
   // Entrada de la card solo con translateY (sin scale) para evitar que los textos de las píldoras brinquen
   const entradaCard = useSharedValue(sinMovimiento ? 1 : 0);
@@ -182,30 +154,23 @@ export function PantallaCristal({
       : FadeIn.duration(520).delay(delayMs).easing(CURVA_SUAVE);
 
   return (
-    <View style={styles.root}>
-      <StatusBar style="light" />
+    <View style={[styles.root, !oscuro && styles.rootClaro]}>
+      <StatusBar style={oscuro ? "light" : "dark"} />
 
-      {/* 1 · Imagen de fondo desenfocada conservando sus colores vivos */}
-      <Image
-        source={FONDO}
-        contentFit="cover"
-        blurRadius={DESENFOQUE_IMAGEN}
-        style={[StyleSheet.absoluteFill, styles.imagenFondo]}
-      />
+      <CarruselFondo />
 
-      {/* Sombra mínima solo para dar legibilidad al texto blanco sin apagar los colores */}
-      <View
+      <LinearGradient
         pointerEvents="none"
-        style={[StyleSheet.absoluteFill, styles.atenuarFoto]}
+        colors={oscuro ? DEGRADADO_OSCURO : DEGRADADO_CLARO}
+        locations={PARADAS_DEGRADADO}
+        style={StyleSheet.absoluteFill}
       />
 
       <KeyboardAvoidingView
         style={styles.flex}
         behavior={Platform.OS === "ios" ? "padding" : undefined}
       >
-        <View
-          style={[styles.pantalla, sinTransparencia && styles.pantallaSolida]}
-        >
+        <View style={styles.pantalla}>
           <ScrollView
             style={styles.flex}
             contentContainerStyle={[
@@ -226,6 +191,8 @@ export function PantallaCristal({
                 source={LOGO}
                 contentFit="contain"
                 transition={0}
+                // El logo es blanco: en modo claro se tiñe de oscuro para verse sobre las fotos
+                tintColor={oscuro ? undefined : "#101010"}
                 accessibilityLabel="Logo de ReLoop"
                 style={styles.logo}
               />
@@ -233,43 +200,31 @@ export function PantallaCristal({
 
             {/* ── BLOQUE CENTRAL ELEVADO ─────────────────────────── */}
             <View style={styles.centroContenedor}>
-              {/* 3 tarjetas en abanico + Título + Descripción ancha */}
+              {/* Título + Descripción ancha */}
               <Animated.View style={[styles.marca, estiloRevelarMarca]}>
-                <AbanicoTarjetas
-                  tarjetas={tarjetas}
-                  sinMovimiento={Boolean(sinMovimiento)}
-                />
-
                 <Animated.View
                   entering={entradaSuave(140)}
                   style={styles.textosMarca}
                 >
-                  <Text accessibilityRole="header" style={styles.titulo}>
+                  <Text
+                    accessibilityRole="header"
+                    style={[styles.titulo, !oscuro && styles.textoClaro]}
+                  >
                     {titulo}
                   </Text>
                   {subtitulo ? (
-                    <Text style={styles.subtitulo}>{subtitulo}</Text>
+                    <Text
+                      style={[styles.subtitulo, !oscuro && styles.textoClaro]}
+                    >
+                      {subtitulo}
+                    </Text>
                   ) : null}
                 </Animated.View>
               </Animated.View>
 
               <Animated.View style={[styles.columna, estiloRevelarColumna]}>
-                {/* Card de cristal translúcida */}
-                <Animated.View
-                  style={[
-                    styles.tarjeta,
-                    sinTransparencia && styles.tarjetaSolida,
-                    estiloEntradaCard,
-                  ]}
-                >
-                  {conDesenfoque ? (
-                    <BlurView
-                      intensity={24}
-                      tint="light"
-                      style={[StyleSheet.absoluteFill, styles.capaDesenfoque]}
-                    />
-                  ) : null}
-
+                {/* Formulario directo sobre el degradado */}
+                <Animated.View style={[styles.tarjeta, estiloEntradaCard]}>
                   {children}
                 </Animated.View>
 
@@ -449,115 +404,6 @@ export function EnlaceCristal({
 }
 
 /**
- * 3 tarjetas en abanico con despliegue suave:
- * aparecen progresivamente mientras abren su ángulo desde el centro.
- */
-function AbanicoTarjetas({
-  tarjetas,
-  sinMovimiento,
-}: {
-  tarjetas: [TarjetaAbanico, TarjetaAbanico, TarjetaAbanico];
-  sinMovimiento: boolean;
-}) {
-  const progreso = useSharedValue(sinMovimiento ? 1 : 0);
-
-  useEffect(() => {
-    if (sinMovimiento) {
-      progreso.set(1);
-      return;
-    }
-    progreso.set(
-      withDelay(
-        60,
-        withTiming(1, {
-          duration: 850,
-          easing: CURVA_SUAVE,
-        }),
-      ),
-    );
-  }, [sinMovimiento, progreso]);
-
-  const estiloIzq = useAnimatedStyle(() => {
-    const p = progreso.value;
-    return {
-      opacity: interpolate(p, [0, 0.15, 1], [0, 0, 1]),
-      transform: [
-        { translateX: interpolate(p, [0, 1], [-14, -40]) },
-        { translateY: interpolate(p, [0, 1], [10, 5]) },
-        { rotate: `${interpolate(p, [0, 1], [-3, -14])}deg` },
-      ],
-    };
-  });
-
-  const estiloDer = useAnimatedStyle(() => {
-    const p = progreso.value;
-    return {
-      opacity: interpolate(p, [0, 0.15, 1], [0, 0, 1]),
-      transform: [
-        { translateX: interpolate(p, [0, 1], [14, 40]) },
-        { translateY: interpolate(p, [0, 1], [10, 5]) },
-        { rotate: `${interpolate(p, [0, 1], [3, 14])}deg` },
-      ],
-    };
-  });
-
-  const estiloCentro = useAnimatedStyle(() => {
-    const p = progreso.value;
-    return {
-      opacity: interpolate(p, [0, 0.85], [0, 1]),
-      transform: [{ translateY: interpolate(p, [0, 1], [8, 0]) }],
-    };
-  });
-
-  return (
-    <View style={styles.abanicoContenedor} pointerEvents="none">
-      {/* Tarjeta izquierda */}
-      <Animated.View
-        style={[styles.tarjetaAbanico, styles.tarjetaAbanicoIzq, estiloIzq]}
-      >
-        <Image
-          source={tarjetas[0].source}
-          contentFit="cover"
-          contentPosition={tarjetas[0].position}
-          transition={0}
-          style={styles.tarjetaAbanicoImagen}
-        />
-      </Animated.View>
-
-      {/* Tarjeta derecha */}
-      <Animated.View
-        style={[styles.tarjetaAbanico, styles.tarjetaAbanicoDer, estiloDer]}
-      >
-        <Image
-          source={tarjetas[2].source}
-          contentFit="cover"
-          contentPosition={tarjetas[2].position}
-          transition={0}
-          style={styles.tarjetaAbanicoImagen}
-        />
-      </Animated.View>
-
-      {/* Tarjeta central (al frente) */}
-      <Animated.View
-        style={[
-          styles.tarjetaAbanico,
-          styles.tarjetaAbanicoCentro,
-          estiloCentro,
-        ]}
-      >
-        <Image
-          source={tarjetas[1].source}
-          contentFit="cover"
-          contentPosition={tarjetas[1].position}
-          transition={0}
-          style={styles.tarjetaAbanicoImagen}
-        />
-      </Animated.View>
-    </View>
-  );
-}
-
-/**
  * Campo de altura fija: mantiene siempre su borde blanco translúcido.
  * El mensaje de error en rojo se superpone al texto y desaparece (con un desvanecido
  * suave) al tocar el campo o al empezar a escribir.
@@ -580,6 +426,7 @@ export function CampoCristal({
   onQuitarError?: () => void;
 }) {
   const hayError = Boolean(error);
+  const oscuro = useFondoOscuro();
   // En iOS una vista con opacidad 0 no recibe toques: mientras se ve el error, el input
   // queda invisible y no se podría enfocar. Por eso todo el campo enfoca el input al tocarlo.
   const inputRef = useRef<TextInputInstance>(null);
@@ -605,7 +452,7 @@ export function CampoCristal({
     <Pressable
       accessible={false}
       onPress={() => inputRef.current?.focus()}
-      style={[styles.campo, estiloCampo]}
+      style={[styles.campo, !oscuro && styles.campoBordeClaro, estiloCampo]}
     >
       <View style={styles.campoFila}>
         {icon}
@@ -714,12 +561,15 @@ export const estilosCristal = StyleSheet.create({
 });
 
 const styles = StyleSheet.create({
-  root: { flex: 1, overflow: "hidden", backgroundColor: "#141820" },
+  root: { flex: 1, overflow: "hidden", backgroundColor: "#000000" },
+  rootClaro: { backgroundColor: BLANCO },
   flex: { flex: 1 },
-  imagenFondo: {
-    transform: [{ scale: 1.03 }],
+  // Título y enlaces oscuros sobre el degradado blanco
+  textoClaro: {
+    color: "#101010",
+    textShadowColor: "transparent",
+    textShadowRadius: 0,
   },
-  atenuarFoto: { backgroundColor: "rgba(0, 0, 0, 0.18)" },
 
   pantalla: {
     flex: 1,
@@ -727,8 +577,6 @@ const styles = StyleSheet.create({
     overflow: "hidden",
     backgroundColor: "transparent",
   },
-  pantallaSolida: { backgroundColor: "#1C212B" },
-  capaDesenfoque: { zIndex: -1 },
 
   contenido: {
     flexGrow: 1,
@@ -747,63 +595,22 @@ const styles = StyleSheet.create({
     borderRadius: 19,
   },
 
-  // Contenedor ligeramente elevado para acercar las cards al logo
+  // El título y el formulario van abajo, sobre la parte sólida del degradado
   centroContenedor: {
-    flex: 1,
-    justifyContent: "center",
+    // flexGrow (no flex: 1) para que no se encoja bajo su contenido y la pantalla pueda hacer scroll
+    flexGrow: 1,
+    justifyContent: "flex-end",
     paddingBottom: 22,
     width: "100%",
   },
   columna: { width: "100%", maxWidth: ANCHO_MAXIMO, alignSelf: "center" },
 
-  // Abanico de tarjetas + Marca a lo ancho
+  // Marca a lo ancho
   marca: {
     width: "100%",
     alignItems: "center",
     marginBottom: 14,
   },
-  abanicoContenedor: {
-    width: 174,
-    height: 88,
-    alignItems: "center",
-    justifyContent: "center",
-    marginBottom: 9,
-  },
-  tarjetaAbanico: {
-    position: "absolute",
-    overflow: "hidden",
-    borderWidth: 2.5,
-    borderColor: BLANCO,
-    backgroundColor: "rgba(255, 255, 255, 0.25)",
-    shadowColor: "#000000",
-    shadowOpacity: 0.22,
-    shadowRadius: 8,
-    shadowOffset: { width: 0, height: 4 },
-    elevation: 4,
-  },
-  tarjetaAbanicoIzq: {
-    width: 57,
-    height: 75,
-    borderRadius: 15,
-    zIndex: 1,
-  },
-  tarjetaAbanicoDer: {
-    width: 57,
-    height: 75,
-    borderRadius: 15,
-    zIndex: 1,
-  },
-  tarjetaAbanicoCentro: {
-    width: 65,
-    height: 85,
-    borderRadius: 15,
-    zIndex: 2,
-  },
-  tarjetaAbanicoImagen: {
-    width: "100%",
-    height: "100%",
-  },
-
   textosMarca: {
     width: "100%",
     alignItems: "center",
@@ -830,17 +637,11 @@ const styles = StyleSheet.create({
     ...SOMBRA_TEXTO,
   },
 
-  // Card de cristal translúcida
+  // Formulario (ya sin card: va directo sobre el degradado)
   tarjeta: {
-    zIndex: 0,
-    overflow: "hidden",
-    paddingHorizontal: 20,
-    paddingTop: 22,
-    paddingBottom: 22,
-    borderRadius: 28,
-    backgroundColor: "#ffffff42",
+    paddingHorizontal: 4,
+    paddingTop: 10,
   },
-  tarjetaSolida: { backgroundColor: "rgba(30, 35, 45, 0.95)" },
 
   // Campos de altura fija con texto de error rojo sin cambiar el borde
   campo: {
@@ -851,6 +652,8 @@ const styles = StyleSheet.create({
     backgroundColor: "#ffffffff",
     ...BORDE_LUZ,
   },
+  // Sobre el degradado blanco el campo blanco necesita un borde para distinguirse
+  campoBordeClaro: { borderColor: "#E4E4E7", borderTopColor: "#E4E4E7" },
   campoFila: {
     flexDirection: "row",
     alignItems: "center",

@@ -163,6 +163,7 @@ describe("barra de navegación por ruta", () => {
     assert.equal(estadoBarraParaRuta("/chats").activeTab, "chats");
     assert.equal(estadoBarraParaRuta("/favorites").activeTab, "favorites");
     assert.equal(estadoBarraParaRuta("/create").activeTab, "create");
+    assert.equal(estadoBarraParaRuta("/create").visible, false);
   });
   it("en notificaciones marca la campana y ninguna pestaña", () => {
     assert.deepEqual(estadoBarraParaRuta("/notificaciones"), { visible: true, activeTab: null, notificaciones: true });

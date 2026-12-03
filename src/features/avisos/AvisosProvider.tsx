@@ -13,7 +13,13 @@ import { StyleSheet, View } from "react-native";
 import { BannerNotificacion } from "@/features/notificaciones/components/BannerNotificacion";
 import { useRequiredContext } from "@/hooks/useRequiredContext";
 
-type TipoAviso = "exito" | "error" | "eliminada" | "favorito" | "sinFavorito";
+type TipoAviso =
+  | "exito"
+  | "error"
+  | "eliminada"
+  | "favorito"
+  | "sinFavorito"
+  | "proximamente";
 
 interface Aviso {
   /** Cambia con cada aviso: cada uno monta su propio banner */
@@ -66,6 +72,8 @@ const COLORES: Record<TipoAviso, string> = {
   eliminada: "#F20000",
   favorito: "#F2143C",
   sinFavorito: "#64748B",
+  // Algo que todavía no está disponible
+  proximamente: "#64748B",
 };
 
 /** Icono (en blanco) del círculo de cada tipo de aviso */
@@ -75,6 +83,7 @@ const ICONOS: Record<TipoAviso, ComponentProps<typeof Ionicons>["name"]> = {
   eliminada: "trash",
   favorito: "heart",
   sinFavorito: "heart-dislike",
+  proximamente: "time",
 };
 
 /** Dibuja el aviso actual arriba de todo. Va en el layout de la app, junto a los banners. */

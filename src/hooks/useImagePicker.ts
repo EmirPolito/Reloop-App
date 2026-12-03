@@ -31,6 +31,17 @@ const GALLERY_OPTIONS: ImagePicker.ImagePickerOptions = {
   quality: 0.8,
 };
 
+/**
+ * Fotos de una publicación: varias a la vez, sin recortar y sin volver a comprimir aquí
+ * (al subirlas, `shrinkImage` ya las reduce). Así se eligen en un solo paso y rápido.
+ */
+const POST_GALLERY_OPTIONS: ImagePicker.ImagePickerOptions = {
+  mediaTypes: ["images"],
+  allowsMultipleSelection: true,
+  orderedSelection: true,
+  quality: 1,
+};
+
 const SINGLE_GALLERY_OPTIONS: ImagePicker.ImagePickerOptions = {
   mediaTypes: ["images"],
   quality: 0.8,
@@ -86,6 +97,35 @@ export function useImagePicker() {
       setIsPicking(false);
     }
   }, []);
+
+  /**
+   * Hasta `limite` fotos de la galería para una publicación, en el orden en que se tocaron.
+   * La galería del sistema no pide permiso para elegir fotos, así que se abre directo.
+   */
+  const pickPostImages = useCallback(
+    async (limite: number): Promise<string[]> => {
+      setIsPicking(true);
+      try {
+        const result = await ImagePicker.launchImageLibraryAsync({
+          ...POST_GALLERY_OPTIONS,
+          allowsMultipleSelection: limite > 1,
+          selectionLimit: limite,
+        });
+        return result.canceled
+          ? []
+          : result.assets
+              .map((asset) => asset.uri)
+              .filter(Boolean)
+              .slice(0, limite);
+      } catch (error) {
+        showGalleryError(error);
+        return [];
+      } finally {
+        setIsPicking(false);
+      }
+    },
+    [],
+  );
 
   /** Una foto horizontal (4:3) para la portada del perfil. `null` si se cancela. */
   const pickCoverImage = useCallback(async (): Promise<string | null> => {
@@ -189,6 +229,7 @@ export function useImagePicker() {
   return {
     isPicking,
     pickSquareImage,
+    pickPostImages,
     pickCoverImage,
     takeCoverPhoto,
     takeSquarePhoto,

@@ -12,22 +12,9 @@ import {
   estilosCristal,
   PantallaCristal,
   TINTA_TENUE,
+  useFondoOscuro,
   validarPorCampo,
-  type TarjetaAbanico,
 } from "../components/authStyles";
-
-/**
- * Imágenes de las 3 tarjetas en abanico de inicio de sesión (izquierda, centro, derecha).
- * Por ahora son las mismas que en la otra pantalla; se pueden cambiar aquí sin afectarla.
- */
-const TARJETAS_LOGIN: [TarjetaAbanico, TarjetaAbanico, TarjetaAbanico] = [
-  { source: require("@/assets/images/auth/fondo.jpeg"), position: "left top" },
-  { source: require("@/assets/images/auth/fondo.jpeg"), position: "center" },
-  {
-    source: require("@/assets/images/auth/fondo.jpeg"),
-    position: "right bottom",
-  },
-];
 
 export function IniciarSesionPage({
   email,
@@ -45,6 +32,7 @@ export function IniciarSesionPage({
   onNavigateRecovery: () => void;
 }) {
   const { signIn } = useAuth();
+  const oscuro = useFondoOscuro();
 
   const [emailError, setEmailError] = useState("");
   const [passwordError, setPasswordError] = useState("");
@@ -89,18 +77,19 @@ export function IniciarSesionPage({
   return (
     <PantallaCristal
       titulo="Bienvenido de nuevo"
-      tarjetas={TARJETAS_LOGIN}
       // subtitulo="Todo lo que buscas en un solo lugar."
       pie={
         <>
           <EnlaceCristal
             texto="¿Olvidaste tu contraseña?"
             onPress={onNavigateRecovery}
+            oscuro={!oscuro}
           />
           <EnlaceCristal
             prefijo="¿No tienes una cuenta?"
             texto="Regístrate"
             onPress={onNavigateRegister}
+            oscuro={!oscuro}
           />
         </>
       }
@@ -155,10 +144,17 @@ export function IniciarSesionPage({
         onPress={handleSubmit}
         style={[
           estilosCristal.boton,
+          // En modo oscuro el botón es blanco para resaltar sobre el negro
+          oscuro && estilosCristal.botonSecundario,
           loading && estilosCristal.botonDeshabilitado,
         ]}
       >
-        <Text style={estilosCristal.botonTexto}>
+        <Text
+          style={[
+            estilosCristal.botonTexto,
+            oscuro && estilosCristal.botonSecundarioTexto,
+          ]}
+        >
           {loading ? "Entrando..." : "Continuar"}
         </Text>
       </PressableScale>

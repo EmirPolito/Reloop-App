@@ -30,8 +30,8 @@ function IconoCamara({ size, color }: { size: number; color: string }) {
   );
 }
 
-/** Cuadros chicos que se ven aunque estén vacíos; los demás se agregan con "+" */
-const CHICAS_VISIBLES = 2;
+/** Cuadros chicos: siempre 3 (con o sin foto), sin botón "+" aparte */
+const CHICAS = MAX_FOTOS - 1;
 /**
  * Lo que dura en cerrarse la hoja de opciones. La galería se abre después: si se abría
  * mientras la hoja todavía se cerraba, iOS la ignoraba y había que tocar dos veces
@@ -50,9 +50,10 @@ function preguntarOrigen(
     alElegir("galeria");
     return;
   }
-  const onElegir = (origen: OrigenFoto) =>
-    setTimeout(() => alElegir(origen), CIERRE_HOJA_MS);
   if (Platform.OS === "ios") {
+    // Solo iOS espera a que la hoja termine de cerrarse (ver `CIERRE_HOJA_MS`)
+    const onElegir = (origen: OrigenFoto) =>
+      setTimeout(() => alElegir(origen), CIERRE_HOJA_MS);
     ActionSheetIOS.showActionSheetWithOptions(
       {
         title: titulo,
@@ -68,15 +69,15 @@ function preguntarOrigen(
   }
   Alert.alert(titulo, undefined, [
     { text: "Cancelar", style: "cancel" },
-    { text: "Tomar foto", onPress: () => onElegir("camara") },
-    { text: "Elegir de la galería", onPress: () => onElegir("galeria") },
+    { text: "Tomar foto", onPress: () => alElegir("camara") },
+    { text: "Elegir de la galería", onPress: () => alElegir("galeria") },
   ]);
 }
 
 /**
  * Las fotos de la publicación, como se verán al publicarla: la principal en grande y, abajo y
- * encima de ella, los cuadros chicos opcionales (igual que en la información de la
- * publicación): se ven 2 y, al lado, un "+" para agregar otra (hasta 4 chicas). Tocar
+ * encima de ella, los 3 cuadros chicos opcionales (igual que en la información de la
+ * publicación). Tocar
  * cualquier cuadro pregunta si la foto sale de la galería o de la cámara (en uno con foto, la
  * cambia); cada foto se quita con su X. Los chicos se activan cuando ya hay foto principal.
  */
@@ -93,13 +94,13 @@ export function FotosPublicacion({
   onQuitar: (indice: number) => void;
 }) {
   const { isDark } = useAppTheme();
-  // Gris un poco más oscuro que el formulario: sobre él se ve el borde blanco punteado
+  // Gris un poco más oscuro que el formulario
   const fondo = isDark ? "rgba(255,255,255,0.06)" : "#E6E7EB";
   const icono = isDark ? "#A9A5B7" : "#667085";
   // Suave, pero que se distinga sobre el fondo gris
   const camaraSuave = isDark ? "rgba(255,255,255,0.28)" : "#B6BAC4";
-  // Borde blanco punteado de los cuadros vacíos
-  const filo = isDark ? "rgba(255,255,255,0.35)" : "#FFFFFF";
+  // Borde punteado gris: se nota bien sin ser tan fuerte
+  const filo = isDark ? "rgba(255,255,255,0.26)" : "#ABAFB8";
 
   const cuadro = (i: number) => {
     const foto = fotos[i];
@@ -131,7 +132,7 @@ export function FotosPublicacion({
         scaleTo={principal ? 0.98 : 0.94}
         style={[
           principal ? styles.grande : styles.chica,
-          // Vacíos: el mismo fondo en la grande y en las chicas, con borde blanco punteado
+          // Vacíos: el mismo fondo en la grande y en las chicas, con borde gris punteado
           // para que se note que ahí van fotos. Las chicas con foto llevan filo blanco
           foto
             ? principal
@@ -186,35 +187,12 @@ export function FotosPublicacion({
     );
   };
 
-  // Las chicas con foto y, si faltan, vacías hasta llegar a 2; luego el "+" si caben más
-  const chicasConFoto = Math.max(0, fotos.length - 1);
-  const cuadrosChicos = Math.max(CHICAS_VISIBLES, chicasConFoto);
-  const conMas = chicasConFoto < MAX_FOTOS - 1;
-  const masActivo = !ocupado && fotos.length > 0;
-
   return (
     <View>
       {cuadro(0)}
       {/* Encima de la grande, abajo y al centro */}
       <View pointerEvents="box-none" style={styles.fila}>
-        {Array.from({ length: cuadrosChicos }, (_, i) => cuadro(i + 1))}
-        {conMas ? (
-          <PressableScale
-            accessibilityRole="button"
-            accessibilityLabel="Agregar otra foto (opcional)"
-            accessibilityState={{ disabled: !masActivo }}
-            disabled={!masActivo}
-            onPress={() =>
-              preguntarOrigen("Agregar foto", (origen) =>
-                onElegir(fotos.length, origen),
-              )
-            }
-            scaleTo={0.9}
-            style={[styles.mas, { opacity: masActivo ? 1 : 0.55 }]}
-          >
-            <Ionicons name="add" size={26} color="#FFFFFF" />
-          </PressableScale>
-        ) : null}
+        {Array.from({ length: CHICAS }, (_, i) => cuadro(i + 1))}
       </View>
     </View>
   );
@@ -251,22 +229,12 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   chicaConFoto: { borderWidth: 2, borderColor: "#FFFFFF" },
-  // Cuadro vacío: borde blanco punteado ("con espacios")
-  vacio: { borderWidth: 2, borderStyle: "dashed" },
+  // Cuadro vacío: borde gris punteado ("con espacios")
+  vacio: { borderWidth: 1.75, borderStyle: "dashed" },
   apagado: { opacity: 0.55 },
-  // El "+": un botón redondo, distinto de los cuadros, para agregar otra foto
-  mas: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
-    alignSelf: "center",
-    backgroundColor: "rgba(0,0,0,0.45)",
-    alignItems: "center",
-    justifyContent: "center",
-  },
   vacioGrande: { alignItems: "center", gap: 4 },
-  vacioTexto: { fontSize: 14.5, fontWeight: "600", marginTop: 4 },
-  vacioAyuda: { fontSize: 12.5 },
+  vacioTexto: { fontSize: 16.5, fontWeight: "500", marginTop: 4 },
+  vacioAyuda: { fontSize: 13.5 },
   etiqueta: {
     position: "absolute",
     left: 12,
@@ -276,7 +244,7 @@ const styles = StyleSheet.create({
     borderRadius: 9,
     backgroundColor: "rgba(0,0,0,0.55)",
   },
-  etiquetaTexto: { color: "#FFFFFF", fontSize: 11.5, fontWeight: "600" },
+  etiquetaTexto: { color: "#FFFFFF", fontSize: 12, fontWeight: "500" },
   quitar: {
     position: "absolute",
     top: 6,

@@ -20,7 +20,8 @@ export const FORM_CATEGORY_LABELS: Record<CategoryId, string> = {
 };
 
 /** Cuántas fotos puede tener una publicación: la grande y 4 chicas (opcionales) */
-export const MAX_FOTOS = 5;
+/** La principal y 3 chicas */
+export const MAX_FOTOS = 4;
 /** Cuántos productos puede tener una publicación de venta o comida */
 export const MAX_OPCIONES = 10;
 /** Largo de la descripción corta de cada producto */

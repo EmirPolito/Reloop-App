@@ -267,7 +267,7 @@ export function createStyles(isDark: boolean) {
       borderColor: colors.outline,
     },
     closeButtonSpacer: { width: 44, height: 44 },
-    createTitle: { color: colors.ink, fontSize: 16, fontWeight: "700" },
+    createTitle: { color: colors.ink, fontSize: 18, fontWeight: "600" },
     createStepHeading: { flex: 1, alignItems: "center" },
     createStepSubtitle: {
       color: colors.muted,
@@ -320,8 +320,8 @@ export function createStyles(isDark: boolean) {
       justifyContent: "space-between",
       marginBottom: 9,
     },
-    createSectionLabel: { color: colors.ink, fontSize: 14, fontWeight: "700" },
-    createPhotoCount: { color: colors.muted, fontSize: 12 },
+    createSectionLabel: { color: colors.ink, fontSize: 16, fontWeight: "600" },
+    createPhotoCount: { color: colors.muted, fontSize: 13 },
     createPhotoFrame: {
       width: 164,
       height: 164,
@@ -377,15 +377,15 @@ export function createStyles(isDark: boolean) {
     },
     createPhotoHint: {
       color: colors.muted,
-      fontSize: 12,
-      lineHeight: 17,
+      fontSize: 13,
+      lineHeight: 18,
       marginTop: 9,
       marginBottom: 17,
     },
     createFieldLabel: {
       color: colors.ink,
-      fontSize: 13,
-      fontWeight: "700",
+      fontSize: 15,
+      fontWeight: "500",
       marginBottom: 7,
     },
     input: {
@@ -425,7 +425,7 @@ export function createStyles(isDark: boolean) {
       borderWidth: 1,
       borderColor: colors.outline,
     },
-    createCommunityText: { color: colors.ink, fontSize: 14, fontWeight: "600" },
+    createCommunityText: { color: colors.ink, fontSize: 15, fontWeight: "500" },
     primaryButton: {
       minHeight: 51,
       flex: 1,
