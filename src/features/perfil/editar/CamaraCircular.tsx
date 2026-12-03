@@ -1,6 +1,12 @@
 import { CameraView, useCameraPermissions } from "expo-camera";
 import { useRef, useState } from "react";
-import { ActivityIndicator, Pressable, StyleSheet, View } from "react-native";
+import {
+  ActivityIndicator,
+  Linking,
+  Pressable,
+  StyleSheet,
+  View,
+} from "react-native";
 
 import { PressableScale } from "@/components/PressableScale";
 import { Text } from "@/features/shared/Text";
@@ -42,6 +48,8 @@ export function CamaraCircular({
   }
 
   if (!permiso.granted) {
+    // Si ya se negó, el sistema no vuelve a preguntar: el botón lleva a los ajustes de la app
+    const irAAjustes = !permiso.canAskAgain;
     return (
       <View style={styles.permiso}>
         <Text
@@ -50,11 +58,15 @@ export function CamaraCircular({
             { fontSize: 13.5, color: c.suave, textAlign: "center" },
           ]}
         >
-          {textoPermiso}
+          {irAAjustes
+            ? "El acceso a la cámara está desactivado. Actívalo en los ajustes de tu teléfono."
+            : textoPermiso}
         </Text>
         <Pressable
           accessibilityRole="button"
-          onPress={() => void pedirPermiso()}
+          onPress={() =>
+            void (irAAjustes ? Linking.openSettings() : pedirPermiso())
+          }
           style={[styles.botonPermiso, { backgroundColor: c.texto }]}
         >
           <Text
@@ -63,7 +75,7 @@ export function CamaraCircular({
               { fontSize: 14, color: isDark ? "#101010" : "#FFFFFF" },
             ]}
           >
-            Permitir cámara
+            {irAAjustes ? "Abrir ajustes" : "Permitir cámara"}
           </Text>
         </Pressable>
       </View>

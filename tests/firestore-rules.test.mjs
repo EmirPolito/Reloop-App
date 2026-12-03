@@ -174,7 +174,6 @@ await expectDenied("A guarda 5 etiquetas", () => saveProfile(A, profileDoc("Ana"
 await expectDenied("A agrega un campo extra al perfil", () => updateDoc(doc(A.db, "usuarios", A.uid), { admin: true }));
 await expectDenied("A cambia su uid guardado", () => saveProfile(A, { ...profileDoc("Ana"), uid: B.uid }));
 await expectDenied("B edita el perfil de A", () => updateDoc(doc(B.db, "usuarios", A.uid), { nombre: "Hackeada", actualizadoEn: serverTimestamp() }));
-await expectDenied("A borra su perfil", () => deleteDoc(doc(A.db, "usuarios", A.uid)));
 await expectOk("B lee el perfil de A", async () => { const s = await getDoc(doc(B.db, "usuarios", A.uid)); if (!s.exists() || s.data().nombre !== "Ana Pérez") throw new Error("datos distintos"); });
 await expectOk("el perfil de A no contiene correo", async () => { const s = await getDoc(doc(B.db, "usuarios", A.uid)); if ("correo" in s.data()) throw new Error("hay correo"); });
 await expectOk("A guarda imagen de fondo https", () => saveProfile(A, profileDoc("Ana Pérez", { fondoUrl: "https://res.cloudinary.com/demo/image/upload/v1/f.png" })));
@@ -587,12 +586,23 @@ await expectDenied("B escribe en la cuenta de A", () => setDoc(doc(B.db, "cuenta
 await expectDenied("A guarda un correo que no es el suyo", () => setDoc(doc(A.db, "cuentas", A.uid), { uid: A.uid, correo: "otro@test.mx", actualizadoEn: serverTimestamp() }));
 await expectDenied("A guarda un campo extra en su cuenta", () => setDoc(doc(A.db, "cuentas", A.uid), { uid: A.uid, correo: A.user.email, admin: true, actualizadoEn: serverTimestamp() }));
 await expectDenied("A guarda su cuenta con otro uid", () => setDoc(doc(A.db, "cuentas", A.uid), { uid: B.uid, correo: A.user.email, actualizadoEn: serverTimestamp() }));
-await expectDenied("A borra su cuenta", () => deleteDoc(doc(A.db, "cuentas", A.uid)));
+await expectOk("A borra su correo guardado (al eliminar su cuenta)", () => deleteDoc(doc(A.db, "cuentas", A.uid)));
 await expectDenied("sin sesión: leer cuentas", async () => {
   const anonApp = initializeApp(config, `anon-cuentas-${run}`);
   const anonCuentasDb = getFirestore(anonApp);
   connectFirestoreEmulator(anonCuentasDb, "127.0.0.1", FIRESTORE_PORT);
   await getDoc(doc(anonCuentasDb, "cuentas", A.uid));
+});
+
+// ── ELIMINAR CUENTA ─────────────────────────────────────────────────────────
+await expectDenied("B borra el perfil de C", () => deleteDoc(doc(B.db, "usuarios", C.uid)));
+await expectDenied("B borra la reserva de C sin borrar su perfil", () => deleteDoc(doc(B.db, "usernames", "ana_p")));
+await expectDenied("B borra el correo guardado de A", () => deleteDoc(doc(B.db, "cuentas", A.uid)));
+await expectOk("C borra su perfil y libera su username en el mismo lote", async () => {
+  const b = writeBatch(C.db);
+  b.delete(doc(C.db, "usuarios", C.uid));
+  b.delete(doc(C.db, "usernames", "ana_p"));
+  await b.commit();
 });
 
 // ── CUENTA SIN CORREO VERIFICADO ─────────────────────────────────────────────

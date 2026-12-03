@@ -316,29 +316,27 @@ export function PantallaCrearPublicacion() {
                 style={styles.input}
               />
 
-              <View style={[styles.createBottomRow, estilosLocales.filaAbajo]}>
-                {/* Con productos, cada uno lleva su precio */}
-                {categoryPriceMode(draft.category) !== "none" &&
-                !conOpciones ? (
-                  <View style={styles.createPriceColumn}>
-                    <Text
-                      style={[styles.createFieldLabel, estilosLocales.etiqueta]}
-                    >
-                      Precio
-                    </Text>
-                    <TextInput
-                      accessibilityLabel="Precio"
-                      value={draft.priceText}
-                      onChangeText={(priceText) => updateDraft({ priceText })}
-                      placeholder="$0.00"
-                      placeholderTextColor={placeholderColor}
-                      keyboardType="decimal-pad"
-                      style={[styles.input, styles.createPriceInput]}
-                    />
-                  </View>
-                ) : null}
-                {/* Con productos, cada uno lleva cuántos hay */}
-                {conOpciones ? null : (
+              {/* Con productos, cada uno lleva su precio y cuántos hay: la fila sobra */}
+              {conOpciones ? null : (
+                <View style={[styles.createBottomRow, estilosLocales.filaAbajo]}>
+                  {categoryPriceMode(draft.category) !== "none" ? (
+                    <View style={styles.createPriceColumn}>
+                      <Text
+                        style={[styles.createFieldLabel, estilosLocales.etiqueta]}
+                      >
+                        Precio
+                      </Text>
+                      <TextInput
+                        accessibilityLabel="Precio"
+                        value={draft.priceText}
+                        onChangeText={(priceText) => updateDraft({ priceText })}
+                        placeholder="$0.00"
+                        placeholderTextColor={placeholderColor}
+                        keyboardType="decimal-pad"
+                        style={[styles.input, styles.createPriceInput]}
+                      />
+                    </View>
+                  ) : null}
                   <View style={styles.createPriceColumn}>
                     <Text
                       style={[styles.createFieldLabel, estilosLocales.etiqueta]}
@@ -360,18 +358,8 @@ export function PantallaCrearPublicacion() {
                       style={[styles.input, styles.createPriceInput]}
                     />
                   </View>
-                )}
-                <View style={styles.createCommunityColumn}>
-                  <Text
-                    style={[styles.createFieldLabel, estilosLocales.etiqueta]}
-                  >
-                    Comunidad
-                  </Text>
-                  <View style={styles.createCommunity}>
-                    <Text style={styles.createCommunityText}>UTSV</Text>
-                  </View>
                 </View>
-              </View>
+              )}
 
               {/* Lo último del formulario: los productos, en un acordeón */}
               {conProductos ? (

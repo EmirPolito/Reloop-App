@@ -45,9 +45,12 @@ import { CarruselFondo } from "./CarruselFondo";
 // La validación vive en utils (sin React Native, se puede probar); se reexporta para las pantallas
 export { validarPorCampo };
 
-/** Logo que aparece hasta arriba de la pantalla. */
+/** Logo de `PantallaCurva` (blanco, sobre la parte oscura). */
 const LOGO = require("@/assets/images/auth/logo.png");
 const LOGO_TAMANO = 78;
+/** Logo actualizado de `PantallaCristal`, encima del título: letras blancas en oscuro y negras en claro. */
+const LOGO_MARCA_BLANCO = require("@/assets/images/logos-reloop/reloop-logo.png");
+const LOGO_MARCA_OSCURO = require("@/assets/images/logos-reloop/logoo.png");
 
 export const BLANCO = "#FFFFFF";
 export const TINTA_TENUE = "#00000087";
@@ -68,12 +71,12 @@ export function useFondoOscuro(): boolean {
 /** Degradado sobre el carrusel: transparente arriba y sólido donde va el formulario. */
 const DEGRADADO_CLARO = [
   "rgba(255, 255, 255, 0)",
-  "rgba(255, 255, 255, 0.85)",
+  "rgba(255, 255, 255, 0.72)",
   "#FFFFFF",
 ] as const;
 const DEGRADADO_OSCURO = [
   "rgba(0, 0, 0, 0)",
-  "rgba(0, 0, 0, 0.85)",
+  "rgba(0, 0, 0, 0.72)",
   "#000000",
 ] as const;
 const PARADAS_DEGRADADO = [0.2, 0.42, 0.56] as const;
@@ -185,19 +188,6 @@ export function PantallaCristal({
             showsHorizontalScrollIndicator={false}
             bounces={false}
           >
-            {/* ── LOGO HASTA ARRIBA ──────────────────────────────── */}
-            <Animated.View entering={entradaSuave(0)} style={styles.logoTop}>
-              <Image
-                source={LOGO}
-                contentFit="contain"
-                transition={0}
-                // El logo es blanco: en modo claro se tiñe de oscuro para verse sobre las fotos
-                tintColor={oscuro ? undefined : "#101010"}
-                accessibilityLabel="Logo de ReLoop"
-                style={styles.logo}
-              />
-            </Animated.View>
-
             {/* ── BLOQUE CENTRAL ELEVADO ─────────────────────────── */}
             <View style={styles.centroContenedor}>
               {/* Título + Descripción ancha */}
@@ -206,6 +196,13 @@ export function PantallaCristal({
                   entering={entradaSuave(140)}
                   style={styles.textosMarca}
                 >
+                  <Image
+                    source={oscuro ? LOGO_MARCA_BLANCO : LOGO_MARCA_OSCURO}
+                    contentFit="contain"
+                    transition={0}
+                    accessibilityLabel="Logo de ReLoop"
+                    style={styles.logoMarca}
+                  />
                   <Text
                     accessibilityRole="header"
                     style={[styles.titulo, !oscuro && styles.textoClaro]}
@@ -583,16 +580,16 @@ const styles = StyleSheet.create({
     paddingHorizontal: 19,
   },
 
-  // Logo anclado hasta arriba
-  logoTop: {
-    alignItems: "center",
-    paddingTop: 0,
-    paddingBottom: 2,
-  },
   logo: {
     width: LOGO_TAMANO,
     height: LOGO_TAMANO,
     borderRadius: 19,
+  },
+  // Logo encima del título (proporción del PNG: 1178 × 379)
+  logoMarca: {
+    width: 124,
+    height: 40,
+    marginBottom: 14,
   },
 
   // El título y el formulario van abajo, sobre la parte sólida del degradado

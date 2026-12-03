@@ -10,8 +10,9 @@ import { PressableScale } from "@/components/PressableScale";
 import { NavigationIcon } from "@/components/iconos";
 import { APARECER, TAMANO_ICONO_CREAR, type Estilos } from "./estilos";
 
-/** Mismo fondo que el botón de enviar mensaje del chat */
+/** Mismo fondo que el botón de enviar mensaje del chat; en modo oscuro va blanco */
 const COLOR_BOTON_ENVIAR = "#101010";
+const COLOR_BOTON_OSCURO = "#FFFFFF";
 
 /** El botón redondo de crear, a la derecha de la cápsula: abre y cierra el menú de crear */
 export const BotonCrear = memo(function BotonCrear({
@@ -33,14 +34,20 @@ export const BotonCrear = memo(function BotonCrear({
   const inactiveStyle = useAnimatedStyle(() => ({ opacity: 1 - activo.get() }));
   const activeStyle = useAnimatedStyle(() => ({ opacity: activo.get() }));
 
-  // Sobre el fondo oscuro del botón de enviar el ícono va claro en ambos temas
-  const colorInactivo = "#ffffffff";
-  const colorActivo = "#FFFFFF";
+  // Claro: fondo negro e ícono blanco. Oscuro: fondo blanco e ícono negro
+  const colorIcono = isDark ? "#000000" : "#FFFFFF";
+  const colorInactivo = colorIcono;
+  const colorActivo = colorIcono;
 
   return (
     <View style={[styles.sombra, styles.crearSombra]}>
       <View
-        style={[styles.crearCirculo, { backgroundColor: COLOR_BOTON_ENVIAR }]}
+        style={[
+          styles.crearCirculo,
+          {
+            backgroundColor: isDark ? COLOR_BOTON_OSCURO : COLOR_BOTON_ENVIAR,
+          },
+        ]}
       >
         <PressableScale
           accessibilityRole="button"

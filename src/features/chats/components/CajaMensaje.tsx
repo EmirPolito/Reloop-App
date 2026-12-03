@@ -12,7 +12,7 @@ import Animated, {
   useAnimatedKeyboard,
   useAnimatedStyle,
   useDerivedValue,
-  withSpring,
+  withTiming,
 } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -58,8 +58,8 @@ const OPCIONES: {
   { id: "archivos", texto: "Archivos", icono: "document-text" },
 ];
 const LADO_OPCION = 43;
-/** El + gira a × al abrir, con un resorte corto */
-const RESORTE_MAS = { damping: 16, stiffness: 260, mass: 0.6 };
+/** El + gira a × al abrir, corto y sin rebote */
+const GIRO_MAS = { duration: 200, easing: Easing.out(Easing.cubic) };
 
 /** Cuánto sube de más el composer cuando el teclado está abierto (px) */
 export const HUECO_SOBRE_TECLADO = 8;
@@ -116,7 +116,7 @@ export function CajaMensaje({
   // El botón + abre las opciones (cámara, galería y archivos) una encima de otra
   const [menuAbierto, setMenuAbierto] = useState(false);
   const giro = useDerivedValue(() =>
-    withSpring(menuAbierto ? 45 : 0, RESORTE_MAS),
+    withTiming(menuAbierto ? 45 : 0, GIRO_MAS),
   );
   const estiloMas = useAnimatedStyle(() => ({
     transform: [{ rotate: `${giro.get()}deg` }],
@@ -168,10 +168,11 @@ export function CajaMensaje({
             <Animated.View
               key={opcion.id}
               // La de abajo (junto al +) sale primero
-              entering={FadeInDown.delay((OPCIONES.length - 1 - i) * 45)
-                .springify()
-                .damping(16)
-                .stiffness(240)}
+              // Fundido con un desplazamiento corto, sin resorte (antes saltaba y rebotaba)
+              entering={FadeInDown.delay((OPCIONES.length - 1 - i) * 30)
+                .duration(200)
+                .easing(SOFT_EASE)
+                .withInitialValues({ transform: [{ translateY: 8 }] })}
               exiting={FadeOutDown.duration(140)}
             >
               <PressableScale

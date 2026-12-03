@@ -24,11 +24,48 @@ const ENTRADA = FadeInDown.duration(ENTRADA_MODULO.timing.duration)
     transform: [{ translateY: ENTRADA_MODULO.desplazamiento }],
   });
 
-const FONDO_OSCURO = "#101010";
+const FONDO_OSCURO = "#050505";
+/** Azul pálido de base del fondo claro (cielo) */
+const FONDO_CIELO = "#DCEEFF";
 const BLANCO = "#FFFFFF";
 const TEXTO_HOJA = "#101010";
 const SUAVE_HOJA = "#6B6B6B";
 const AMARILLO_PALOMITA = "#ffffffff";
+
+/** Colores del contenido sobre el fondo: blancos en oscuro, azul marino sobre el cielo claro */
+function temaPremium(isDark: boolean) {
+  return isDark
+    ? {
+        titulo: BLANCO,
+        texto: "#E6ECF5",
+        descripcion: "#DCE4F0",
+        palomita: "#4D9DFF",
+        insignia: "#00aeffff",
+        cerrarFondo: "rgba(255,255,255,0.1)",
+        cerrarIcono: BLANCO,
+        ejemplosFondo: "rgba(255,255,255,0.12)",
+        ejemplosBorde: "transparent",
+        ejemplosTexto: BLANCO,
+        hoja: "transparent",
+        cta: "#1673E8",
+        enlace: "rgba(255,255,255,0.75)",
+      }
+    : {
+        titulo: "#0A1F44",
+        texto: "#1E3A5F",
+        descripcion: "#3D5A80",
+        palomita: "#1673E8",
+        insignia: "#1E8BFF",
+        cerrarFondo: "rgba(255,255,255,0.6)",
+        cerrarIcono: "#0A1F44",
+        ejemplosFondo: "rgba(255,255,255,0.55)",
+        ejemplosBorde: "rgba(255,255,255,0.9)",
+        ejemplosTexto: "#0A1F44",
+        hoja: BLANCO,
+        cta: TEXTO_HOJA,
+        enlace: SUAVE_HOJA,
+      };
+}
 
 /** Transición del fondo oscuro a la hoja blanca del pie */
 const FUNDIDO_HOJA: [string, string, string] = [
@@ -73,40 +110,83 @@ function IconoPalomita({
   );
 }
 
-/** Fondo oscuro con brillos azules redondos en las esquinas */
+/**
+ * Fondo claro tipo cielo: manchas de azules y blancas repartidas (no un degradado de
+ * arriba a abajo), como nubes difuminadas sobre un azul pálido.
+ */
+function FondoCielo() {
+  return (
+    <Svg style={StyleSheet.absoluteFill} width="100%" height="100%">
+      <Defs>
+        {/* Azul cielo arriba a la izquierda */}
+        <RadialGradient
+          id="cieloArriba"
+          cx="0.08"
+          cy="0.04"
+          rx="0.95"
+          ry="0.38"
+        >
+          <Stop offset="0" stopColor="#6FBBFF" stopOpacity="0.95" />
+          <Stop offset="0.55" stopColor="#8CCBFF" stopOpacity="0.45" />
+          <Stop offset="1" stopColor="#8CCBFF" stopOpacity="0" />
+        </RadialGradient>
+        {/* Azul más intenso a la derecha, a media altura */}
+        <RadialGradient id="cieloDerecha" cx="1" cy="0.4" rx="0.75" ry="0.3">
+          <Stop offset="0" stopColor="#3D9BFF" stopOpacity="0.75" />
+          <Stop offset="0.5" stopColor="#5AAEFF" stopOpacity="0.35" />
+          <Stop offset="1" stopColor="#5AAEFF" stopOpacity="0" />
+        </RadialGradient>
+        {/* Celeste abajo a la izquierda */}
+        <RadialGradient id="cieloCian" cx="0" cy="0.72" rx="0.75" ry="0.24">
+          <Stop offset="0" stopColor="#8FDFFF" stopOpacity="0.9" />
+          <Stop offset="1" stopColor="#8FDFFF" stopOpacity="0" />
+        </RadialGradient>
+        {/* Nubes: manchas blancas difuminadas */}
+        <RadialGradient id="nubeCentro" cx="0.42" cy="0.3" rx="0.55" ry="0.2">
+          <Stop offset="0" stopColor="#FFFFFF" stopOpacity="0.85" />
+          <Stop offset="1" stopColor="#FFFFFF" stopOpacity="0" />
+        </RadialGradient>
+        <RadialGradient id="nubeEsquina" cx="0.9" cy="0.07" rx="0.45" ry="0.16">
+          <Stop offset="0" stopColor="#FFFFFF" stopOpacity="0.75" />
+          <Stop offset="1" stopColor="#FFFFFF" stopOpacity="0" />
+        </RadialGradient>
+        <RadialGradient id="nubeAbajo" cx="0.7" cy="0.62" rx="0.5" ry="0.15">
+          <Stop offset="0" stopColor="#FFFFFF" stopOpacity="0.6" />
+          <Stop offset="1" stopColor="#FFFFFF" stopOpacity="0" />
+        </RadialGradient>
+      </Defs>
+      <Rect width="100%" height="100%" fill={FONDO_CIELO} />
+      <Rect width="100%" height="100%" fill="url(#cieloArriba)" />
+      <Rect width="100%" height="100%" fill="url(#cieloDerecha)" />
+      <Rect width="100%" height="100%" fill="url(#cieloCian)" />
+      <Rect width="100%" height="100%" fill="url(#nubeCentro)" />
+      <Rect width="100%" height="100%" fill="url(#nubeEsquina)" />
+      <Rect width="100%" height="100%" fill="url(#nubeAbajo)" />
+    </Svg>
+  );
+}
+
+/** Fondo oscuro: negro con un brillo azul que sube desde abajo */
 function FondoBrillos() {
   return (
     <Svg style={StyleSheet.absoluteFill} width="100%" height="100%">
       <Defs>
-        {/* Brillo arriba a la izquierda */}
-        <RadialGradient id="brilloArriba" cx="0" cy="0" rx="0.85" ry="0.42">
-          <Stop offset="0" stopColor="#2A8BFF" stopOpacity="1" />
-          <Stop offset="0.45" stopColor="#0A52D6" stopOpacity="0.65" />
-          <Stop offset="1" stopColor="#0A52D6" stopOpacity="0" />
-        </RadialGradient>
-        {/* Brillo abajo a la derecha */}
-        <RadialGradient id="brilloAbajo" cx="1" cy="0.72" rx="0.8" ry="0.32">
-          <Stop offset="0" stopColor="#5CCBFF" stopOpacity="1" />
-          <Stop offset="0.45" stopColor="#0A6CFF" stopOpacity="0.6" />
-          <Stop offset="1" stopColor="#0A6CFF" stopOpacity="0" />
-        </RadialGradient>
-        {/* Brillo cian abajo a la izquierda, junto a la hoja */}
-        <RadialGradient id="brilloCian" cx="0" cy="0.78" rx="0.55" ry="0.12">
-          <Stop offset="0" stopColor="#7FE3FF" stopOpacity="0.9" />
-          <Stop offset="1" stopColor="#7FE3FF" stopOpacity="0" />
+        <RadialGradient id="brilloAbajo" cx="0.5" cy="1.02" rx="0.95" ry="0.3">
+          <Stop offset="0" stopColor="#1673E8" stopOpacity="0.75" />
+          <Stop offset="0.5" stopColor="#0A4FC2" stopOpacity="0.3" />
+          <Stop offset="1" stopColor="#0A4FC2" stopOpacity="0" />
         </RadialGradient>
       </Defs>
       <Rect width="100%" height="100%" fill={FONDO_OSCURO} />
-      <Rect width="100%" height="100%" fill="url(#brilloArriba)" />
       <Rect width="100%" height="100%" fill="url(#brilloAbajo)" />
-      <Rect width="100%" height="100%" fill="url(#brilloCian)" />
     </Svg>
   );
 }
 
 /**
-- ReLoop Premium: pantalla sin scroll. Arriba fondo oscuro con brillos azules en
-- las esquinas y el contenido centrado; abajo una hoja blanca con precio y botones.
+- ReLoop Premium: pantalla sin scroll. En claro, un cielo con manchas azules y nubes, y
+- abajo una hoja blanca con los botones; en oscuro, fondo negro con un brillo azul abajo
+- y los botones sobre él (sin hoja).
  */
 export function PantallaPremium() {
   const insets = useSafeAreaInsets();
@@ -115,10 +195,12 @@ export function PantallaPremium() {
   const { uid } = useSessionUser();
   const premiumActivo = useIsPremium(uid);
 
-  // Fondo siempre oscuro arriba: barra de estado clara mientras está enfocada
+  const tema = temaPremium(isDark);
+
+  // Barra de estado clara sobre el fondo oscuro y oscura sobre el cielo, mientras está enfocada
   useFocusEffect(
     useCallback(() => {
-      setStatusBarStyle("light");
+      setStatusBarStyle(isDark ? "light" : "dark");
       return () => setStatusBarStyle(isDark ? "light" : "dark");
     }, [isDark]),
   );
@@ -128,8 +210,13 @@ export function PantallaPremium() {
   const paddingInferior = Math.max(insets.bottom, 12);
 
   return (
-    <View style={styles.pantalla}>
-      <FondoBrillos />
+    <View
+      style={[
+        styles.pantalla,
+        { backgroundColor: isDark ? FONDO_OSCURO : FONDO_CIELO },
+      ]}
+    >
+      {isDark ? <FondoBrillos /> : <FondoCielo />}
 
       {/* Botón de cerrar arriba a la derecha */}
       <View style={[styles.barra, { marginTop: insets.top + 4 }]}>
@@ -138,9 +225,9 @@ export function PantallaPremium() {
           accessibilityLabel="Cerrar"
           onPress={back}
           scaleTo={0.92}
-          style={styles.botonCerrar}
+          style={[styles.botonCerrar, { backgroundColor: tema.cerrarFondo }]}
         >
-          <CloseXIcon size={15} color={BLANCO} />
+          <CloseXIcon size={18} color={tema.cerrarIcono} />
         </PressableScale>
       </View>
 
@@ -148,59 +235,86 @@ export function PantallaPremium() {
       <View style={styles.zonaSuperior}>
         {/* Insignia fuera de la animación de entrada para que su brillo no se congele */}
         <View style={styles.icono}>
-          <PremiumBadge size={140} color="#00aeffff" />
+          <PremiumBadge size={140} color={tema.insignia} />
         </View>
 
         <Animated.View entering={ENTRADA} style={styles.textos}>
           <View style={styles.precioFila}>
-            <Text style={styles.precio}>{PREMIUM.precio}</Text>
-            <Text style={styles.periodo}>{PREMIUM.periodo}</Text>
+            <Text style={[styles.precio, { color: tema.titulo }]}>
+              {PREMIUM.precio}
+            </Text>
+            <Text style={[styles.periodo, { color: tema.titulo }]}>
+              {PREMIUM.periodo}
+            </Text>
           </View>
 
-          <Text accessibilityRole="header" style={styles.titulo}>
+          <Text
+            accessibilityRole="header"
+            style={[styles.titulo, { color: tema.titulo }]}
+          >
             {PREMIUM.titulo}
           </Text>
 
           <View style={styles.puntos}>
             {PREMIUM.puntos.map((punto) => (
               <View key={punto} style={styles.punto}>
-                <IconoPalomita />
-                <Text style={styles.puntoTexto}>{punto}</Text>
+                <IconoPalomita color={tema.palomita} />
+                <Text style={[styles.puntoTexto, { color: tema.texto }]}>
+                  {punto}
+                </Text>
               </View>
             ))}
           </View>
 
-          <Text style={styles.descripcion}>{PREMIUM.descripcion}</Text>
+          <Text style={[styles.descripcion, { color: tema.descripcion }]}>
+            {PREMIUM.descripcion}
+          </Text>
 
           <PressableScale
             accessibilityRole="button"
             accessibilityLabel={PREMIUM.accionSecundaria}
             onPress={() => showComingSoonAlert(PREMIUM.accionSecundaria)}
             scaleTo={0.97}
-            style={styles.botonEjemplos}
+            style={[
+              styles.botonEjemplos,
+              {
+                backgroundColor: tema.ejemplosFondo,
+                borderColor: tema.ejemplosBorde,
+              },
+            ]}
           >
-            <Text style={styles.botonEjemplosTexto}>
+            <Text
+              style={[styles.botonEjemplosTexto, { color: tema.ejemplosTexto }]}
+            >
               {PREMIUM.accionSecundaria}
             </Text>
           </PressableScale>
         </Animated.View>
       </View>
 
-      {/* Hoja blanca del pie */}
+      {/* Pie con los botones (hoja blanca en claro) */}
       <View>
-        <LinearGradient
-          colors={FUNDIDO_HOJA}
-          locations={[0, 0.6, 1]}
-          style={styles.fundido}
-        />
+        {/* En oscuro no hay hoja: todo va sobre el fondo negro */}
+        {isDark ? null : (
+          <LinearGradient
+            colors={FUNDIDO_HOJA}
+            locations={[0, 0.6, 1]}
+            style={styles.fundido}
+          />
+        )}
 
-        <View style={[styles.hoja, { paddingBottom: paddingInferior }]}>
+        <View
+          style={[
+            styles.hoja,
+            { paddingBottom: paddingInferior, backgroundColor: tema.hoja },
+          ]}
+        >
           <PressableScale
             accessibilityRole="button"
             accessibilityLabel={accionPrincipal}
             onPress={() => showComingSoonAlert(accionPrincipal)}
             scaleTo={0.97}
-            style={styles.cta}
+            style={[styles.cta, { backgroundColor: tema.cta }]}
           >
             <Text style={styles.ctaTexto}>{accionPrincipal}</Text>
           </PressableScale>
@@ -209,20 +323,20 @@ export function PantallaPremium() {
             {!yaEsPremium ? (
               <Text
                 onPress={() => showComingSoonAlert("Restaurar compra")}
-                style={styles.enlaceTexto}
+                style={[styles.enlaceTexto, { color: tema.enlace }]}
               >
                 Restaurar compra
               </Text>
             ) : null}
             <Text
               onPress={() => showComingSoonAlert("Términos y condiciones")}
-              style={styles.enlaceTexto}
+              style={[styles.enlaceTexto, { color: tema.enlace }]}
             >
               Términos y condiciones
             </Text>
             <Text
               onPress={() => showComingSoonAlert("Política de privacidad")}
-              style={styles.enlaceTexto}
+              style={[styles.enlaceTexto, { color: tema.enlace }]}
             >
               Política de privacidad
             </Text>
@@ -234,8 +348,8 @@ export function PantallaPremium() {
 }
 
 const styles = StyleSheet.create({
-  // Pantalla completa sin scroll sobre base oscura
-  pantalla: { flex: 1, backgroundColor: FONDO_OSCURO },
+  // Pantalla completa sin scroll (el color de base va según el tema)
+  pantalla: { flex: 1 },
   // Fila del botón de cerrar
   barra: {
     height: 40,
@@ -245,10 +359,9 @@ const styles = StyleSheet.create({
     justifyContent: "flex-end",
   },
   botonCerrar: {
-    width: 30,
-    height: 30,
+    width: 38,
+    height: 38,
     borderRadius: 9999,
-    backgroundColor: "rgba(255,255,255,0.1)",
     alignItems: "center",
     justifyContent: "center",
   },
@@ -345,7 +458,7 @@ const styles = StyleSheet.create({
     top: -150,
     height: 150,
   },
-  // Hoja blanca del pie
+  // Pie con los botones (el fondo blanco solo en claro)
   hoja: {
     backgroundColor: BLANCO,
     paddingTop: 14,
@@ -379,7 +492,7 @@ const styles = StyleSheet.create({
     borderRadius: 9999,
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: "rgba(255,255,255,0.12)",
+    borderWidth: 1,
   },
   botonEjemplosTexto: {
     fontFamily: "Inter_600SemiBold",
@@ -409,7 +522,7 @@ const styles = StyleSheet.create({
   },
   enlaceTexto: {
     fontFamily: "Inter_400Regular",
-    fontSize: 11.5,
+    fontSize: 12.5,
     color: SUAVE_HOJA,
   },
 });

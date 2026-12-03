@@ -1,5 +1,5 @@
 import { Skeleton } from "heroui-native";
-import { useDissolve } from "dissolve-ui";
+import { useDissolveSuave as useDissolve } from "@/components/ui/disolverSuave";
 import {
   useState,
   type ComponentRef,

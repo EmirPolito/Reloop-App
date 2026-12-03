@@ -339,6 +339,17 @@ export function PantallaConversacion({ chatId }: { chatId: string }) {
     if (uris.length > 0) setSelectedImages((current) => [...current, ...uris]);
   };
 
+  /** "Enviar" en la cámara: manda la foto sola, sin tocar el texto ni las fotos ya elegidas */
+  async function enviarFoto(uri: string) {
+    setSending(true);
+    try {
+      await sendMessage(chatId, { text: "", images: [uri] });
+    } catch (error) {
+      showErrorAlert("No se pudo enviar la foto", error);
+    }
+    setSending(false);
+  }
+
   async function handlePickImages() {
     agregarImagenes(await pickImages());
   }
@@ -498,9 +509,9 @@ export function PantallaConversacion({ chatId }: { chatId: string }) {
         visible={showCamara}
         isDark={isDark}
         onClose={() => setShowCamara(false)}
-        onTomada={(uri) => {
+        onEnviar={(uri) => {
           setShowCamara(false);
-          agregarImagenes([uri]);
+          void enviarFoto(uri);
         }}
       />
 

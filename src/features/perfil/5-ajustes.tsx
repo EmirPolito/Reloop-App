@@ -28,12 +28,14 @@ import {
   IconoSolLinea,
 } from "./iconosPerfil";
 import { ConfirmarCerrarSesion } from "./components/ConfirmarCerrarSesion";
+import { ConfirmarEliminarCuenta } from "./components/ConfirmarEliminarCuenta";
 import { FilaAjuste, ListaAjustes } from "./components/FilaAjuste";
 import { SheetUniversidad } from "./components/SheetUniversidad";
 import { ToggleNotificaciones, ToggleTema } from "./components/TogglesAnimados";
 
 /**
- * Ajustes al final del perfil propio: General y Más (términos, privacidad y cerrar sesión),
+ * Ajustes al final del perfil propio: General y Más (términos, privacidad, cerrar sesión y
+ * eliminar cuenta),
  * con las opciones separadas por una línea. Editar perfil está
  * en el botón de arriba a la derecha del perfil.
  */
@@ -49,6 +51,7 @@ export function AjustesPerfil({ isDark }: { isDark: boolean }) {
   const { setUniversidad } = useMarketplaceActions();
   const [eligiendoUniversidad, setEligiendoUniversidad] = useState(false);
   const [cerrando, setCerrando] = useState(false);
+  const [eliminandoCuenta, setEliminandoCuenta] = useState(false);
 
   const handleSignOut = useCallback(() => {
     setCerrando(true);
@@ -173,6 +176,14 @@ export function AjustesPerfil({ isDark }: { isDark: boolean }) {
             onPress={() => setConfirmando(true)}
             right={<IconoFlecha size={22} color={flecha} />}
           />
+          <FilaAjuste
+            bg={rowBg}
+            icon={<Ionicons name="trash-outline" size={23} color="#f20000ff" />}
+            label="Eliminar cuenta"
+            textColor="#ff2424ff"
+            onPress={() => setEliminandoCuenta(true)}
+            right={<IconoFlecha size={22} color={flecha} />}
+          />
         </ListaAjustes>
       </View>
 
@@ -230,6 +241,11 @@ export function AjustesPerfil({ isDark }: { isDark: boolean }) {
         cerrando={cerrando}
         onCancelar={() => setConfirmando(false)}
         onConfirmar={handleSignOut}
+      />
+
+      <ConfirmarEliminarCuenta
+        visible={eliminandoCuenta}
+        onCancelar={() => setEliminandoCuenta(false)}
       />
     </View>
   );

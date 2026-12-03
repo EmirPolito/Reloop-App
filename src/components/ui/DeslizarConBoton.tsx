@@ -1,4 +1,4 @@
-import { useDissolve } from "dissolve-ui";
+import { useDissolveSuave as useDissolve } from "@/components/ui/disolverSuave";
 import {
   createContext,
   useCallback,

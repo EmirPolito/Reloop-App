@@ -1,6 +1,6 @@
 import * as ImagePicker from "expo-image-picker";
 import { useCallback, useState } from "react";
-import { Platform } from "react-native";
+import { Linking, Platform } from "react-native";
 
 import { showAlert } from "@/utils/alerts";
 
@@ -51,9 +51,9 @@ async function ensureLibraryPermission(): Promise<boolean> {
   if (Platform.OS === "web") return true;
   const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
   if (!permission.granted) {
-    showAlert(
-      "Permiso necesario",
+    avisarPermiso(
       "Permite el acceso a tus fotos para elegir una imagen.",
+      permission.canAskAgain,
     );
   }
   return permission.granted;
@@ -63,12 +63,28 @@ async function ensureCameraPermission(): Promise<boolean> {
   if (Platform.OS === "web") return true;
   const permission = await ImagePicker.requestCameraPermissionsAsync();
   if (!permission.granted) {
-    showAlert(
-      "Permiso necesario",
+    avisarPermiso(
       "Permite el acceso a la cámara para tomar una foto.",
+      permission.canAskAgain,
     );
   }
   return permission.granted;
+}
+
+/** Aviso de permiso negado: si el sistema ya no vuelve a preguntar, ofrece abrir los ajustes */
+function avisarPermiso(mensaje: string, puedePreguntar: boolean): void {
+  showAlert(
+    "Permiso necesario",
+    puedePreguntar
+      ? mensaje
+      : `${mensaje} Actívalo en los ajustes de tu teléfono.`,
+    puedePreguntar
+      ? undefined
+      : [
+          { text: "Cancelar", style: "cancel" },
+          { text: "Abrir ajustes", onPress: () => void Linking.openSettings() },
+        ],
+  );
 }
 
 function showGalleryError(error: unknown): void {
@@ -163,8 +179,7 @@ export function useImagePicker() {
     setIsPicking(true);
     try {
       if (!(await ensureCameraPermission())) return null;
-      const result =
-        await ImagePicker.launchCameraAsync(SQUARE_CAMERA_OPTIONS);
+      const result = await ImagePicker.launchCameraAsync(SQUARE_CAMERA_OPTIONS);
       return result.canceled ? null : (result.assets[0]?.uri ?? null);
     } catch (error) {
       showAlert("No se pudo abrir la cámara", String(error));

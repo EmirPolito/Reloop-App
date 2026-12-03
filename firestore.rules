@@ -120,6 +120,9 @@ service cloud.firestore {
         && validProfile(request.resource.data)
         && validProfileUsername(uid, resource.data, request.resource.data);
 
+      // Al eliminar su cuenta, la dueña borra su perfil
+      allow delete: if isOwner(uid);
+
       // Favoritos: privados de cada persona
       match /favoritos/{productId} {
         allow read, delete: if isOwner(uid);
@@ -217,9 +220,11 @@ service cloud.firestore {
         && request.resource.data.uid == request.auth.uid
         && request.resource.data.creadoEn == request.time
         && getAfter(/databases/$(database)/documents/usuarios/$(request.auth.uid)).data.usernameNormalized == name;
+      // También al borrar su perfil (eliminar la cuenta) en la misma operación
       allow delete: if signedIn()
         && resource.data.uid == request.auth.uid
-        && getAfter(/databases/$(database)/documents/usuarios/$(request.auth.uid)).data.usernameNormalized != name;
+        && (!existsAfter(/databases/$(database)/documents/usuarios/$(request.auth.uid))
+            || getAfter(/databases/$(database)/documents/usuarios/$(request.auth.uid)).data.usernameNormalized != name);
     }
 
     // ─── Membresías Premium ──────────────────────────────────────────────────
@@ -242,6 +247,8 @@ service cloud.firestore {
         && request.resource.data.uid == uid
         && request.resource.data.correo == request.auth.token.email
         && request.resource.data.actualizadoEn == request.time;
+      // Al eliminar su cuenta
+      allow delete: if isOwner(uid);
     }
 
     // ─── Publicaciones ───────────────────────────────────────────────────────
