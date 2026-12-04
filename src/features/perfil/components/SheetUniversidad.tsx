@@ -1,7 +1,7 @@
 import { Ionicons } from "@expo/vector-icons";
 import { useBottomSheetAwareHandlers } from "heroui-native";
 import { useState } from "react";
-import { StyleSheet, View } from "react-native";
+import { Keyboard, StyleSheet, View } from "react-native";
 
 import { PressableSuave } from "@/components/PressableSuave";
 import { UNIVERSIDADES } from "@/features/marketplace/universidades";
@@ -11,6 +11,8 @@ import { HOST_SESION, SheetEditar } from "../editar/SheetEditar";
 import { ListaAjustes } from "./FilaAjuste";
 
 const AZUL_ELEGIDA = "#1c77ff";
+/** Ancho máximo de los drawers de ajustes (universidad, cambiar correo y contraseña) */
+export const ANCHO_SHEET_AJUSTES = 420;
 
 /** Sin acentos ni mayúsculas: "veracruzána" encuentra "Veracruzana" */
 function normalizar(texto: string): string {
@@ -65,8 +67,14 @@ export function SheetUniversidad({
       isDark={isDark}
       onClose={cerrar}
       hostName={HOST_SESION}
+      anchoMaximo={ANCHO_SHEET_AJUSTES}
     >
-      <View style={styles.cuerpo}>
+      <View
+        // Tocar cualquier parte que no sea el buscador o una universidad baja el teclado
+        onStartShouldSetResponder={() => true}
+        onResponderRelease={() => Keyboard.dismiss()}
+        style={styles.cuerpo}
+      >
         <BuscadorUniversidad
           valor={busqueda}
           onCambiar={setBusqueda}
@@ -186,7 +194,7 @@ function BuscadorUniversidad({
 
 const styles = StyleSheet.create({
   // Metidas: más margen a los lados, las opciones y sus líneas no llegan a la orilla
-  cuerpo: { paddingHorizontal: 34, paddingTop: 4, paddingBottom: 16 },
+  cuerpo: { paddingHorizontal: 26, paddingTop: 4, paddingBottom: 16 },
   buscador: {
     flexDirection: "row",
     alignItems: "center",

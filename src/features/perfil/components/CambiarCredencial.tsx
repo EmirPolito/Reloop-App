@@ -1,6 +1,6 @@
+import { useBottomSheetAwareHandlers } from "heroui-native";
 import { useState } from "react";
-import { Modal, Pressable, StyleSheet, View } from "react-native";
-import Animated, { FadeIn, FadeOut, ZoomIn } from "react-native-reanimated";
+import { Keyboard, StyleSheet, View } from "react-native";
 
 import { PressableScale } from "@/components/PressableScale";
 import { mensajeDeError } from "@/features/auth/authService";
@@ -8,6 +8,8 @@ import { useAppTheme } from "@/features/shared/AppThemeProvider";
 import { Text, TextInput } from "@/features/shared/Text";
 import { isValidEmail, MIN_PASSWORD_LENGTH } from "@/utils/validation";
 import { cambiarContrasena, cambiarCorreo } from "../cambiarCredenciales";
+import { HOST_SESION, SheetEditar } from "../editar/SheetEditar";
+import { ANCHO_SHEET_AJUSTES } from "./SheetUniversidad";
 
 export type Credencial = "correo" | "contrasena";
 
@@ -27,9 +29,10 @@ function mensaje(error: unknown): string {
 }
 
 /**
- * Modal para cambiar el correo o la contraseña desde los ajustes del perfil. Pide la
- * contraseña actual (Firebase la exige) y el dato nuevo. Mismo estilo que el de eliminar
- * cuenta. El correo cambia hasta que se abre el enlace que llega al correo nuevo.
+ * Drawer para cambiar el correo o la contraseña desde los ajustes del perfil (el mismo que el
+ * de universidad: sube desde abajo, mismo ancho, y sube sobre el teclado al tocar un campo).
+ * Pide la contraseña actual (Firebase la exige) y el dato nuevo. El correo cambia hasta que se
+ * abre el enlace que llega al correo nuevo.
  */
 export function CambiarCredencial({
   tipo,
@@ -40,23 +43,22 @@ export function CambiarCredencial({
   onCerrar: () => void;
 }) {
   const { isDark } = useAppTheme();
-  const texto = isDark ? "#F1F5F9" : "#101010";
-  const suave = isDark ? "#94A3B8" : "#6B6B70";
-  const fondoCampo = isDark ? "#ffffff0f" : "#F4F4F6";
   const [actual, setActual] = useState("");
   const [nuevo, setNuevo] = useState("");
   const [guardando, setGuardando] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [listo, setListo] = useState(false);
-  const esCorreo = tipo === "correo";
+  // El último tipo abierto: mientras el drawer baja, su contenido no cambia
+  const [mostrado, setMostrado] = useState<Credencial>(tipo ?? "correo");
+  if (tipo !== null && tipo !== mostrado) setMostrado(tipo);
+  const esCorreo = mostrado === "correo";
 
-  // Al cerrarlo se limpia, para que la próxima vez empiece de cero
-  const cerrar = () => {
+  // Se limpia cuando ya bajó, para que la próxima vez empiece de cero
+  const limpiar = () => {
     setActual("");
     setNuevo("");
     setError(null);
     setListo(false);
-    onCerrar();
   };
 
   const guardar = () => {
@@ -72,6 +74,7 @@ export function CambiarCredencial({
       setError("Escribe tu contraseña actual");
       return;
     }
+    Keyboard.dismiss();
     setGuardando(true);
     setError(null);
     (esCorreo ? cambiarCorreo(actual, nuevo) : cambiarContrasena(actual, nuevo))
@@ -83,156 +86,188 @@ export function CambiarCredencial({
       .finally(() => setGuardando(false));
   };
 
+  return (
+    <SheetEditar
+      visible={tipo !== null}
+      titulo={
+        listo
+          ? esCorreo
+            ? "Revisa tu correo"
+            : "Contraseña actualizada"
+          : esCorreo
+            ? "Cambiar correo"
+            : "Cambiar contraseña"
+      }
+      isDark={isDark}
+      onClose={onCerrar}
+      onCerrado={limpiar}
+      // Mientras guarda no se puede cerrar
+      bloqueado={guardando}
+      hostName={HOST_SESION}
+      anchoMaximo={ANCHO_SHEET_AJUSTES}
+    >
+      <Formulario
+        isDark={isDark}
+        esCorreo={esCorreo}
+        actual={actual}
+        nuevo={nuevo}
+        onActual={setActual}
+        onNuevo={setNuevo}
+        guardando={guardando}
+        error={error}
+        listo={listo}
+        onGuardar={guardar}
+        onCerrar={onCerrar}
+      />
+    </SheetEditar>
+  );
+}
+
+/**
+ * El contenido va en su propio componente, dibujado dentro del drawer: así los campos le avisan
+ * al tocarlos y el drawer sube sobre el teclado (igual que el buscador de universidad).
+ */
+function Formulario({
+  isDark,
+  esCorreo,
+  actual,
+  nuevo,
+  onActual,
+  onNuevo,
+  guardando,
+  error,
+  listo,
+  onGuardar,
+  onCerrar,
+}: {
+  isDark: boolean;
+  esCorreo: boolean;
+  actual: string;
+  nuevo: string;
+  onActual: (texto: string) => void;
+  onNuevo: (texto: string) => void;
+  guardando: boolean;
+  error: string | null;
+  listo: boolean;
+  onGuardar: () => void;
+  onCerrar: () => void;
+}) {
+  const tecladoNuevo = useBottomSheetAwareHandlers();
+  const tecladoActual = useBottomSheetAwareHandlers();
+  const texto = isDark ? "#F1F5F9" : "#101010";
+  const suave = isDark ? "#94A3B8" : "#6B6B70";
+  const fondoCampo = isDark ? "#ffffff0f" : "#F4F4F6";
   const estiloCampo = [
     estilos.campo,
     { color: texto, backgroundColor: fondoCampo },
   ];
 
   return (
-    <Modal
-      visible={tipo !== null}
-      transparent
-      animationType="none"
-      statusBarTranslucent
-      onRequestClose={guardando ? undefined : cerrar}
+    <View
+      // Tocar cualquier parte que no sea un campo o botón baja el teclado
+      onStartShouldSetResponder={() => true}
+      onResponderRelease={() => Keyboard.dismiss()}
+      style={estilos.cuerpo}
     >
-      <Animated.View
-        entering={FadeIn.duration(160)}
-        exiting={FadeOut.duration(120)}
-        style={estilos.fondo}
-      >
-        <Pressable
-          accessibilityLabel="Cerrar"
-          onPress={guardando ? undefined : cerrar}
-          style={StyleSheet.absoluteFill}
-        />
-        <Animated.View
-          entering={ZoomIn.duration(180)}
+      <Text style={[estilos.mensaje, { color: suave }]}>
+        {listo
+          ? esCorreo
+            ? `Te enviamos un enlace a ${nuevo.trim()}. Ábrelo para confirmar el cambio; después entra con tu correo nuevo.`
+            : "Ya puedes usar tu nueva contraseña para entrar."
+          : esCorreo
+            ? "Te mandaremos un enlace al correo nuevo para confirmarlo."
+            : `Usa al menos ${MINIMO_CONTRASENA} caracteres.`}
+      </Text>
+
+      {listo ? null : (
+        <>
+          <TextInput
+            accessibilityLabel={esCorreo ? "Correo nuevo" : "Contraseña nueva"}
+            value={nuevo}
+            onChangeText={onNuevo}
+            placeholder={esCorreo ? "Correo nuevo" : "Contraseña nueva"}
+            placeholderTextColor={suave}
+            secureTextEntry={!esCorreo}
+            keyboardType={esCorreo ? "email-address" : "default"}
+            autoCapitalize="none"
+            autoComplete={esCorreo ? "email" : "new-password"}
+            textContentType={esCorreo ? "emailAddress" : "newPassword"}
+            editable={!guardando}
+            {...tecladoNuevo}
+            style={estiloCampo}
+          />
+          <TextInput
+            accessibilityLabel="Contraseña actual"
+            value={actual}
+            onChangeText={onActual}
+            placeholder="Contraseña actual"
+            placeholderTextColor={suave}
+            secureTextEntry
+            autoCapitalize="none"
+            autoComplete="current-password"
+            textContentType="password"
+            editable={!guardando}
+            onSubmitEditing={onGuardar}
+            {...tecladoActual}
+            style={estiloCampo}
+          />
+          {error ? <Text style={estilos.error}>{error}</Text> : null}
+        </>
+      )}
+
+      <View style={estilos.botones}>
+        {listo ? null : (
+          <PressableScale
+            accessibilityRole="button"
+            accessibilityLabel="Cancelar"
+            disabled={guardando}
+            onPress={onCerrar}
+            scaleTo={0.96}
+            style={[
+              estilos.boton,
+              { backgroundColor: isDark ? "#ffffff14" : "#F1F1F3" },
+            ]}
+          >
+            <Text style={[estilos.textoBoton, { color: texto }]}>Cancelar</Text>
+          </PressableScale>
+        )}
+        <PressableScale
+          accessibilityRole="button"
+          accessibilityLabel={listo ? "Listo" : "Guardar"}
+          disabled={guardando}
+          onPress={listo ? onCerrar : onGuardar}
+          scaleTo={0.96}
           style={[
-            estilos.tarjeta,
-            { backgroundColor: isDark ? "#1C202B" : "#FFFFFF" },
+            estilos.boton,
+            {
+              backgroundColor: isDark ? "#F1F5F9" : "#101010",
+              opacity: guardando ? 0.6 : 1,
+            },
           ]}
         >
-          <Text style={[estilos.titulo, { color: texto }]}>
-            {listo
-              ? esCorreo
-                ? "Revisa tu correo"
-                : "Contraseña actualizada"
-              : esCorreo
-                ? "Cambiar correo"
-                : "Cambiar contraseña"}
+          <Text
+            style={[
+              estilos.textoBoton,
+              { color: isDark ? "#101010" : "#FFFFFF" },
+            ]}
+          >
+            {listo ? "Listo" : guardando ? "Guardando…" : "Guardar"}
           </Text>
-          <Text style={[estilos.mensaje, { color: suave }]}>
-            {listo
-              ? esCorreo
-                ? `Te enviamos un enlace a ${nuevo.trim()}. Ábrelo para confirmar el cambio; después entra con tu correo nuevo.`
-                : "Ya puedes usar tu nueva contraseña para entrar."
-              : esCorreo
-                ? "Te mandaremos un enlace al correo nuevo para confirmarlo."
-                : `Usa al menos ${MINIMO_CONTRASENA} caracteres.`}
-          </Text>
-
-          {listo ? null : (
-            <>
-              <TextInput
-                accessibilityLabel={
-                  esCorreo ? "Correo nuevo" : "Contraseña nueva"
-                }
-                value={nuevo}
-                onChangeText={setNuevo}
-                placeholder={esCorreo ? "Correo nuevo" : "Contraseña nueva"}
-                placeholderTextColor={suave}
-                secureTextEntry={!esCorreo}
-                keyboardType={esCorreo ? "email-address" : "default"}
-                autoCapitalize="none"
-                autoComplete={esCorreo ? "email" : "new-password"}
-                textContentType={esCorreo ? "emailAddress" : "newPassword"}
-                editable={!guardando}
-                style={estiloCampo}
-              />
-              <TextInput
-                accessibilityLabel="Contraseña actual"
-                value={actual}
-                onChangeText={setActual}
-                placeholder="Contraseña actual"
-                placeholderTextColor={suave}
-                secureTextEntry
-                autoCapitalize="none"
-                autoComplete="current-password"
-                textContentType="password"
-                editable={!guardando}
-                onSubmitEditing={guardar}
-                style={estiloCampo}
-              />
-              {error ? <Text style={estilos.error}>{error}</Text> : null}
-            </>
-          )}
-
-          <View style={estilos.botones}>
-            {listo ? null : (
-              <PressableScale
-                accessibilityRole="button"
-                accessibilityLabel="Cancelar"
-                disabled={guardando}
-                onPress={cerrar}
-                scaleTo={0.96}
-                style={[
-                  estilos.boton,
-                  { backgroundColor: isDark ? "#ffffff14" : "#F1F1F3" },
-                ]}
-              >
-                <Text style={[estilos.textoBoton, { color: texto }]}>
-                  Cancelar
-                </Text>
-              </PressableScale>
-            )}
-            <PressableScale
-              accessibilityRole="button"
-              accessibilityLabel={listo ? "Listo" : "Guardar"}
-              disabled={guardando}
-              onPress={listo ? cerrar : guardar}
-              scaleTo={0.96}
-              style={[
-                estilos.boton,
-                {
-                  backgroundColor: isDark ? "#F1F5F9" : "#101010",
-                  opacity: guardando ? 0.6 : 1,
-                },
-              ]}
-            >
-              <Text
-                style={[
-                  estilos.textoBoton,
-                  { color: isDark ? "#101010" : "#FFFFFF" },
-                ]}
-              >
-                {listo ? "Listo" : guardando ? "Guardando…" : "Guardar"}
-              </Text>
-            </PressableScale>
-          </View>
-        </Animated.View>
-      </Animated.View>
-    </Modal>
+        </PressableScale>
+      </View>
+    </View>
   );
 }
 
 const estilos = StyleSheet.create({
-  fondo: {
-    flex: 1,
-    alignItems: "center",
-    justifyContent: "center",
-    padding: 28,
-    backgroundColor: "rgba(0,0,0,0.38)",
+  // Mismo margen a los lados que el drawer de universidad
+  cuerpo: { paddingHorizontal: 26, paddingTop: 4, gap: 8 },
+  mensaje: {
+    fontFamily: "Inter_400Regular",
+    fontSize: 14,
+    lineHeight: 20,
+    textAlign: "center",
   },
-  tarjeta: {
-    width: "100%",
-    maxWidth: 340,
-    borderRadius: 28,
-    padding: 22,
-    gap: 8,
-  },
-  titulo: { fontFamily: "Inter_600SemiBold", fontSize: 18 },
-  mensaje: { fontFamily: "Inter_400Regular", fontSize: 14, lineHeight: 20 },
   campo: {
     height: 46,
     marginTop: 6,

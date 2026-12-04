@@ -24,16 +24,19 @@ const AMARILLO = "#FFB800";
 const COLOR_FAVORITO = "#F2143C";
 
 /** Cinco estrellas amarillas (las que no alcanza, en gris) y, al lado, cuántas reseñas */
-function EstrellasCompactas({
+export function EstrellasCompactas({
   valor,
   resenas,
   apagada,
   suave,
+  tamano = 13,
 }: {
   valor: number;
   resenas: number;
   apagada: string;
   suave: string;
+  /** Tamaño de cada estrella; el número de reseñas va un punto más chico */
+  tamano?: number;
 }) {
   const llenas = Math.round(valor);
   return (
@@ -44,11 +47,17 @@ function EstrellasCompactas({
       {[1, 2, 3, 4, 5].map((n) => (
         <IconoEstrellaDetalle
           key={n}
-          size={13}
+          size={tamano}
           color={n <= llenas ? AMARILLO : apagada}
         />
       ))}
-      <Text style={[INTER.regular, styles.resenas, { color: suave }]}>
+      <Text
+        style={[
+          INTER.regular,
+          styles.resenas,
+          { color: suave, fontSize: tamano - 1 },
+        ]}
+      >
         ({resenas})
       </Text>
     </View>

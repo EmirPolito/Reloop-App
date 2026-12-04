@@ -1,7 +1,14 @@
 import { Ionicons } from "@expo/vector-icons";
+import { useBottomSheet } from "@gorhom/bottom-sheet";
 import { BottomSheet, useBottomSheetAnimation } from "heroui-native";
-import type { ReactNode } from "react";
-import { Pressable, StyleSheet, View, useWindowDimensions } from "react-native";
+import { useEffect, type ReactNode } from "react";
+import {
+  Keyboard,
+  Pressable,
+  StyleSheet,
+  View,
+  useWindowDimensions,
+} from "react-native";
 import Animated, {
   interpolate,
   useAnimatedStyle,
@@ -26,6 +33,7 @@ export function SheetEditar({
   permitirArrastrarContenido = true,
   bloqueado = false,
   hostName,
+  anchoMaximo,
   children,
 }: {
   visible: boolean;
@@ -44,13 +52,18 @@ export function SheetEditar({
    * providers de la sesión: el contenido que los necesita usa `HOST_SESION`.
    */
   hostName?: string;
+  /** Ancho máximo de la card (centrada, con 10 a los lados en pantallas angostas) */
+  anchoMaximo?: number;
   children: ReactNode;
 }) {
   const insets = useSafeAreaInsets();
-  const { height: altoVentana } = useWindowDimensions();
+  const { width: anchoVentana, height: altoVentana } = useWindowDimensions();
   const p = PALETA[isDark ? "oscuro" : "claro"];
   // Baja ~22 px en iPhone con Face ID sin pegarse a 0 en Android; usa 6 u 8 fijo si la quieres aún más abajo
   const margenInferior = Math.max(insets.bottom - 22, 6);
+  const margenLados = anchoMaximo
+    ? Math.max(10, (anchoVentana - anchoMaximo) / 2)
+    : undefined;
 
   return (
     <BottomSheet
@@ -73,7 +86,12 @@ export function SheetEditar({
           // Card flotante: separada de los lados y más cerca del borde inferior
           detached
           bottomInset={margenInferior}
-          className="mx-2"
+          className={margenLados === undefined ? "mx-2" : undefined}
+          style={
+            margenLados === undefined
+              ? undefined
+              : { marginHorizontal: margenLados }
+          }
           // El radio y el color van por style: el CSS de HeroUI solo redondea las esquinas de arriba
           backgroundStyle={{
             borderRadius: RADIO_CARD,
@@ -89,7 +107,12 @@ export function SheetEditar({
           keyboardBlurBehavior="restore"
           maxDynamicContentSize={altoVentana - insets.top - margenInferior - 34}
         >
-          <View style={styles.header}>
+          <View
+            // Tocar la barra del título (fuera de sus botones) baja el teclado
+            onStartShouldSetResponder={() => true}
+            onResponderRelease={() => Keyboard.dismiss()}
+            style={styles.header}
+          >
             {onBack ? (
               <Pressable
                 accessibilityRole="button"
@@ -133,6 +156,7 @@ export function SheetEditar({
           </View>
 
           <View style={{ paddingBottom: 14 }}>{children}</View>
+          <RegresarSinTeclado visible={visible} />
         </BottomSheet.Content>
       </BottomSheet.Portal>
     </BottomSheet>
@@ -145,6 +169,22 @@ export function SheetEditar({
  * desmontaje en el primer cuadro del cierre) hacía que la salida se sintiera trabada. Este
  * sigue montado y se desvanece al mismo ritmo que baja la card, en el hilo de UI.
  */
+/**
+ * Al esconderse el teclado el drawer regresa a su lugar. El drawer solo lo hace solo si nadie lo
+ * está tocando: al bajar el teclado tocando la card se quedaba flotando arriba.
+ */
+function RegresarSinTeclado({ visible }: { visible: boolean }) {
+  const { snapToIndex, animatedIndex } = useBottomSheet();
+  useEffect(() => {
+    const sub = Keyboard.addListener("keyboardDidHide", () => {
+      // Solo si sigue abierto (no mientras se cierra)
+      if (visible && animatedIndex.get() >= 0) snapToIndex(0);
+    });
+    return () => sub.remove();
+  }, [visible, snapToIndex, animatedIndex]);
+  return null;
+}
+
 function FondoOscuro({
   visible,
   onPress,

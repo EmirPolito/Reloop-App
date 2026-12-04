@@ -1,12 +1,6 @@
 import { Ionicons } from "@expo/vector-icons";
 import { Image } from "expo-image";
-import {
-  memo,
-  useRef,
-  useState,
-  type ComponentRef,
-  type ReactNode,
-} from "react";
+import { memo, useState, type ReactNode } from "react";
 import {
   Pressable,
   ScrollView,
@@ -23,6 +17,7 @@ import Animated, {
 
 import { PressableSuave } from "@/components/PressableSuave";
 import { UserAvatar } from "@/components/ui/UserAvatar";
+import { EstrellasCompactas } from "@/features/busqueda/components/TarjetaDestacada";
 import {
   IconoCorazon,
   IconoCorazonRelleno,
@@ -31,29 +26,26 @@ import {
 import { useToggleFavorite } from "@/features/marketplace/hooks/useToggleFavorite";
 import { useMarketplaceState } from "@/features/marketplace/MarketplaceProvider";
 import {
+  allowsProductRating,
   averageRatingLabel,
   formatProductPrice,
 } from "@/features/marketplace/rules";
 import type { Product } from "@/features/marketplace/types";
 import { useNavegacion } from "@/features/navigation/useNavegacion";
 import { formatNotificationTime } from "@/features/notificaciones/reglasNotificaciones";
+import { INTER } from "@/features/perfil/editar/editarTema";
 import { useIsPremium } from "@/features/premium/hooks/useMembership";
 import { useSessionUser } from "@/features/session/SessionUserProvider";
 import { Text } from "@/features/shared/Text";
 import { optimizedImageUrl } from "@/lib/imageUrl";
 import { showAlert, showErrorAlert } from "@/utils/alerts";
-import {
-  IconoEditar,
-  IconoFlechaDerecha,
-  IconoFlechaIzquierda,
-  IconoPuntosVertical,
-} from "../iconosPerfil";
-import { COLORES_DESTACADO, type DatosPerfil } from "../temasPerfil";
+import { IconoEditar, IconoPuntosVertical } from "../iconosPerfil";
 import { reportUser } from "../repositorioPerfil";
+import { COLORES_DESTACADO, type DatosPerfil } from "../temasPerfil";
 
 /** Ancho de cada foto respecto al ancho de la tarjeta */
-const PROPORCION_FOTO = 0.29;
-const SEPARACION_FOTOS = 18;
+const PROPORCION_FOTO = 0.32;
+const SEPARACION_FOTOS = 24;
 /**
  * Corazón de favorito sobre cada foto, con el mismo efecto que en las publicaciones sueltas:
  * da un brinco rápido (crece y vuelve, sin rebotar)
@@ -236,31 +228,12 @@ export const TarjetaVendedor = memo(function TarjetaVendedor({
   const [menu, setMenu] = useState(false);
   const [ahora] = useState(() => Date.now());
 
-  // Las fotos no se arrastran con el dedo (temblaban al deslizar dentro de la lista): se
-  // avanzan con las flechas, de una en una
-  const fotosRef = useRef<ComponentRef<typeof ScrollView>>(null);
-  const [indice, setIndice] = useState(0);
-
   const c = coloresTarjetaVendedor(isDark);
 
   const ultima = Math.max(0, ...items.map((item) => item.createdAt));
 
   const interior = Math.max(ancho - 24, 0);
   const lado = Math.round(interior * PROPORCION_FOTO);
-  // Cuántas caben completas a la vista y hasta dónde se puede avanzar
-  const visibles = Math.max(
-    Math.floor((interior + SEPARACION_FOTOS) / (lado + SEPARACION_FOTOS)),
-    1,
-  );
-  const ultimo = Math.max(items.length - visibles, 0);
-  const irAFoto = (destino: number) => {
-    const siguiente = Math.min(Math.max(destino, 0), ultimo);
-    setIndice(siguiente);
-    fotosRef.current?.scrollTo({
-      x: siguiente * (lado + SEPARACION_FOTOS),
-      animated: true,
-    });
-  };
 
   const reportar = () => {
     showAlert("Reportar usuario", `¿Quieres reportar a ${profile.name}?`, [
@@ -363,10 +336,12 @@ export const TarjetaVendedor = memo(function TarjetaVendedor({
         {lado > 0 ? (
           <View style={styles.fotos}>
             <ScrollView
-              ref={fotosRef}
               horizontal
-              // Sin arrastre: solo se mueve con las flechas
-              scrollEnabled={false}
+              // Se desliza con el dedo y se detiene en cada foto
+              snapToInterval={lado + SEPARACION_FOTOS}
+              decelerationRate="fast"
+              nestedScrollEnabled
+              directionalLockEnabled
               showsHorizontalScrollIndicator={false}
               contentContainerStyle={styles.fotosContenido}
             >
@@ -374,107 +349,93 @@ export const TarjetaVendedor = memo(function TarjetaVendedor({
                 const precio = formatProductPrice(item);
 
                 return (
-                  <View
-                    key={item.id}
-                    style={[
-                      styles.foto,
-                      {
-                        width: lado,
-                        height: lado,
-                      },
-                    ]}
-                  >
+                  <View key={item.id} style={{ width: lado }}>
+                    <View
+                      style={[
+                        styles.foto,
+                        {
+                          width: lado,
+                          height: lado,
+                        },
+                      ]}
+                    >
+                      <Pressable
+                        accessibilityRole="button"
+                        accessibilityLabel={`Ver ${item.name}`}
+                        unstable_pressDelay={80}
+                        onPress={() => onOpen(item.id)}
+                        style={StyleSheet.absoluteFill}
+                      >
+                        {item.imageUri ? (
+                          <Image
+                            source={{
+                              uri:
+                                optimizedImageUrl(item.imageUri, lado * 2) ??
+                                item.imageUri,
+                            }}
+                            contentFit="cover"
+                            transition={150}
+                            cachePolicy="memory-disk"
+                            style={StyleSheet.absoluteFill}
+                          />
+                        ) : null}
+                      </Pressable>
+
+                      {/* En las propias no va el corazón */}
+                      {isOwn ? null : (
+                        <CorazonFoto
+                          favorito={favoritos.has(item.id)}
+                          nombre={item.name}
+                          onPress={() => toggleFavorite(item.id)}
+                        />
+                      )}
+                    </View>
+
+                    {/* Debajo de la foto: título, estrellas y precio */}
                     <Pressable
                       accessibilityRole="button"
                       accessibilityLabel={`Ver ${item.name}`}
-                      unstable_pressDelay={80}
                       onPress={() => onOpen(item.id)}
-                      style={StyleSheet.absoluteFill}
+                      style={styles.textosFoto}
                     >
-                      {item.imageUri ? (
-                        <Image
-                          source={{
-                            uri:
-                              optimizedImageUrl(item.imageUri, lado * 2) ??
-                              item.imageUri,
-                          }}
-                          contentFit="cover"
-                          transition={150}
-                          cachePolicy="memory-disk"
-                          style={StyleSheet.absoluteFill}
+                      <Text
+                        numberOfLines={1}
+                        style={[
+                          INTER.semibold,
+                          styles.nombreFoto,
+                          { color: c.principal },
+                        ]}
+                      >
+                        {item.name}
+                      </Text>
+                      {allowsProductRating(item.category) ? (
+                        <EstrellasCompactas
+                          valor={item.rating ?? 0}
+                          resenas={item.reviewCount}
+                          apagada={isDark ? "#4A4A4A" : "#D4D4D4"}
+                          suave={c.suave}
+                          tamano={11.5}
                         />
                       ) : null}
-                    </Pressable>
-
-                    {precio ? (
-                      <View pointerEvents="none" style={styles.precio}>
-                        <Text numberOfLines={1} style={styles.precioTexto}>
+                      {precio ? (
+                        <Text
+                          numberOfLines={1}
+                          style={[
+                            INTER.medium,
+                            styles.precioFoto,
+                            { color: c.principal },
+                          ]}
+                        >
                           {precio}
                         </Text>
-                      </View>
-                    ) : null}
-
-                    {/* En las propias no va el corazón */}
-                    {isOwn ? null : (
-                      <CorazonFoto
-                        favorito={favoritos.has(item.id)}
-                        nombre={item.name}
-                        onPress={() => toggleFavorite(item.id)}
-                      />
-                    )}
+                      ) : null}
+                    </Pressable>
                   </View>
                 );
               })}
             </ScrollView>
           </View>
         ) : null}
-
-        {/* Pie de tarjeta */}
-        <View style={styles.pie}>
-          <Text
-            numberOfLines={1}
-            style={[styles.titulo, { color: c.principal }]}
-          >
-            Mira lo que ofrece {primerNombre(profile.name)}
-          </Text>
-
-          {/* Flechas para recorrer las fotos (no se arrastran): una foto por toque; la que ya
-              no puede ir más lejos se apaga */}
-          {ultimo > 0 ? (
-            <View style={styles.flechas}>
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel="Publicaciones anteriores"
-                accessibilityState={{ disabled: indice === 0 }}
-                disabled={indice === 0}
-                hitSlop={8}
-                onPress={() => irAFoto(indice - 1)}
-                style={({ pressed }) => [
-                  styles.flecha,
-                  indice === 0 && styles.flechaApagada,
-                  pressed && styles.flechaPresionada,
-                ]}
-              >
-                <IconoFlechaIzquierda size={26} color={c.principal} />
-              </Pressable>
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel="Más publicaciones"
-                accessibilityState={{ disabled: indice >= ultimo }}
-                disabled={indice >= ultimo}
-                hitSlop={8}
-                onPress={() => irAFoto(indice + 1)}
-                style={({ pressed }) => [
-                  styles.flecha,
-                  indice >= ultimo && styles.flechaApagada,
-                  pressed && styles.flechaPresionada,
-                ]}
-              >
-                <IconoFlechaDerecha size={26} color={c.principal} />
-              </Pressable>
-            </View>
-          ) : null}
-        </View>
 
         {/* Menú de opciones */}
         {menu ? (
@@ -535,7 +496,7 @@ const styles = StyleSheet.create({
   tarjeta: {
     borderRadius: 26,
     padding: 12,
-    paddingBottom: 8,
+    paddingBottom: 22,
     overflow: "hidden",
   },
 
@@ -606,11 +567,6 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     backgroundColor: "rgba(0,0,0,0.38)",
   },
-  // Flechas del pie: solo el icono, sin fondo
-  flechas: { flexDirection: "row", alignItems: "center", gap: 6 },
-  flecha: { padding: 4 },
-  flechaApagada: { opacity: 0.3 },
-  flechaPresionada: { opacity: 0.55, transform: [{ scale: 0.92 }] },
 
   foto: {
     borderRadius: 23,
@@ -618,23 +574,10 @@ const styles = StyleSheet.create({
     backgroundColor: "rgba(120,120,128,0.2)",
   },
 
-  // Precio
-  precio: {
-    position: "absolute",
-    top: 7,
-    left: 7,
-    maxWidth: "80%",
-    borderRadius: 12,
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    backgroundColor: "rgba(0,0,0,0.38)",
-  },
-
-  precioTexto: {
-    fontFamily: "Inter_600SemiBold",
-    fontSize: 11.5,
-    color: "#FFFFFF",
-  },
+  // Debajo de cada foto (igual que en "Lo más destacado" de la búsqueda)
+  textosFoto: { paddingTop: 7, paddingHorizontal: 2, gap: 1 },
+  nombreFoto: { fontSize: 13 },
+  precioFoto: { fontSize: 12.5, marginTop: 1 },
 
   // Pie
   pie: {

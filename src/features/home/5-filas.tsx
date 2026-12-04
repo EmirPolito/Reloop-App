@@ -155,7 +155,7 @@ export const AvisoSinPublicaciones = memo(function AvisoSinPublicaciones({
         style={estilosVacio.vacio}
         title={
           sinComunidad
-            ? `Aún no hay publicaciones en ${universidadPorId(universidad).sigla}`
+            ? `Sin publicaciones en la ${universidadPorId(universidad).sigla}`
             : filtrando
               ? "No encontramos publicaciones"
               : "Tu comunidad empieza aquí"

@@ -352,7 +352,7 @@ export function DetailScreen({ productId }: { productId: string }) {
                 accessibilityRole="header"
                 style={[INTER.semibold, styles.subtitulo, { color: c.texto }]}
               >
-                Reseñas{totalResenas > 0 ? ` (${totalResenas})` : ""}
+                {totalResenas > 0 ? ` (${totalResenas})` : ""}
               </Text>
               <TarjetaResenas
                 resenas={resenas}
@@ -489,6 +489,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
+
   precio: { fontSize: 17, lineHeight: 22 },
   vendedor: {
     flexDirection: "row",
@@ -496,9 +497,11 @@ const styles = StyleSheet.create({
     gap: 10,
     minHeight: 42,
   },
+
   vendedorTexto: { flex: 1, gap: 2 },
   nombreVendedor: { fontSize: 14.5 },
   etiquetaVendedor: { fontSize: 12 },
+
   // De orilla a orilla: con dos datos, el segundo queda pegado a la derecha
   filaDetalles: {
     flexDirection: "row",
@@ -507,6 +510,7 @@ const styles = StyleSheet.create({
     gap: 12,
     marginTop: 6,
   },
+
   detalle: {
     flexShrink: 1,
     minWidth: 0,
@@ -514,6 +518,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     gap: 5,
   },
+
   reportado: { opacity: 0.5 },
   detalleTexto: { flexShrink: 1, fontSize: 13 },
   tituloDescripcion: { gap: 2 },
@@ -521,7 +526,7 @@ const styles = StyleSheet.create({
   descripcion: { fontSize: 14.5, lineHeight: 21 },
   seccionProductos: { gap: 4, marginTop: 14 },
   ayuda: { fontSize: 13 },
-  seccionResenas: { gap: 14, marginTop: 18 },
+  seccionResenas: { gap: 14, marginTop: 10 },
   botones: { flexDirection: "row", gap: 12, marginTop: 4 },
   boton: {
     flex: 1,
