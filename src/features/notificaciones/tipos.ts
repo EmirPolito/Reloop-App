@@ -1,5 +1,12 @@
 export type NotificationType =
-  "seguidor" | "favorito" | "comentario" | "mensaje";
+  | "seguidor"
+  | "favorito"
+  | "comentario"
+  | "mensaje"
+  | "encuentro"
+  | "encuentroAceptado"
+  | "encuentroRechazado"
+  | "encuentroCancelado";
 
 /** Una notificación recibida, ya convertida desde su documento de Firestore. */
 export interface AppNotification {
@@ -29,10 +36,21 @@ export type NotificationPayload =
       productName: string;
       text?: string;
     }
-  | { type: "mensaje"; chatId: string; text: string };
+  | { type: "mensaje"; chatId: string; text: string }
+  | {
+      /** Mapa del campus: solicitud de encuentro y sus respuestas */
+      type:
+        | "encuentro"
+        | "encuentroAceptado"
+        | "encuentroRechazado"
+        | "encuentroCancelado";
+      productId: string;
+      productName: string;
+    };
 
 /** Pantalla a la que lleva una notificación. */
 export type NotificationTarget =
   | { screen: "user"; id: string }
   | { screen: "product"; id: string }
-  | { screen: "chat"; id: string };
+  | { screen: "chat"; id: string }
+  | { screen: "mapa" };

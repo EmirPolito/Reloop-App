@@ -605,6 +605,122 @@ await expectOk("C borra su perfil y libera su username en el mismo lote", async 
   await b.commit();
 });
 
+// ── MAPA DEL CAMPUS (UTSV) ───────────────────────────────────────────────────
+// A (vendedora) y B (comprador) están en la lista de miembros; C no.
+const adminEscribir = async (ruta, fields) => {
+  const res = await fetch(`http://127.0.0.1:${FIRESTORE_PORT}/v1/projects/${PROJECT}/databases/(default)/documents/${ruta}`, {
+    method: "PATCH", headers: { "content-type": "application/json", Authorization: "Bearer owner" }, body: JSON.stringify({ fields }),
+  });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+};
+const dentro = { lat: 18.0481, lng: -94.4013 };
+const fuera = { lat: 19.4326, lng: -99.1332 };
+const posicion = (c = dentro, over = {}) => ({
+  ...c, precision: 8, actualizadaEn: serverTimestamp(), expiraEn: new Date(Date.now() + 2 * 60 * 1000), ...over,
+});
+const mapaConfig = (u, visible) => setDoc(doc(u.db, "usuarios", u.uid, "mapa", "config"), { consentimiento: true, visible, actualizadoEn: serverTimestamp() });
+const newEncuentro = (comprador, vendedor, over = {}) => ({
+  compradorId: comprador.uid, vendedorId: vendedor.uid, participantes: [comprador.uid, vendedor.uid], productId: "p1",
+  productName: "Calculadora", punto: { lat: dentro.lat, lng: dentro.lng }, estado: "pendiente",
+  creadoEn: serverTimestamp(), actualizadoEn: serverTimestamp(), ...over,
+});
+const moverEncuentro = (u, id, estado) => updateDoc(doc(u.db, "encuentros", id), { estado, actualizadoEn: serverTimestamp() });
+
+await expectDenied("A se mete a la lista de miembros UTSV", () => setDoc(doc(A.db, "miembrosUtsv", A.uid), { activo: true }));
+await expectDenied("C (no miembro) activa su ubicación", () => mapaConfig(C, true));
+await expectOk("un admin agrega a A y B a la lista de miembros", async () => {
+  await adminEscribir(`miembrosUtsv/${A.uid}`, { activo: { booleanValue: true } });
+  await adminEscribir(`miembrosUtsv/${B.uid}`, { activo: { booleanValue: true } });
+});
+await expectOk("A lee que es miembro", async () => { if (!(await getDoc(doc(A.db, "miembrosUtsv", A.uid))).exists()) throw new Error("no se ve"); });
+await expectDenied("B lee si A es miembro", () => getDoc(doc(B.db, "miembrosUtsv", A.uid)));
+
+// Consentimiento y visibilidad (privados)
+await expectDenied("A publica su ubicación sin haber aceptado", () => setDoc(doc(A.db, "ubicaciones", A.uid), posicion()));
+await expectDenied("A acepta sin consentimiento explícito", () => setDoc(doc(A.db, "usuarios", A.uid, "mapa", "config"), { consentimiento: false, visible: true, actualizadoEn: serverTimestamp() }));
+await expectDenied("A guarda coordenadas en su config", () => setDoc(doc(A.db, "usuarios", A.uid, "mapa", "config"), { consentimiento: true, visible: true, lat: 18.04, actualizadoEn: serverTimestamp() }));
+await expectOk("A acepta aparecer en el mapa", () => mapaConfig(A, true));
+await expectOk("B acepta aparecer en el mapa", () => mapaConfig(B, true));
+await expectDenied("B lee la config de A", () => getDoc(doc(B.db, "usuarios", A.uid, "mapa", "config")));
+await expectDenied("B cambia la config de A", () => mapaConfig({ ...A, db: B.db }, false));
+
+// Posición visible: temporal, dentro del campus y solo para miembros
+await expectOk("A publica su posición dentro del campus", () => setDoc(doc(A.db, "ubicaciones", A.uid), posicion()));
+await expectDenied("A publica una posición fuera del campus", () => setDoc(doc(A.db, "ubicaciones", A.uid), posicion(fuera)));
+await expectDenied("A publica con una hora de caducidad lejana", () => setDoc(doc(A.db, "ubicaciones", A.uid), posicion(dentro, { expiraEn: new Date(Date.now() + 60 * 60 * 1000) })));
+await expectDenied("A publica sin caducidad", () => setDoc(doc(A.db, "ubicaciones", A.uid), (({ expiraEn, ...resto }) => resto)(posicion())));
+await expectDenied("A publica con una hora inventada", () => setDoc(doc(A.db, "ubicaciones", A.uid), posicion(dentro, { actualizadaEn: new Date("2020-01-01") })));
+await expectOk("A publica con lo que no quiere mostrar", () => setDoc(doc(A.db, "ubicaciones", A.uid), posicion(dentro, { ocultos: ["p1", "p2/o1"] })));
+await expectDenied("A publica con algo que no es una lista", () => setDoc(doc(A.db, "ubicaciones", A.uid), posicion(dentro, { ocultos: "p1" })));
+await expectDenied("A agrega un campo extra a su posición", () => setDoc(doc(A.db, "ubicaciones", A.uid), posicion(dentro, { historial: [1] })));
+await expectDenied("B publica la posición de A", () => setDoc(doc(B.db, "ubicaciones", A.uid), posicion()));
+await expectOk("B (miembro) ve a quienes están visibles", async () => { if ((await getDocs(collection(B.db, "ubicaciones"))).size < 1) throw new Error("no ve a A"); });
+await expectDenied("C (no miembro) lee las ubicaciones", () => getDocs(collection(C.db, "ubicaciones")));
+await expectDenied("C (no miembro) lee la posición de A", () => getDoc(doc(C.db, "ubicaciones", A.uid)));
+await expectDenied("B borra la posición de A", () => deleteDoc(doc(B.db, "ubicaciones", A.uid)));
+await expectOk("A se oculta: borra su posición y queda no visible, en un lote", async () => {
+  const b = writeBatch(A.db);
+  b.delete(doc(A.db, "ubicaciones", A.uid));
+  b.set(doc(A.db, "usuarios", A.uid, "mapa", "config"), { consentimiento: true, visible: false, actualizadoEn: serverTimestamp() });
+  await b.commit();
+});
+await expectDenied("oculta, A ya no puede publicar su posición", () => setDoc(doc(A.db, "ubicaciones", A.uid), posicion()));
+await expectOk("A vuelve a ser visible", () => mapaConfig(A, true));
+await expectOk("y publica de nuevo", () => setDoc(doc(A.db, "ubicaciones", A.uid), posicion()));
+
+// Encuentros: B pide, A responde; solo ellos dos
+await expectDenied("B pide un encuentro a C (no miembro)", () => setDoc(doc(B.db, "encuentros", `e-c-${run}`), newEncuentro(B, C)));
+await expectDenied("B pide un encuentro haciéndose pasar por A", () => setDoc(doc(B.db, "encuentros", `e-x-${run}`), newEncuentro(A, B)));
+await expectDenied("B pide un encuentro fuera del campus", () => setDoc(doc(B.db, "encuentros", `e-f-${run}`), newEncuentro(B, A, { punto: fuera })));
+await expectDenied("B pide un encuentro ya aceptado", () => setDoc(doc(B.db, "encuentros", `e-a-${run}`), newEncuentro(B, A, { estado: "aceptado" })));
+await expectDenied("B se pide un encuentro a sí mismo", () => setDoc(doc(B.db, "encuentros", `e-s-${run}`), newEncuentro(B, B)));
+const enc = `enc-${run}`;
+await expectOk("B pide un encuentro a A", () => setDoc(doc(B.db, "encuentros", enc), newEncuentro(B, A)));
+await expectOk("A y B ven el encuentro", async () => {
+  for (const u of [A, B]) {
+    const q = await getDocs(query(collection(u.db, "encuentros"), where("participantes", "array-contains", u.uid)));
+    if (!q.docs.some((d) => d.id === enc)) throw new Error(`${u.label} no lo ve`);
+  }
+});
+await expectDenied("C lee el encuentro", () => getDoc(doc(C.db, "encuentros", enc)));
+await expectDenied("C cambia el encuentro", () => moverEncuentro(C, enc, "aceptado"));
+await expectDenied("B se acepta a sí mismo el encuentro", () => moverEncuentro(B, enc, "aceptado"));
+await expectDenied("A cambia el punto del encuentro", () => updateDoc(doc(A.db, "encuentros", enc), { punto: { lat: 18.0482, lng: -94.4012 }, actualizadoEn: serverTimestamp() }));
+await expectDenied("durante la solicitud nadie comparte posición", () => setDoc(doc(B.db, "encuentros", enc, "posiciones", B.uid), posicion()));
+await expectOk("A acepta el encuentro", () => moverEncuentro(A, enc, "aceptado"));
+await expectOk("B comparte su posición en el encuentro", () => setDoc(doc(B.db, "encuentros", enc, "posiciones", B.uid), posicion()));
+await expectOk("A comparte su posición en el encuentro", () => setDoc(doc(A.db, "encuentros", enc, "posiciones", A.uid), posicion()));
+await expectDenied("B comparte una posición fuera del campus", () => setDoc(doc(B.db, "encuentros", enc, "posiciones", B.uid), posicion(fuera)));
+await expectDenied("A escribe la posición de B", () => setDoc(doc(A.db, "encuentros", enc, "posiciones", B.uid), posicion()));
+await expectOk("A ve la posición de B", async () => { if ((await getDocs(collection(A.db, "encuentros", enc, "posiciones"))).size !== 2) throw new Error("faltan posiciones"); });
+await expectDenied("C ve las posiciones del encuentro", () => getDocs(collection(C.db, "encuentros", enc, "posiciones")));
+await expectDenied("C comparte posición en el encuentro", () => setDoc(doc(C.db, "encuentros", enc, "posiciones", C.uid), posicion()));
+await expectOk("B termina el encuentro", () => moverEncuentro(B, enc, "finalizado"));
+await expectDenied("terminado, nadie lo reabre", () => moverEncuentro(A, enc, "aceptado"));
+await expectDenied("terminado, ya no se leen las posiciones", () => getDocs(collection(A.db, "encuentros", enc, "posiciones")));
+await expectDenied("terminado, nadie comparte posición", () => setDoc(doc(B.db, "encuentros", enc, "posiciones", B.uid), posicion()));
+await expectOk("B borra su posición compartida", () => deleteDoc(doc(B.db, "encuentros", enc, "posiciones", B.uid)));
+await expectDenied("C borra el encuentro", () => deleteDoc(doc(C.db, "encuentros", enc)));
+await expectOk("A borra el encuentro terminado", () => deleteDoc(doc(A.db, "encuentros", enc)));
+const enc2 = `enc2-${run}`;
+await expectOk("B pide otro encuentro", () => setDoc(doc(B.db, "encuentros", enc2), newEncuentro(B, A)));
+await expectDenied("A cancela una solicitud que no es suya (el comprador la retira)", () => moverEncuentro(A, enc2, "cancelado"));
+await expectOk("A rechaza el encuentro", () => moverEncuentro(A, enc2, "rechazado"));
+await expectDenied("rechazado, A no lo acepta después", () => moverEncuentro(A, enc2, "aceptado"));
+const enc3 = `enc3-${run}`;
+await expectOk("B pide un tercero", () => setDoc(doc(B.db, "encuentros", enc3), newEncuentro(B, A)));
+await expectOk("B retira su solicitud", () => moverEncuentro(B, enc3, "cancelado"));
+
+// Notificaciones del mapa
+const avisoEncuentro = (u, tipo, over = {}) => ({
+  tipo, actorId: u.uid, actorNombre: u.label, actorFoto: null, actorOrbe: null, productId: "p1", productName: "Calculadora",
+  leida: false, creadoEn: serverTimestamp(), ...over,
+});
+await expectOk("B avisa a A de su solicitud", () => setDoc(doc(B.db, "usuarios", A.uid, "notificaciones", `encuentro_${B.uid}`), avisoEncuentro(B, "encuentro")));
+await expectOk("A avisa a B que aceptó", () => setDoc(doc(A.db, "usuarios", B.uid, "notificaciones", `encuentroAceptado_${A.uid}`), avisoEncuentro(A, "encuentroAceptado")));
+await expectDenied("B manda un aviso con id de otra persona", () => setDoc(doc(B.db, "usuarios", A.uid, "notificaciones", `encuentro_${C.uid}`), avisoEncuentro(B, "encuentro")));
+await expectDenied("B manda un aviso a nombre de A", () => setDoc(doc(B.db, "usuarios", A.uid, "notificaciones", `encuentro_${A.uid}`), avisoEncuentro(A, "encuentro")));
+
 // ── CUENTA SIN CORREO VERIFICADO ─────────────────────────────────────────────
 const U = await client("sinverificar", { verified: false });
 await expectDenied("sin verificar: no puede crear su perfil", () => setDoc(doc(U.db, "usuarios", U.uid), { uid: U.uid, ...profileDoc("U"), creadoEn: serverTimestamp(), actualizadoEn: serverTimestamp() }));

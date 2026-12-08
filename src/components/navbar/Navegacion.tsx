@@ -1,5 +1,5 @@
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Platform, View, type LayoutChangeEvent } from "react-native";
+import { View, type LayoutChangeEvent } from "react-native";
 import { Gesture, GestureDetector } from "react-native-gesture-handler";
 import Animated, {
   cancelAnimation,
@@ -24,6 +24,7 @@ import {
   CURVA_SEDOSA,
   MARGEN_CAPSULA,
   TIMING_PILDORA,
+  bottomInsetBarra,
   crearEstilos,
 } from "./estilos";
 import { SuperficieCristal } from "./SuperficieCristal";
@@ -55,8 +56,7 @@ function NavegacionBase({
 }: NavegacionProps) {
   const styles = useMemo(() => crearEstilos(isDark), [isDark]);
   const insets = useSafeAreaInsets();
-  const bottomInset =
-    Platform.OS === "web" ? 16 : Math.max(insets.bottom - 12, 8);
+  const bottomInset = bottomInsetBarra(insets.bottom);
 
   // La pestaña tocada se marca antes de que la ruta cambie; se olvida al llegar
   const [pendingTab, setPendingTab] = useState<Tab | null>(null);

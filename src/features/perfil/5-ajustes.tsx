@@ -2,7 +2,7 @@ import { Ionicons } from "@expo/vector-icons";
 import Constants from "expo-constants";
 import { Image } from "expo-image";
 import { useCallback, useState } from "react";
-import { StyleSheet, View } from "react-native";
+import { Alert, StyleSheet, View } from "react-native";
 
 import { PressableScale } from "@/components/PressableScale";
 import { estiloTarjetaCristal } from "@/components/ui/cristalSuave";
@@ -12,6 +12,8 @@ import {
   useMarketplaceState,
 } from "@/features/marketplace/MarketplaceProvider";
 import { universidadPorId } from "@/features/marketplace/universidades";
+import { IconoMapaLinea } from "@/features/mapa/IconoMapa";
+import { useMapa, useMapaAcciones } from "@/features/mapa/ProveedorMapa";
 import { useNavegacion } from "@/features/navigation/useNavegacion";
 import { useAppTheme } from "@/features/shared/AppThemeProvider";
 import { Text } from "@/features/shared/Text";
@@ -34,7 +36,11 @@ import { ConfirmarCerrarSesion } from "./components/ConfirmarCerrarSesion";
 import { ConfirmarEliminarCuenta } from "./components/ConfirmarEliminarCuenta";
 import { FilaAjuste, ListaAjustes } from "./components/FilaAjuste";
 import { SheetUniversidad } from "./components/SheetUniversidad";
-import { ToggleNotificaciones, ToggleTema } from "./components/TogglesAnimados";
+import {
+  ToggleNotificaciones,
+  ToggleTema,
+  ToggleUbicacion,
+} from "./components/TogglesAnimados";
 
 /**
  * Ajustes al final del perfil propio: General y Más (términos, privacidad, cerrar sesión y
@@ -56,6 +62,42 @@ export function AjustesPerfil({ isDark }: { isDark: boolean }) {
   const [cerrando, setCerrando] = useState(false);
   const [eliminandoCuenta, setEliminandoCuenta] = useState(false);
   const [cambiando, setCambiando] = useState<Credencial | null>(null);
+
+  // Ubicación en el mapa del campus: el interruptor solo existe si la persona ya la activó
+  // alguna vez desde el mapa; aquí solo se oculta o se vuelve a mostrar
+  const mapa = useMapa();
+  const { mostrarme, ocultarme, abrirAjustes } = useMapaAcciones();
+  const verUbicacion = mapa.esMiembro && mapa.config.consentimiento;
+  const cambiarUbicacion = useCallback(
+    async (visible: boolean) => {
+      if (!visible) {
+        if (!(await ocultarme())) {
+          Alert.alert("No se pudo ocultar tu ubicación", "Inténtalo de nuevo.");
+        }
+        return;
+      }
+      const resultado = await mostrarme();
+      if (resultado === "ok") return;
+      if (resultado === "bloqueado") {
+        Alert.alert(
+          "Ubicación desactivada",
+          "Activa la ubicación de ReLoop en los Ajustes del teléfono para aparecer en el mapa.",
+          [
+            { text: "Ahora no", style: "cancel" },
+            { text: "Abrir Ajustes", onPress: abrirAjustes },
+          ],
+        );
+      } else if (resultado === "sinServicio") {
+        Alert.alert(
+          "Ubicación apagada",
+          "Enciende la ubicación de tu teléfono para aparecer en el mapa.",
+        );
+      } else if (resultado === "error") {
+        Alert.alert("No se pudo activar", "Inténtalo de nuevo.");
+      }
+    },
+    [mostrarme, ocultarme, abrirAjustes],
+  );
 
   const handleSignOut = useCallback(() => {
     setCerrando(true);
@@ -113,6 +155,22 @@ export function AjustesPerfil({ isDark }: { isDark: boolean }) {
               />
             }
           />
+          {verUbicacion ? (
+            <FilaAjuste
+              bg={rowBg}
+              icon={<IconoMapaLinea size={24} color={colorIcono} />}
+              label="Aparecer en el mapa"
+              textColor={textoFila}
+              right={
+                <ToggleUbicacion
+                  accessibilityLabel="Mostrar u ocultar mi ubicación en el mapa del campus"
+                  value={mapa.config.visible && mapa.permiso === "concedido"}
+                  onValueChange={cambiarUbicacion}
+                  isDark={isDark}
+                />
+              }
+            />
+          ) : null}
           {/* Modo claro / oscuro: se recuerda para la próxima vez que se abra la app */}
           <FilaAjuste
             bg={rowBg}

@@ -1,4 +1,4 @@
-import { StyleSheet } from "react-native";
+import { Platform, StyleSheet } from "react-native";
 import { Easing } from "react-native-reanimated";
 
 import {
@@ -16,6 +16,11 @@ export const TAMANO_ICONO = 23;
 export const TAMANO_ICONO_CREAR = 34;
 /** Espacio entre la cápsula y el botón de crear */
 const SEPARACION_CREAR = 10;
+
+/** Distancia de la barra al borde de abajo de la pantalla (la usa también el botón del mapa) */
+export function bottomInsetBarra(insetInferior: number): number {
+  return Platform.OS === "web" ? 16 : Math.max(insetInferior - 12, 8);
+}
 
 /* Curvas sedosas estilo iOS (desaceleración larga, cero rebote) */
 

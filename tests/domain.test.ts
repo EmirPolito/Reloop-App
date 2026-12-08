@@ -74,6 +74,14 @@ import {
   unreadBadgeLabel,
 } from "@/features/notificaciones/reglasNotificaciones";
 import type { AppNotification } from "@/features/notificaciones/tipos";
+import { CAMPUS_CENTRO, CAMPUS_POLIGONO, estaEnCajaDelCampus, estaEnCampus } from "@/features/mapa/campus";
+import { distanciaMetros, estaDentroDePoligono, formatearDistancia, formatearDuracion, largoLineaMetros } from "@/features/mapa/geometria";
+import { ajustarRuta, calcularRuta, rutaDesdeRespuesta, rutaRecta } from "@/features/mapa/ruta";
+import { nombrePedido, productosEnMapa, seEntregaEnCampus,
+  CRITERIO_ENCUENTRO, CRITERIO_VISIBLE, debePublicar, encuentrosVigentes, mapConfigMapa, mapEncuentro, mapUbicacion,
+  otraPersona, transicionPermitida, ubicacionVigente,
+} from "@/features/mapa/reglasMapa";
+import type { Encuentro } from "@/features/mapa/tiposMapa";
 import { isRemoteImage, optimizedImageUrl } from "@/lib/imageUrl";
 import { parsePrice } from "@/utils/price";
 import { getInitials } from "@/utils/text";
@@ -897,5 +905,218 @@ describe("reseñas", () => {
     assert.equal(faltanteResena({ estrellas: 4, texto: "Rico" }), null);
     assert.deepEqual(leerSolicitud({ productoId: "p", producto: "R" }), { productoId: "p", producto: "R" });
     assert.equal(leerSolicitud({ productoId: 1 }), undefined);
+  });
+});
+
+describe("mapa del campus: geometría y distancias", () => {
+  it("la distancia en línea recta es la correcta", () => {
+    const base = CAMPUS_CENTRO;
+    // 0.001° de latitud son ~111.2 m en cualquier lugar
+    const norte = { latitude: base.latitude + 0.001, longitude: base.longitude };
+    assert.ok(Math.abs(distanciaMetros(base, norte) - 111.2) < 0.5);
+    // 0.001° de longitud a 18° de latitud son ~105.7 m
+    const este = { latitude: base.latitude, longitude: base.longitude + 0.001 };
+    assert.ok(Math.abs(distanciaMetros(base, este) - 105.7) < 0.5);
+    assert.equal(distanciaMetros(base, base), 0);
+    assert.ok(Math.abs(largoLineaMetros([base, norte, { ...norte, longitude: norte.longitude + 0.001 }]) - 216.9) < 1);
+  });
+
+  it("el campus incluye su interior y unos 100 m alrededor, y nada más", () => {
+    assert.ok(estaDentroDePoligono(CAMPUS_CENTRO, CAMPUS_POLIGONO));
+    assert.ok(estaEnCampus(CAMPUS_CENTRO));
+    const punta = CAMPUS_POLIGONO[CAMPUS_POLIGONO.length - 1];
+    // ~50 m al norte de la esquina más al norte: dentro del margen
+    assert.ok(estaEnCampus({ latitude: punta.latitude + 0.00045, longitude: punta.longitude }));
+    // ~135 m: fuera
+    assert.ok(!estaEnCampus({ latitude: punta.latitude + 0.0012, longitude: punta.longitude }));
+    assert.ok(!estaEnCampus({ latitude: 19.43, longitude: -99.13 }));
+    // Sin margen, solo el polígono
+    assert.ok(!estaEnCampus({ latitude: punta.latitude + 0.00045, longitude: punta.longitude }, 0));
+    // Todo punto del campus cabe en la caja que revisan las reglas
+    assert.ok(CAMPUS_POLIGONO.every(estaEnCajaDelCampus));
+    assert.ok(!estaEnCajaDelCampus({ latitude: 18.06, longitude: -94.4 }));
+  });
+
+  it("formatos legibles de distancia y tiempo", () => {
+    assert.equal(formatearDistancia(4), "a unos pasos");
+    assert.equal(formatearDistancia(123), "125 m");
+    assert.equal(formatearDistancia(1540), "1.5 km");
+    assert.equal(formatearDuracion(20), "1 min");
+    assert.equal(formatearDuracion(190), "3 min");
+  });
+});
+
+describe("mapa del campus: rutas a pie", () => {
+  const desde = { latitude: 18.0483577, longitude: -94.4013879 };
+  const hasta = { latitude: 18.0474, longitude: -94.402 };
+  const respuesta = {
+    code: "Ok",
+    routes: [
+      {
+        distance: 165.7,
+        duration: 132.7,
+        geometry: { coordinates: [[-94.401531, 18.048715], [-94.402458, 18.048384], [-94.40231, 18.047911]] as [number, number][] },
+      },
+    ],
+  };
+
+  it("une la ruta con los puntos reales y suma esos tramos a la distancia", () => {
+    const ruta = rutaDesdeRespuesta(respuesta, desde, hasta);
+    assert.ok(ruta);
+    assert.equal(ruta.aproximada, false);
+    assert.deepEqual(ruta.puntos[0], desde);
+    assert.deepEqual(ruta.puntos[ruta.puntos.length - 1], hasta);
+    const extra =
+      distanciaMetros(desde, { latitude: 18.048715, longitude: -94.401531 }) +
+      distanciaMetros({ latitude: 18.047911, longitude: -94.40231 }, hasta);
+    assert.ok(Math.abs(ruta.metros - (165.7 + extra)) < 0.01);
+    assert.ok(ruta.metros >= distanciaMetros(desde, hasta));
+  });
+
+  it("al caminar se recorta; si alguno se aparta, hace falta otra", () => {
+    const a = { latitude: 18.048, longitude: -94.402 };
+    const esquina = { latitude: 18.049, longitude: -94.402 };
+    const b = { latitude: 18.049, longitude: -94.401 };
+    const ruta = { puntos: [a, esquina, b], metros: distanciaMetros(a, esquina) + distanciaMetros(esquina, b), segundos: 180, aproximada: false };
+    const medio = { latitude: 18.0485, longitude: -94.402 };
+    const cerca = { latitude: 18.049, longitude: -94.4015 };
+    const recortada = ajustarRuta(ruta, medio, cerca);
+    assert.ok(recortada);
+    assert.deepEqual(recortada.puntos[0], medio);
+    assert.deepEqual(recortada.puntos[recortada.puntos.length - 1], cerca);
+    assert.ok(recortada.puntos.includes(esquina));
+    assert.ok(Math.abs(recortada.metros - ruta.metros / 2) < 0.5);
+    assert.ok(Math.abs(recortada.segundos - 90) < 1);
+    assert.equal(ajustarRuta(ruta, { latitude: 18.0485, longitude: -94.4025 }, b), null);
+  });
+
+  it("una respuesta mala no es una ruta", () => {
+    assert.equal(rutaDesdeRespuesta({ code: "NoRoute" }, desde, hasta), null);
+    assert.equal(rutaDesdeRespuesta({ code: "Ok", routes: [] }, desde, hasta), null);
+  });
+
+  it("si el servicio falla queda la línea recta, avisando que es aproximada", async () => {
+    const recta = rutaRecta(desde, hasta);
+    assert.equal(recta.aproximada, true);
+    assert.ok(Math.abs(recta.metros - distanciaMetros(desde, hasta)) < 1e-9);
+    const falla = (() => Promise.reject(new Error("sin red"))) as unknown as typeof fetch;
+    assert.deepEqual((await calcularRuta(desde, hasta, falla)).puntos, [desde, hasta]);
+    const malo = (() => Promise.resolve({ ok: false, json: async () => ({}) })) as unknown as typeof fetch;
+    assert.equal((await calcularRuta(desde, hasta, malo)).aproximada, true);
+    let urlPedida = "";
+    const bien = ((url: string) => {
+      urlPedida = url;
+      return Promise.resolve({ ok: true, json: async () => cuerpo });
+    }) as unknown as typeof fetch;
+    // La respuesta rodea por la calle el doble de lo que hay en realidad: no se usa
+    let cuerpo: unknown = respuesta;
+    assert.equal((await calcularRuta(desde, hasta, bien)).aproximada, true);
+    cuerpo = { code: "Ok", routes: [{ distance: 125, duration: 96, geometry: { coordinates: [[desde.longitude, desde.latitude], [hasta.longitude, hasta.latitude]] } }] };
+    const real = await calcularRuta(desde, hasta, bien);
+    assert.equal(real.aproximada, false);
+    // Solo viajan las dos coordenadas (longitud,latitud)
+    assert.match(urlPedida, /-94\.4013879,18\.0483577;-94\.402,18\.0474\?/);
+  });
+});
+
+describe("mapa del campus: reglas de ubicaciones y encuentros", () => {
+  const encuentro = (estado: Encuentro["estado"], actualizadoEn = 1): Encuentro => ({
+    id: estado + actualizadoEn, compradorId: "comprador", vendedorId: "vendedor", productId: "p", productName: "Libro",
+    punto: CAMPUS_CENTRO, estado, creadoEn: 0, actualizadoEn,
+  });
+
+  it("en el mapa solo cuenta lo que se entrega en persona y queda disponible", () => {
+    assert.ok(seEntregaEnCampus({ category: "comida", availableQuantity: 1 }));
+    assert.ok(!seEntregaEnCampus({ category: "servicio", availableQuantity: 1 }));
+    assert.ok(!seEntregaEnCampus({ category: "venta", availableQuantity: 0 }));
+  });
+
+  it("varios productos pedidos caben en un texto", () => {
+    const linea = (nombre: string, cantidad = 1) => ({ nombre, cantidad });
+    assert.equal(nombrePedido([linea("Libro")]), "Libro");
+    assert.equal(nombrePedido([linea("Libro"), linea("Calculadora", 2)]), "Libro, 2 Calculadora");
+    assert.equal(nombrePedido([linea("L".repeat(40)), linea("Calculadora"), linea("Servicio a domicilio")]), `${"L".repeat(40)} y 2 más`);
+  });
+
+  it("sin documento no hay nada activado; visible exige haber consentido", () => {
+    assert.deepEqual(mapConfigMapa(undefined), { consentimiento: false, visible: false });
+    assert.deepEqual(mapConfigMapa({ consentimiento: true, visible: true }), { consentimiento: true, visible: true });
+    assert.deepEqual(mapConfigMapa({ consentimiento: false, visible: true }), { consentimiento: false, visible: false });
+  });
+
+  it("solo se leen posiciones bien formadas y dentro del campus; las viejas no cuentan", () => {
+    const buena = mapUbicacion("u", { lat: 18.048, lng: -94.4013, precision: 7, actualizadaEn: 1000 });
+    assert.ok(buena);
+    assert.equal(mapUbicacion("u", { lat: 19.4, lng: -99.1, precision: 7 }), null);
+    assert.equal(mapUbicacion("u", { lat: "x", lng: 1 }), null);
+    assert.equal(mapUbicacion("u", undefined), null);
+    assert.ok(ubicacionVigente(buena, 1000 + 90_000));
+    assert.ok(!ubicacionVigente(buena, 1000 + 101_000));
+  });
+
+  it("en el mapa no sale lo que su dueño ocultó", () => {
+    const base = { category: "comida", availableQuantity: 3 };
+    const productos = [
+      { ...base, id: "a", options: [] },
+      { ...base, id: "b", options: [{ id: "1" }, { id: "2" }] },
+    ] as unknown as Parameters<typeof productosEnMapa>[0];
+    const ver = (ocultos: string[]) => productosEnMapa(productos, ocultos).map((p) => [p.id, p.options.length]);
+    assert.deepEqual(ver([]), [["a", 0], ["b", 2]]);
+    assert.deepEqual(ver(["a", "b/1"]), [["b", 1]]);
+    assert.deepEqual(ver(["b/1", "b/2"]), [["a", 0]], "sin opciones visibles no sale");
+  });
+
+  it("quién puede mover un encuentro y hacia dónde", () => {
+    assert.ok(transicionPermitida(encuentro("pendiente"), "aceptado", "vendedor"));
+    assert.ok(transicionPermitida(encuentro("pendiente"), "rechazado", "vendedor"));
+    assert.ok(!transicionPermitida(encuentro("pendiente"), "aceptado", "comprador"), "el comprador no se acepta solo");
+    assert.ok(transicionPermitida(encuentro("pendiente"), "cancelado", "comprador"));
+    assert.ok(!transicionPermitida(encuentro("pendiente"), "cancelado", "vendedor"));
+    assert.ok(!transicionPermitida(encuentro("pendiente"), "finalizado", "vendedor"));
+    for (const quien of ["comprador", "vendedor"]) {
+      assert.ok(transicionPermitida(encuentro("aceptado"), "cancelado", quien));
+      assert.ok(transicionPermitida(encuentro("aceptado"), "finalizado", quien));
+    }
+    assert.ok(!transicionPermitida(encuentro("aceptado"), "cancelado", "intruso"));
+    assert.ok(!transicionPermitida(encuentro("rechazado"), "aceptado", "vendedor"), "lo rechazado es final");
+    assert.ok(!transicionPermitida(encuentro("finalizado"), "cancelado", "comprador"));
+  });
+
+  it("el mapa muestra el encuentro en marcha y, si no hay, el pendiente más reciente", () => {
+    const primero = (...lista: Parameters<typeof encuentrosVigentes>[0]) => encuentrosVigentes(lista, "vendedor")[0];
+    assert.equal(primero(encuentro("cancelado"), encuentro("finalizado", 2)), undefined);
+    assert.equal(primero(encuentro("pendiente", 1), encuentro("pendiente", 5)).actualizadoEn, 5);
+    assert.equal(primero(encuentro("pendiente", 9), encuentro("aceptado", 2)).estado, "aceptado");
+    // Uno por persona: varios interesados a la vez
+    const varios = [encuentro("pendiente", 1), encuentro("aceptado", 2), { ...encuentro("pendiente", 3), compradorId: "otro" }];
+    assert.deepEqual(encuentrosVigentes(varios, "vendedor").map((e) => e.compradorId), ["comprador", "otro"]);
+    assert.equal(otraPersona(encuentro("aceptado"), "comprador"), "vendedor");
+    assert.equal(otraPersona(encuentro("aceptado"), "vendedor"), "comprador");
+  });
+
+  it("un encuentro mal formado se descarta", () => {
+    assert.equal(mapEncuentro("x", { estado: "pendiente" }), null);
+    assert.ok(mapEncuentro("x", {
+      compradorId: "a", vendedorId: "b", productId: "p", productName: "Libro", estado: "pendiente",
+      punto: { lat: 18.048, lng: -94.4 },
+    }));
+  });
+
+  it("publica al moverse, no más seguido que el mínimo, y renueva aunque no se mueva", () => {
+    const aqui = CAMPUS_CENTRO;
+    const lejos = { latitude: aqui.latitude + 0.0005, longitude: aqui.longitude };
+    const ultima = { coordenada: aqui, momento: 0 };
+    assert.ok(debePublicar(null, aqui, 0, CRITERIO_VISIBLE));
+    assert.ok(!debePublicar(ultima, lejos, 3_000, CRITERIO_VISIBLE), "muy pronto");
+    assert.ok(debePublicar(ultima, lejos, 11_000, CRITERIO_VISIBLE), "se movió");
+    assert.ok(!debePublicar(ultima, aqui, 20_000, CRITERIO_VISIBLE), "quieta y sin vencer");
+    assert.ok(debePublicar(ultima, aqui, 46_000, CRITERIO_VISIBLE), "renovar");
+    assert.ok(debePublicar(ultima, lejos, 5_000, CRITERIO_ENCUENTRO), "en un encuentro es más frecuente");
+  });
+
+  it("las notificaciones de encuentro tienen id fijo por persona y motivo", () => {
+    const aviso = { type: "encuentro", productId: "p", productName: "Libro" } as const;
+    assert.equal(notificationIdFor("ana", aviso), "encuentro_ana");
+    assert.equal(notificationIdFor("ana", { ...aviso, type: "encuentroAceptado" }), "encuentroAceptado_ana");
   });
 });

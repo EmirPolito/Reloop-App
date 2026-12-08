@@ -18,6 +18,10 @@ export function notificationIdFor(
   switch (payload.type) {
     case "seguidor":
     case "mensaje":
+    case "encuentro":
+    case "encuentroAceptado":
+    case "encuentroRechazado":
+    case "encuentroCancelado":
       return `${payload.type}_${actorId}`;
     case "favorito":
     case "comentario":
@@ -41,6 +45,14 @@ export function notificationMessage(notification: AppNotification): string {
         : `comentó en ${product}`;
     case "mensaje":
       return notification.text || "te envió un mensaje";
+    case "encuentro":
+      return `quiere comprarte ${product} y te propone verse en el campus`;
+    case "encuentroAceptado":
+      return `aceptó verse contigo por ${product}`;
+    case "encuentroRechazado":
+      return `no puede verse contigo por ${product}`;
+    case "encuentroCancelado":
+      return `canceló el encuentro por ${product}`;
   }
 }
 
@@ -55,13 +67,21 @@ export function notificationTitle(notification: AppNotification): string {
       return "Nuevo comentario";
     case "mensaje":
       return "Nuevo mensaje";
+    case "encuentro":
+      return "Solicitud de encuentro";
+    case "encuentroAceptado":
+      return "Encuentro aceptado";
+    case "encuentroRechazado":
+      return "Encuentro rechazado";
+    case "encuentroCancelado":
+      return "Encuentro cancelado";
   }
 }
 
 /** Nombre del icono (Ionicons) que acompaña a cada tipo. */
 export function notificationIcon(
   notification: AppNotification,
-): "person-add" | "heart" | "chatbubble" | "mail" {
+): "person-add" | "heart" | "chatbubble" | "mail" | "location" {
   switch (notification.type) {
     case "seguidor":
       return "person-add";
@@ -71,6 +91,11 @@ export function notificationIcon(
       return "chatbubble";
     case "mensaje":
       return "mail";
+    case "encuentro":
+    case "encuentroAceptado":
+    case "encuentroRechazado":
+    case "encuentroCancelado":
+      return "location";
   }
 }
 
@@ -90,6 +115,11 @@ export function notificationTarget(
       return notification.chatId
         ? { screen: "chat", id: notification.chatId }
         : null;
+    case "encuentro":
+    case "encuentroAceptado":
+    case "encuentroRechazado":
+    case "encuentroCancelado":
+      return { screen: "mapa" };
   }
 }
 

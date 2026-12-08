@@ -198,9 +198,8 @@ function Opcion({
 }) {
   const colores = coloresPildora(isDark);
 
-  const progreso = useDerivedValue(
-    () => withTiming(activa ? 1 : 0, CAMBIO),
-    [activa],
+  const progreso = useDerivedValue(() =>
+    withTiming(activa ? 1 : 0, CAMBIO),
   );
   const estiloFondo = useAnimatedStyle(() => ({
     backgroundColor: enMarco

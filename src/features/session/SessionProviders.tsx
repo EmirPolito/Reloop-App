@@ -3,6 +3,7 @@ import type { PropsWithChildren } from "react";
 import type { SessionUser } from "@/features/auth/AuthProvider";
 import { AvisosProvider } from "@/features/avisos/AvisosProvider";
 import { ChatProvider } from "@/features/chats/ProveedorChats";
+import { MapaProvider } from "@/features/mapa/ProveedorMapa";
 import { MarketplaceProvider } from "@/features/marketplace/MarketplaceProvider";
 import { NotificationsProvider } from "@/features/notificaciones/ProveedorNotificaciones";
 import { ProfileProvider } from "@/features/perfil/ProveedorPerfil";
@@ -26,7 +27,9 @@ export function SessionProviders({
           <ChatProvider>
             <NotificationsProvider>
               <DraftsProvider>
-                <AvisosProvider>{children}</AvisosProvider>
+                <MapaProvider>
+                  <AvisosProvider>{children}</AvisosProvider>
+                </MapaProvider>
               </DraftsProvider>
             </NotificationsProvider>
           </ChatProvider>

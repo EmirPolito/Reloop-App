@@ -18,7 +18,12 @@
         "foregroundImage": "./assets/images/iconos-app/android-icon-foreground.png",
         "monochromeImage": "./assets/images/logos-reloop/android-icon-monochrome.png"
       },
-      "predictiveBackGestureEnabled": false
+      "predictiveBackGestureEnabled": false,
+      "permissions": [
+        "android.permission.CAMERA",
+        "android.permission.ACCESS_COARSE_LOCATION",
+        "android.permission.ACCESS_FINE_LOCATION"
+      ]
     },
     "androidNavigationBar": {
       "visible": "always",
@@ -60,6 +65,14 @@
           "recordAudioAndroid": false
         }
       ],
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "ReLoop usa tu ubicación mientras la app está abierta para mostrarte en el mapa del campus de la UTSV y guiarte a los encuentros de compra que aceptes.",
+          "isIosBackgroundLocationEnabled": false,
+          "isAndroidBackgroundLocationEnabled": false
+        }
+      ],
       "expo-font",
       "expo-image",
       "expo-status-bar",
@@ -76,12 +89,18 @@
     },
     "extra": {
       "router": {
-        "root": "src/app"
+        "root": "src/app",
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "expo-navigation-bar": {
+        "enforceContrast": false
       },
       "eas": {
-        "projectId": "85073f71-02ec-4253-85d1-ee63790ad42b"
+        "projectId": "365c1ef9-3397-4ad4-9abb-004b4c687bd7"
       }
     },
-    "owner": "jamingarciadev"
+    "owner": "reloop-team"
   }
 }

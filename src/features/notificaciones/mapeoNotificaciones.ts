@@ -14,6 +14,10 @@ const TYPES: NotificationType[] = [
   "favorito",
   "comentario",
   "mensaje",
+  "encuentro",
+  "encuentroAceptado",
+  "encuentroRechazado",
+  "encuentroCancelado",
 ];
 
 function optionalString(value: unknown): string | undefined {

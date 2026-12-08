@@ -5,6 +5,7 @@ import {
 } from "firebase/auth";
 import {
   collection,
+  deleteDoc,
   doc,
   getDoc,
   getDocs,
@@ -22,6 +23,7 @@ const SUBCOLECCIONES = [
   "favoritosVendedores",
   "notificaciones",
   "tarjetas",
+  "mapa",
 ] as const;
 
 /**
@@ -52,6 +54,17 @@ export async function eliminarCuenta(contrasena: string): Promise<void> {
     const docs = await getDocs(collection(db, "usuarios", uid, nombre));
     await commitInChunks(docs.docs, (batch, item) => batch.delete(item.ref));
   }
+
+  // Mapa del campus: su posición visible y los encuentros en los que participa (con la
+  // posición que compartió en cada uno)
+  await deleteDoc(doc(db, "ubicaciones", uid));
+  const encuentros = await getDocs(
+    query(collection(db, "encuentros"), where("participantes", "array-contains", uid)),
+  );
+  for (const encuentro of encuentros.docs) {
+    await deleteDoc(doc(db, "encuentros", encuentro.id, "posiciones", uid));
+  }
+  await commitInChunks(encuentros.docs, (batch, item) => batch.delete(item.ref));
 
   // A quién sigue, y su lugar en los seguidores de esas personas
   const siguiendo = await getDocs(collection(db, "usuarios", uid, "siguiendo"));

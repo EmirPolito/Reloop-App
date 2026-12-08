@@ -113,7 +113,6 @@ export function PremiumBadge({
         x.set(barrido());
       }
     },
-    [anima],
   );
 
   const franja = useAnimatedProps(() => ({ x: x.get() }));

@@ -10,7 +10,7 @@ import { SheetBienvenida } from "@/features/onboarding/SheetBienvenida";
 import { HOST_SESION } from "@/features/perfil/editar/SheetEditar";
 import { SessionProviders } from "@/features/session/SessionProviders";
 
-export const unstable_settings = { initialRouteName: "(tabs)" };
+export const unstable_settings = { anchor: "(tabs)" };
 
 export default function AppLayout() {
   const { user } = useAuth();
@@ -31,6 +31,8 @@ export default function AppLayout() {
         <Stack.Screen name="editar-perfil" options={{ animation: "none" }} />
         {/* Sin la animación de la pila: entra y sale con la de los módulos (TabScene) */}
         <Stack.Screen name="notificaciones" options={{ animation: "none" }} />
+        {/* El mapa del campus (miembros UTSV): entra y sale con la animación de los módulos */}
+        <Stack.Screen name="mapa" options={{ animation: "none" }} />
         <Stack.Screen name="buscar-chats" options={{ animation: "none" }} />
         <Stack.Screen name="tarjetas" options={{ animation: "none" }} />
         <Stack.Screen name="legal/[documento]" />

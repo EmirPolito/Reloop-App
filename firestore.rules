@@ -87,6 +87,48 @@ service cloud.firestore {
             && getAfter(/databases/$(database)/documents/usernames/$(after.usernameNormalized)).data.uid == uid);
     }
 
+    // ─── Mapa del campus (UTSV) ──────────────────────────────────────────────
+    // Solo las personas de la lista `miembrosUtsv` (la administra el equipo desde la consola)
+    // usan el mapa. La caja del campus con su margen de ~100 m debe coincidir con CAMPUS_CAJA
+    // en src/features/mapa/campus.ts (la app afina con el polígono exacto).
+    function esMiembroUtsv() {
+      return signedIn()
+        && exists(/databases/$(database)/documents/miembrosUtsv/$(request.auth.uid));
+    }
+
+    function enCampus(lat, lng) {
+      return lat is number && lng is number
+        && lat >= 18.0462 && lat <= 18.0499
+        && lng >= -94.4044 && lng <= -94.3994;
+    }
+
+    // Posición temporal: la hora la pone el servidor y caduca a los pocos minutos
+    function validPosicion(d) {
+      return d.keys().hasOnly(['lat', 'lng', 'precision', 'actualizadaEn', 'expiraEn', 'ocultos'])
+        // Publicaciones y opciones propias que no quiere mostrar en el mapa
+        && (!('ocultos' in d) || (d.ocultos is list && d.ocultos.size() <= 100))
+        && enCampus(d.lat, d.lng)
+        && d.precision is number && d.precision >= 0 && d.precision <= 5000
+        && d.actualizadaEn == request.time
+        && d.expiraEn is timestamp
+        && d.expiraEn > request.time
+        && d.expiraEn <= request.time + duration.value(5, 'm');
+    }
+
+    function encuentroDe(id) {
+      return get(/databases/$(database)/documents/encuentros/$(id)).data;
+    }
+
+    // Quién mueve un encuentro y hacia dónde: el vendedor acepta o rechaza; el comprador retira
+    // su solicitud; ya aceptado, cualquiera de los dos lo cancela o lo termina. Lo demás es final.
+    function transicionValida(antes, despues, uid) {
+      return (antes.estado == 'pendiente' && despues.estado in ['aceptado', 'rechazado']
+                && uid == antes.vendedorId)
+        || (antes.estado == 'pendiente' && despues.estado == 'cancelado'
+                && uid == antes.compradorId)
+        || (antes.estado == 'aceptado' && despues.estado in ['cancelado', 'finalizado']);
+    }
+
     function validNotification(uid, notifId, d) {
       return d.keys().hasOnly(['tipo', 'actorId', 'actorNombre', 'actorFoto', 'actorOrbe', 'productId',
                                'productName', 'chatId', 'texto', 'leida', 'creadoEn'])
@@ -102,7 +144,10 @@ service cloud.firestore {
         && ((d.tipo == 'seguidor' && notifId == 'seguidor_' + request.auth.uid)
           || (d.tipo == 'mensaje' && d.chatId is string && notifId == 'mensaje_' + request.auth.uid)
           || (d.tipo in ['favorito', 'comentario'] && d.productId is string
-                && notifId == d.tipo + '_' + request.auth.uid + '_' + d.productId));
+                && notifId == d.tipo + '_' + request.auth.uid + '_' + d.productId)
+          // Mapa del campus: solicitud de encuentro y sus respuestas (una por persona y motivo)
+          || (d.tipo in ['encuentro', 'encuentroAceptado', 'encuentroRechazado', 'encuentroCancelado']
+                && notifId == d.tipo + '_' + request.auth.uid));
     }
 
     match /usuarios/{uid} {
@@ -180,6 +225,17 @@ service cloud.firestore {
             && validNotification(uid, notifId, request.resource.data));
       }
 
+      // Preferencias del mapa (privadas): si aceptó aparecer alguna vez y si está visible ahora.
+      // Aquí NO van coordenadas. No se puede retirar el consentimiento escribiendo: se borra con la cuenta.
+      match /mapa/{docId} {
+        allow read, delete: if isOwner(uid);
+        allow create, update: if isOwner(uid) && docId == 'config' && esMiembroUtsv()
+          && request.resource.data.keys().hasOnly(['consentimiento', 'visible', 'actualizadoEn'])
+          && request.resource.data.consentimiento == true
+          && request.resource.data.visible is bool
+          && request.resource.data.actualizadoEn == request.time;
+      }
+
       // Tarjetas para recibir transferencias: privadas. Solo institución, clave, beneficiario y
       // color (nada de CVV ni vencimiento). Al editarlas, la fecha de creación no cambia.
       match /tarjetas/{cardId} {
@@ -234,6 +290,69 @@ service cloud.firestore {
     match /membresias/{uid} {
       allow read: if signedIn();
       allow write: if false;
+    }
+
+    // ─── Miembros del mapa UTSV ──────────────────────────────────────────────
+    // `miembrosUtsv/{uid}` → `{ activo: true }`. Lo crea un administrador desde la consola de
+    // Firebase; cada persona solo puede ver el suyo (para saber si le sale el botón del mapa).
+    match /miembrosUtsv/{uid} {
+      allow read: if isOwner(uid);
+      allow write: if false;
+    }
+
+    // ─── Ubicación visible en el mapa ────────────────────────────────────────
+    // `ubicaciones/{uid}` existe solo mientras la persona está visible y con la app abierta:
+    // se borra al ocultarse, al irse a segundo plano o al salir del campus, y caduca a los pocos
+    // minutos (`expiraEn`; conviene una política TTL de Firestore sobre ese campo). La ven solo
+    // los miembros UTSV. Solo su dueña la escribe, solo si está visible y dentro del campus.
+    match /ubicaciones/{uid} {
+      allow read: if esMiembroUtsv();
+      allow create, update: if isOwner(uid) && esMiembroUtsv()
+        && get(/databases/$(database)/documents/usuarios/$(uid)/mapa/config).data.visible == true
+        && validPosicion(request.resource.data);
+      allow delete: if isOwner(uid);
+    }
+
+    // ─── Encuentros para una compra ──────────────────────────────────────────
+    // El comprador pide; el vendedor acepta o rechaza. Solo los dos participantes lo leen y lo
+    // cambian (únicamente `estado`). Guarda el punto de encuentro, nunca la posición de nadie.
+    match /encuentros/{encuentroId} {
+      allow read: if signedIn() && request.auth.uid in resource.data.participantes;
+      allow create: if esMiembroUtsv()
+        && request.resource.data.keys().hasOnly(['compradorId', 'vendedorId', 'participantes',
+                                                  'productId', 'productName', 'punto', 'estado',
+                                                  'creadoEn', 'actualizadoEn'])
+        && request.resource.data.compradorId == request.auth.uid
+        && request.resource.data.vendedorId is string
+        && request.resource.data.vendedorId != request.auth.uid
+        && exists(/databases/$(database)/documents/miembrosUtsv/$(request.resource.data.vendedorId))
+        && request.resource.data.participantes == [request.auth.uid, request.resource.data.vendedorId]
+        && request.resource.data.productId is string
+        && request.resource.data.productName is string
+        && request.resource.data.productName.size() <= 60
+        && request.resource.data.punto.keys().hasOnly(['lat', 'lng'])
+        && enCampus(request.resource.data.punto.lat, request.resource.data.punto.lng)
+        && request.resource.data.estado == 'pendiente'
+        && request.resource.data.creadoEn == request.time
+        && request.resource.data.actualizadoEn == request.time;
+      allow update: if signedIn() && request.auth.uid in resource.data.participantes
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['estado', 'actualizadoEn'])
+        && request.resource.data.actualizadoEn == request.time
+        && transicionValida(resource.data, request.resource.data, request.auth.uid);
+      allow delete: if signedIn() && request.auth.uid in resource.data.participantes;
+
+      // Posición compartida durante un encuentro aceptado: independiente de la visibilidad
+      // general, solo la ven los dos participantes y solo mientras el encuentro está en marcha.
+      match /posiciones/{uid} {
+        allow read: if signedIn()
+          && request.auth.uid in encuentroDe(encuentroId).participantes
+          && encuentroDe(encuentroId).estado == 'aceptado';
+        allow create, update: if isOwner(uid)
+          && uid in encuentroDe(encuentroId).participantes
+          && encuentroDe(encuentroId).estado == 'aceptado'
+          && validPosicion(request.resource.data);
+        allow delete: if isOwner(uid);
+      }
     }
 
     // ─── Cuentas ─────────────────────────────────────────────────────────────

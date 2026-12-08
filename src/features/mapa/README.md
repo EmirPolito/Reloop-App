@@ -1,0 +1,65 @@
+# Mapa del campus (UTSV)
+
+Mapa interactivo en tiempo real, exclusivo para miembros de la Universidad Tecnológica del
+Sureste de Veracruz. Solo en iPhone y Android, con MapLibre dentro de una WebView (`paginaMapa.ts`) y el
+estilo gratuito de OpenFreeMap (datos de OpenStreetMap, sin clave de API). Funciona en Expo Go. En la web no existe:
+`VistaMapa.tsx` es un stub y la pantalla avisa.
+
+## Tres cosas distintas
+
+| Qué | Dónde vive | Quién la cambia |
+| --- | --- | --- |
+| Ser **miembro UTSV** | `miembrosUtsv/{uid}` (solo lectura propia) | un administrador, desde la consola de Firebase |
+| **Consentimiento** y **visibilidad** | `usuarios/{uid}/mapa/config` (privado) | la persona: la intro del mapa y el interruptor del perfil |
+| **Permiso del sistema** | iPhone/Android | la persona, en el diálogo o en Ajustes |
+
+El botón "Mapa" (inicio, sobre el de crear) sale solo a miembros. Sin consentimiento se ve
+la intro (`IntroUbicacion`); con consentimiento pero sin permiso, `PermisoNecesario`; con todo,
+`MapaInteractivo`. El interruptor "Aparecer en el mapa" del perfil solo existe después de
+haber aceptado una vez; apagarlo borra tu posición y deja de rastrearte.
+
+## Datos y privacidad
+
+- `ubicaciones/{uid}`: una sola posición (sin historial), redondeada a ~1 m, con `actualizadaEn`
+  y `expiraEn` (2 min). Existe solo mientras la persona es visible, la app está abierta y está
+  dentro del campus; se borra al ocultarse, ir a segundo plano o salir del campus. La leen
+  únicamente los miembros. **Configura una política TTL** de Firestore sobre `expiraEn` en las
+  colecciones `ubicaciones` y `posiciones` (grupo de colección) para limpiar lo que quede por
+  un cierre brusco.
+- Solo se publica la posición de quien vende algo que se entrega en persona (`seEntregaEnCampus`:
+  todo menos servicios). Quien solo compra la publica únicamente mientras un vendedor debe
+  responderle, y la app solo se la dibuja a ese vendedor.
+- `encuentros/{id}`: solicitud comprador → vendedor (`pendiente`, `aceptado`, `rechazado`,
+  `cancelado`, `finalizado`) con el **punto de encuentro**, nunca la posición de nadie. Solo los
+  dos participantes lo leen y solo cambian `estado`. Los terminados se borran a los pocos segundos.
+- `encuentros/{id}/posiciones/{uid}`: posición compartida **solo mientras el encuentro está
+  aceptado**, independiente de la visibilidad general. Se borra al terminar o cancelar.
+- Nada de coordenadas en `usuarios/{uid}` (perfil público).
+- Las reglas (`firestore.rules`) validan en servidor: miembros, consentimiento, caja del campus
+  (`CAMPUS_CAJA` debe coincidir), hora del servidor, caducidad ≤ 5 min y quién puede cada
+  transición. La app afina con el polígono exacto del campus (OSM, way 283748899) + 100 m.
+
+## Distancias
+
+- Línea recta: haversine (`geometria.ts`).
+- Ruta a pie: servicio gratuito `routing.openstreetmap.de/routed-foot` (solo viajan las dos
+  coordenadas). Como ajusta cada punto a la calle más cercana, `ruta.ts` une los puntos reales
+  con la ruta y suma esos tramos; si el servicio falla se usa la recta y la interfaz dice "aprox.".
+- Una lectura de GPS con precisión peor a 80 m no se publica.
+
+## Batería
+
+Un solo seguimiento (`useRastreo`): precisión equilibrada y 10 m de filtro en el mapa; alta
+precisión solo durante un encuentro aceptado. Se publica como máximo cada 10 s al moverse (4 s en
+encuentro) y se renueva cada 45 s (20 s en encuentro) si estás quieto. Solo en primer plano.
+
+## Archivos
+
+- `ProveedorMapa.tsx`: membresía, consentimiento, permiso, rastreo y encuentros de la sesión.
+- `hooks/`: `useRastreo`, `usePermisoUbicacion`, `useUbicacionesCampus`, `useRuta`, `useAccionesEncuentro`…
+- `repositorioMapa.ts`, `repositorioEncuentros.ts`: Firestore. `reglasMapa.ts`, `campus.ts`,
+  `geometria.ts`, `ruta.ts`: lógica pura con pruebas en `tests/domain.test.ts`.
+- `PantallaMapa.tsx`, `MapaInteractivo.tsx`, `VistaMapa.native.tsx`, `components/`: interfaz.
+- `plano.ts` (qué hay en el campus y dónde) y `estiloCampus.ts` (lo dibuja como mapa plano, estilo
+  navegación). Las distancias se "abren" para que quepan muchas personas, y los vendedores que se
+  taparían se agrupan con un contador.

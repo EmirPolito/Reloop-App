@@ -24,6 +24,8 @@ export function useNavegacion() {
         router.push({ pathname: "/seguidores/[id]", params: { id: userId } }),
       openEditProfile: () => router.push("/editar-perfil"),
       openNotifications: () => router.push("/notificaciones"),
+      /** Mapa del campus (solo miembros UTSV) */
+      openMap: () => router.push("/mapa"),
       /** Módulo de búsqueda (se abre encima del inicio) */
       openSearch: () => router.push("/buscar"),
       /** Política de privacidad o términos, en su propia pantalla */

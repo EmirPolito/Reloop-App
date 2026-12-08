@@ -37,7 +37,8 @@ function tocar() {
   Haptics.selectionAsync().catch(() => undefined);
 }
 
-function BotonCantidad({
+/** Un botón de quitar o agregar uno */
+export function BotonCantidad({
   icono,
   etiqueta,
   disabled,
@@ -74,7 +75,7 @@ function BotonCantidad({
 }
 
 /** La cantidad: el número nuevo rueda en la dirección del cambio */
-function Cantidad({ valor, nombre }: { valor: number; nombre: string }) {
+export function Cantidad({ valor, nombre }: { valor: number; nombre: string }) {
   const { isDark } = useAppTheme();
   const c = coloresPedido(isDark);
   const [anterior, setAnterior] = useState(valor);

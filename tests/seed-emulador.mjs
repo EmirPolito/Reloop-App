@@ -47,6 +47,8 @@ await escribir(`usuarios/${uid}`, {
   stickers: { arrayValue: {} }, creadoEn: { timestampValue: ahora }, actualizadoEn: { timestampValue: ahora },
 });
 await escribir(`usernames/emirdemo`, { uid: s(uid), creadoEn: { timestampValue: ahora } });
+// Miembro del mapa UTSV (en producción lo agrega un administrador en la consola de Firebase)
+await escribir(`miembrosUtsv/${uid}`, { activo: { booleanValue: true } });
 await escribir(`membresias/${uid}`, { plan: s("premium"), venceEn: { timestampValue: "2030-01-01T00:00:00Z" } });
 for (const [id, nombre, precio] of [["demo-1", "Calculadora científica", 280], ["demo-2", "Bata de laboratorio", 150]]) {
   await escribir(`productos/${id}`, {

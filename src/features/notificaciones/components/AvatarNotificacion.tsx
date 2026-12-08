@@ -7,6 +7,7 @@ import {
 } from "@/components/iconos";
 import { UserAvatar } from "@/components/ui/UserAvatar";
 import { usePerfilDe } from "@/features/perfil/hooks/usePerfilDe";
+import { IconoMapa } from "@/features/mapa/IconoMapa";
 import { IconoMensaje } from "@/features/perfil/iconosPerfil";
 import { useIsPremium } from "@/features/premium/hooks/useMembership";
 import type { ComponentType } from "react";
@@ -20,6 +21,10 @@ const ICONOS: Record<
   favorito: { Icono: CorazonActivoIcon, color: "#FF3D63" },
   comentario: { Icono: ChatActivoIcon, color: "#2F6BFF" },
   mensaje: { Icono: IconoMensaje, color: "#10B981" },
+  encuentro: { Icono: IconoMapa, color: "#F59E0B" },
+  encuentroAceptado: { Icono: IconoMapa, color: "#10B981" },
+  encuentroRechazado: { Icono: IconoMapa, color: "#EF4444" },
+  encuentroCancelado: { Icono: IconoMapa, color: "#EF4444" },
 };
 
 /** El icono ocupa algo más de la mitad del círculo */

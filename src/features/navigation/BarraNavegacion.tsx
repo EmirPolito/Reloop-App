@@ -11,6 +11,9 @@ import { scheduleOnRN } from "react-native-worklets";
 
 import { Navegacion } from "@/components/navbar/Navegacion";
 import { useChats } from "@/features/chats/ProveedorChats";
+import { BotonMapa } from "@/features/mapa/components/BotonMapa";
+import { useMapa, useMapaDisponible } from "@/features/mapa/ProveedorMapa";
+import { useSessionUser } from "@/features/session/SessionUserProvider";
 import { useNotifications } from "@/features/notificaciones/ProveedorNotificaciones";
 import { useAppTheme } from "@/features/shared/AppThemeProvider";
 import { estadoBarraParaRuta, type Tab } from "./rutas";
@@ -34,7 +37,14 @@ export function BarraNavegacion() {
   const { isDark } = useAppTheme();
   const { chats } = useChats();
   const { unreadCount } = useNotifications();
-  const { navigate, openNotifications } = useNavegacion();
+  const { navigate, openNotifications, openMap } = useNavegacion();
+  // El mapa del campus es solo para miembros UTSV y sale en el inicio, sobre el botón de crear
+  const mapaDisponible = useMapaDisponible();
+  const { uid } = useSessionUser();
+  const { encuentros, config, permiso } = useMapa();
+  const solicitudPendiente = encuentros.some(
+    (e) => e.estado === "pendiente" && e.vendedorId === uid,
+  );
   const hayChatsSinLeer = useMemo(
     () => chats.some((chat) => chat.unread),
     [chats],
@@ -101,6 +111,14 @@ export function BarraNavegacion() {
         hasUnreadChats={hayChatsSinLeer}
         unreadNotifications={unreadCount}
       />
+      {mapaDisponible && activeTab === "home" ? (
+        <BotonMapa
+          isDark={isDark}
+          activo={config.visible && permiso === "concedido"}
+          avisar={solicitudPendiente}
+          onPress={() => conBloqueo("mapa", openMap)}
+        />
+      ) : null}
     </Animated.View>
   );
 }

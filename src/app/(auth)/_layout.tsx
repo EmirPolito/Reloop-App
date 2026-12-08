@@ -6,7 +6,7 @@ import { useAuth } from "@/features/auth/AuthProvider";
 import { FondoCristal } from "@/features/auth/components/authStyles";
 import { STACK_SCREEN_OPTIONS } from "@/features/navigation/opcionesPila";
 
-export const unstable_settings = { initialRouteName: "login" };
+export const unstable_settings = { anchor: "login" };
 
 /** Sin cuenta: acceso, registro y recuperación. Con cuenta sin verificar: solo la verificación. */
 export default function AuthLayout() {

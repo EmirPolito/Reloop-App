@@ -12,6 +12,7 @@ import Animated, {
 } from "react-native-reanimated";
 import { Circle, G, Path, Svg } from "react-native-svg";
 
+import { IconoMapa, IconoMapaLinea } from "@/features/mapa/IconoMapa";
 import { IconoNotificacionLinea, IconoLunaLinea } from "../iconosPerfil";
 
 /** Misma curva con rebote del toggle original (cubic-bezier(0.68, -0.55, 0.265, 1.55)) */
@@ -244,6 +245,42 @@ export function ToggleNotificaciones({
       </CapaIcono>
       <CapaIcono style={estiloEncendida}>
         <IconoNotificacionLinea size={ICONO} color="#6a4fe0" />
+      </CapaIcono>
+    </ToggleBase>
+  );
+}
+
+/** Toggle de la ubicación en el mapa: pista gris → naranja suave, con un pin en la bolita */
+export function ToggleUbicacion({
+  value,
+  onValueChange,
+  accessibilityLabel,
+  isDark,
+}: ToggleProps & { isDark: boolean }) {
+  const { progreso, ir } = useProgreso(value, 280);
+  const estiloApagada = useAnimatedStyle(() => ({
+    opacity: interpolate(progreso.get(), [0, 1], [1, 0], Extrapolation.CLAMP),
+  }));
+  const estiloEncendida = useAnimatedStyle(() => ({
+    opacity: interpolate(progreso.get(), [0, 1], [0, 1], Extrapolation.CLAMP),
+  }));
+
+  return (
+    <ToggleBase
+      value={value}
+      onValueChange={onValueChange}
+      accessibilityLabel={accessibilityLabel}
+      progreso={progreso}
+      ir={ir}
+      pista={isDark ? ["#2a2a30", "#4a3420"] : ["#E5E7EB", "#f3e0c8"]}
+      borde={isDark ? ["#3d3d46", "#8a6238"] : ["#d1d5db", "#d9a868"]}
+      bolita={["#FFFFFF", "#FFFFFF"]}
+    >
+      <CapaIcono style={estiloApagada}>
+        <IconoMapaLinea size={ICONO} color="#9CA3AF" />
+      </CapaIcono>
+      <CapaIcono style={estiloEncendida}>
+        <IconoMapa size={ICONO} color="#b9762f" />
       </CapaIcono>
     </ToggleBase>
   );
