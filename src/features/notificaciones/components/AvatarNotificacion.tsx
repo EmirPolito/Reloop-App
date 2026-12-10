@@ -4,12 +4,13 @@ import {
   ChatActivoIcon,
   CorazonActivoIcon,
   type IconProps,
-} from "@/components/iconos";
-import { UserAvatar } from "@/components/ui/UserAvatar";
+} from "@/components/iconos/iconosBarraPerfil";
+import { UserAvatar } from "@/components/ui/AvatarUsuario";
 import { usePerfilDe } from "@/features/perfil/hooks/usePerfilDe";
 import { IconoMapa } from "@/features/mapa/IconoMapa";
-import { IconoMensaje } from "@/features/perfil/iconosPerfil";
-import { useIsPremium } from "@/features/premium/hooks/useMembership";
+import { IconoMensaje } from "@/components/iconos/iconosApp";
+import { IconoEstrella } from "@/components/iconos/iconosPublicacion";
+import { useIsPremium } from "@/features/premium/hooks/useMembresia";
 import type { ComponentType } from "react";
 import type { AppNotification, NotificationType } from "../tipos";
 
@@ -21,6 +22,7 @@ const ICONOS: Record<
   favorito: { Icono: CorazonActivoIcon, color: "#FF3D63" },
   comentario: { Icono: ChatActivoIcon, color: "#2F6BFF" },
   mensaje: { Icono: IconoMensaje, color: "#10B981" },
+  resena: { Icono: IconoEstrella, color: "#F5A524" },
   encuentro: { Icono: IconoMapa, color: "#F59E0B" },
   encuentroAceptado: { Icono: IconoMapa, color: "#10B981" },
   encuentroRechazado: { Icono: IconoMapa, color: "#EF4444" },

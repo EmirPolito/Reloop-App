@@ -1,5 +1,5 @@
 import type { ItemPedido, Pedido } from "@/features/pedidos/formatoPedido";
-import type { ProductOption } from "./types";
+import type { ProductOption } from "./tipos";
 
 const MAX_EXISTENCIAS = 9999;
 

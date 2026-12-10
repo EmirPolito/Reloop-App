@@ -3,8 +3,8 @@ import { BottomSheet } from "heroui-native";
 import { Pressable, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { PressableSuave } from "@/components/PressableSuave";
-import { Text } from "@/features/shared/Text";
+import { PressableSuave } from "@/components/PresionableSuave";
+import { Text } from "@/components/ui/Texto";
 import type { DocumentoLegal } from "./textosLegales";
 
 /** Alto del drawer: fijo, para que el texto se desplace dentro y no quede hueco abajo */

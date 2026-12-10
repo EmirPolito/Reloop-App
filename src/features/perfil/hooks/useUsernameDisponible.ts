@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 
-import { describeFirestoreError } from "@/lib/firestoreValues";
+import { describeFirestoreError } from "@/lib/valoresFirestore";
 import {
   MENSAJE_INVALIDO,
   normalizarUsername,

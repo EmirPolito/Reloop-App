@@ -6,7 +6,7 @@ import { LinearGradient } from "expo-linear-gradient";
 import { useMemo, type ComponentType } from "react";
 import { Platform, StyleSheet, View } from "react-native";
 
-import { useAppTheme } from "@/features/shared/AppThemeProvider";
+import { useAppTheme } from "@/components/tema/ProveedorTema";
 import { Neblina } from "./Neblina";
 import { CON_DESENFOQUE } from "./PildoraCristal";
 

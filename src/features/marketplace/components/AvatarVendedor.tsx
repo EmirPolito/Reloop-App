@@ -2,10 +2,10 @@ import { useState } from "react";
 import { View } from "react-native";
 import Animated, { FadeIn } from "react-native-reanimated";
 
-import { UserAvatar } from "@/components/ui/UserAvatar";
+import { UserAvatar } from "@/components/ui/AvatarUsuario";
 import { usePerfilDe } from "@/features/perfil/hooks/usePerfilDe";
-import { useIsPremium } from "@/features/premium/hooks/useMembership";
-import { useAppTheme } from "@/features/shared/AppThemeProvider";
+import { useIsPremium } from "@/features/premium/hooks/useMembresia";
+import { useAppTheme } from "@/components/tema/ProveedorTema";
 
 /** El avatar aparece suave cuando su perfil llega después de mostrarse */
 const APARICION = FadeIn.duration(220);

@@ -6,8 +6,8 @@ import { useState, type ReactNode } from "react";
 import { Keyboard, Platform, Pressable, StyleSheet, View } from "react-native";
 import Animated, { ZoomIn } from "react-native-reanimated";
 
-import { PressableScale } from "@/components/PressableScale";
-import { EASE_OUT_CUBIC } from "@/constants/motion";
+import { PressableScale } from "@/components/PresionableEscala";
+import { EASE_OUT_CUBIC } from "@/constants/animaciones";
 import {
   ALTO_ENCABEZADO,
   FONDO_CARD,
@@ -16,7 +16,7 @@ import {
   SheetEditar,
 } from "@/features/perfil/editar/SheetEditar";
 import { INTER } from "@/features/perfil/editar/editarTema";
-import { Text, TextInput } from "@/features/shared/Text";
+import { Text, TextInput } from "@/components/ui/Texto";
 import { AZUL_PEDIR, coloresPedido } from "../colores";
 import {
   LARGO_NOTA,

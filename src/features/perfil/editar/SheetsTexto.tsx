@@ -9,8 +9,8 @@ import {
   View,
 } from "react-native";
 
-import { Text, TextInput } from "@/features/shared/Text";
-import { showAlert, showErrorAlert } from "@/utils/alerts";
+import { Text, TextInput } from "@/components/ui/Texto";
+import { showAlert, showErrorAlert } from "@/utils/alertas";
 import { useUsernameDisponible } from "../hooks/useUsernameDisponible";
 import { MAX_USERNAME, normalizarUsername } from "../nombreUsuario";
 import { UsernameError, claimUsername } from "../repositorioUsername";

@@ -2,16 +2,16 @@ import { useEffect, useRef, type ComponentRef } from "react";
 import { StyleSheet, TextInput, View } from "react-native";
 import Animated, { FadeIn } from "react-native-reanimated";
 
-import { PressableScale } from "@/components/PressableScale";
-import { TRANSICION_MODULO } from "@/constants/motion";
+import { PressableScale } from "@/components/PresionableEscala";
+import { TRANSICION_MODULO } from "@/constants/animaciones";
 import {
   GROSOR_LUPA,
   PildoraCristal,
-} from "@/features/busqueda/components/PildoraCristal";
-import { IconoBusqueda } from "@/features/home/components/IconosTarjeta";
-import { AppIcon } from "@/features/shared/AppIcon";
-import { useAppTheme } from "@/features/shared/AppThemeProvider";
-import { Text } from "@/features/shared/Text";
+} from "@/components/ui/PildoraCristal";
+import { IconoBusqueda } from "@/components/iconos/iconosPublicacion";
+import { AppIcon } from "@/components/ui/IconoApp";
+import { useAppTheme } from "@/components/tema/ProveedorTema";
+import { Text } from "@/components/ui/Texto";
 
 /**
  * Buscador de cristal en forma de píldora (notificaciones, favoritos y chats), igual al del

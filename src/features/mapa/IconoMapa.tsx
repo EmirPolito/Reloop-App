@@ -1,6 +1,6 @@
 import Svg, { G, Path } from "react-native-svg";
 
-import type { IconProps } from "@/components/iconos";
+import type { IconProps } from "@/components/iconos/iconosBarraPerfil";
 
 /** Pin del mapa del campus, con la misma firma que los demás iconos de ReLoop */
 export function IconoMapa({ size = 24, color = "#FFFFFF" }: IconProps) {

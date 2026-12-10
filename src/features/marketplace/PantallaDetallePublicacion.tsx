@@ -5,10 +5,10 @@ import { useCallback, useRef, useState } from "react";
 import { ScrollView, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { PressableScale } from "@/components/PressableScale";
+import { PressableScale } from "@/components/PresionableEscala";
 import { conSalida } from "@/components/salidaModulo";
-import { BackHeader } from "@/components/ui/BackHeader";
-import { EmptyState } from "@/components/ui/EmptyState";
+import { BackHeader } from "@/components/ui/CabeceraRegreso";
+import { EmptyState } from "@/components/ui/EstadoVacio";
 import { useAbrirChat } from "@/features/chats/hooks/useAbrirChat";
 import { useNavegacion } from "@/features/navigation/useNavegacion";
 import { AZUL_PEDIR, coloresPedido } from "@/features/pedidos/colores";
@@ -18,12 +18,12 @@ import {
   formatearDinero,
   type ItemPedido,
 } from "@/features/pedidos/formatoPedido";
-import { useMandarPedido } from "@/features/pedidos/useMandarPedido";
+import { useMandarPedido } from "@/features/pedidos/hooks/useMandarPedido";
 import { INTER } from "@/features/perfil/editar/editarTema";
 import { TarjetaResenas } from "@/features/resenas/components/TarjetaResenas";
 import { useResenas } from "@/features/resenas/repositorioResenas";
-import { useAppTheme } from "@/features/shared/AppThemeProvider";
-import { Text } from "@/features/shared/Text";
+import { useAppTheme } from "@/components/tema/ProveedorTema";
+import { Text } from "@/components/ui/Texto";
 import { AvatarVendedor } from "./components/AvatarVendedor";
 import { EsqueletoDetalle } from "./components/EsqueletoDetalle";
 import { GaleriaPublicacion } from "./components/GaleriaPublicacion";
@@ -32,13 +32,13 @@ import {
   IconoEstrellaDetalle,
   IconoUbicacionDetalle,
 } from "./components/IconosDetalle";
-import { categoryFor } from "./data";
-import { useProduct } from "./hooks/useProductsByIds";
-import { useReportProduct } from "./hooks/useReportProduct";
-import { useToggleFavorite } from "./hooks/useToggleFavorite";
-import { useMarketplaceState } from "./MarketplaceProvider";
-import { allowsProductRating, formatProductPrice } from "./rules";
-import type { Product, ProductOption } from "./types";
+import { categoryFor } from "./categorias";
+import { useProduct } from "./hooks/usePublicacionesPorId";
+import { useReportProduct } from "./hooks/useReportarPublicacion";
+import { useToggleFavorite } from "./hooks/useAlternarFavorito";
+import { useMarketplaceState } from "./ProveedorPublicaciones";
+import { allowsProductRating, formatProductPrice } from "./reglasPublicacion";
+import type { Product, ProductOption } from "./tipos";
 
 const MARGEN_LADOS = 18;
 

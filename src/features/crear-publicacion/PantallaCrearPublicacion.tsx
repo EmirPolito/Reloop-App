@@ -12,15 +12,15 @@ import {
 import Animated, { FadeIn } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { useAvisos } from "@/features/avisos/AvisosProvider";
-import { categoryPriceMode } from "@/features/marketplace/rules";
-import type { CategoryId } from "@/features/marketplace/types";
+import { useAvisos } from "@/features/avisos/ProveedorAvisos";
+import { categoryPriceMode } from "@/features/marketplace/reglasPublicacion";
+import type { CategoryId } from "@/features/marketplace/tipos";
 import { useNavegacion } from "@/features/navigation/useNavegacion";
-import { AppIcon } from "@/features/shared/AppIcon";
-import { useAppTheme } from "@/features/shared/AppThemeProvider";
-import { CATEGORY_COVER_IMAGES } from "@/features/shared/constants";
-import { FuenteTexto, Text, TextInput } from "@/features/shared/Text";
-import { useImagePicker } from "@/hooks/useImagePicker";
+import { AppIcon } from "@/components/ui/IconoApp";
+import { useAppTheme } from "@/components/tema/ProveedorTema";
+import { CATEGORY_COVER_IMAGES } from "@/constants/iconos";
+import { FuenteTexto, Text, TextInput } from "@/components/ui/Texto";
+import { useImagePicker } from "@/hooks/useSelectorImagen";
 import {
   EMPTY_DRAFT,
   FORM_CATEGORY_LABELS,
@@ -32,10 +32,10 @@ import {
   usesOptions,
   type DraftOption,
   type ProductDraft,
-} from "./draftRules";
-import { FotosPublicacion, type OrigenFoto } from "./FotosPublicacion";
-import { usePublishProduct } from "./hooks/usePublishProduct";
-import { ProductosPublicacion } from "./ProductosPublicacion";
+} from "./reglasBorrador";
+import { FotosPublicacion, type OrigenFoto } from "./1-fotos";
+import { usePublishProduct } from "./hooks/usePublicarPublicacion";
+import { ProductosPublicacion } from "./2-productos";
 
 const CATEGORY_DESCRIPTIONS = {
   venta: "Emprende con tus productos",

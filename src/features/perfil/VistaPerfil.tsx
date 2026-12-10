@@ -14,9 +14,9 @@ import {
   esScrollAnidado,
   useBloqueoScroll,
 } from "@/components/bloqueoScroll";
-import { PausaBrilloContext } from "@/components/ui/PremiumBadge";
-import type { FeedStatus } from "@/features/marketplace/hooks/useMarketplaceData";
-import type { Product } from "@/features/marketplace/types";
+import { PausaBrilloContext } from "@/components/ui/InsigniaPremium";
+import type { FeedStatus } from "@/features/marketplace/hooks/useDatosPublicaciones";
+import type { Product } from "@/features/marketplace/tipos";
 import { ALTO_PORTADA, PortadaPerfil } from "./1-portada";
 import { ALTO_HEADER, BarraSuperior } from "./2-barra-superior";
 import { InformacionPerfil } from "./3-informacion";

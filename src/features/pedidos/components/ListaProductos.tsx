@@ -10,15 +10,15 @@ import Animated, {
   ZoomOut,
 } from "react-native-reanimated";
 
-import { PressableScale } from "@/components/PressableScale";
+import { PressableScale } from "@/components/PresionableEscala";
 import { estiloTarjetaCristal } from "@/components/ui/cristalSuave";
-import { EASE_OUT_CUBIC } from "@/constants/motion";
+import { EASE_OUT_CUBIC } from "@/constants/animaciones";
 import { VisorImagenes } from "@/features/chats/components/VisorImagenes";
-import type { ProductOption } from "@/features/marketplace/types";
+import type { ProductOption } from "@/features/marketplace/tipos";
 import { INTER } from "@/features/perfil/editar/editarTema";
-import { useAppTheme } from "@/features/shared/AppThemeProvider";
-import { Text } from "@/features/shared/Text";
-import { optimizedImageUrl } from "@/lib/imageUrl";
+import { useAppTheme } from "@/components/tema/ProveedorTema";
+import { Text } from "@/components/ui/Texto";
+import { optimizedImageUrl } from "@/lib/urlImagen";
 import { coloresPedido } from "../colores";
 import { formatearDinero, MAX_POR_ITEM } from "../formatoPedido";
 

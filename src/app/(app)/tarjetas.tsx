@@ -1,4 +1,4 @@
-import { TabScene } from "@/components/TabScene";
+import { TabScene } from "@/components/EscenaModulo";
 import { PantallaTarjetas } from "@/features/tarjetas/PantallaTarjetas";
 
 export default function TarjetasRoute() {

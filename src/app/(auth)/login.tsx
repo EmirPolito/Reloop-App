@@ -1,10 +1,10 @@
 import { useRouter } from "expo-router";
 
 import { conSalida } from "@/components/salidaModulo";
-import { TabScene } from "@/components/TabScene";
+import { TabScene } from "@/components/EscenaModulo";
 
-import { useAuthForm } from "@/features/auth/AuthFormProvider";
-import { IniciarSesionPage } from "@/features/auth/screens/IniciarSesion";
+import { useAuthForm } from "@/features/auth/ProveedorFormularioAuth";
+import { IniciarSesionPage } from "@/features/auth/PantallaIniciarSesion";
 
 export default function LoginRoute() {
   const router = useRouter();

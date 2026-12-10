@@ -1,10 +1,10 @@
 import type { DocumentData, DocumentSnapshot } from "firebase/firestore";
 
 import type { Resena } from "@/features/resenas/formatoResena";
-import { toMillis } from "@/lib/firestoreValues";
-import { CATEGORIES } from "./data";
-import { allowsProductRating } from "./rules";
-import type { CategoryId, Product, ProductOption } from "./types";
+import { toMillis } from "@/lib/valoresFirestore";
+import { CATEGORIES } from "./categorias";
+import { allowsProductRating } from "./reglasPublicacion";
+import type { CategoryId, Product, ProductOption } from "./tipos";
 
 function isCategory(value: unknown): value is CategoryId {
   return CATEGORIES.some((category) => category.id === value);

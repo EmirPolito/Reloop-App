@@ -1,12 +1,12 @@
 import { useCallback, useEffect, useState } from "react";
 
-import { describeFirestoreError } from "@/lib/firestoreValues";
+import { describeFirestoreError } from "@/lib/valoresFirestore";
 import {
   subscribeFavorites,
   subscribeMyReports,
   subscribeProducts,
-} from "../productRepository";
-import type { Product } from "../types";
+} from "../repositorioPublicaciones";
+import type { Product } from "../tipos";
 
 export type FeedStatus = "loading" | "ready" | "error";
 

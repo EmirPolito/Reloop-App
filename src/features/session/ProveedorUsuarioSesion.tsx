@@ -1,7 +1,7 @@
 import { createContext, type PropsWithChildren } from "react";
 
-import type { SessionUser } from "@/features/auth/AuthProvider";
-import { useRequiredContext } from "@/hooks/useRequiredContext";
+import type { SessionUser } from "@/features/auth/ProveedorAuth";
+import { useRequiredContext } from "@/hooks/useContextoObligatorio";
 
 const SessionUserContext = createContext<SessionUser | null>(null);
 

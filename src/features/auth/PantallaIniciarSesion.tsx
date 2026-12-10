@@ -1,11 +1,11 @@
 import { useState } from "react";
 import { Pressable, View } from "react-native";
 
-import { PressableScale } from "@/components/PressableScale";
-import { Text } from "@/features/shared/Text";
-import { useAuth } from "../AuthProvider";
-import { campoDeError, mensajeDeError } from "../authService";
-import { EyeIcon, LockFilledIcon, MessageIcon } from "../components/AuthIcons";
+import { PressableScale } from "@/components/PresionableEscala";
+import { Text } from "@/components/ui/Texto";
+import { useAuth } from "./ProveedorAuth";
+import { campoDeError, mensajeDeError } from "./servicioAuth";
+import { EyeIcon, LockFilledIcon, MessageIcon } from "./components/iconosAuth";
 import {
   CampoCristal,
   EnlaceCristal,
@@ -14,7 +14,7 @@ import {
   TINTA_TENUE,
   useFondoOscuro,
   validarPorCampo,
-} from "../components/authStyles";
+} from "./components/estilosAuth";
 
 export function IniciarSesionPage({
   email,

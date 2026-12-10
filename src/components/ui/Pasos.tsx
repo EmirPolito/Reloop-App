@@ -11,7 +11,7 @@ import Animated, {
   withTiming,
 } from "react-native-reanimated";
 
-import { Text } from "@/features/shared/Text";
+import { Text } from "@/components/ui/Texto";
 
 /** Lado del círculo de cada paso */
 const LADO = 26;

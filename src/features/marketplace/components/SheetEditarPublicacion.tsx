@@ -6,24 +6,24 @@ import { Pressable, StyleSheet, View } from "react-native";
 import {
   useAvisos,
   type AvisosActions,
-} from "@/features/avisos/AvisosProvider";
+} from "@/features/avisos/ProveedorAvisos";
 import {
   FORM_CATEGORY_LABELS,
   validateDraft,
   type ProductDraft,
-} from "@/features/crear-publicacion/draftRules";
+} from "@/features/crear-publicacion/reglasBorrador";
 import { BotonPaso } from "@/features/onboarding/components/BotonPaso";
 import { SheetEditar } from "@/features/perfil/editar/SheetEditar";
-import { AppIcon } from "@/features/shared/AppIcon";
-import { useAppTheme } from "@/features/shared/AppThemeProvider";
-import { Text, TextInput } from "@/features/shared/Text";
-import { useImagePicker } from "@/hooks/useImagePicker";
+import { AppIcon } from "@/components/ui/IconoApp";
+import { useAppTheme } from "@/components/tema/ProveedorTema";
+import { Text, TextInput } from "@/components/ui/Texto";
+import { useImagePicker } from "@/hooks/useSelectorImagen";
 import { uploadImage } from "@/lib/cloudinary";
-import { describeFirestoreError } from "@/lib/firestoreValues";
-import { CATEGORIES } from "../data";
-import { updateProduct } from "../productRepository";
-import { categoryPriceMode } from "../rules";
-import type { Product } from "../types";
+import { describeFirestoreError } from "@/lib/valoresFirestore";
+import { CATEGORIES } from "../categorias";
+import { updateProduct } from "../repositorioPublicaciones";
+import { categoryPriceMode } from "../reglasPublicacion";
+import type { Product } from "../tipos";
 
 /**
  * Drawer para editar una publicación propia, con los mismos campos que al crearla: foto,

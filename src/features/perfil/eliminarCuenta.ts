@@ -15,13 +15,14 @@ import {
 } from "firebase/firestore";
 
 import { auth, db } from "@/lib/firebase";
-import { commitInChunks } from "@/lib/firestoreBatch";
+import { commitInChunks } from "@/lib/lotesFirestore";
 
 /** Subcolecciones privadas del perfil que su dueña puede borrar */
 const SUBCOLECCIONES = [
   "favoritos",
   "favoritosVendedores",
   "notificaciones",
+  "dispositivos",
   "tarjetas",
   "mapa",
 ] as const;

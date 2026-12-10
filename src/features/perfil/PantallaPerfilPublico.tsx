@@ -1,12 +1,12 @@
 import { View } from "react-native";
 
 import { useAbrirChat } from "@/features/chats/hooks/useAbrirChat";
-import { useUserProducts } from "@/features/marketplace/hooks/useUserProducts";
-import { averageRatingLabel } from "@/features/marketplace/rules";
+import { useUserProducts } from "@/features/marketplace/hooks/usePublicacionesDeUsuario";
+import { averageRatingLabel } from "@/features/marketplace/reglasPublicacion";
 import { useNavegacion } from "@/features/navigation/useNavegacion";
-import { useIsPremium } from "@/features/premium/hooks/useMembership";
-import { useSessionUser } from "@/features/session/SessionUserProvider";
-import { useAppTheme } from "@/features/shared/AppThemeProvider";
+import { useIsPremium } from "@/features/premium/hooks/useMembresia";
+import { useSessionUser } from "@/features/session/ProveedorUsuarioSesion";
+import { useAppTheme } from "@/components/tema/ProveedorTema";
 import { BotonHeaderPerfil } from "./2-barra-superior";
 import { VistaPerfil } from "./VistaPerfil";
 import { EsqueletoPerfil } from "./components/EsqueletoPerfil";
@@ -17,7 +17,7 @@ import {
   IconoCheck,
   IconoMensajeLinea,
   IconoSeguirUsuario,
-} from "./iconosPerfil";
+} from "@/components/iconos/iconosApp";
 import { defaultProfile } from "./mapeoPerfil";
 
 /**

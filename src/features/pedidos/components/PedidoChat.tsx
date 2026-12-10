@@ -20,14 +20,14 @@ import Animated, {
 } from "react-native-reanimated";
 import Svg, { Path } from "react-native-svg";
 
-import { PressableScale } from "@/components/PressableScale";
+import { PressableScale } from "@/components/PresionableEscala";
 import { anchoTarjetaChat } from "@/features/chats/anchoMensaje";
-import { useProduct } from "@/features/marketplace/hooks/useProductsByIds";
+import { useProduct } from "@/features/marketplace/hooks/usePublicacionesPorId";
 import { useNavegacion } from "@/features/navigation/useNavegacion";
 import { INTER } from "@/features/perfil/editar/editarTema";
-import { useAppTheme } from "@/features/shared/AppThemeProvider";
-import { Text } from "@/features/shared/Text";
-import { optimizedImageUrl } from "@/lib/imageUrl";
+import { useAppTheme } from "@/components/tema/ProveedorTema";
+import { Text } from "@/components/ui/Texto";
+import { optimizedImageUrl } from "@/lib/urlImagen";
 import { coloresPedido } from "../colores";
 import {
   formatearDinero,

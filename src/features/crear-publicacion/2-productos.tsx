@@ -2,11 +2,11 @@ import { Ionicons } from "@expo/vector-icons";
 import { Image } from "expo-image";
 import { StyleSheet, View } from "react-native";
 
-import { PressableScale } from "@/components/PressableScale";
+import { PressableScale } from "@/components/PresionableEscala";
 import { estiloTarjetaCristal } from "@/components/ui/cristalSuave";
-import { useAppTheme } from "@/features/shared/AppThemeProvider";
-import { Text, TextInput } from "@/features/shared/Text";
-import { MAX_OPCIONES, type DraftOption } from "./draftRules";
+import { useAppTheme } from "@/components/tema/ProveedorTema";
+import { Text, TextInput } from "@/components/ui/Texto";
+import { MAX_OPCIONES, type DraftOption } from "./reglasBorrador";
 
 /**
  * Venta y comida: los productos que se pueden pedir (p. ej., cada sabor de refresco). Cada

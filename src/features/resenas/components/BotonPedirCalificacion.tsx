@@ -2,9 +2,9 @@ import { Ionicons } from "@expo/vector-icons";
 import { useState } from "react";
 import { StyleSheet } from "react-native";
 
-import { PressableScale } from "@/components/PressableScale";
+import { PressableScale } from "@/components/PresionableEscala";
 import { INTER } from "@/features/perfil/editar/editarTema";
-import { Text } from "@/features/shared/Text";
+import { Text } from "@/components/ui/Texto";
 
 const AMARILLO = "#FFC21A";
 const TINTA = "#1A1300";

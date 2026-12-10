@@ -1,4 +1,4 @@
-import { TabScene } from "@/components/TabScene";
+import { TabScene } from "@/components/EscenaModulo";
 import { PantallaEditarPerfil } from "@/features/perfil";
 
 export default function EditarPerfilRoute() {

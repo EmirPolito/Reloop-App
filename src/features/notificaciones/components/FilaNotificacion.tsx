@@ -1,15 +1,15 @@
 import { Ionicons } from "@expo/vector-icons";
 import { StyleSheet, View } from "react-native";
 
-import { PressableSuave } from "@/components/PressableSuave";
+import { PressableSuave } from "@/components/PresionableSuave";
 import { Disolvible, type Disolvedor } from "@/components/ui/Disolvible";
 import {
   fondoCristalSuave,
   RADIO_TARJETA_CRISTAL,
 } from "@/components/ui/cristalSuave";
-import { coloresCristal } from "@/features/busqueda/components/PildoraCristal";
-import { useAppTheme } from "@/features/shared/AppThemeProvider";
-import { Text } from "@/features/shared/Text";
+import { coloresCristal } from "@/components/ui/PildoraCristal";
+import { useAppTheme } from "@/components/tema/ProveedorTema";
+import { Text } from "@/components/ui/Texto";
 import {
   formatNotificationTime,
   notificationMessage,

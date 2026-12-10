@@ -1,5 +1,5 @@
 import { SymbolView } from 'expo-symbols';
-import { ICONS, type IconName } from './constants';
+import { ICONS, type IconName } from '@/constants/iconos';
 
 export function AppIcon({
   name,

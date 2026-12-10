@@ -6,9 +6,9 @@ import {
   type PropsWithChildren,
 } from "react";
 
-import type { Chat } from "@/features/marketplace/types";
+import type { Chat } from "@/features/marketplace/tipos";
 import { useNotificar } from "@/features/notificaciones/hooks/useNotificar";
-import { useSessionUser } from "@/features/session/SessionUserProvider";
+import { useSessionUser } from "@/features/session/ProveedorUsuarioSesion";
 import {
   textoPedido,
   textoRespuestaPedido,
@@ -17,9 +17,9 @@ import {
 } from "@/features/pedidos/formatoPedido";
 import type { TarjetaCompartida } from "@/features/tarjetas/formatoTarjeta";
 import { uploadImages } from "@/lib/cloudinary";
-import { describeFirestoreError } from "@/lib/firestoreValues";
-import { useLatestRef } from "@/hooks/useLatestRef";
-import { useRequiredContext } from "@/hooks/useRequiredContext";
+import { describeFirestoreError } from "@/lib/valoresFirestore";
+import { useLatestRef } from "@/hooks/useUltimoValor";
+import { useRequiredContext } from "@/hooks/useContextoObligatorio";
 import { PrecargaAvatares } from "./components/PrecargaAvatares";
 import {
   deleteChatsForMe,

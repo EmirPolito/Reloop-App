@@ -1,9 +1,9 @@
 import { Modal, Pressable, StyleSheet, View } from "react-native";
 import Animated, { FadeIn, FadeOut, ZoomIn } from "react-native-reanimated";
 
-import { PressableScale } from "@/components/PressableScale";
-import { useAppTheme } from "@/features/shared/AppThemeProvider";
-import { Text } from "@/features/shared/Text";
+import { PressableScale } from "@/components/PresionableEscala";
+import { useAppTheme } from "@/components/tema/ProveedorTema";
+import { Text } from "@/components/ui/Texto";
 
 /**
  * Modal para confirmar que se cierra la sesión: pregunta y ofrece Cancelar o Cerrar sesión.

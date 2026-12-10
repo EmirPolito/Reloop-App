@@ -1,9 +1,9 @@
 import { Pressable, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { useAppTheme } from "@/features/shared/AppThemeProvider";
-import { AppIcon } from "@/features/shared/AppIcon";
-import { Text } from "@/features/shared/Text";
+import { useAppTheme } from "@/components/tema/ProveedorTema";
+import { AppIcon } from "@/components/ui/IconoApp";
+import { Text } from "@/components/ui/Texto";
 
 /** Barra superior con botón "Volver" y título centrado. */
 export function BackHeader({

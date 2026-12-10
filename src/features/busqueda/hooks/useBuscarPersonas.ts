@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 
-import { describeFirestoreError } from "@/lib/firestoreValues";
+import { describeFirestoreError } from "@/lib/valoresFirestore";
 import { searchUsers, type UsuarioEncontrado } from "../repositorioPersonas";
 
 /** Espera tras la última tecla antes de consultar */

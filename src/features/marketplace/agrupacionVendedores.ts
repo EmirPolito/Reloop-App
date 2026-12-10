@@ -1,4 +1,4 @@
-import type { Product } from "./types";
+import type { Product } from "./tipos";
 
 /**
  * Con tantas publicaciones de la misma persona (en la lista que se ve) o más, se agrupan en su

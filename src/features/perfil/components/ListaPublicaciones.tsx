@@ -1,20 +1,20 @@
 import { memo, useMemo, useState } from "react";
 import { StyleSheet, View } from "react-native";
 
-import { PRODUCT_GRID_GAP } from "@/constants/layout";
+import { PRODUCT_GRID_GAP } from "@/constants/medidas";
 
 import { TarjetaPublicacion } from "@/features/home/components/TarjetaPublicacion";
 import { AccionesPublicacion } from "@/features/marketplace/components/AccionesPublicacion";
 import { ConfirmarEliminar } from "@/features/marketplace/components/ConfirmarEliminar";
 import { SheetEditarPublicacion } from "@/features/marketplace/components/SheetEditarPublicacion";
-import { useToggleFavorite } from "@/features/marketplace/hooks/useToggleFavorite";
-import { useMarketplaceState } from "@/features/marketplace/MarketplaceProvider";
-import { deleteProduct } from "@/features/marketplace/productRepository";
-import type { Product } from "@/features/marketplace/types";
-import { useAvisos } from "@/features/avisos/AvisosProvider";
+import { useToggleFavorite } from "@/features/marketplace/hooks/useAlternarFavorito";
+import { useMarketplaceState } from "@/features/marketplace/ProveedorPublicaciones";
+import { deleteProduct } from "@/features/marketplace/repositorioPublicaciones";
+import type { Product } from "@/features/marketplace/tipos";
+import { useAvisos } from "@/features/avisos/ProveedorAvisos";
 import { useNavegacion } from "@/features/navigation/useNavegacion";
-import { useProductCardWidth } from "@/hooks/useProductCardWidth";
-import { describeFirestoreError } from "@/lib/firestoreValues";
+import { useProductCardWidth } from "@/hooks/useAnchoTarjetaPublicacion";
+import { describeFirestoreError } from "@/lib/valoresFirestore";
 
 /** Separación entre filas: la misma de home */
 const SEPARACION_FILAS = 14;

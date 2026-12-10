@@ -2,7 +2,7 @@ import { Pressable, StyleSheet } from "react-native";
 import Animated, { FadeIn, FadeOut } from "react-native-reanimated";
 
 import { colorSeleccion } from "@/components/ui/colorSeleccion";
-import { useAppTheme } from "@/features/shared/AppThemeProvider";
+import { useAppTheme } from "@/components/tema/ProveedorTema";
 
 /**
  * Capa que, en el modo de selección de Favoritos, cubre una tarjeta: tocarla la marca o la

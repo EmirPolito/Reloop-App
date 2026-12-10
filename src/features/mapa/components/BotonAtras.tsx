@@ -1,5 +1,5 @@
 import { BackArrowIcon } from "@/features/chats/components/IconosConversacion";
-import { BotonRedondo, coloresMapa } from "./ui";
+import { BotonRedondo, coloresMapa } from "./piezasMapa";
 
 /** Flecha de regreso sobre el mapa o las pantallas del módulo */
 export function BotonCircularAtras({

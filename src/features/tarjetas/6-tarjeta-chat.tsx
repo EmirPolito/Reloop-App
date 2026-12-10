@@ -2,12 +2,12 @@ import * as Clipboard from "expo-clipboard";
 import * as Haptics from "expo-haptics";
 import { StyleSheet, View } from "react-native";
 
-import { PressableScale } from "@/components/PressableScale";
-import { useAvisos } from "@/features/avisos/AvisosProvider";
-import { useAppTheme } from "@/features/shared/AppThemeProvider";
-import { Text } from "@/features/shared/Text";
-import { showErrorAlert } from "@/utils/alerts";
-import { textoParaCopiar, type TarjetaCompartida } from "../formatoTarjeta";
+import { PressableScale } from "@/components/PresionableEscala";
+import { useAvisos } from "@/features/avisos/ProveedorAvisos";
+import { useAppTheme } from "@/components/tema/ProveedorTema";
+import { Text } from "@/components/ui/Texto";
+import { showErrorAlert } from "@/utils/alertas";
+import { textoParaCopiar, type TarjetaCompartida } from "./formatoTarjeta";
 import { CopiarIcon } from "./2-iconos";
 import { TarjetaBancaria } from "./1-cara-tarjeta";
 

@@ -2,15 +2,15 @@ import type { ReactNode } from "react";
 import { StyleSheet, View, type LayoutChangeEvent } from "react-native";
 import type { SharedValue } from "react-native-reanimated";
 
-import { PressableScale } from "@/components/PressableScale";
-import { PremiumBadge } from "@/components/ui/PremiumBadge";
-import { UserAvatar } from "@/components/ui/UserAvatar";
-import { IconoEstrella } from "@/features/home/components/IconosTarjeta";
-import { Text } from "@/features/shared/Text";
+import { PressableScale } from "@/components/PresionableEscala";
+import { PremiumBadge } from "@/components/ui/InsigniaPremium";
+import { UserAvatar } from "@/components/ui/AvatarUsuario";
+import { IconoEstrella } from "@/components/iconos/iconosPublicacion";
+import { Text } from "@/components/ui/Texto";
 import { PerfilAvatar } from "./components/PerfilAvatar";
 import { LADO_AVATAR, fondoPerfil } from "./estilos";
 import { usePerfilesDe } from "./hooks/usePerfilDe";
-import { IconoPerfil, IconoPublicaciones } from "./iconosPerfil";
+import { IconoPerfil, IconoPublicaciones } from "@/components/iconos/iconosApp";
 import { DESCRIPCION_POR_DEFECTO, type DatosPerfil } from "./temasPerfil";
 
 /** Cuánto sube el avatar sobre la portada (menos = más abajo) */

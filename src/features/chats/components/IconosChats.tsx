@@ -1,6 +1,6 @@
 import Svg, { Ellipse, G, Path } from "react-native-svg";
 
-import { useAppTheme } from "@/features/shared/AppThemeProvider";
+import { useAppTheme } from "@/components/tema/ProveedorTema";
 
 /** Lupa grande del estado "sin resultados". */
 export function BulkSearchIcon({ size = 24 }: { size?: number }) {

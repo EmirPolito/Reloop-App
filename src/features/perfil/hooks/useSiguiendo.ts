@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 
-import { useSessionUser } from "@/features/session/SessionUserProvider";
-import { describeFirestoreError } from "@/lib/firestoreValues";
+import { useSessionUser } from "@/features/session/ProveedorUsuarioSesion";
+import { describeFirestoreError } from "@/lib/valoresFirestore";
 import { subscribeFollowing } from "../repositorioSeguidores";
 
 /**

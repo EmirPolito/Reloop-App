@@ -2,9 +2,9 @@ import { Ionicons } from "@expo/vector-icons";
 import type { ComponentProps, ComponentType, ReactNode } from "react";
 import { ActivityIndicator, StyleSheet, View } from "react-native";
 
-import { PremiumBadge } from "@/components/ui/PremiumBadge";
-import { PressableScale } from "@/components/PressableScale";
-import { Text } from "@/features/shared/Text";
+import { PremiumBadge } from "@/components/ui/InsigniaPremium";
+import { PressableScale } from "@/components/PresionableEscala";
+import { Text } from "@/components/ui/Texto";
 
 export const COLOR_MARCA = "#1C77FF";
 export const COLOR_DISPONIBLE = "#22C55E";

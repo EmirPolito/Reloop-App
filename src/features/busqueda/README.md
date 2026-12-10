@@ -22,9 +22,7 @@ Los archivos numerados siguen el orden de la pantalla: la cabecera arriba y, deb
 
 Piezas de `components/`:
 
-- **`PildoraCristal`:** el cristal de los buscadores, las píldoras y los botones redondos de toda la app.
 - **`PildoraOpcion`:** las píldoras de opciones.
-- **`Neblina` y `NeblinaDesenfocada`:** las neblinas de las cabeceras.
 - **`ResultadosUsuarios`:** la lista de personas, con las mismas filas de seguidores y seguidos (`FilaSeguidor` y su esqueleto).
 
 ## Cómo funciona
@@ -41,4 +39,4 @@ Piezas de `components/`:
 
 - **Frases o ideas:** `frasesBusqueda.ts`.
 - **Duración del polvo o del acomodo de recientes:** `DURACION_POLVO` y `DURACION_ACOMODO` en `2-sin-texto.tsx`.
-- **Neblina de la cabecera:** `TRAMO_NEBLINA` y los cálculos de `altoNeblina` en `1-cabecera.tsx`. El efecto en sí está en `components/NeblinaDesenfocada.tsx`.
+- **Neblina de la cabecera:** `TRAMO_NEBLINA` y los cálculos de `altoNeblina` en `1-cabecera.tsx`. El efecto en sí está en `src/components/ui/NeblinaDesenfocada.tsx`.

@@ -4,8 +4,8 @@ import { Modal, ScrollView, useWindowDimensions, View } from "react-native";
 import Animated, { FadeIn } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { PressableScale } from "@/components/PressableScale";
-import { Text } from "@/features/shared/Text";
+import { PressableScale } from "@/components/PresionableEscala";
+import { Text } from "@/components/ui/Texto";
 import { CloseXIcon } from "./IconosConversacion";
 
 /**

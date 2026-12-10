@@ -1,10 +1,10 @@
 import type { DocumentData, DocumentSnapshot } from "firebase/firestore";
 
-import type { Chat, ChatMessage, Product } from "@/features/marketplace/types";
+import type { Chat, ChatMessage, Product } from "@/features/marketplace/tipos";
 import { leerPedido } from "@/features/pedidos/formatoPedido";
 import { leerSolicitud } from "@/features/resenas/formatoResena";
 import { leerTarjetaCompartida } from "@/features/tarjetas/formatoTarjeta";
-import { toMillis } from "@/lib/firestoreValues";
+import { toMillis } from "@/lib/valoresFirestore";
 
 /** Un chat por pareja de personas: el id sale de sus uid ordenados. */
 export function chatIdFor(a: string, b: string): string {

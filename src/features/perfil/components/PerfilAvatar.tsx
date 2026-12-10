@@ -1,11 +1,11 @@
 import { Image } from "expo-image";
 import { StyleSheet, View } from "react-native";
 
-import { OrbAvatar } from "@/components/ui/OrbAvatar";
-import { AppIcon } from "@/features/shared/AppIcon";
-import { Text } from "@/features/shared/Text";
-import { optimizedImageUrl } from "@/lib/imageUrl";
-import { getInitials } from "@/utils/text";
+import { OrbAvatar } from "@/components/ui/AvatarOrbe";
+import { AppIcon } from "@/components/ui/IconoApp";
+import { Text } from "@/components/ui/Texto";
+import { optimizedImageUrl } from "@/lib/urlImagen";
+import { getInitials } from "@/utils/texto";
 import { LADO_AVATAR, estilosPerfil } from "../estilos";
 import { type ColorPerfil, TEMAS } from "../temasPerfil";
 

@@ -1,7 +1,7 @@
 import { doc, onSnapshot, type Unsubscribe } from "firebase/firestore";
 
 import { db } from "@/lib/firebase";
-import { mapMembership, type Membership } from "./membershipRules";
+import { mapMembership, type Membership } from "./reglasMembresia";
 
 const MEMBERSHIPS = "membresias";
 

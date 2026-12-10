@@ -1,14 +1,15 @@
 import { Stack } from "expo-router";
 import { PortalHost } from "heroui-native/portal";
 
-import { useAuth } from "@/features/auth/AuthProvider";
-import { AvisoHost } from "@/features/avisos/AvisosProvider";
+import { useAuth } from "@/features/auth/ProveedorAuth";
+import { AvisoHost } from "@/features/avisos/ProveedorAvisos";
 import { STACK_SCREEN_OPTIONS } from "@/features/navigation/opcionesPila";
 import { ContenedorBanners } from "@/features/notificaciones/components/ContenedorBanners";
+import { ContenedorPush } from "@/features/notificaciones/push/ContenedorPush";
 import { BarraNavegacion } from "@/features/navigation/BarraNavegacion";
 import { SheetBienvenida } from "@/features/onboarding/SheetBienvenida";
 import { HOST_SESION } from "@/features/perfil/editar/SheetEditar";
-import { SessionProviders } from "@/features/session/SessionProviders";
+import { SessionProviders } from "@/features/session/ProveedoresSesion";
 
 export const unstable_settings = { anchor: "(tabs)" };
 
@@ -48,6 +49,8 @@ export default function AppLayout() {
       <BarraNavegacion />
       {/* Después de la pila: el banner flota encima de cualquier pantalla */}
       <ContenedorBanners />
+      {/* Push: registra el teléfono y abre lo que se toque en el sistema */}
+      <ContenedorPush />
       {/* Avisos de la app (republicada, eliminada...), con el mismo diseño */}
       <AvisoHost />
       {/* Configuración inicial de las cuentas nuevas (no se puede cerrar hasta terminar) */}

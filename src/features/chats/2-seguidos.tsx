@@ -12,8 +12,8 @@ import Animated, {
 
 import { AvatarVendedor } from "@/features/marketplace/components/AvatarVendedor";
 import { usePerfilDe } from "@/features/perfil/hooks/usePerfilDe";
-import { useAppTheme } from "@/features/shared/AppThemeProvider";
-import { Text } from "@/features/shared/Text";
+import { useAppTheme } from "@/components/tema/ProveedorTema";
+import { Text } from "@/components/ui/Texto";
 
 /** Lado del avatar del centro */
 const LADO = 105;

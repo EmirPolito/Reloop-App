@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
 
-import type { Chat } from "@/features/marketplace/types";
-import { useSessionUser } from "@/features/session/SessionUserProvider";
-import { describeFirestoreError } from "@/lib/firestoreValues";
+import type { Chat } from "@/features/marketplace/tipos";
+import { useSessionUser } from "@/features/session/ProveedorUsuarioSesion";
+import { describeFirestoreError } from "@/lib/valoresFirestore";
 import { subscribeUnreadCount } from "../repositorioChats";
 
 /**

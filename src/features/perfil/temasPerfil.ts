@@ -110,7 +110,6 @@ export interface DatosPerfil {
 export const MAX_PILDORAS = 2;
 export const MAX_NOMBRE = 30;
 export const MAX_DESCRIPCION = 80;
-export const MAX_TEXTO_PILDORA = 16;
 
 export const DESCRIPCION_POR_DEFECTO = "Nada que decir";
 

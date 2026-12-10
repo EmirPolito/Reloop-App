@@ -2,17 +2,17 @@ import { Skeleton } from "heroui-native";
 import { useMemo, useState } from "react";
 import { StyleSheet, View, type StyleProp, type ViewStyle } from "react-native";
 
-import { IllustratedEmptyState } from "@/components/ui/IllustratedEmptyState";
-import type { FeedStatus } from "@/features/marketplace/hooks/useMarketplaceData";
-import { MIN_PARA_TARJETA } from "@/features/marketplace/sellerGroups";
-import type { Product } from "@/features/marketplace/types";
-import { useDuenosPremium } from "@/features/premium/hooks/useMembership";
-import { useSessionUser } from "@/features/session/SessionUserProvider";
-import { showErrorAlert } from "@/utils/alerts";
+import { IllustratedEmptyState } from "@/components/ui/EstadoVacioIlustrado";
+import type { FeedStatus } from "@/features/marketplace/hooks/useDatosPublicaciones";
+import { MIN_PARA_TARJETA } from "@/features/marketplace/agrupacionVendedores";
+import type { Product } from "@/features/marketplace/tipos";
+import { useDuenosPremium } from "@/features/premium/hooks/useMembresia";
+import { useSessionUser } from "@/features/session/ProveedorUsuarioSesion";
+import { showErrorAlert } from "@/utils/alertas";
 import { ListaPublicaciones } from "./components/ListaPublicaciones";
 import { TarjetaVendedor } from "./components/TarjetaVendedor";
 import { SheetTarjeta } from "./editar/SheetTarjeta";
-import { IconoPublicaciones } from "./iconosPerfil";
+import { IconoPublicaciones } from "@/components/iconos/iconosApp";
 import { useProfile } from "./ProveedorPerfil";
 import type { DatosPerfil, DisenoTarjeta } from "./temasPerfil";
 

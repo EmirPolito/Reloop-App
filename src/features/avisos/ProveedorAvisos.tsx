@@ -11,7 +11,7 @@ import {
 import { StyleSheet, View } from "react-native";
 
 import { BannerNotificacion } from "@/features/notificaciones/components/BannerNotificacion";
-import { useRequiredContext } from "@/hooks/useRequiredContext";
+import { useRequiredContext } from "@/hooks/useContextoObligatorio";
 
 type TipoAviso =
   | "exito"

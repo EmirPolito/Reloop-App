@@ -1,8 +1,8 @@
 import { ActivityIndicator, StyleSheet } from "react-native";
 
-import { PressableSuave } from "@/components/PressableSuave";
+import { PressableSuave } from "@/components/PresionableSuave";
 import { INTER, coloresEditar } from "@/features/perfil/editar/editarTema";
-import { Text } from "@/features/shared/Text";
+import { Text } from "@/components/ui/Texto";
 
 /** Botón principal de un paso (Continuar, Finalizar): el mismo de "Usar este avatar" */
 export function BotonPaso({

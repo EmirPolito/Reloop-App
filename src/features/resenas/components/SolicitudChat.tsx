@@ -5,15 +5,16 @@ import Animated, {
   LinearTransition,
 } from "react-native-reanimated";
 
-import { PressableScale } from "@/components/PressableScale";
+import { PressableScale } from "@/components/PresionableEscala";
 import { anchoTarjetaChat } from "@/features/chats/anchoMensaje";
-import { EASE_OUT_CUBIC } from "@/constants/motion";
+import { EASE_OUT_CUBIC } from "@/constants/animaciones";
 import { INTER } from "@/features/perfil/editar/editarTema";
+import { useNotificar } from "@/features/notificaciones/hooks/useNotificar";
 import { useProfile } from "@/features/perfil/ProveedorPerfil";
-import { useSessionUser } from "@/features/session/SessionUserProvider";
-import { useAppTheme } from "@/features/shared/AppThemeProvider";
-import { Text, TextInput } from "@/features/shared/Text";
-import { showErrorAlert } from "@/utils/alerts";
+import { useSessionUser } from "@/features/session/ProveedorUsuarioSesion";
+import { useAppTheme } from "@/components/tema/ProveedorTema";
+import { Text, TextInput } from "@/components/ui/Texto";
+import { showErrorAlert } from "@/utils/alertas";
 import {
   LARGO_RESENA,
   faltanteResena,
@@ -88,6 +89,7 @@ export function SolicitudChat({
   const { width, height } = useWindowDimensions();
   const { uid } = useSessionUser();
   const { profile } = useProfile();
+  const notificar = useNotificar();
   const [estrellas, setEstrellas] = useState(0);
   const [texto, setTexto] = useState("");
   const [foco, setFoco] = useState(false);
@@ -107,6 +109,14 @@ export function SolicitudChat({
         { id: uid, nombre: profile.name },
         { estrellas, texto },
       )
+        .then((vendedorId) => {
+          if (!vendedorId) return;
+          notificar(vendedorId, {
+            type: "resena",
+            productId: solicitud.productoId,
+            productName: solicitud.producto.slice(0, 40),
+          });
+        })
         .catch((error) =>
           showErrorAlert("No se pudo mandar la calificación", error),
         )

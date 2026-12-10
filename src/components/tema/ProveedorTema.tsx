@@ -8,8 +8,8 @@ import {
   type PropsWithChildren,
 } from "react";
 
-import { useRequiredContext } from "@/hooks/useRequiredContext";
-import { createStyles, type AppStyles } from "./styles";
+import { useRequiredContext } from "@/hooks/useContextoObligatorio";
+import { createStyles, type AppStyles } from "./estilosApp";
 
 const THEME_STORAGE_KEY = "reloop.theme";
 

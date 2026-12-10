@@ -10,7 +10,6 @@ export const METODOS_PAGO: readonly MetodoPago[] = [
 ];
 
 export const LARGO_NOTA = 300;
-export const MAX_ITEMS = 10;
 /** Tope por producto cuando la publicación no dice cuántos hay de cada uno */
 export const MAX_POR_ITEM = 20;
 

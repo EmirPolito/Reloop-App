@@ -1,15 +1,15 @@
 import { useEffect, useState } from "react";
 import { AppState } from "react-native";
 
-import { Text } from "@/features/shared/Text";
-import { PressableScale } from "@/components/PressableScale";
-import { mensajeDeError } from "../authService";
-import { useAuth } from "../AuthProvider";
+import { Text } from "@/components/ui/Texto";
+import { PressableScale } from "@/components/PresionableEscala";
+import { mensajeDeError } from "./servicioAuth";
+import { useAuth } from "./ProveedorAuth";
 import {
   EnlaceCristal,
   estilosCristal,
   PantallaCurva,
-} from "../components/authStyles";
+} from "./components/estilosAuth";
 
 /** Imagen del centro: la misma carta de Recuperar contraseña. */
 const IMAGEN_CARTA = require("@/assets/images/auth/clay.png");

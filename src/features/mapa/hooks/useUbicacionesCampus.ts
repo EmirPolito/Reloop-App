@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 
-import { describeFirestoreError } from "@/lib/firestoreValues";
+import { describeFirestoreError } from "@/lib/valoresFirestore";
 import { subscribeUbicaciones } from "../repositorioMapa";
 import { subscribePosicionesEncuentro } from "../repositorioEncuentros";
 import { estaEnCampus } from "../campus";

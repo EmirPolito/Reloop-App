@@ -5,8 +5,8 @@ import {
   type ViewStyle,
 } from "react-native";
 
-import { PressableSuave } from "@/components/PressableSuave";
-import { Text } from "@/features/shared/Text";
+import { PressableSuave } from "@/components/PresionableSuave";
+import { Text } from "@/components/ui/Texto";
 import { coloresEditar, INTER } from "./editarTema";
 
 /**

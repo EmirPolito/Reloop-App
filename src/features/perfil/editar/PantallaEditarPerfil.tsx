@@ -4,24 +4,24 @@ import { ScrollView, StyleSheet, View } from "react-native";
 import Animated, { FadeIn, FadeInDown } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { PressableScale } from "@/components/PressableScale";
+import { PressableScale } from "@/components/PresionableEscala";
 import { conSalida } from "@/components/salidaModulo";
 import { estiloTarjetaCristal } from "@/components/ui/cristalSuave";
-import { ENTRADA_MODULO } from "@/constants/motion";
+import { ENTRADA_MODULO } from "@/constants/animaciones";
 import { BackArrowIcon } from "@/features/chats/components/IconosConversacion";
 import { useNavegacion } from "@/features/navigation/useNavegacion";
-import { useIsPremium } from "@/features/premium/hooks/useMembership";
-import { useSessionUser } from "@/features/session/SessionUserProvider";
-import { useAppTheme } from "@/features/shared/AppThemeProvider";
-import { Text } from "@/features/shared/Text";
-import { showErrorAlert } from "@/utils/alerts";
+import { useIsPremium } from "@/features/premium/hooks/useMembresia";
+import { useSessionUser } from "@/features/session/ProveedorUsuarioSesion";
+import { useAppTheme } from "@/components/tema/ProveedorTema";
+import { Text } from "@/components/ui/Texto";
+import { showErrorAlert } from "@/utils/alertas";
 import { FilaAjuste, ListaAjustes } from "../components/FilaAjuste";
 import { coloresTarjeta, fondoPerfil } from "../estilos";
 import {
   IconoCaritaLinea,
   IconoFlecha,
   IconoImagenLinea,
-} from "../iconosPerfil";
+} from "@/components/iconos/iconosApp";
 import { MAX_DESCRIPCION, MAX_NOMBRE, type DatosPerfil } from "../temasPerfil";
 import { useProfile } from "../ProveedorPerfil";
 import { SheetAvatar } from "./SheetAvatar";

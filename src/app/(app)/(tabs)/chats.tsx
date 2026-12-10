@@ -1,4 +1,4 @@
-import { TabScene } from "@/components/TabScene";
+import { TabScene } from "@/components/EscenaModulo";
 import { PantallaChats } from "@/features/chats/PantallaChats";
 
 export default function ChatsRoute() {

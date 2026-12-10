@@ -1,10 +1,10 @@
 import { useMemo } from "react";
 import { StyleSheet } from "react-native";
 
-import { PRODUCT_GRID_GAP } from "@/constants/layout";
-import { useAppTheme } from "@/features/shared/AppThemeProvider";
-import { APP_BACKGROUND } from "@/features/shared/constants";
-import { ALTO_PILDORA } from "./components/PildoraCristal";
+import { PRODUCT_GRID_GAP } from "@/constants/medidas";
+import { useAppTheme } from "@/components/tema/ProveedorTema";
+import { APP_BACKGROUND } from "@/constants/iconos";
+import { ALTO_PILDORA } from "@/components/ui/PildoraCristal";
 
 /** Botón de volver: del alto del buscador, sin pasarlo */
 const LADO_VOLVER = ALTO_PILDORA;

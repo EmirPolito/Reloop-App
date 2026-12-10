@@ -1,8 +1,8 @@
 import { Image } from "expo-image";
 import { StyleSheet, View } from "react-native";
 
-import { useAppTheme } from "@/features/shared/AppThemeProvider";
-import { Text } from "@/features/shared/Text";
+import { useAppTheme } from "@/components/tema/ProveedorTema";
+import { Text } from "@/components/ui/Texto";
 
 /** Quienes fundaron ReLoop */
 const FUNDADORES = [

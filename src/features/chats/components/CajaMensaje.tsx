@@ -16,13 +16,13 @@ import Animated, {
 } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { PressableScale } from "@/components/PressableScale";
+import { PressableScale } from "@/components/PresionableEscala";
 import {
   ALTO_PILDORA,
   PildoraCristal,
-} from "@/features/busqueda/components/PildoraCristal";
-import { useAppTheme } from "@/features/shared/AppThemeProvider";
-import { TextInput } from "@/features/shared/Text";
+} from "@/components/ui/PildoraCristal";
+import { useAppTheme } from "@/components/tema/ProveedorTema";
+import { TextInput } from "@/components/ui/Texto";
 import { BotonEnviar } from "./BotonEnviar";
 import { CloseXIcon } from "./IconosConversacion";
 

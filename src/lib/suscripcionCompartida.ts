@@ -1,7 +1,7 @@
 import type { Unsubscribe } from "firebase/firestore";
 import { useCallback, useRef, useSyncExternalStore } from "react";
 
-import { describeFirestoreError } from "@/lib/firestoreValues";
+import { describeFirestoreError } from "@/lib/valoresFirestore";
 
 /**
  * Cuánto se mantiene viva una suscripción después de que el último componente deja de

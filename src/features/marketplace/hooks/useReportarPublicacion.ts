@@ -1,11 +1,11 @@
 import { useCallback } from "react";
 
-import { showAlert, showErrorAlert } from "@/utils/alerts";
+import { showAlert, showErrorAlert } from "@/utils/alertas";
 import {
   useMarketplaceActions,
   useMarketplaceState,
-} from "../MarketplaceProvider";
-import type { Product } from "../types";
+} from "../ProveedorPublicaciones";
+import type { Product } from "../tipos";
 
 /** Pide confirmación y reporta la publicación. */
 export function useReportProduct() {

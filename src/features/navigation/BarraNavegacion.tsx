@@ -9,13 +9,13 @@ import Animated, {
 } from "react-native-reanimated";
 import { scheduleOnRN } from "react-native-worklets";
 
-import { Navegacion } from "@/components/navbar/Navegacion";
+import { Navegacion } from "@/features/navigation/barra/Navegacion";
 import { useChats } from "@/features/chats/ProveedorChats";
 import { BotonMapa } from "@/features/mapa/components/BotonMapa";
 import { useMapa, useMapaDisponible } from "@/features/mapa/ProveedorMapa";
-import { useSessionUser } from "@/features/session/SessionUserProvider";
+import { useSessionUser } from "@/features/session/ProveedorUsuarioSesion";
 import { useNotifications } from "@/features/notificaciones/ProveedorNotificaciones";
-import { useAppTheme } from "@/features/shared/AppThemeProvider";
+import { useAppTheme } from "@/components/tema/ProveedorTema";
 import { estadoBarraParaRuta, type Tab } from "./rutas";
 import { useNavegacion } from "./useNavegacion";
 

@@ -3,9 +3,9 @@ import { Pressable, ScrollView, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { INTER } from "@/features/perfil/editar/editarTema";
-import { AppIcon } from "@/features/shared/AppIcon";
-import { useAppTheme } from "@/features/shared/AppThemeProvider";
-import { Text } from "@/features/shared/Text";
+import { AppIcon } from "@/components/ui/IconoApp";
+import { useAppTheme } from "@/components/tema/ProveedorTema";
+import { Text } from "@/components/ui/Texto";
 
 export function EsqueletoDetalle({ onBack }: { onBack: () => void }) {
   const { isDark } = useAppTheme();

@@ -8,8 +8,8 @@ import {
   View,
 } from "react-native";
 
-import { PressableScale } from "@/components/PressableScale";
-import { Text } from "@/features/shared/Text";
+import { PressableScale } from "@/components/PresionableEscala";
+import { Text } from "@/components/ui/Texto";
 import { INTER, LADO_CIRCULO, coloresEditar } from "./editarTema";
 
 export interface FotoTomada {

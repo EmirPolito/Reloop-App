@@ -5,11 +5,11 @@ import Animated, {
   type SharedValue,
 } from "react-native-reanimated";
 
-import { PrimaryButton } from "@/components/ui/Buttons";
-import { EmptyState } from "@/components/ui/EmptyState";
-import { IllustratedEmptyState } from "@/components/ui/IllustratedEmptyState";
+import { PrimaryButton } from "@/components/ui/Botones";
+import { EmptyState } from "@/components/ui/EstadoVacio";
+import { IllustratedEmptyState } from "@/components/ui/EstadoVacioIlustrado";
 import { BulkSearchIcon } from "@/features/chats/components/IconosChats";
-import type { CategoryId, Product } from "@/features/marketplace/types";
+import type { CategoryId, Product } from "@/features/marketplace/tipos";
 import { universidadPorId } from "@/features/marketplace/universidades";
 import { TarjetaVendedorDe } from "@/features/perfil/components/TarjetaVendedorDe";
 import { TarjetaPublicacion } from "./components/TarjetaPublicacion";

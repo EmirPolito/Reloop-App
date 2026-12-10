@@ -1,8 +1,8 @@
 import { useMemo } from "react";
 import { StyleSheet } from "react-native";
 
-import { PRODUCT_GRID_GAP } from "@/constants/layout";
-import { useAppTheme } from "@/features/shared/AppThemeProvider";
+import { PRODUCT_GRID_GAP } from "@/constants/medidas";
+import { useAppTheme } from "@/components/tema/ProveedorTema";
 
 /** Estilos del inicio que dependen del tema (claro u oscuro) */
 function crearEstilos(isDark: boolean) {

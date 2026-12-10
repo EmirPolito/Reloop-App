@@ -11,9 +11,9 @@ import {
   type Unsubscribe,
 } from "firebase/firestore";
 
-import { useSessionUser } from "@/features/session/SessionUserProvider";
+import { useSessionUser } from "@/features/session/ProveedorUsuarioSesion";
 import { db } from "@/lib/firebase";
-import { crearSuscripcionCompartida } from "@/lib/sharedSubscription";
+import { crearSuscripcionCompartida } from "@/lib/suscripcionCompartida";
 import { leerTarjetaCompartida, type Tarjeta } from "./formatoTarjeta";
 
 /** `usuarios/{uid}/tarjetas/{id}`: privadas, solo su dueña las lee y escribe */

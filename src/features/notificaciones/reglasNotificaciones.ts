@@ -25,6 +25,7 @@ export function notificationIdFor(
       return `${payload.type}_${actorId}`;
     case "favorito":
     case "comentario":
+    case "resena":
       return `${payload.type}_${actorId}_${payload.productId}`;
   }
 }
@@ -45,6 +46,8 @@ export function notificationMessage(notification: AppNotification): string {
         : `comentó en ${product}`;
     case "mensaje":
       return notification.text || "te envió un mensaje";
+    case "resena":
+      return `calificó ${product}`;
     case "encuentro":
       return `quiere comprarte ${product} y te propone verse en el campus`;
     case "encuentroAceptado":
@@ -67,6 +70,8 @@ export function notificationTitle(notification: AppNotification): string {
       return "Nuevo comentario";
     case "mensaje":
       return "Nuevo mensaje";
+    case "resena":
+      return "Nueva calificación";
     case "encuentro":
       return "Solicitud de encuentro";
     case "encuentroAceptado":
@@ -81,7 +86,7 @@ export function notificationTitle(notification: AppNotification): string {
 /** Nombre del icono (Ionicons) que acompaña a cada tipo. */
 export function notificationIcon(
   notification: AppNotification,
-): "person-add" | "heart" | "chatbubble" | "mail" | "location" {
+): "person-add" | "heart" | "chatbubble" | "mail" | "location" | "star" {
   switch (notification.type) {
     case "seguidor":
       return "person-add";
@@ -91,6 +96,8 @@ export function notificationIcon(
       return "chatbubble";
     case "mensaje":
       return "mail";
+    case "resena":
+      return "star";
     case "encuentro":
     case "encuentroAceptado":
     case "encuentroRechazado":
@@ -108,6 +115,7 @@ export function notificationTarget(
       return { screen: "user", id: notification.actorId };
     case "favorito":
     case "comentario":
+    case "resena":
       return notification.productId
         ? { screen: "product", id: notification.productId }
         : null;
@@ -121,6 +129,34 @@ export function notificationTarget(
     case "encuentroCancelado":
       return { screen: "mapa" };
   }
+}
+
+/** Una notificación "acaba de llegar" si se creó hace menos de esto. */
+const ARRIVAL_WINDOW_MS = 2 * 60 * 1000;
+
+/**
+ * De lo que hay ahora, lo que acaba de llegar: sin leer, reciente y que no estaba (o que se
+ * renovó, p. ej. otro mensaje de la misma persona). Marcarla como leída o que Firestore la
+ * vuelva a entregar no cuenta. `vistas` guarda la fecha de cada id y se actualiza aquí.
+ */
+export function llegadasNuevas(
+  vistas: Map<string, number>,
+  actuales: AppNotification[],
+  now: number,
+): AppNotification[] {
+  const nuevas = actuales.filter(
+    (item) =>
+      !item.read &&
+      now - item.createdAt < ARRIVAL_WINDOW_MS &&
+      vistas.get(item.id) !== item.createdAt,
+  );
+  for (const item of actuales) vistas.set(item.id, item.createdAt);
+  return nuevas;
+}
+
+/** Identifica un anuncio concreto: la misma notificación renovada es otro. */
+export function claveAnuncio(notification: AppNotification): string {
+  return `${notification.id}:${notification.createdAt}`;
 }
 
 /** Texto del contador de la campana: "1", "2"… y "9+" a partir de diez. */

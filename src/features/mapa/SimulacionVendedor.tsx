@@ -3,13 +3,13 @@ import { Alert, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useProfile } from "@/features/perfil/ProveedorPerfil";
-import { useSessionUser } from "@/features/session/SessionUserProvider";
-import { useAppTheme } from "@/features/shared/AppThemeProvider";
-import { Text } from "@/features/shared/Text";
+import { useSessionUser } from "@/features/session/ProveedorUsuarioSesion";
+import { useAppTheme } from "@/components/tema/ProveedorTema";
+import { Text } from "@/components/ui/Texto";
 import { estaEnCajaDelCampus } from "./campus";
 import { ControlesMapa } from "./components/ControlesMapa";
 import { PanelEncuentro } from "./components/PanelEncuentro";
-import { BotonAccion, coloresMapa, margenBajoTarjeta, TarjetaMapa } from "./components/ui";
+import { BotonAccion, coloresMapa, margenBajoTarjeta, TarjetaMapa } from "./components/piezasMapa";
 import { TarjetaDeslizante, ZonaTarjetas } from "./components/TarjetaDeslizante";
 import type { Coordenada } from "./geometria";
 import { useEncuadre } from "./hooks/useEncuadre";

@@ -2,20 +2,20 @@ import { BlurView } from "expo-blur";
 import { Platform, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { PressableScale } from "@/components/PressableScale";
+import { PressableScale } from "@/components/PresionableEscala";
 import { BotonBarra } from "@/components/ui/BotonBarra";
-import { NeblinaDesenfocada } from "@/features/busqueda/components/NeblinaDesenfocada";
+import { NeblinaDesenfocada } from "@/components/ui/NeblinaDesenfocada";
 import { AvatarVendedor } from "@/features/marketplace/components/AvatarVendedor";
 import {
   THREAD_HEADER_CONTENT_HEIGHT,
   THREAD_HEADER_Z,
 } from "@/features/chats/medidasConversacion";
-import { useAppTheme } from "@/features/shared/AppThemeProvider";
-import { Text } from "@/features/shared/Text";
+import { useAppTheme } from "@/components/tema/ProveedorTema";
+import { Text } from "@/components/ui/Texto";
 import {
   ANCHO_BOTON_BILLETERA,
   BotonBilletera,
-} from "@/features/tarjetas/components/4-boton-billetera";
+} from "@/features/tarjetas/4-boton-billetera";
 import { BackArrowIcon } from "./IconosConversacion";
 
 /** Fuera de iOS, lo que la neblina baja por debajo del encabezado al desvanecerse */

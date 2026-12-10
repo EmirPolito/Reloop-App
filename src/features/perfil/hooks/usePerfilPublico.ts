@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
 
-import type { FeedStatus } from "@/features/marketplace/hooks/useMarketplaceData";
-import { useSessionUser } from "@/features/session/SessionUserProvider";
-import { describeFirestoreError } from "@/lib/firestoreValues";
+import type { FeedStatus } from "@/features/marketplace/hooks/useDatosPublicaciones";
+import { useSessionUser } from "@/features/session/ProveedorUsuarioSesion";
+import { describeFirestoreError } from "@/lib/valoresFirestore";
 import type { DatosPerfil } from "../temasPerfil";
 import { useProfile } from "../ProveedorPerfil";
 import { subscribeProfile } from "../repositorioPerfil";

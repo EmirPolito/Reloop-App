@@ -8,6 +8,7 @@ import {
 } from "firebase/auth";
 
 import { auth } from "@/lib/firebase";
+import { quitarDispositivo } from "@/features/notificaciones/push/servicioPush";
 
 function getErrorCode(error: unknown): string {
   return (error as { code?: string } | null)?.code ?? "";
@@ -65,7 +66,10 @@ export async function iniciarSesion(correo: string, contrasena: string) {
   return cred.user;
 }
 
-export function cerrarSesion() {
+export async function cerrarSesion() {
+  // Antes de salir (hace falta la sesión): este teléfono deja de recibir sus push
+  const uid = auth.currentUser?.uid;
+  if (uid) await quitarDispositivo(uid).catch(() => {});
   return signOut(auth);
 }
 

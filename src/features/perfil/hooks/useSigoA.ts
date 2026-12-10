@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useState } from "react";
 
 import { useNotificar } from "@/features/notificaciones/hooks/useNotificar";
-import { useSessionUser } from "@/features/session/SessionUserProvider";
-import { describeFirestoreError } from "@/lib/firestoreValues";
-import { showErrorAlert } from "@/utils/alerts";
+import { useSessionUser } from "@/features/session/ProveedorUsuarioSesion";
+import { describeFirestoreError } from "@/lib/valoresFirestore";
+import { showErrorAlert } from "@/utils/alertas";
 import {
   follow,
   subscribeIsFollowing,

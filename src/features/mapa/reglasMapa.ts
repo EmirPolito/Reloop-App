@@ -1,7 +1,7 @@
 import type { DocumentData } from "firebase/firestore";
 
-import type { Product } from "@/features/marketplace/types";
-import { toMillis } from "@/lib/firestoreValues";
+import type { Product } from "@/features/marketplace/tipos";
+import { toMillis } from "@/lib/valoresFirestore";
 import { estaEnCajaDelCampus } from "./campus";
 import { distanciaMetros, type Coordenada } from "./geometria";
 import type {

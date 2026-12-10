@@ -10,12 +10,12 @@ import Animated, {
 import Svg, { Path } from "react-native-svg";
 import { scheduleOnRN } from "react-native-worklets";
 
-import { PressableScale } from "@/components/PressableScale";
-import { useAvisos } from "@/features/avisos/AvisosProvider";
-import { IconoEditar } from "@/features/perfil/iconosPerfil";
-import { describeFirestoreError } from "@/lib/firestoreValues";
-import { republishProduct } from "../productRepository";
-import type { Product } from "../types";
+import { PressableScale } from "@/components/PresionableEscala";
+import { useAvisos } from "@/features/avisos/ProveedorAvisos";
+import { IconoEditar } from "@/components/iconos/iconosApp";
+import { describeFirestoreError } from "@/lib/valoresFirestore";
+import { republishProduct } from "../repositorioPublicaciones";
+import type { Product } from "../tipos";
 
 const COLOR_ELIMINAR = "#FF6B6F";
 /** Van sobre la foto oscurecida: blancos */

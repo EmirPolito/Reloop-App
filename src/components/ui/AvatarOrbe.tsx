@@ -2,8 +2,8 @@ import { StyleSheet, View, type StyleProp, type ViewStyle } from "react-native";
 import Svg, { Circle, Defs, RadialGradient, Stop } from "react-native-svg";
 
 import { ORBES } from "@/constants/orbes";
-import { Text } from "@/features/shared/Text";
-import { getInitials } from "@/utils/text";
+import { Text } from "@/components/ui/Texto";
+import { getInitials } from "@/utils/texto";
 
 /**
  * Avatar predeterminado: una esfera pastel con un núcleo de color concentrado abajo a la

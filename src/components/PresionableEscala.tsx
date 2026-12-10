@@ -12,7 +12,7 @@ import Animated, {
   withTiming,
 } from "react-native-reanimated";
 
-import { EASE_OUT } from "@/constants/motion";
+import { EASE_OUT } from "@/constants/animaciones";
 
 type LayoutAnimProps = {
   entering?: ComponentProps<typeof Animated.View>["entering"];

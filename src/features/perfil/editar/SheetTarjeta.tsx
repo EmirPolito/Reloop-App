@@ -4,8 +4,8 @@ import { Pressable, StyleSheet, View, useWindowDimensions } from "react-native";
 import { ScrollView } from "react-native-gesture-handler";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import type { Product } from "@/features/marketplace/types";
-import { Text, TextInput } from "@/features/shared/Text";
+import type { Product } from "@/features/marketplace/tipos";
+import { Text, TextInput } from "@/components/ui/Texto";
 import {
   NOTA_POR_DEFECTO,
   TarjetaVendedor,

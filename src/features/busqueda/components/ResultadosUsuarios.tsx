@@ -1,15 +1,15 @@
 import { StyleSheet, View } from "react-native";
 import Animated, { FadeIn } from "react-native-reanimated";
 
-import { PrimaryButton } from "@/components/ui/Buttons";
-import { EmptyState } from "@/components/ui/EmptyState";
-import { IllustratedEmptyState } from "@/components/ui/IllustratedEmptyState";
+import { PrimaryButton } from "@/components/ui/Botones";
+import { EmptyState } from "@/components/ui/EstadoVacio";
+import { IllustratedEmptyState } from "@/components/ui/EstadoVacioIlustrado";
 import { BulkSearchIcon } from "@/features/chats/components/IconosChats";
 import {
   FilaSeguidor,
   FilaSeguidorEsqueleto,
 } from "@/features/perfil/seguidores/FilaSeguidor";
-import { Text } from "@/features/shared/Text";
+import { Text } from "@/components/ui/Texto";
 import { useBuscarPersonas } from "../hooks/useBuscarPersonas";
 
 const FILAS_ESQUELETO = 4;

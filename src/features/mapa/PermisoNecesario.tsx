@@ -3,10 +3,10 @@ import { useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { useAppTheme } from "@/features/shared/AppThemeProvider";
-import { Text } from "@/features/shared/Text";
+import { useAppTheme } from "@/components/tema/ProveedorTema";
+import { Text } from "@/components/ui/Texto";
 import { BotonCircularAtras } from "./components/BotonAtras";
-import { BotonAccion, coloresMapa } from "./components/ui";
+import { BotonAccion, coloresMapa } from "./components/piezasMapa";
 import { useMapa, useMapaAcciones } from "./ProveedorMapa";
 
 /**

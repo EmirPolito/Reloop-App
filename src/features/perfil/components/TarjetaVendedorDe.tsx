@@ -1,5 +1,5 @@
-import { useSessionUser } from "@/features/session/SessionUserProvider";
-import type { Product } from "@/features/marketplace/types";
+import { useSessionUser } from "@/features/session/ProveedorUsuarioSesion";
+import type { Product } from "@/features/marketplace/tipos";
 import { useNavegacion } from "@/features/navigation/useNavegacion";
 import { usePerfilDe } from "../hooks/usePerfilDe";
 import { defaultProfile } from "../mapeoPerfil";

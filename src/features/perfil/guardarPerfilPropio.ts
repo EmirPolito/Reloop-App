@@ -1,6 +1,6 @@
-import { actualizarNombre } from "@/features/auth/authService";
+import { actualizarNombre } from "@/features/auth/servicioAuth";
 import { updateMyChatName } from "@/features/chats/repositorioChats";
-import { renameSeller } from "@/features/marketplace/productRepository";
+import { renameSeller } from "@/features/marketplace/repositorioPublicaciones";
 import { uploadImage } from "@/lib/cloudinary";
 import type { DatosPerfil } from "./temasPerfil";
 import { saveProfileData } from "./repositorioPerfil";

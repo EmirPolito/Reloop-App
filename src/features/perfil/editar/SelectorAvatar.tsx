@@ -3,9 +3,9 @@ import { useState } from "react";
 import { StyleSheet, View } from "react-native";
 import Animated, { FadeIn, FadeOut } from "react-native-reanimated";
 
-import { PressableSuave } from "@/components/PressableSuave";
-import { Text } from "@/features/shared/Text";
-import { useImagePicker } from "@/hooks/useImagePicker";
+import { PressableSuave } from "@/components/PresionableSuave";
+import { Text } from "@/components/ui/Texto";
+import { useImagePicker } from "@/hooks/useSelectorImagen";
 import type { DatosPerfil } from "../temasPerfil";
 import { AjustarFoto } from "./AjustarFoto";
 import { CamaraCircular, type FotoTomada } from "./CamaraCircular";

@@ -20,11 +20,11 @@ import Animated, {
 } from "react-native-reanimated";
 import { scheduleOnRN } from "react-native-worklets";
 
-import { OrbAvatar } from "@/components/ui/OrbAvatar";
+import { OrbAvatar } from "@/components/ui/AvatarOrbe";
 import { ORBES } from "@/constants/orbes";
-import { Text } from "@/features/shared/Text";
-import { optimizedImageUrl } from "@/lib/imageUrl";
-import { getInitials } from "@/utils/text";
+import { Text } from "@/components/ui/Texto";
+import { optimizedImageUrl } from "@/lib/urlImagen";
+import { getInitials } from "@/utils/texto";
 import { INTER, coloresEditar } from "./editarTema";
 
 /** Lado del avatar del centro */

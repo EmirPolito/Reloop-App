@@ -2,10 +2,10 @@ import { useState } from "react";
 import { Modal, Pressable, StyleSheet, View } from "react-native";
 import Animated, { FadeIn, FadeOut, ZoomIn } from "react-native-reanimated";
 
-import { PressableScale } from "@/components/PressableScale";
-import { mensajeDeError } from "@/features/auth/authService";
-import { useAppTheme } from "@/features/shared/AppThemeProvider";
-import { Text, TextInput } from "@/features/shared/Text";
+import { PressableScale } from "@/components/PresionableEscala";
+import { mensajeDeError } from "@/features/auth/servicioAuth";
+import { useAppTheme } from "@/components/tema/ProveedorTema";
+import { Text, TextInput } from "@/components/ui/Texto";
 import { eliminarCuenta } from "../eliminarCuenta";
 
 /** Código de error de Firebase, si lo trae */

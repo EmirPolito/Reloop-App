@@ -1,6 +1,6 @@
 import { useEnPausa } from "@/components/bloqueoScroll";
-import { PressableScale } from "@/components/PressableScale";
-import { Text } from "@/features/shared/Text";
+import { PressableScale } from "@/components/PresionableEscala";
+import { Text } from "@/components/ui/Texto";
 import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
 import * as Linking from "expo-linking";

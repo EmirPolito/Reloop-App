@@ -1,8 +1,8 @@
 import { memo } from "react";
 import { ActivityIndicator, View, type ViewStyle } from "react-native";
 
-import { PressableScale } from "@/components/PressableScale";
-import { ALTO_PILDORA } from "@/features/busqueda/components/PildoraCristal";
+import { PressableScale } from "@/components/PresionableEscala";
+import { ALTO_PILDORA } from "@/components/ui/PildoraCristal";
 import { SendIcon } from "./IconosConversacion";
 
 /** Mismo fondo que la burbuja de mis mensajes */

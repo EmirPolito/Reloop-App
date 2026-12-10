@@ -19,16 +19,16 @@ import Animated, {
 } from "react-native-reanimated";
 import { Path, Svg } from "react-native-svg";
 
-import { EASE_OUT_CUBIC } from "@/constants/motion";
-import { useAppTheme } from "@/features/shared/AppThemeProvider";
-import { Text } from "@/features/shared/Text";
+import { EASE_OUT_CUBIC } from "@/constants/animaciones";
+import { useAppTheme } from "@/components/tema/ProveedorTema";
+import { Text } from "@/components/ui/Texto";
 import {
   claveEnTarjeta,
   nombrePropio,
   ultimos4,
   type ColorVista,
   type Tarjeta,
-} from "../formatoTarjeta";
+} from "./formatoTarjeta";
 import { OjoIcon, OjoTachadoIcon } from "./2-iconos";
 import { PROPORCION_TARJETA, TarjetaBancaria } from "./1-cara-tarjeta";
 

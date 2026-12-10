@@ -5,12 +5,12 @@ import Animated, {
   type SharedValue,
 } from "react-native-reanimated";
 
-import { PressableSuave } from "@/components/PressableSuave";
+import { PressableSuave } from "@/components/PresionableSuave";
 import {
   IconoAnuncios,
   IconoPublicaciones,
-} from "@/features/perfil/iconosPerfil";
-import { Text } from "@/features/shared/Text";
+} from "@/components/iconos/iconosApp";
+import { Text } from "@/components/ui/Texto";
 import { ALTO_CAPSULA, type Estilos } from "./estilos";
 import { SuperficieCristal } from "./SuperficieCristal";
 

@@ -3,14 +3,14 @@ import { useSeguidores } from "./hooks/useSeguidores";
 import { useSiguiendo } from "./hooks/useSiguiendo";
 import { useProfile } from "./ProveedorPerfil";
 
-import { useUserProducts } from "@/features/marketplace/hooks/useUserProducts";
-import { averageRatingLabel } from "@/features/marketplace/rules";
+import { useUserProducts } from "@/features/marketplace/hooks/usePublicacionesDeUsuario";
+import { averageRatingLabel } from "@/features/marketplace/reglasPublicacion";
 import { useNavegacion } from "@/features/navigation/useNavegacion";
 
 import { TarjetaPremium } from "@/features/premium/components/TarjetaPremium";
-import { useIsPremium } from "@/features/premium/hooks/useMembership";
-import { useSessionUser } from "@/features/session/SessionUserProvider";
-import { useAppTheme } from "@/features/shared/AppThemeProvider";
+import { useIsPremium } from "@/features/premium/hooks/useMembresia";
+import { useSessionUser } from "@/features/session/ProveedorUsuarioSesion";
+import { useAppTheme } from "@/components/tema/ProveedorTema";
 import { AjustesPerfil } from "./5-ajustes";
 import { VistaPerfil } from "./VistaPerfil";
 

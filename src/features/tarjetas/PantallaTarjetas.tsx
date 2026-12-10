@@ -8,22 +8,22 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { PressableScale } from "@/components/PressableScale";
+import { PressableScale } from "@/components/PresionableEscala";
 import { conSalida } from "@/components/salidaModulo";
 import { BotonBarra, LADO_BOTON_BARRA } from "@/components/ui/BotonBarra";
 import {
   CabeceraFlotante,
   useScrollCabecera,
 } from "@/components/ui/CabeceraFlotante";
-import { useAvisos } from "@/features/avisos/AvisosProvider";
+import { useAvisos } from "@/features/avisos/ProveedorAvisos";
 import { BackArrowIcon } from "@/features/chats/components/IconosConversacion";
 import { useNavegacion } from "@/features/navigation/useNavegacion";
-import { useSessionUser } from "@/features/session/SessionUserProvider";
-import { useAppTheme } from "@/features/shared/AppThemeProvider";
-import { Text, TextInput } from "@/features/shared/Text";
-import { showAlert, showErrorAlert } from "@/utils/alerts";
-import { ALZADO, Billetera, type TarjetaVista } from "./components/3-billetera";
-import { TarjetaBancaria } from "./components/1-cara-tarjeta";
+import { useSessionUser } from "@/features/session/ProveedorUsuarioSesion";
+import { useAppTheme } from "@/components/tema/ProveedorTema";
+import { Text, TextInput } from "@/components/ui/Texto";
+import { showAlert, showErrorAlert } from "@/utils/alertas";
+import { ALZADO, Billetera, type TarjetaVista } from "./3-billetera";
+import { TarjetaBancaria } from "./1-cara-tarjeta";
 import {
   COLORES_TARJETA,
   DIGITOS_CLAVE,

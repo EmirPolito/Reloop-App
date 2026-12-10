@@ -8,9 +8,9 @@ import { BuscadorBlanco } from "@/components/ui/BuscadorBlanco";
 import { CabeceraFlotante } from "@/components/ui/CabeceraFlotante";
 import { FiltrosPildoras } from "@/components/ui/FiltrosPildoras";
 import { BackArrowIcon } from "@/features/chats/components/IconosConversacion";
-import type { CategoryId } from "@/features/marketplace/types";
-import { IconoEliminarLinea } from "@/features/perfil/iconosPerfil";
-import { Text } from "@/features/shared/Text";
+import type { CategoryId } from "@/features/marketplace/tipos";
+import { IconoEliminarLinea } from "@/components/iconos/iconosApp";
+import { Text } from "@/components/ui/Texto";
 
 /** Todas, las no leídas o las de publicaciones de una categoría */
 export type Filtro = "todas" | "sinLeer" | CategoryId;

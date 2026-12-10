@@ -3,16 +3,16 @@ import { memo } from "react";
 import { StyleSheet, View } from "react-native";
 import Animated, { FadeIn, FadeOut } from "react-native-reanimated";
 
-import { PressableSuave } from "@/components/PressableSuave";
+import { PressableSuave } from "@/components/PresionableSuave";
 import { colorSeleccion } from "@/components/ui/colorSeleccion";
 import { Disolvible, type Disolvedor } from "@/components/ui/Disolvible";
 import { AvatarVendedor } from "@/features/marketplace/components/AvatarVendedor";
-import { categoryFor } from "@/features/marketplace/data";
-import type { CategoryId, Chat } from "@/features/marketplace/types";
-import { renderPerfilIcon } from "@/features/perfil/iconosPerfil";
-import { useAppTheme } from "@/features/shared/AppThemeProvider";
-import { Text } from "@/features/shared/Text";
-import { formatChatTime } from "@/utils/time";
+import { categoryFor } from "@/features/marketplace/categorias";
+import type { CategoryId, Chat } from "@/features/marketplace/tipos";
+import { renderPerfilIcon } from "@/components/iconos/iconosApp";
+import { useAppTheme } from "@/components/tema/ProveedorTema";
+import { Text } from "@/components/ui/Texto";
+import { formatChatTime } from "@/utils/fechas";
 
 const COLOR_AZUL = "#1C77FF";
 export const LADO_AVATAR = 52;

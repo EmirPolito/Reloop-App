@@ -18,9 +18,9 @@ import {
   UsernameError,
   claimUsername,
 } from "@/features/perfil/repositorioUsername";
-import { useSessionUser } from "@/features/session/SessionUserProvider";
-import { Text, TextInput } from "@/features/shared/Text";
-import { showAlert, showErrorAlert } from "@/utils/alerts";
+import { useSessionUser } from "@/features/session/ProveedorUsuarioSesion";
+import { Text, TextInput } from "@/components/ui/Texto";
+import { showAlert, showErrorAlert } from "@/utils/alertas";
 import { BotonPaso } from "./components/BotonPaso";
 import { puedeFinalizar } from "./reglasOnboarding";
 import { LETRA, coloresOnboarding } from "./temaOnboarding";

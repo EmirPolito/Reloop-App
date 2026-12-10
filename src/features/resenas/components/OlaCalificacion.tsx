@@ -6,8 +6,8 @@ import Animated, { FadeIn, FadeOut } from "react-native-reanimated";
 import { OlaArcoiris } from "@/features/pedidos/components/OlaEnviado";
 import { INTER } from "@/features/perfil/editar/editarTema";
 import { HOST_SESION } from "@/features/perfil/editar/SheetEditar";
-import { useAppTheme } from "@/features/shared/AppThemeProvider";
-import { Text } from "@/features/shared/Text";
+import { useAppTheme } from "@/components/tema/ProveedorTema";
+import { Text } from "@/components/ui/Texto";
 
 /** Lo que se queda el agradecimiento en pantalla después de la ola */
 const ESPERA = 900;

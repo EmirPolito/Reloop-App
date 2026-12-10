@@ -5,7 +5,7 @@ import Svg, { Path } from "react-native-svg";
 
 import { BotonCircularAtras } from "./BotonAtras";
 import { IconoOjo } from "./IconoOjo";
-import { BotonRedondo, coloresMapa } from "./ui";
+import { BotonRedondo, coloresMapa } from "./piezasMapa";
 
 /** Flecha de "ir a mi ubicación" */
 function IconoUbicar({ color }: { color: string }) {

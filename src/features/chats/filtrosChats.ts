@@ -1,4 +1,4 @@
-import type { Chat, Product } from "@/features/marketplace/types";
+import type { Chat, Product } from "@/features/marketplace/tipos";
 
 /** Chats que coinciden con la búsqueda (contacto, producto o último mensaje), en el mismo orden. */
 export function filterChats(

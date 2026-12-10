@@ -5,20 +5,20 @@ import { Pressable, StyleSheet, View } from "react-native";
 import {
   IconoCorazon,
   IconoCorazonRelleno,
-} from "@/features/home/components/IconosTarjeta";
+} from "@/components/iconos/iconosPublicacion";
 import { IconoEstrellaDetalle } from "@/features/marketplace/components/IconosDetalle";
-import { categoryFor } from "@/features/marketplace/data";
+import { categoryFor } from "@/features/marketplace/categorias";
 import {
   allowsProductRating,
   formatProductPrice,
-} from "@/features/marketplace/rules";
-import type { Product } from "@/features/marketplace/types";
+} from "@/features/marketplace/reglasPublicacion";
+import type { Product } from "@/features/marketplace/tipos";
 import { INTER } from "@/features/perfil/editar/editarTema";
-import { AppIcon } from "@/features/shared/AppIcon";
-import { useAppTheme } from "@/features/shared/AppThemeProvider";
-import { PRODUCT_ICONS } from "@/features/shared/constants";
-import { Text } from "@/features/shared/Text";
-import { optimizedImageUrl } from "@/lib/imageUrl";
+import { AppIcon } from "@/components/ui/IconoApp";
+import { useAppTheme } from "@/components/tema/ProveedorTema";
+import { PRODUCT_ICONS } from "@/constants/iconos";
+import { Text } from "@/components/ui/Texto";
+import { optimizedImageUrl } from "@/lib/urlImagen";
 
 const AMARILLO = "#FFB800";
 const COLOR_FAVORITO = "#F2143C";

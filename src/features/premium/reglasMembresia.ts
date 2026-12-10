@@ -1,6 +1,6 @@
 import type { DocumentData } from "firebase/firestore";
 
-import { toMillis } from "@/lib/firestoreValues";
+import { toMillis } from "@/lib/valoresFirestore";
 
 /** Membresía de una persona tal como la guarda `membresias/{uid}` */
 export interface Membership {

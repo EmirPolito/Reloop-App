@@ -3,9 +3,9 @@ import type { RefObject, ComponentRef } from "react";
 import { StyleSheet, View } from "react-native";
 
 import { BotonBarra } from "@/components/ui/BotonBarra";
-import { IconoBusqueda } from "@/features/home/components/IconosTarjeta";
-import { IconoEliminarLinea } from "@/features/perfil/iconosPerfil";
-import { Text } from "@/features/shared/Text";
+import { IconoBusqueda } from "@/components/iconos/iconosPublicacion";
+import { IconoEliminarLinea } from "@/components/iconos/iconosApp";
+import { Text } from "@/components/ui/Texto";
 import { BackArrowIcon } from "./components/IconosConversacion";
 
 /**

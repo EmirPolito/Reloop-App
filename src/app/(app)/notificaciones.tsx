@@ -1,4 +1,4 @@
-import { TabScene } from "@/components/TabScene";
+import { TabScene } from "@/components/EscenaModulo";
 import { PantallaNotificaciones } from "@/features/notificaciones/PantallaNotificaciones";
 
 export default function NotificacionesRoute() {

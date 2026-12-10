@@ -11,7 +11,7 @@ import Animated, {
   type SharedValue,
 } from "react-native-reanimated";
 
-import { COLA_NEBLINA, Neblina } from "@/features/busqueda/components/Neblina";
+import { COLA_NEBLINA, Neblina } from "@/components/ui/Neblina";
 
 /** Espacio bajo las píldoras de filtro (el padding de abajo de `FiltrosPildoras`) */
 const BAJO_PILDORAS = 16;

@@ -1,6 +1,6 @@
-import type { FeedStatus } from "@/features/marketplace/hooks/useMarketplaceData";
-import { agruparPorVendedor } from "@/features/marketplace/sellerGroups";
-import type { Product } from "@/features/marketplace/types";
+import type { FeedStatus } from "@/features/marketplace/hooks/useDatosPublicaciones";
+import { agruparPorVendedor } from "@/features/marketplace/agrupacionVendedores";
+import type { Product } from "@/features/marketplace/tipos";
 
 /** Filas del inicio: banner, título de sección, categorías y los productos de dos en dos. */
 export type HomeFeedRow =

@@ -9,7 +9,7 @@ import {
 } from "react-native-reanimated";
 import { scheduleOnRN } from "react-native-worklets";
 
-import { PausaBrilloContext } from "@/components/ui/PremiumBadge";
+import { PausaBrilloContext } from "@/components/ui/InsigniaPremium";
 
 /**
  * Mientras un carrusel horizontal se arrastra (1), la lista vertical que lo contiene no se

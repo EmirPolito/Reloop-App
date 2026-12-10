@@ -6,7 +6,7 @@ import Animated, {
   type SharedValue,
 } from "react-native-reanimated";
 
-import { NavigationIcon } from "@/components/iconos";
+import { NavigationIcon } from "@/components/iconos/iconosBarraPerfil";
 import type { Tab } from "@/features/navigation/rutas";
 import {
   IconoChatLinea,
@@ -14,8 +14,8 @@ import {
   IconoInicioLinea,
   IconoPerfil,
   IconoPerfilLinea,
-} from "@/features/perfil/iconosPerfil";
-import type { IconName } from "@/features/shared/constants";
+} from "@/components/iconos/iconosApp";
+import type { IconName } from "@/constants/iconos";
 import { TAMANO_ICONO, type Estilos } from "./estilos";
 
 interface Pestana {

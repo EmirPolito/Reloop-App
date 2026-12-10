@@ -3,15 +3,15 @@ import { ScrollView, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Svg, { Path } from "react-native-svg";
 
-import { OrbAvatar } from "@/components/ui/OrbAvatar";
-import { IconoUsuarios } from "@/features/perfil/iconosPerfil";
+import { OrbAvatar } from "@/components/ui/AvatarOrbe";
+import { IconoUsuarios } from "@/components/iconos/iconosApp";
 import { BotonCircularAtras } from "./components/BotonAtras";
 import { IconoOjo } from "./components/IconoOjo";
 import { IconoMapa } from "./IconoMapa";
-import { BotonAccion, COLOR_MARCA, coloresMapa } from "./components/ui";
+import { BotonAccion, COLOR_MARCA, coloresMapa } from "./components/piezasMapa";
 import { useMapaAcciones } from "./ProveedorMapa";
-import { useAppTheme } from "@/features/shared/AppThemeProvider";
-import { Text } from "@/features/shared/Text";
+import { useAppTheme } from "@/components/tema/ProveedorTema";
+import { Text } from "@/components/ui/Texto";
 
 const PASOS = [
   { icono: "vendes", titulo: "Si vendes", texto: "Te ven en la UTSV con ReLoop abierta" },

@@ -1,8 +1,8 @@
 import { useCallback } from "react";
 
 import { useProfile } from "@/features/perfil/ProveedorPerfil";
-import { useSessionUser } from "@/features/session/SessionUserProvider";
-import { describeFirestoreError } from "@/lib/firestoreValues";
+import { useSessionUser } from "@/features/session/ProveedorUsuarioSesion";
+import { describeFirestoreError } from "@/lib/valoresFirestore";
 import { sendNotification } from "../repositorioNotificaciones";
 import type { NotificationPayload } from "../tipos";
 

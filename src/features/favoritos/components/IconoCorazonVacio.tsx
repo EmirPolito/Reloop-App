@@ -1,6 +1,6 @@
 import Svg, { G, Path } from "react-native-svg";
 
-import { useAppTheme } from "@/features/shared/AppThemeProvider";
+import { useAppTheme } from "@/components/tema/ProveedorTema";
 
 /** Corazón grande del estado vacío de favoritos (tono suave según el tema). */
 export function IconoCorazonVacio({ size = 24 }: { size?: number }) {

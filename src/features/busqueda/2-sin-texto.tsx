@@ -15,13 +15,13 @@ import Animated, {
   type useAnimatedScrollHandler,
 } from "react-native-reanimated";
 
-import { TRANSICION_MODULO } from "@/constants/motion";
-import { IconoBusqueda } from "@/features/home/components/IconosTarjeta";
-import type { CategoryId, Product } from "@/features/marketplace/types";
-import { AppIcon } from "@/features/shared/AppIcon";
-import { Text } from "@/features/shared/Text";
+import { TRANSICION_MODULO } from "@/constants/animaciones";
+import { IconoBusqueda } from "@/components/iconos/iconosPublicacion";
+import type { CategoryId, Product } from "@/features/marketplace/tipos";
+import { AppIcon } from "@/components/ui/IconoApp";
+import { Text } from "@/components/ui/Texto";
 import { CategoriasBusqueda } from "./components/CategoriasBusqueda";
-import { GROSOR_LUPA } from "./components/PildoraCristal";
+import { GROSOR_LUPA } from "@/components/ui/PildoraCristal";
 import { TarjetaDestacada } from "./components/TarjetaDestacada";
 import { estilos, type ColoresBusqueda } from "./estilos";
 import { IDEAS_BUSQUEDA } from "./frasesBusqueda";

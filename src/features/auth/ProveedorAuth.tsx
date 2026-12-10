@@ -9,7 +9,7 @@ import {
   type PropsWithChildren,
 } from "react";
 
-import { useRequiredContext } from "@/hooks/useRequiredContext";
+import { useRequiredContext } from "@/hooks/useContextoObligatorio";
 import { auth } from "@/lib/firebase";
 import {
   cerrarSesion,
@@ -18,7 +18,7 @@ import {
   iniciarSesion,
   registrarUsuario,
   reenviarVerificacion,
-} from "./authService";
+} from "./servicioAuth";
 
 export interface SessionUser {
   uid: string;

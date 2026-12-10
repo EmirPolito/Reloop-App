@@ -1,4 +1,4 @@
-import type { CategoryId } from "@/features/marketplace/types";
+import type { CategoryId } from "@/types/categorias";
 import type { SymbolViewProps } from "expo-symbols";
 
 // ─── Iconos ──────────────────────────────────────────────────────────────────
@@ -100,16 +100,6 @@ export const PRODUCT_COLORS: Record<CategoryId, [string, string]> = {
   mascota: ["#FFE0A4", "#FFB52E"],
   comida: ["#FFC1B1", "#F58168"],
   servicio: ["#CDB8FF", "#8B5CF6"],
-};
-
-export const CATEGORY_IMAGES: Record<CategoryId, number> = {
-  venta: require("@/assets/images/home-iconos-opciones/VENTAS.png"),
-  cambio: require("@/assets/images/home-iconos-opciones/INTERCAMBIOS.png"),
-  donacion: require("@/assets/images/home-iconos-opciones/DONACIONES.png"),
-  mascota: require("@/assets/images/home-iconos-opciones/ADOPCIONES.png"),
-  comida: require("@/assets/images/home-iconos-opciones/COMIDAS.png"),
-  // Provisional: falta el icono cuadrado de servicios
-  servicio: require("@/assets/images/busqueda-categorias/servicios.png"),
 };
 
 export const CATEGORY_COVER_IMAGES: Record<CategoryId, number> = {

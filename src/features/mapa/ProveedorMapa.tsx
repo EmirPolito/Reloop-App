@@ -9,11 +9,11 @@ import {
 } from "react";
 import { Platform } from "react-native";
 
-import { useMarketplaceState } from "@/features/marketplace/MarketplaceProvider";
-import type { Product } from "@/features/marketplace/types";
-import { useSessionUser } from "@/features/session/SessionUserProvider";
-import { useRequiredContext } from "@/hooks/useRequiredContext";
-import { describeFirestoreError } from "@/lib/firestoreValues";
+import { useMarketplaceState } from "@/features/marketplace/ProveedorPublicaciones";
+import type { Product } from "@/features/marketplace/tipos";
+import { useSessionUser } from "@/features/session/ProveedorUsuarioSesion";
+import { useRequiredContext } from "@/hooks/useContextoObligatorio";
+import { describeFirestoreError } from "@/lib/valoresFirestore";
 import { useRastreo, type PosicionPropia, type SenalGps } from "./hooks/useRastreo";
 import {
   usePermisoUbicacion,

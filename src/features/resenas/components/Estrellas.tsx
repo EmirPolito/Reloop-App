@@ -12,7 +12,7 @@ import Animated, {
 import Svg, { Path } from "react-native-svg";
 
 import { INTER } from "@/features/perfil/editar/editarTema";
-import { Text } from "@/features/shared/Text";
+import { Text } from "@/components/ui/Texto";
 import { etiquetaEstrellas } from "../formatoResena";
 
 const AMARILLO = "#F59E0B";

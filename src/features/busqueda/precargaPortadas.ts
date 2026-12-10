@@ -1,7 +1,7 @@
 import { Image, type ImageRef } from "expo-image";
 
-import type { CategoryId } from "@/features/marketplace/types";
-import { CATEGORY_COVER_IMAGES } from "@/features/shared/constants";
+import type { CategoryId } from "@/features/marketplace/tipos";
+import { CATEGORY_COVER_IMAGES } from "@/constants/iconos";
 
 /** Portadas ya decodificadas en memoria: al abrir la búsqueda salen al instante */
 const cargadas: Partial<Record<CategoryId, ImageRef>> = {};

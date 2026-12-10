@@ -2,8 +2,8 @@ import { Tabs } from "expo-router/js-tabs";
 import { StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { useAppTheme } from "@/features/shared/AppThemeProvider";
-import { APP_BACKGROUND } from "@/features/shared/constants";
+import { useAppTheme } from "@/components/tema/ProveedorTema";
+import { APP_BACKGROUND } from "@/constants/iconos";
 
 export default function TabsLayout() {
   const { isDark } = useAppTheme();

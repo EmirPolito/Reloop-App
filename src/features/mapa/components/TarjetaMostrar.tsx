@@ -3,15 +3,15 @@ import { Image } from "expo-image";
 import { useState } from "react";
 import { ScrollView, StyleSheet, useWindowDimensions, View } from "react-native";
 
-import { PressableScale } from "@/components/PressableScale";
-import { productBadgeLabel } from "@/features/marketplace/rules";
-import type { Product } from "@/features/marketplace/types";
+import { PressableScale } from "@/components/PresionableEscala";
+import { productBadgeLabel } from "@/features/marketplace/reglasPublicacion";
+import type { Product } from "@/features/marketplace/tipos";
 import { formatearDinero } from "@/features/pedidos/formatoPedido";
-import { Text } from "@/features/shared/Text";
-import { optimizedImageUrl } from "@/lib/imageUrl";
+import { Text } from "@/components/ui/Texto";
+import { optimizedImageUrl } from "@/lib/urlImagen";
 import { idOpcion, productosEnMapa } from "../reglasMapa";
 import { IconoOjo } from "./IconoOjo";
-import { BotonAccion, coloresMapa, TarjetaMapa } from "./ui";
+import { BotonAccion, coloresMapa, TarjetaMapa } from "./piezasMapa";
 
 /** Al entrar al mapa, quien vende decide qué publicaciones y opciones suyas se ven */
 export function TarjetaMostrar({

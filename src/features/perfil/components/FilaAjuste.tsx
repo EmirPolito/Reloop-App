@@ -1,8 +1,8 @@
 import { Children, Fragment, type ReactNode } from "react";
 import { StyleSheet, View } from "react-native";
 
-import { PressableSuave } from "@/components/PressableSuave";
-import { Text } from "@/features/shared/Text";
+import { PressableSuave } from "@/components/PresionableSuave";
+import { Text } from "@/components/ui/Texto";
 
 /** Fila larga de ajustes: icono + texto a la izquierda, switch o flecha a la derecha */
 export function FilaAjuste({

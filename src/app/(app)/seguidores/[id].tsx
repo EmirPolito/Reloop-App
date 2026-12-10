@@ -1,6 +1,6 @@
 import { useLocalSearchParams } from "expo-router";
 
-import { TabScene } from "@/components/TabScene";
+import { TabScene } from "@/components/EscenaModulo";
 import { PantallaSeguidores } from "@/features/perfil/seguidores/PantallaSeguidores";
 
 export default function SeguidoresRoute() {

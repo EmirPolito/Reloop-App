@@ -1,7 +1,7 @@
 import { View } from "react-native";
 
 import { Disolvible, type Disolvedor } from "@/components/ui/Disolvible";
-import { useUserProducts } from "@/features/marketplace/hooks/useUserProducts";
+import { useUserProducts } from "@/features/marketplace/hooks/usePublicacionesDeUsuario";
 import { TarjetaVendedorDe } from "@/features/perfil/components/TarjetaVendedorDe";
 import { CapaSeleccion } from "./CapaSeleccion";
 

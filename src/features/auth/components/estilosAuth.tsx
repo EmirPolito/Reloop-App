@@ -43,10 +43,10 @@ import Animated, {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Svg, { Path } from "react-native-svg";
 
-import { useIntroRevelada } from "@/features/intro/efecto-entrada";
-import { useAppTheme } from "@/features/shared/AppThemeProvider";
-import { Text, TextInput } from "@/features/shared/Text";
-import { validarPorCampo } from "@/utils/validation";
+import { useIntroRevelada } from "@/features/intro/EfectoEntrada";
+import { useAppTheme } from "@/components/tema/ProveedorTema";
+import { Text, TextInput } from "@/components/ui/Texto";
+import { validarPorCampo } from "@/utils/validaciones";
 import { CarruselFondo } from "./CarruselFondo";
 
 // La validación vive en utils (sin React Native, se puede probar); se reexporta para las pantallas

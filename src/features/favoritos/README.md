@@ -11,8 +11,8 @@ Los archivos numerados siguen el orden de la pantalla, de arriba hacia abajo.
 | `PantallaFavoritos.tsx`       | El archivo que junta todo: filtros, búsqueda, selección para quitar y qué se muestra. **Empieza por aquí.**             |
 | `1-cabecera.tsx`              | El encabezado flotante: volver (o cancelar la selección), el título, el bote, el buscador y las píldoras por categoría. |
 | `2-lista.tsx`                 | La lista: primero las tarjetas de vendedor y luego las publicaciones de dos en dos, con su mensaje cuando no hay nada.  |
-| `TarjetaVendedorFavorita.tsx` | Una tarjeta de vendedor guardada, con sus publicaciones de ahora. Si ya no tiene ninguna, no se dibuja.                 |
-| `CapaSeleccion.tsx`           | La capa que cubre una tarjeta en el modo selección y la marca de rojo claro.                                            |
+| `components/TarjetaVendedorFavorita.tsx` | Una tarjeta de vendedor guardada, con sus publicaciones de ahora. Si ya no tiene ninguna, no se dibuja.                 |
+| `components/CapaSeleccion.tsx` | La capa que cubre una tarjeta en el modo selección y la marca de rojo claro.                                            |
 | `vendedoresFavoritos.ts`      | Los vendedores guardados en Firestore (`useVendedoresFavoritos`).                                                       |
 | `components/`                 | `IconoCorazonVacio`, el icono de la lista vacía.                                                                        |
 

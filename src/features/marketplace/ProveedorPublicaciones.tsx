@@ -6,20 +6,20 @@ import {
   type PropsWithChildren,
 } from "react";
 
-import { useSessionUser } from "@/features/session/SessionUserProvider";
-import { useLatestRef } from "@/hooks/useLatestRef";
-import { useRequiredContext } from "@/hooks/useRequiredContext";
-import { filtersReducer, NO_FILTERS, type FeedFilters } from "./feedFilters";
+import { useSessionUser } from "@/features/session/ProveedorUsuarioSesion";
+import { useLatestRef } from "@/hooks/useUltimoValor";
+import { useRequiredContext } from "@/hooks/useContextoObligatorio";
+import { filtersReducer, NO_FILTERS, type FeedFilters } from "./filtrosInicio";
 import {
   useMarketplaceData,
   type FeedStatus,
-} from "./hooks/useMarketplaceData";
+} from "./hooks/useDatosPublicaciones";
 import {
   removeFavorites,
   reportProduct as saveReport,
   setFavorite as saveFavorite,
-} from "./productRepository";
-import type { CategoryId, Product } from "./types";
+} from "./repositorioPublicaciones";
+import type { CategoryId, Product } from "./tipos";
 import { UNIVERSIDAD_PROPIA } from "./universidades";
 
 export interface MarketplaceState {

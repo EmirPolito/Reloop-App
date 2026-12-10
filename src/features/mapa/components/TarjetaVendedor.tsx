@@ -3,24 +3,24 @@ import { Image } from "expo-image";
 import { useState } from "react";
 import { ScrollView, StyleSheet, useWindowDimensions, View } from "react-native";
 
-import { PressableScale } from "@/components/PressableScale";
-import { UserAvatar } from "@/components/ui/UserAvatar";
+import { PressableScale } from "@/components/PresionableEscala";
+import { UserAvatar } from "@/components/ui/AvatarUsuario";
 import { EstrellasCompactas } from "@/features/busqueda/components/TarjetaDestacada";
 import { BackArrowIcon } from "@/features/chats/components/IconosConversacion";
-import { allowsProductRating, productBadgeLabel } from "@/features/marketplace/rules";
-import type { Product } from "@/features/marketplace/types";
+import { allowsProductRating, productBadgeLabel } from "@/features/marketplace/reglasPublicacion";
+import type { Product } from "@/features/marketplace/tipos";
 import { BotonCantidad, Cantidad } from "@/features/pedidos/components/ListaProductos";
 import { formatearDinero, MAX_POR_ITEM } from "@/features/pedidos/formatoPedido";
 import type { DatosPerfil } from "@/features/perfil/temasPerfil";
-import { Text } from "@/features/shared/Text";
-import { optimizedImageUrl } from "@/lib/imageUrl";
+import { Text } from "@/components/ui/Texto";
+import { optimizedImageUrl } from "@/lib/urlImagen";
 import { distanciaCorta, formatearDuracion } from "../geometria";
 import { IconoMapa } from "../IconoMapa";
 import { idOpcion } from "../reglasMapa";
 import type { Ruta } from "../ruta";
 import type { PersonaMapa } from "../tiposVista";
 import { IconoCategoria, IconoTiempo } from "./iconosTarjeta";
-import { BotonAccion, COLOR_DATO, coloresMapa, Dato, NombreConInsignia, TarjetaMapa } from "./ui";
+import { BotonAccion, COLOR_DATO, coloresMapa, Dato, NombreConInsignia, TarjetaMapa } from "./piezasMapa";
 
 type Colores = ReturnType<typeof coloresMapa>;
 

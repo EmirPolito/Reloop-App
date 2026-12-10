@@ -19,8 +19,8 @@ import {
   fondoCristalSuave,
   sombraCristalSuave,
 } from "@/components/ui/cristalSuave";
-import { coloresCristal } from "@/features/busqueda/components/PildoraCristal";
-import { useAppTheme } from "@/features/shared/AppThemeProvider";
+import { coloresCristal } from "@/components/ui/PildoraCristal";
+import { useAppTheme } from "@/components/tema/ProveedorTema";
 
 export interface OpcionFiltro<T extends string> {
   id: T;

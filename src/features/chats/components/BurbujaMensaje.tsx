@@ -12,17 +12,17 @@ import {
   TapaRoja,
   useAperturaBurbuja,
 } from "@/components/ui/DeslizarConBoton";
-import { EASE_OUT } from "@/constants/motion";
+import { EASE_OUT } from "@/constants/animaciones";
 import { AvatarVendedor } from "@/features/marketplace/components/AvatarVendedor";
-import type { ChatMessage } from "@/features/marketplace/types";
+import type { ChatMessage } from "@/features/marketplace/tipos";
 import type { EstadoPedido, Pedido } from "@/features/pedidos/formatoPedido";
-import { useAppTheme } from "@/features/shared/AppThemeProvider";
-import { Text } from "@/features/shared/Text";
+import { useAppTheme } from "@/components/tema/ProveedorTema";
+import { Text } from "@/components/ui/Texto";
 import { PedidoChat } from "@/features/pedidos/components/PedidoChat";
 import { SolicitudChat } from "@/features/resenas/components/SolicitudChat";
-import { TarjetaChat } from "@/features/tarjetas/components/6-tarjeta-chat";
-import { optimizedImageUrl } from "@/lib/imageUrl";
-import { formatMessageTime } from "@/utils/time";
+import { TarjetaChat } from "@/features/tarjetas/6-tarjeta-chat";
+import { optimizedImageUrl } from "@/lib/urlImagen";
+import { formatMessageTime } from "@/utils/fechas";
 
 const BUBBLE_ENTERING = FadeInDown.duration(160).easing(EASE_OUT);
 

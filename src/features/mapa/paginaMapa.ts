@@ -1,6 +1,6 @@
 import { ORBES } from "@/constants/orbes";
-import { optimizedImageUrl } from "@/lib/imageUrl";
-import { getInitials } from "@/utils/text";
+import { optimizedImageUrl } from "@/lib/urlImagen";
+import { getInitials } from "@/utils/texto";
 import { LIMITES_VISTA } from "./campus";
 import { CODIGO_MAQUETA } from "./capaMaqueta";
 import type { Coordenada } from "./geometria";

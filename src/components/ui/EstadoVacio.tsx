@@ -1,9 +1,9 @@
 import { View, type StyleProp, type ViewStyle } from "react-native";
 
-import { AppIcon } from "@/features/shared/AppIcon";
-import { useAppTheme } from "@/features/shared/AppThemeProvider";
-import type { IconName } from "@/features/shared/constants";
-import { Text } from "@/features/shared/Text";
+import { AppIcon } from "@/components/ui/IconoApp";
+import { useAppTheme } from "@/components/tema/ProveedorTema";
+import type { IconName } from "@/constants/iconos";
+import { Text } from "@/components/ui/Texto";
 
 /** Estado vacío dentro de una tarjeta, con icono del sistema. */
 export function EmptyState({

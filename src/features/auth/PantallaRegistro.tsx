@@ -1,23 +1,23 @@
 import { useState } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 
-import { PressableScale } from "@/components/PressableScale";
+import { PressableScale } from "@/components/PresionableEscala";
 import { SheetLegal } from "@/features/legal/SheetLegal";
 import {
   POLITICA_PRIVACIDAD,
   TERMINOS_CONDICIONES,
 } from "@/features/legal/textosLegales";
-import { IconoCheck } from "@/features/perfil/iconosPerfil";
+import { IconoCheck } from "@/components/iconos/iconosApp";
 import { MAX_NOMBRE } from "@/features/perfil/temasPerfil";
-import { Text } from "@/features/shared/Text";
-import { useAuth } from "../AuthProvider";
-import { campoDeError, mensajeDeError } from "../authService";
+import { Text } from "@/components/ui/Texto";
+import { useAuth } from "./ProveedorAuth";
+import { campoDeError, mensajeDeError } from "./servicioAuth";
 import {
   EyeIcon,
   FaceIcon,
   LockFilledIcon,
   MessageIcon,
-} from "../components/AuthIcons";
+} from "./components/iconosAuth";
 import {
   BLANCO,
   CampoCristal,
@@ -29,7 +29,7 @@ import {
   TINTA_TENUE,
   useFondoOscuro,
   validarPorCampo,
-} from "../components/authStyles";
+} from "./components/estilosAuth";
 
 type DocumentoLegal = "privacidad" | "terminos";
 

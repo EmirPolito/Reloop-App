@@ -10,27 +10,27 @@ import Animated, {
   withTiming,
 } from "react-native-reanimated";
 
-import { CON_DESENFOQUE } from "@/features/busqueda/components/PildoraCristal";
+import { CON_DESENFOQUE } from "@/components/ui/PildoraCristal";
 import { AvatarVendedor } from "@/features/marketplace/components/AvatarVendedor";
 import {
   allowsProductRating,
   formatProductPrice,
   formatPublicationTime,
-} from "@/features/marketplace/rules";
-import type { Product } from "@/features/marketplace/types";
-import { coloresTarjetaVendedor } from "@/features/perfil/components/TarjetaVendedor";
+} from "@/features/marketplace/reglasPublicacion";
+import type { Product } from "@/features/marketplace/tipos";
+import { coloresTarjetaVendedor } from "@/components/tema/coloresTarjetaVendedor";
 import { usePerfilDe } from "@/features/perfil/hooks/usePerfilDe";
-import { AppIcon } from "@/features/shared/AppIcon";
-import { useAppTheme } from "@/features/shared/AppThemeProvider";
-import { PRODUCT_COLORS, PRODUCT_ICONS } from "@/features/shared/constants";
-import { Text } from "@/features/shared/Text";
+import { AppIcon } from "@/components/ui/IconoApp";
+import { useAppTheme } from "@/components/tema/ProveedorTema";
+import { PRODUCT_COLORS, PRODUCT_ICONS } from "@/constants/iconos";
+import { Text } from "@/components/ui/Texto";
 import { useMinutoActual } from "@/hooks/useMinutoActual";
-import { optimizedImageUrl } from "@/lib/imageUrl";
+import { optimizedImageUrl } from "@/lib/urlImagen";
 import {
   IconoCorazon,
   IconoCorazonRelleno,
   IconoEstrella,
-} from "./IconosTarjeta";
+} from "@/components/iconos/iconosPublicacion";
 
 const COLOR_FAVORITO = "#FF2D55";
 const COLOR_ESTRELLA = "#FFC93C";

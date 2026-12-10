@@ -396,42 +396,6 @@ await expectDenied("B reporta con id que no cuadra", () => setDoc(doc(B.db, "rep
 await expectDenied("B edita su reporte", () => updateDoc(doc(B.db, "reportes", `${B.uid}_p-venta`), { productId: "otro" }));
 await expectDenied("B borra su reporte", () => deleteDoc(doc(B.db, "reportes", `${B.uid}_p-venta`)));
 
-// ── NOTIFICACIONES ──────────────────────────────────────────────────────────
-// Como sendNotification: el id es fijo por persona y motivo, y la escribe quien la provoca.
-const notifRef = (to, by, id) => doc(by.db, "usuarios", to.uid, "notificaciones", id);
-const notif = (by, tipo, extra = {}) => ({ tipo, actorId: by.uid, actorNombre: by.label, actorFoto: null, actorOrbe: null, leida: false, creadoEn: serverTimestamp(), ...extra });
-const followNotif = `seguidor_${B.uid}`;
-await expectOk("B avisa a A de que la sigue", () => setDoc(notifRef(A, B, followNotif), notif(B, "seguidor")));
-await expectOk("B renueva el mismo aviso (volvió a seguir)", () => setDoc(notifRef(A, B, followNotif), notif(B, "seguidor", { actorOrbe: 3 })));
-await expectOk("B avisa de un favorito", () => setDoc(notifRef(A, B, `favorito_${B.uid}_p-venta`), notif(B, "favorito", { productId: "p-venta", productName: "Calculadora" })));
-await expectOk("B avisa de un comentario con extracto", () => setDoc(notifRef(A, B, `comentario_${B.uid}_p-venta`), notif(B, "comentario", { productId: "p-venta", productName: "Calculadora", texto: "Hola" })));
-await expectOk("B avisa de un mensaje", () => setDoc(notifRef(A, B, `mensaje_${B.uid}`), notif(B, "mensaje", { chatId: chatIdFor(A.uid, B.uid), texto: "Hola", actorFoto: "https://res.cloudinary.com/demo/image/upload/v1/b.png" })));
-await expectOk("A lee sus notificaciones", async () => { if ((await getDocs(collection(A.db, "usuarios", A.uid, "notificaciones"))).size !== 4) throw new Error("cantidad"); });
-await expectDenied("C lee las notificaciones de A", () => getDocs(collection(C.db, "usuarios", A.uid, "notificaciones")));
-await expectDenied("B lee la notificación que envió a A", () => getDoc(notifRef(A, B, followNotif)));
-await expectDenied("B se notifica a sí mismo", () => setDoc(notifRef(B, B, followNotif), notif(B, "seguidor")));
-await expectDenied("B notifica a nombre de C", () => setDoc(notifRef(A, B, `seguidor_${C.uid}`), notif(C, "seguidor")));
-await expectDenied("B usa un id libre (acumular copias)", () => setDoc(notifRef(A, B, "cualquiera"), notif(B, "seguidor")));
-await expectDenied("B usa un id de otro producto", () => setDoc(notifRef(A, B, `favorito_${B.uid}_p-dona`), notif(B, "favorito", { productId: "p-venta", productName: "Calculadora" })));
-await expectDenied("B envía un tipo desconocido", () => setDoc(notifRef(A, B, `oferta_${B.uid}`), notif(B, "oferta")));
-await expectDenied("B envía una ya leída", () => setDoc(notifRef(A, C, `seguidor_${C.uid}`), { ...notif(C, "seguidor"), leida: true }));
-await expectDenied("C envía un texto de 121 caracteres", () => setDoc(notifRef(A, C, `mensaje_${C.uid}`), notif(C, "mensaje", { chatId: "x", texto: "x".repeat(121) })));
-await expectDenied("C envía una foto http (no https)", () => setDoc(notifRef(A, C, `seguidor_${C.uid}`), notif(C, "seguidor", { actorFoto: "http://x.com/a.png" })));
-await expectDenied("C envía un campo extra", () => setDoc(notifRef(A, C, `seguidor_${C.uid}`), notif(C, "seguidor", { enlace: "https://x.com" })));
-await expectDenied("C pisa la notificación de B", () => setDoc(notifRef(A, C, followNotif), notif(C, "seguidor")));
-await expectOk("A marca una como leída", () => updateDoc(notifRef(A, A, followNotif), { leida: true }));
-await expectDenied("A cambia el texto de una notificación", () => updateDoc(notifRef(A, A, `mensaje_${B.uid}`), { texto: "otro" }));
-await expectDenied("A la vuelve a marcar como no leída", () => updateDoc(notifRef(A, A, followNotif), { leida: false }));
-await expectOk("A marca todas como leídas (lote)", async () => {
-  const b = writeBatch(A.db);
-  for (const id of [`favorito_${B.uid}_p-venta`, `comentario_${B.uid}_p-venta`, `mensaje_${B.uid}`]) b.update(notifRef(A, A, id), { leida: true });
-  await b.commit();
-});
-await expectOk("B renueva una notificación ya leída (vuelve a quedar sin leer)", () => setDoc(notifRef(A, B, `mensaje_${B.uid}`), notif(B, "mensaje", { chatId: chatIdFor(A.uid, B.uid), texto: "¿Sigue disponible?" })));
-await expectDenied("B marca como leída la notificación de A", () => updateDoc(notifRef(A, B, followNotif), { leida: true }));
-await expectOk("A borra una notificación", () => deleteDoc(notifRef(A, A, followNotif)));
-await expectDenied("B borra una notificación de A", () => deleteDoc(notifRef(A, B, `mensaje_${B.uid}`)));
-
 // ── CHATS ───────────────────────────────────────────────────────────────────
 const productInfo = { id: "p-venta", name: "Calculadora" };
 const chatAB = chatIdFor(A.uid, B.uid);
@@ -491,14 +455,15 @@ let pedidoStockRef;
 await expectOk("B pide las últimas unidades", async () => { pedidoStockRef = await mandarPedido(B, pedidoStock); });
 await expectOk("A acepta el pedido y descuenta existencias en la misma transacción", () =>
   runTransaction(A.db, async (t) => {
+    const pedidoRefDeA = doc(A.db, pedidoStockRef.path);
     const productRef = doc(A.db, "productos", "p-stock");
-    const [order, product] = await Promise.all([t.get(pedidoStockRef), t.get(productRef)]);
+    const [order, product] = await Promise.all([t.get(pedidoRefDeA), t.get(productRef)]);
     const opciones = product.data().opciones;
     t.update(productRef, {
       availableQuantity: 0,
       opciones: opciones.map((opcion) => ({ ...opcion, disponibles: 0 })),
     });
-    t.update(pedidoStockRef, { "pedido.estado": "aceptado", "pedido.inventarioAplicado": true });
+    t.update(pedidoRefDeA, { "pedido.estado": "aceptado", "pedido.inventarioAplicado": true });
   }),
 );
 await expectOk("la publicación agotada conserva cero unidades", async () => {
@@ -506,14 +471,15 @@ await expectOk("la publicación agotada conserva cero unidades", async () => {
 });
 await expectOk("A revierte la aceptación y restaura existencias", () =>
   runTransaction(A.db, async (t) => {
+    const pedidoRefDeA = doc(A.db, pedidoStockRef.path);
     const productRef = doc(A.db, "productos", "p-stock");
-    const [order, product] = await Promise.all([t.get(pedidoStockRef), t.get(productRef)]);
+    const [order, product] = await Promise.all([t.get(pedidoRefDeA), t.get(productRef)]);
     const opciones = product.data().opciones;
     t.update(productRef, {
       availableQuantity: 2,
       opciones: opciones.map((opcion) => ({ ...opcion, disponibles: 2 })),
     });
-    t.update(pedidoStockRef, { "pedido.estado": "rechazado", "pedido.inventarioAplicado": false });
+    t.update(pedidoRefDeA, { "pedido.estado": "rechazado", "pedido.inventarioAplicado": false });
   }),
 );
 const pedirCalificacion = (u, productoId) => addDoc(collection(u.db, "chats", chatAB, "mensajes"), { from: u.uid, text: "⭐", images: [], calificacion: { productoId, producto: "Calculadora" }, creadoEn: serverTimestamp() });
@@ -714,12 +680,71 @@ await expectOk("B retira su solicitud", () => moverEncuentro(B, enc3, "cancelado
 // Notificaciones del mapa
 const avisoEncuentro = (u, tipo, over = {}) => ({
   tipo, actorId: u.uid, actorNombre: u.label, actorFoto: null, actorOrbe: null, productId: "p1", productName: "Calculadora",
-  leida: false, creadoEn: serverTimestamp(), ...over,
+  encuentroId: enc2, leida: false, creadoEn: serverTimestamp(), ...over,
 });
 await expectOk("B avisa a A de su solicitud", () => setDoc(doc(B.db, "usuarios", A.uid, "notificaciones", `encuentro_${B.uid}`), avisoEncuentro(B, "encuentro")));
 await expectOk("A avisa a B que aceptó", () => setDoc(doc(A.db, "usuarios", B.uid, "notificaciones", `encuentroAceptado_${A.uid}`), avisoEncuentro(A, "encuentroAceptado")));
 await expectDenied("B manda un aviso con id de otra persona", () => setDoc(doc(B.db, "usuarios", A.uid, "notificaciones", `encuentro_${C.uid}`), avisoEncuentro(B, "encuentro")));
 await expectDenied("B manda un aviso a nombre de A", () => setDoc(doc(B.db, "usuarios", A.uid, "notificaciones", `encuentro_${A.uid}`), avisoEncuentro(A, "encuentro")));
+await expectDenied("B avisa a C de un encuentro que no es con C", () => setDoc(doc(B.db, "usuarios", C.uid, "notificaciones", `encuentro_${B.uid}`), avisoEncuentro(B, "encuentro")));
+await expectDenied("B avisa de un encuentro que no existe", () => setDoc(doc(B.db, "usuarios", A.uid, "notificaciones", `encuentroCancelado_${B.uid}`), avisoEncuentro(B, "encuentroCancelado", { encuentroId: "no-existe" })));
+
+// ── NOTIFICACIONES ──────────────────────────────────────────────────────────
+// Como sendNotification: el id es fijo por persona y motivo, y la escribe quien la provoca.
+const notifRef = (to, by, id) => doc(by.db, "usuarios", to.uid, "notificaciones", id);
+const notif = (by, tipo, extra = {}) => ({ tipo, actorId: by.uid, actorNombre: by.label, actorFoto: null, actorOrbe: null, leida: false, creadoEn: serverTimestamp(), ...extra });
+const followNotif = `seguidor_${B.uid}`;
+await expectDenied("B avisa que sigue a A sin seguirla", () => setDoc(notifRef(A, B, followNotif), notif(B, "seguidor")));
+await setDoc(follower(A, B), { creadoEn: serverTimestamp() });
+await expectOk("B avisa a A de que la sigue", () => setDoc(notifRef(A, B, followNotif), notif(B, "seguidor")));
+await expectOk("B renueva el mismo aviso (volvió a seguir)", () => setDoc(notifRef(A, B, followNotif), notif(B, "seguidor", { actorOrbe: 3 })));
+await expectOk("B avisa de un favorito", () => setDoc(notifRef(A, B, `favorito_${B.uid}_p-venta`), notif(B, "favorito", { productId: "p-venta", productName: "Calculadora" })));
+await expectOk("B avisa de un comentario con extracto", () => setDoc(notifRef(A, B, `comentario_${B.uid}_p-venta`), notif(B, "comentario", { productId: "p-venta", productName: "Calculadora", texto: "Hola" })));
+await expectOk("B avisa de un mensaje", () => setDoc(notifRef(A, B, `mensaje_${B.uid}`), notif(B, "mensaje", { chatId: chatIdFor(A.uid, B.uid), texto: "Hola", actorFoto: "https://res.cloudinary.com/demo/image/upload/v1/b.png" })));
+await expectOk("A lee sus notificaciones", async () => { if ((await getDocs(collection(A.db, "usuarios", A.uid, "notificaciones"))).size !== 5) throw new Error("cantidad"); });
+await expectDenied("C lee las notificaciones de A", () => getDocs(collection(C.db, "usuarios", A.uid, "notificaciones")));
+await expectDenied("B lee la notificación que envió a A", () => getDoc(notifRef(A, B, followNotif)));
+await expectDenied("B se notifica a sí mismo", () => setDoc(notifRef(B, B, followNotif), notif(B, "seguidor")));
+await expectDenied("B notifica a nombre de C", () => setDoc(notifRef(A, B, `seguidor_${C.uid}`), notif(C, "seguidor")));
+await expectDenied("B usa un id libre (acumular copias)", () => setDoc(notifRef(A, B, "cualquiera"), notif(B, "seguidor")));
+await expectDenied("B usa un id de otro producto", () => setDoc(notifRef(A, B, `favorito_${B.uid}_p-dona`), notif(B, "favorito", { productId: "p-venta", productName: "Calculadora" })));
+await expectDenied("B envía un tipo desconocido", () => setDoc(notifRef(A, B, `oferta_${B.uid}`), notif(B, "oferta")));
+await expectDenied("B envía una ya leída", () => setDoc(notifRef(A, C, `seguidor_${C.uid}`), { ...notif(C, "seguidor"), leida: true }));
+await expectDenied("C envía un texto de 121 caracteres", () => setDoc(notifRef(A, C, `mensaje_${C.uid}`), notif(C, "mensaje", { chatId: "x", texto: "x".repeat(121) })));
+await expectDenied("C envía una foto http (no https)", () => setDoc(notifRef(A, C, `seguidor_${C.uid}`), notif(C, "seguidor", { actorFoto: "http://x.com/a.png" })));
+await expectDenied("C envía un campo extra", () => setDoc(notifRef(A, C, `seguidor_${C.uid}`), notif(C, "seguidor", { enlace: "https://x.com" })));
+await expectDenied("C pisa la notificación de B", () => setDoc(notifRef(A, C, followNotif), notif(C, "seguidor")));
+await expectOk("A marca una como leída", () => updateDoc(notifRef(A, A, followNotif), { leida: true }));
+await expectDenied("A cambia el texto de una notificación", () => updateDoc(notifRef(A, A, `mensaje_${B.uid}`), { texto: "otro" }));
+await expectDenied("A la vuelve a marcar como no leída", () => updateDoc(notifRef(A, A, followNotif), { leida: false }));
+await expectOk("A marca todas como leídas (lote)", async () => {
+  const b = writeBatch(A.db);
+  for (const id of [`favorito_${B.uid}_p-venta`, `comentario_${B.uid}_p-venta`, `mensaje_${B.uid}`]) b.update(notifRef(A, A, id), { leida: true });
+  await b.commit();
+});
+await expectOk("B renueva una notificación ya leída (vuelve a quedar sin leer)", () => setDoc(notifRef(A, B, `mensaje_${B.uid}`), notif(B, "mensaje", { chatId: chatIdFor(A.uid, B.uid), texto: "¿Sigue disponible?" })));
+await expectDenied("B marca como leída la notificación de A", () => updateDoc(notifRef(A, B, followNotif), { leida: true }));
+await expectOk("A borra una notificación", () => deleteDoc(notifRef(A, A, followNotif)));
+await expectDenied("B borra una notificación de A", () => deleteDoc(notifRef(A, B, `mensaje_${B.uid}`)));
+await expectDenied("C avisa de un mensaje en un chat que no es suyo", () => setDoc(notifRef(A, C, `mensaje_${C.uid}`), notif(C, "mensaje", { chatId: chatAB, texto: "Hola" })));
+await expectDenied("C avisa de un mensaje sin chat", () => setDoc(notifRef(A, C, `mensaje_${C.uid}`), notif(C, "mensaje", { chatId: "inventado" })));
+await expectDenied("A avisa a B de un favorito en una publicación que no es de B", () => setDoc(notifRef(B, A, `favorito_${A.uid}_p-venta`), notif(A, "favorito", { productId: "p-venta", productName: "Calculadora" })));
+const avisoResena = (u) => notif(u, "resena", { productId: "p-venta", productName: "Calculadora" });
+await expectOk("B avisa a A de su reseña", () => setDoc(notifRef(A, B, `resena_${B.uid}_p-venta`), avisoResena(B)));
+await expectDenied("B avisa de una reseña en una publicación de otra persona", () => setDoc(notifRef(C, B, `resena_${B.uid}_p-venta`), avisoResena(B)));
+await expectDenied("A avisa de una reseña que no escribió", () => setDoc(notifRef(B, A, `resena_${A.uid}_p-venta`), avisoResena(A)));
+
+// ── DISPOSITIVOS (push) ─────────────────────────────────────────────────────
+const TOKEN = "ExponentPushToken[abc123]";
+const dispositivo = (u, uid = u.uid, id = TOKEN) => doc(u.db, "usuarios", uid, "dispositivos", id);
+const datosDispositivo = { token: TOKEN, plataforma: "android", actualizadoEn: serverTimestamp() };
+await expectOk("B registra su teléfono", () => setDoc(dispositivo(B), datosDispositivo));
+await expectOk("B lo renueva", () => setDoc(dispositivo(B), datosDispositivo));
+await expectDenied("A lee el token de B", () => getDoc(dispositivo(A, B.uid)));
+await expectDenied("A registra un teléfono a nombre de B", () => setDoc(dispositivo(A, B.uid), datosDispositivo));
+await expectDenied("B guarda un token con otro id", () => setDoc(dispositivo(B, B.uid, "otro"), datosDispositivo));
+await expectDenied("B guarda algo que no es un token", () => setDoc(dispositivo(B, B.uid, "hola"), { ...datosDispositivo, token: "hola" }));
+await expectOk("B borra su teléfono", () => deleteDoc(dispositivo(B)));
 
 // ── CUENTA SIN CORREO VERIFICADO ─────────────────────────────────────────────
 const U = await client("sinverificar", { verified: false });

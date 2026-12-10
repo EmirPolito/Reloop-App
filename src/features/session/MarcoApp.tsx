@@ -2,9 +2,9 @@ import { StatusBar } from "expo-status-bar";
 import type { PropsWithChildren } from "react";
 import { View } from "react-native";
 
-import { useAuth } from "@/features/auth/AuthProvider";
-import { useAppTheme } from "./AppThemeProvider";
-import { APP_BACKGROUND } from "./constants";
+import { useAuth } from "@/features/auth/ProveedorAuth";
+import { useAppTheme } from "@/components/tema/ProveedorTema";
+import { APP_BACKGROUND } from "@/constants/iconos";
 
 /** Fondo neutral, barra de estado transparente y contenedor base de la app. */
 export function AppFrame({ children }: PropsWithChildren) {

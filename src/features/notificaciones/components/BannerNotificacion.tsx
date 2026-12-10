@@ -16,8 +16,8 @@ import Animated, {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { scheduleOnRN, scheduleOnUI } from "react-native-worklets";
 
-import { EASE_OUT_CUBIC } from "@/constants/motion";
-import { Text } from "@/features/shared/Text";
+import { EASE_OUT_CUBIC } from "@/constants/animaciones";
+import { Text } from "@/components/ui/Texto";
 import {
   notificationIcon,
   notificationMessage,

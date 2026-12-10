@@ -9,7 +9,7 @@ import Animated, {
   withTiming,
 } from "react-native-reanimated";
 
-import { Text } from "@/features/shared/Text";
+import { Text } from "@/components/ui/Texto";
 import type { FotoTomada } from "./CamaraCircular";
 import { INTER, LADO_CIRCULO, coloresEditar } from "./editarTema";
 

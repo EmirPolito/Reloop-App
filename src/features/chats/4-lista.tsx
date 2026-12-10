@@ -9,8 +9,8 @@ import {
   fondoCristalSuave,
   sombraCristalSuave,
 } from "@/components/ui/cristalSuave";
-import { coloresCristal } from "@/features/busqueda/components/PildoraCristal";
-import type { CategoryId, Chat } from "@/features/marketplace/types";
+import { coloresCristal } from "@/components/ui/PildoraCristal";
+import type { CategoryId, Chat } from "@/features/marketplace/tipos";
 import { FilaChat } from "./components/FilaChat";
 
 /** Esquinas de la tarjeta de los chats */

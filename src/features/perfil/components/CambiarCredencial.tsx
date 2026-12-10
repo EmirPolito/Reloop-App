@@ -2,11 +2,11 @@ import { useBottomSheetAwareHandlers } from "heroui-native";
 import { useState } from "react";
 import { Keyboard, StyleSheet, View } from "react-native";
 
-import { PressableScale } from "@/components/PressableScale";
-import { mensajeDeError } from "@/features/auth/authService";
-import { useAppTheme } from "@/features/shared/AppThemeProvider";
-import { Text, TextInput } from "@/features/shared/Text";
-import { isValidEmail, MIN_PASSWORD_LENGTH } from "@/utils/validation";
+import { PressableScale } from "@/components/PresionableEscala";
+import { mensajeDeError } from "@/features/auth/servicioAuth";
+import { useAppTheme } from "@/components/tema/ProveedorTema";
+import { Text, TextInput } from "@/components/ui/Texto";
+import { isValidEmail, MIN_PASSWORD_LENGTH } from "@/utils/validaciones";
 import { cambiarContrasena, cambiarCorreo } from "../cambiarCredenciales";
 import { HOST_SESION, SheetEditar } from "../editar/SheetEditar";
 import { ANCHO_SHEET_AJUSTES } from "./SheetUniversidad";

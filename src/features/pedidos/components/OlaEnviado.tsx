@@ -14,9 +14,9 @@ import Animated, {
   ZoomIn,
 } from "react-native-reanimated";
 
-import { EASE_OUT_CUBIC } from "@/constants/motion";
+import { EASE_OUT_CUBIC } from "@/constants/animaciones";
 import { INTER } from "@/features/perfil/editar/editarTema";
-import { Text } from "@/features/shared/Text";
+import { Text } from "@/components/ui/Texto";
 import { AZUL_PEDIR, coloresPedido } from "../colores";
 
 /** Arcoíris suave del borde de la ola */

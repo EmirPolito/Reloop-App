@@ -1,6 +1,6 @@
 # Notificaciones
 
-Los avisos de lo que otras personas hacen contigo: seguirte, escribirte, guardar o comentar tus publicaciones. Incluye la pantalla con la lista y los banners que aparecen arriba cuando llega una nueva.
+Los avisos de lo que otras personas hacen contigo: seguirte, escribirte, calificar tus publicaciones o responder a un encuentro. Incluye la pantalla con la lista y los banners que aparecen arriba cuando llega una nueva.
 
 La ruta que lo muestra es `src/app/(app)/notificaciones.tsx`. Los banners se montan en `src/app/(app)/_layout.tsx`.
 
@@ -31,6 +31,8 @@ Las piezas de `components/`:
 | `repositorioNotificaciones.ts` | Las lecturas y escrituras en Firestore.                                                                                         |
 | `mapeoNotificaciones.ts`       | Convierte los documentos de Firestore en notificaciones y al revés.                                                             |
 | `reglasNotificaciones.ts`      | Títulos, mensajes, a dónde lleva cada una, grupos por antigüedad y formato de la hora. Tiene pruebas en `tests/domain.test.ts`. |
+| `anunciadas.ts`                | Qué banners ya se mostraron en este teléfono, para no repetirlos.                                                               |
+| `push/`                        | Registro del teléfono y apertura de las push (ver `docs/notificaciones.md`).                                                    |
 | `tipos.ts`                     | Los tipos de notificación.                                                                                                      |
 | `hooks/`                       | `useNotificar` (avisa a otra persona, sin fallar nunca hacia quien llama) y `useAbrirNotificacion` (la marca leída y navega).   |
 

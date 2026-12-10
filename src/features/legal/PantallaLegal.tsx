@@ -17,12 +17,12 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { conSalida } from "@/components/salidaModulo";
 import { BotonBarra } from "@/components/ui/BotonBarra";
-import { ENTRADA_MODULO } from "@/constants/motion";
-import { COLA_NEBLINA, Neblina } from "@/features/busqueda/components/Neblina";
+import { ENTRADA_MODULO } from "@/constants/animaciones";
+import { COLA_NEBLINA, Neblina } from "@/components/ui/Neblina";
 import { BackArrowIcon } from "@/features/chats/components/IconosConversacion";
 import { useNavegacion } from "@/features/navigation/useNavegacion";
-import { useAppTheme } from "@/features/shared/AppThemeProvider";
-import { Text } from "@/features/shared/Text";
+import { useAppTheme } from "@/components/tema/ProveedorTema";
+import { Text } from "@/components/ui/Texto";
 import type { DocumentoLegal } from "./textosLegales";
 
 const ENTRADA = FadeInDown.duration(ENTRADA_MODULO.timing.duration)

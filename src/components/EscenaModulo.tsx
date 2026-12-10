@@ -12,7 +12,7 @@ import {
   ENTRADA_MODULO,
   SALIDA_AL_NAVEGAR,
   TRANSICION_MODULO,
-} from "@/constants/motion";
+} from "@/constants/animaciones";
 import { registrarSalida } from "./salidaModulo";
 
 const IS_WEB = Platform.OS === "web";

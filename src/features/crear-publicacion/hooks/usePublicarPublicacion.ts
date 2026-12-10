@@ -1,21 +1,21 @@
 import { useCallback, useState } from "react";
 
-import { useAvisos } from "@/features/avisos/AvisosProvider";
-import { useUserProducts } from "@/features/marketplace/hooks/useUserProducts";
-import { useMarketplaceActions } from "@/features/marketplace/MarketplaceProvider";
-import { MIN_PARA_TARJETA } from "@/features/marketplace/sellerGroups";
-import { createProduct } from "@/features/marketplace/productRepository";
+import { useAvisos } from "@/features/avisos/ProveedorAvisos";
+import { useUserProducts } from "@/features/marketplace/hooks/usePublicacionesDeUsuario";
+import { useMarketplaceActions } from "@/features/marketplace/ProveedorPublicaciones";
+import { MIN_PARA_TARJETA } from "@/features/marketplace/agrupacionVendedores";
+import { createProduct } from "@/features/marketplace/repositorioPublicaciones";
 import { useNavegacion } from "@/features/navigation/useNavegacion";
 import { useProfile } from "@/features/perfil/ProveedorPerfil";
-import { useIsPremium } from "@/features/premium/hooks/useMembership";
-import { useSessionUser } from "@/features/session/SessionUserProvider";
+import { useIsPremium } from "@/features/premium/hooks/useMembresia";
+import { useSessionUser } from "@/features/session/ProveedorUsuarioSesion";
 import { uploadImage, uploadImages } from "@/lib/cloudinary";
-import { showAlert, showErrorAlert } from "@/utils/alerts";
+import { showAlert, showErrorAlert } from "@/utils/alertas";
 import {
   buildNewProduct,
   validateDraft,
   type ProductDraft,
-} from "../draftRules";
+} from "../reglasBorrador";
 
 /**
  * Valida el borrador, sube la foto a Cloudinary, guarda la publicación y vuelve al inicio.

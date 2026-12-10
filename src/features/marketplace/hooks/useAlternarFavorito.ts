@@ -1,8 +1,8 @@
 import { useCallback } from "react";
 
-import { useAvisos } from "@/features/avisos/AvisosProvider";
-import { showErrorAlert } from "@/utils/alerts";
-import { useMarketplaceActions } from "../MarketplaceProvider";
+import { useAvisos } from "@/features/avisos/ProveedorAvisos";
+import { showErrorAlert } from "@/utils/alertas";
+import { useMarketplaceActions } from "../ProveedorPublicaciones";
 
 /** Marca o desmarca un favorito; si no se puede guardar, avisa. */
 export function useToggleFavorite() {

@@ -20,8 +20,8 @@ import {
   cambiarInventarioPorPedido,
   type InventarioProducto,
 } from "@/features/marketplace/inventario";
-import { mapProduct } from "@/features/marketplace/productMappers";
-import type { Chat, ChatMessage, Product } from "@/features/marketplace/types";
+import { mapProduct } from "@/features/marketplace/mapeoPublicaciones";
+import type { Chat, ChatMessage, Product } from "@/features/marketplace/tipos";
 import {
   leerPedido,
   type EstadoPedido,
@@ -31,7 +31,7 @@ import type { SolicitudCalificacion } from "@/features/resenas/formatoResena";
 import { solicitudRef } from "@/features/resenas/repositorioResenas";
 import type { TarjetaCompartida } from "@/features/tarjetas/formatoTarjeta";
 import { db } from "@/lib/firebase";
-import { commitInChunks } from "@/lib/firestoreBatch";
+import { commitInChunks } from "@/lib/lotesFirestore";
 import { chatIdFor, introMessageFor, mapChat, mapMessage } from "./mapeoChats";
 
 const CHATS = "chats";

@@ -16,9 +16,9 @@ import {
 } from "firebase/firestore";
 
 import { db } from "@/lib/firebase";
-import { commitInChunks } from "@/lib/firestoreBatch";
-import { mapProduct } from "./productMappers";
-import type { CategoryId, Product } from "./types";
+import { commitInChunks } from "@/lib/lotesFirestore";
+import { mapProduct } from "./mapeoPublicaciones";
+import type { CategoryId, Product } from "./tipos";
 
 const PRODUCTS = "productos";
 const USERS = "usuarios";

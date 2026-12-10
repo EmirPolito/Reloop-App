@@ -8,10 +8,10 @@ import Animated, {
   withTiming,
 } from "react-native-reanimated";
 
-import { PressableScale } from "@/components/PressableScale";
-import { UserAvatar } from "@/components/ui/UserAvatar";
-import { IconoChatLinea } from "@/features/perfil/iconosPerfil";
-import { Text } from "@/features/shared/Text";
+import { PressableScale } from "@/components/PresionableEscala";
+import { UserAvatar } from "@/components/ui/AvatarUsuario";
+import { IconoChatLinea } from "@/components/iconos/iconosApp";
+import { Text } from "@/components/ui/Texto";
 import { distanciaCorta, formatearDuracion } from "../geometria";
 import type { Ruta } from "../ruta";
 import type { Encuentro } from "../tiposMapa";
@@ -27,7 +27,7 @@ import {
   TarjetaMapa,
   Dato,
   NombreConInsignia,
-} from "./ui";
+} from "./piezasMapa";
 
 type Colores = ReturnType<typeof coloresMapa>;
 

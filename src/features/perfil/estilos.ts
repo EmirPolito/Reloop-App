@@ -1,6 +1,6 @@
 import { StyleSheet } from "react-native";
 
-import { APP_BACKGROUND } from "@/features/shared/constants";
+import { APP_BACKGROUND } from "@/constants/iconos";
 
 /** Lado del avatar redondo */
 export const LADO_AVATAR = 90;

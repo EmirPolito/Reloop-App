@@ -6,8 +6,8 @@ import Animated, {
   withTiming,
 } from "react-native-reanimated";
 
-import { PressableScale } from "@/components/PressableScale";
-import { NavigationIcon } from "@/components/iconos";
+import { PressableScale } from "@/components/PresionableEscala";
+import { NavigationIcon } from "@/components/iconos/iconosBarraPerfil";
 import { APARECER, TAMANO_ICONO_CREAR, type Estilos } from "./estilos";
 
 /** Mismo fondo que el botón de enviar mensaje del chat; en modo oscuro va blanco */

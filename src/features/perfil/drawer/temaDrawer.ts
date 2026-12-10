@@ -1,17 +1,10 @@
-import { Easing, LinearTransition } from "react-native-reanimated";
-import { PERFIL_ICONS, type IconPerfilKey } from "../iconosPerfil";
+import { Easing } from "react-native-reanimated";
 
 /* ========================================================================== */
 /*  DISEÑO: una sola fuente de verdad                                         */
 /* ========================================================================== */
 
 export type Modo = "claro" | "oscuro";
-
-export const PELIGRO = "#EF4444";
-
-export const TIPO = {
-  input: 13.5,
-} as const;
 
 export const PALETA = {
   claro: {
@@ -38,27 +31,6 @@ export const PALETA = {
   },
 } as const;
 
-export const ICONOS_ELEGIBLES = Object.keys(PERFIL_ICONS) as IconPerfilKey[];
-export const TINTE_ICONO = 0.22;
-
 /* Movimiento */
 export const DURACION = 180;
 export const EASE = Easing.out(Easing.cubic);
-export const LAYOUT = LinearTransition.duration(DURACION).easing(EASE);
-
-export const FUENTE_INPUT = { fontFamily: "Poppins_400Regular" } as const;
-
-/* -------------------------------- Utilidades -------------------------------- */
-
-/** #RRGGBB + opacidad (0-1) -> #RRGGBBAA */
-export const conAlfa = (hex: string, a: number) => {
-  const h = hex.replace("#", "");
-  if (h.length < 6) return hex;
-  const al = Math.round(a * 255)
-    .toString(16)
-    .padStart(2, "0");
-  return `#${h.slice(0, 6)}${al}`;
-};
-
-export const nuevoId = () =>
-  `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;

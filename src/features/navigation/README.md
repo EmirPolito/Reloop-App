@@ -8,7 +8,7 @@ Las rutas de la app, la forma de moverse entre pantallas y la barra de navegaci�
 | --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `useNavegacion.ts`    | Navegar con nombres de negocio (`openProduct`, `openUserProfile`, `openNotifications`...). Las pantallas no conocen las rutas: si una cambia, solo se edita aquí. |
 | `rutas.ts`            | Las pestañas (`Tab`), la ruta de cada una y qué muestra la barra en cada ruta (`estadoBarraParaRuta`).                                                            |
-| `BarraNavegacion.tsx` | La barra de toda la app. Vive fuera de la pila de pantallas, lee la ruta actual y monta el nav de `src/components/navbar`.                                        |
+| `BarraNavegacion.tsx` | La barra de toda la app. Vive fuera de la pila de pantallas, lee la ruta actual y monta el nav de `barra/`.                                        |
 | `opcionesPila.ts`     | Las opciones de la pila de pantallas: sin encabezado, fundido corto y fondo transparente.                                                                         |
 
 ## Cómo funciona

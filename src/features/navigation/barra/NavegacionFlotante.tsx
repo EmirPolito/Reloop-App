@@ -24,8 +24,8 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Svg, { Path } from "react-native-svg";
 import { scheduleOnRN } from "react-native-worklets";
 
-import { PressableScale } from "@/components/PressableScale";
-import { NavigationIcon } from "@/components/iconos";
+import { PressableScale } from "@/components/PresionableEscala";
+import { NavigationIcon } from "@/components/iconos/iconosBarraPerfil";
 import type { Tab } from "@/features/navigation/rutas";
 import {
   IconoChatLinea,
@@ -33,8 +33,8 @@ import {
   IconoInicioLinea,
   IconoPerfil,
   IconoPerfilLinea,
-} from "@/features/perfil/iconosPerfil";
-import type { IconName } from "@/features/shared/constants";
+} from "@/components/iconos/iconosApp";
+import type { IconName } from "@/constants/iconos";
 import { MenuCrear } from "./3-menu-crear";
 import { ALTO_CAPSULA, crearEstilos } from "./estilos";
 import type { NavegacionProps } from "./Navegacion";

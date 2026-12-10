@@ -52,7 +52,7 @@ Antes de entregar cambios corre `npm run typecheck`, `npm run lint` y `npm test`
 ```
 src/
 ├─ app/                  rutas de Expo Router: (auth) sin sesión, (app) con sesión (pestañas, product, chat, user)
-├─ components/           piezas reutilizables (barra de navegación, ui/)
+├─ components/           interfaz compartida: ui/, iconos/ y tema/
 ├─ constants/            medidas y animaciones comunes
 ├─ features/
 │  ├─ auth/              sesión de Firebase, acceso, registro y recuperación
@@ -62,17 +62,18 @@ src/
 │  ├─ home/              inicio (buscador, categorías y cuadrícula)
 │  ├─ intro/             video de introducción
 │  ├─ marketplace/       publicaciones: tipos, reglas, filtros, repositorio, mapeadores, hooks y detalle
-│  ├─ navigation/        acciones de navegación, barra de pestañas y opciones de la pila
+│  ├─ navigation/        acciones de navegación, barra de pestañas (barra/) y opciones de la pila
 │  ├─ pedidos/           pedir en venta y comida: productos, resumen, drawer de pago y pedido en el chat
 │  ├─ perfil/            perfil propio y público, repositorio y editor (drawer/)
 │  ├─ resenas/           estrellas, reseñas de compradores y solicitud de calificación en el chat
-│  ├─ session/           uid de la sesión y proveedores que dependen de ella
+│  ├─ session/           uid de la sesión, marco de la app y proveedores que dependen de ella
 │  ├─ tarjetas/          billetera de tarjetas para mandar en el chat a cuál transferir
-│  └─ shared/            tema, estilos, iconos y borradores de texto
+│  └─ notificaciones/    lista, banners y push
 ├─ hooks/                hooks genéricos (galería, contexto, ancho de tarjetas)
 ├─ lib/                  Firebase, Cloudinary y utilidades de Firestore e imágenes
 └─ utils/                funciones puras (validación, precios, fechas, avisos)
-tests/                   pruebas de lógica pura y de reglas de seguridad
+functions/               Cloud Functions que envían las push (paquete aparte)
+tests/                   pruebas de lógica pura, push y reglas de seguridad
 tools/                   base de tsconfig para que el editor no marque falsos errores en paquetes de Expo (ver su README)
 firestore.rules          reglas de seguridad de Firestore
 firebase.json            configuración de los emuladores y de las reglas
@@ -80,6 +81,11 @@ eas.json                 perfiles de compilación de EAS (APK de prueba y AAB pa
 ```
 
 Cada dominio sigue el mismo esquema: un repositorio (el único código que habla con Firestore), mapeadores puros que convierten documentos en tipos de la app, hooks que suscriben en tiempo real, y pantallas que solo leen hooks.
+
+## Documentación
+
+- [Arquitectura, convenciones y dependencias](docs/arquitectura.md).
+- [Notificaciones y push](docs/notificaciones.md).
 
 ## Decisiones de arquitectura
 

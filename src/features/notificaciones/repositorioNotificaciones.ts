@@ -12,18 +12,16 @@ import {
 } from "firebase/firestore";
 
 import { db } from "@/lib/firebase";
-import { commitInChunks } from "@/lib/firestoreBatch";
+import { commitInChunks } from "@/lib/lotesFirestore";
 import {
   mapNotification,
   toNotificationDocument,
   type NotificationActor,
 } from "./mapeoNotificaciones";
-import { notificationIdFor } from "./reglasNotificaciones";
+import { llegadasNuevas, notificationIdFor } from "./reglasNotificaciones";
 import type { AppNotification, NotificationPayload } from "./tipos";
 
 const NOTIFICATIONS_LIMIT = 50;
-/** Una notificación "acaba de llegar" si se creó hace menos de esto. */
-const ARRIVAL_WINDOW_MS = 2 * 60 * 1000;
 
 /** `usuarios/{uid}/notificaciones/{id}`: las que recibe `uid`. */
 function notificationsOf(uid: string) {
@@ -54,6 +52,8 @@ export function subscribeNotifications(
     orderBy("creadoEn", "desc"),
     limit(NOTIFICATIONS_LIMIT),
   );
+  // Lo ya visto en esta sesión: la primera entrega no cuenta como llegada
+  const vistas = new Map<string, number>();
   let isFirst = true;
   return onSnapshot(
     recent,
@@ -61,17 +61,8 @@ export function subscribeNotifications(
       const notifications = snapshot.docs
         .map(mapNotification)
         .filter(isNotification);
-      const arrivals = isFirst
-        ? []
-        : snapshot
-            .docChanges()
-            .filter((change) => change.type !== "removed")
-            .map((change) => mapNotification(change.doc))
-            .filter(isNotification)
-            .filter(
-              (item) =>
-                !item.read && Date.now() - item.createdAt < ARRIVAL_WINDOW_MS,
-            );
+      const nuevas = llegadasNuevas(vistas, notifications, Date.now());
+      const arrivals = isFirst ? [] : nuevas;
       isFirst = false;
       onData(notifications, arrivals);
     },

@@ -1,9 +1,9 @@
 import { ActivityIndicator, StyleSheet, View } from "react-native";
 
 import { useNavegacion } from "@/features/navigation/useNavegacion";
-import { useAppTheme } from "@/features/shared/AppThemeProvider";
-import { Text } from "@/features/shared/Text";
-import { BotonAccion, coloresMapa } from "./components/ui";
+import { useAppTheme } from "@/components/tema/ProveedorTema";
+import { Text } from "@/components/ui/Texto";
+import { BotonAccion, coloresMapa } from "./components/piezasMapa";
 import { IntroUbicacion } from "./IntroUbicacion";
 import { MapaInteractivo } from "./MapaInteractivo";
 import { PermisoNecesario } from "./PermisoNecesario";

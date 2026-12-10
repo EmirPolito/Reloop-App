@@ -1,13 +1,16 @@
 import { usePathname } from "expo-router";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
-import { useIntroTerminada } from "@/features/intro/efecto-entrada";
+import { useIntroTerminada } from "@/features/intro/EfectoEntrada";
+import { useSessionUser } from "@/features/session/ProveedorUsuarioSesion";
+import { guardarAnunciadas, leerAnunciadas } from "../anunciadas";
 import { useAbrirNotificacion } from "../hooks/useAbrirNotificacion";
 import {
   useNotificationActions,
   useNotificationArrival,
   useNotifications,
 } from "../ProveedorNotificaciones";
+import { claveAnuncio } from "../reglasNotificaciones";
 import type { AppNotification } from "../tipos";
 import { BannerNotificacion } from "./BannerNotificacion";
 
@@ -26,8 +29,8 @@ const PAUSA_ENTRE_MS = 1600;
  * pantallas. No se anuncia lo que ya se está viendo: un mensaje del chat abierto se marca
  * como leído sin banner, y en la pantalla de notificaciones la lista ya se actualiza sola.
  *
- * Al entrar a la app con notificaciones sin leer, se anuncian una por una (con una pausa
- * entre cada una). Entrar al módulo de notificaciones cancela las que faltaban.
+ * Al entrar a la app con notificaciones sin leer que aún no se habían anunciado en este
+ * teléfono, se anuncian una por una (con una pausa entre cada una). Entrar al módulo de notificaciones cancela las que faltaban.
  */
 export function ContenedorBanners() {
   const arrival = useNotificationArrival();
@@ -36,6 +39,22 @@ export function ContenedorBanners() {
   const openNotification = useAbrirNotificacion();
   const pathname = usePathname();
   const introTerminada = useIntroTerminada();
+  const { uid } = useSessionUser();
+
+  // Lo anunciado antes en este teléfono (`null` mientras se lee) y lo que se va anunciando
+  const [anunciadas, setAnunciadas] = useState<string[] | null>(null);
+  const registro = useRef<string[]>([]);
+  useEffect(() => {
+    let vigente = true;
+    leerAnunciadas(uid).then((claves) => {
+      if (!vigente) return;
+      registro.current = [...claves, ...registro.current];
+      setAnunciadas(claves);
+    });
+    return () => {
+      vigente = false;
+    };
+  }, [uid]);
 
   // Las no leídas con las que se entró a la app, en espera de anunciarse. `null`: aún no se
   // han tomado (se toman una sola vez por sesión)
@@ -58,12 +77,26 @@ export function ContenedorBanners() {
   // Una sola vez por sesión, ya con la animación de entrada terminada y las notificaciones
   // cargadas, se toman las no leídas más recientes (si ya se está en el módulo, ninguna).
   // Se ajusta durante el render, como en el resto de la app, en lugar de en un efecto.
-  if (cola === null && introTerminada && status === "ready") {
+  if (
+    cola === null &&
+    anunciadas !== null &&
+    introTerminada &&
+    status === "ready"
+  ) {
     setCola(
       enNotificaciones
         ? []
-        : notifications.filter((item) => !item.read).slice(0, MAX_AL_ENTRAR),
+        : notifications
+            .filter(
+              (item) =>
+                !item.read && !anunciadas.includes(claveAnuncio(item)),
+            )
+            .slice(0, MAX_AL_ENTRAR),
     );
+  }
+  // Si lo que acaba de llegar renueva una que esperaba turno, no se anuncia dos veces
+  if (arrival && cola?.some((item) => item.id === arrival.id)) {
+    setCola(cola.filter((item) => item.id !== arrival.id));
   }
   // Entrar al módulo de notificaciones descarta lo que faltaba por anunciar
   if (enNotificaciones && cola !== null && cola.length > 0) setCola([]);
@@ -107,6 +140,13 @@ export function ContenedorBanners() {
       : siguiente && !enPausa && !enNotificaciones && !arrival
         ? { notificacion: siguiente, deLaCola: true }
         : null;
+
+  const clave = mostrar ? claveAnuncio(mostrar.notificacion) : null;
+  useEffect(() => {
+    if (!clave || registro.current.includes(clave)) return;
+    registro.current = [...registro.current, clave];
+    guardarAnunciadas(uid, registro.current);
+  }, [clave, uid]);
 
   if (!mostrar) return null;
   const { notificacion, deLaCola } = mostrar;

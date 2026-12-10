@@ -4,10 +4,10 @@ import Animated, {
   type useAnimatedScrollHandler,
 } from "react-native-reanimated";
 
-import { IllustratedEmptyState } from "@/components/ui/IllustratedEmptyState";
+import { IllustratedEmptyState } from "@/components/ui/EstadoVacioIlustrado";
 import { BulkSearchIcon } from "@/features/chats/components/IconosChats";
 import { TarjetaPublicacion } from "@/features/home/components/TarjetaPublicacion";
-import type { Product } from "@/features/marketplace/types";
+import type { Product } from "@/features/marketplace/tipos";
 import { estilos } from "./estilos";
 
 /** Fila de dos publicaciones (la cuadrícula del inicio) */

@@ -1,5 +1,3 @@
-import { Easing } from "react-native-reanimated";
-
 /** Tipografía de la pantalla Editar perfil: todo en Inter */
 export const INTER = {
   regular: { fontFamily: "Inter_400Regular" },
@@ -10,7 +8,6 @@ export const INTER = {
 
 /** Movimiento: corto y suave, sin rebotes */
 export const DURACION_EDITAR = 200;
-export const EASE_EDITAR = Easing.out(Easing.cubic);
 
 /** Alto mínimo del contenido de los drawers de Editar perfil (el del fondo y el avatar llevan siempre el botón negro y miden más) */
 export const ALTO_CONTENIDO_SHEET = 223;

@@ -9,11 +9,11 @@ import {
 } from "firebase/firestore";
 import { useCallback } from "react";
 
-import { useAvisos } from "@/features/avisos/AvisosProvider";
-import { useSessionUser } from "@/features/session/SessionUserProvider";
+import { useAvisos } from "@/features/avisos/ProveedorAvisos";
+import { useSessionUser } from "@/features/session/ProveedorUsuarioSesion";
 import { db } from "@/lib/firebase";
-import { crearSuscripcionCompartida } from "@/lib/sharedSubscription";
-import { showErrorAlert } from "@/utils/alerts";
+import { crearSuscripcionCompartida } from "@/lib/suscripcionCompartida";
+import { showErrorAlert } from "@/utils/alertas";
 
 /** `usuarios/{uid}/favoritosVendedores/{sellerId}`: las tarjetas de vendedor que `uid` guardó */
 function coleccion(uid: string) {

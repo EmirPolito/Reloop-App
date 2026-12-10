@@ -8,10 +8,10 @@ import { BuscadorBlanco } from "@/components/ui/BuscadorBlanco";
 import { CabeceraFlotante } from "@/components/ui/CabeceraFlotante";
 import { FiltrosPildoras } from "@/components/ui/FiltrosPildoras";
 import { BackArrowIcon } from "@/features/chats/components/IconosConversacion";
-import { CATEGORIES } from "@/features/marketplace/data";
-import type { CategoryId } from "@/features/marketplace/types";
-import { IconoEliminarLinea } from "@/features/perfil/iconosPerfil";
-import { Text } from "@/features/shared/Text";
+import { CATEGORIES } from "@/features/marketplace/categorias";
+import type { CategoryId } from "@/features/marketplace/tipos";
+import { IconoEliminarLinea } from "@/components/iconos/iconosApp";
+import { Text } from "@/components/ui/Texto";
 
 /** Todas o las de una categoría */
 export type Filtro = "todas" | CategoryId;

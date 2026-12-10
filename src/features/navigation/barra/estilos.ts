@@ -4,7 +4,7 @@ import { Easing } from "react-native-reanimated";
 import {
   coloresCristal,
   fondoCristalVisto,
-} from "@/features/busqueda/components/PildoraCristal";
+} from "@/components/ui/PildoraCristal";
 
 /* Medidas */
 

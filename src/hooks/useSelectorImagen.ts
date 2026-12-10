@@ -2,7 +2,7 @@ import * as ImagePicker from "expo-image-picker";
 import { useCallback, useState } from "react";
 import { Linking, Platform } from "react-native";
 
-import { showAlert } from "@/utils/alerts";
+import { showAlert } from "@/utils/alertas";
 
 const SQUARE_IMAGE_OPTIONS: ImagePicker.ImagePickerOptions = {
   mediaTypes: ["images"],

@@ -7,9 +7,9 @@ import {
   type PropsWithChildren,
 } from "react";
 
-import { useSessionUser } from "@/features/session/SessionUserProvider";
-import { useRequiredContext } from "@/hooks/useRequiredContext";
-import { describeFirestoreError } from "@/lib/firestoreValues";
+import { useSessionUser } from "@/features/session/ProveedorUsuarioSesion";
+import { useRequiredContext } from "@/hooks/useContextoObligatorio";
+import { describeFirestoreError } from "@/lib/valoresFirestore";
 import { ensureAccountEmail } from "./repositorioCuenta";
 import type { DatosPerfil } from "./temasPerfil";
 import { defaultProfile } from "./mapeoPerfil";

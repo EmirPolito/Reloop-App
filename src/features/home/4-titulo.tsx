@@ -1,9 +1,9 @@
 import { memo } from "react";
 import { View } from "react-native";
 
-import { categoryFor } from "@/features/marketplace/data";
-import type { CategoryId } from "@/features/marketplace/types";
-import { Text } from "@/features/shared/Text";
+import { categoryFor } from "@/features/marketplace/categorias";
+import type { CategoryId } from "@/features/marketplace/tipos";
+import { Text } from "@/components/ui/Texto";
 import { ConTransicionFiltro } from "./5-filas";
 import { useEstilosInicio } from "./estilos";
 

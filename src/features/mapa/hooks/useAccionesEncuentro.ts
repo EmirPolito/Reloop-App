@@ -1,8 +1,8 @@
 import { useCallback } from "react";
 
 import { useNotificar } from "@/features/notificaciones/hooks/useNotificar";
-import { useSessionUser } from "@/features/session/SessionUserProvider";
-import { describeFirestoreError } from "@/lib/firestoreValues";
+import { useSessionUser } from "@/features/session/ProveedorUsuarioSesion";
+import { describeFirestoreError } from "@/lib/valoresFirestore";
 import {
   borrarEncuentro,
   cambiarEstadoEncuentro,
@@ -36,9 +36,10 @@ export function useAccionesEncuentro() {
   const pedir = useCallback(
     async (nuevo: NuevoEncuentro): Promise<boolean> => {
       try {
-        await pedirEncuentro(uid, nuevo);
+        const encuentroId = await pedirEncuentro(uid, nuevo);
         notificar(nuevo.vendedorId, {
           type: "encuentro",
+          encuentroId,
           productId: nuevo.productId,
           productName: nuevo.productName.slice(0, LARGO_AVISO),
         });
@@ -65,6 +66,7 @@ export function useAccionesEncuentro() {
         if (aviso) {
           notificar(otraPersona(encuentro, uid), {
             type: aviso,
+            encuentroId: encuentro.id,
             productId: encuentro.productId,
             productName: encuentro.productName.slice(0, LARGO_AVISO),
           });

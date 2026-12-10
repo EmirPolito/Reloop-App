@@ -7,24 +7,24 @@ import { conSalida } from "@/components/salidaModulo";
 import { useScrollCabecera } from "@/components/ui/CabeceraFlotante";
 import { useEliminarConEfecto } from "@/components/ui/Disolvible";
 import { MenuOpciones } from "@/components/ui/MenuOpciones";
-import { useAvisos } from "@/features/avisos/AvisosProvider";
+import { useAvisos } from "@/features/avisos/ProveedorAvisos";
 import { modoDeBusqueda } from "@/features/busqueda/modoBusqueda";
 import { EsqueletoInicio } from "@/features/home/6-esqueleto";
-import { CATEGORIES } from "@/features/marketplace/data";
-import { filterProducts } from "@/features/marketplace/feedFilters";
-import { useProductsByIds } from "@/features/marketplace/hooks/useProductsByIds";
-import { useToggleFavorite } from "@/features/marketplace/hooks/useToggleFavorite";
+import { CATEGORIES } from "@/features/marketplace/categorias";
+import { filterProducts } from "@/features/marketplace/filtrosInicio";
+import { useProductsByIds } from "@/features/marketplace/hooks/usePublicacionesPorId";
+import { useToggleFavorite } from "@/features/marketplace/hooks/useAlternarFavorito";
 import {
   useMarketplaceActions,
   useMarketplaceState,
-} from "@/features/marketplace/MarketplaceProvider";
+} from "@/features/marketplace/ProveedorPublicaciones";
 import { useNavegacion } from "@/features/navigation/useNavegacion";
 import { usePerfilesDe } from "@/features/perfil/hooks/usePerfilDe";
 import { normalizarNombre } from "@/features/perfil/nombreUsuario";
-import { useAppTheme } from "@/features/shared/AppThemeProvider";
-import { useProductCardWidth } from "@/hooks/useProductCardWidth";
+import { useAppTheme } from "@/components/tema/ProveedorTema";
+import { useProductCardWidth } from "@/hooks/useAnchoTarjetaPublicacion";
 import { useSeleccion } from "@/hooks/useSeleccion";
-import { showAlert, showErrorAlert } from "@/utils/alerts";
+import { showAlert, showErrorAlert } from "@/utils/alertas";
 import { CabeceraFavoritos, type Filtro } from "./1-cabecera";
 import { ListaFavoritos, PREFIJO_VENDEDOR, type Bloque } from "./2-lista";
 import { useVendedoresFavoritos } from "./vendedoresFavoritos";

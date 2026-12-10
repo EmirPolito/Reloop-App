@@ -1,17 +1,17 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { View } from "react-native";
 
-import type { SessionUser } from "@/features/auth/AuthProvider";
+import type { SessionUser } from "@/features/auth/ProveedorAuth";
 import {
   TITULOS_AVATAR,
   useFlujoAvatar,
 } from "@/features/perfil/editar/SelectorAvatar";
 import type { DatosPerfil } from "@/features/perfil/temasPerfil";
-import { SessionUserProvider } from "@/features/session/SessionUserProvider";
+import { SessionUserProvider } from "@/features/session/ProveedorUsuarioSesion";
 import {
   AppThemeContext,
   useAppTheme,
-} from "@/features/shared/AppThemeProvider";
+} from "@/components/tema/ProveedorTema";
 import { PasoAvatar } from "./1-avatar";
 import { PasoFondo } from "./2-fondo";
 import { PasoUsuario } from "./3-usuario";

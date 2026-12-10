@@ -7,10 +7,10 @@ import {
   type PropsWithChildren,
 } from "react";
 
-import { useSessionUser } from "@/features/session/SessionUserProvider";
-import { useLatestRef } from "@/hooks/useLatestRef";
-import { useRequiredContext } from "@/hooks/useRequiredContext";
-import { describeFirestoreError } from "@/lib/firestoreValues";
+import { useSessionUser } from "@/features/session/ProveedorUsuarioSesion";
+import { useLatestRef } from "@/hooks/useUltimoValor";
+import { useRequiredContext } from "@/hooks/useContextoObligatorio";
+import { describeFirestoreError } from "@/lib/valoresFirestore";
 import {
   deleteNotifications,
   markNotificationRead,

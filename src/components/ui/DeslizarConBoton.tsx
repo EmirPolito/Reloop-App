@@ -31,8 +31,8 @@ import Animated, {
 } from "react-native-reanimated";
 import { scheduleOnRN } from "react-native-worklets";
 
-import { IconoEliminarLinea } from "@/features/perfil/iconosPerfil";
-import { Text } from "@/features/shared/Text";
+import { IconoEliminarLinea } from "@/components/iconos/iconosApp";
+import { Text } from "@/components/ui/Texto";
 
 /** Curva calmada, sin rebote (la de dissolve-ui) */
 const CALM = Easing.bezier(0.32, 0.72, 0, 1);

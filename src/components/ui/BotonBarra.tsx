@@ -1,11 +1,11 @@
 import type { ReactNode } from "react";
 import { StyleSheet } from "react-native";
 
-import { PressableScale } from "@/components/PressableScale";
+import { PressableScale } from "@/components/PresionableEscala";
 import {
   ALTO_PILDORA,
   PildoraCristal,
-} from "@/features/busqueda/components/PildoraCristal";
+} from "@/components/ui/PildoraCristal";
 
 /** Lado de los botones redondos del encabezado: el alto de los buscadores */
 export const LADO_BOTON_BARRA = ALTO_PILDORA;

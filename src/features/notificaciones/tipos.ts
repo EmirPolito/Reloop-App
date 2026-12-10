@@ -3,6 +3,7 @@ export type NotificationType =
   | "favorito"
   | "comentario"
   | "mensaje"
+  | "resena"
   | "encuentro"
   | "encuentroAceptado"
   | "encuentroRechazado"
@@ -31,7 +32,7 @@ export interface AppNotification {
 export type NotificationPayload =
   | { type: "seguidor" }
   | {
-      type: "favorito" | "comentario";
+      type: "favorito" | "comentario" | "resena";
       productId: string;
       productName: string;
       text?: string;
@@ -46,6 +47,8 @@ export type NotificationPayload =
         | "encuentroCancelado";
       productId: string;
       productName: string;
+      /** Las reglas comprueban que las dos personas estén en ese encuentro */
+      encuentroId: string;
     };
 
 /** Pantalla a la que lleva una notificación. */

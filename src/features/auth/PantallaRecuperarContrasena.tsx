@@ -1,20 +1,20 @@
 import { useState } from "react";
 import Animated, { FadeIn } from "react-native-reanimated";
 
-import { PressableScale } from "@/components/PressableScale";
-import { Text } from "@/features/shared/Text";
-import { showAlert } from "@/utils/alerts";
-import { isValidEmail } from "@/utils/validation";
-import { useAuth } from "../AuthProvider";
-import { mensajeDeError } from "../authService";
-import { MessageIcon } from "../components/AuthIcons";
+import { PressableScale } from "@/components/PresionableEscala";
+import { Text } from "@/components/ui/Texto";
+import { showAlert } from "@/utils/alertas";
+import { isValidEmail } from "@/utils/validaciones";
+import { useAuth } from "./ProveedorAuth";
+import { mensajeDeError } from "./servicioAuth";
+import { MessageIcon } from "./components/iconosAuth";
 import {
   CampoCristal,
   EnlaceCristal,
   estilosCristal,
   PantallaCurva,
   TINTA_TENUE,
-} from "../components/authStyles";
+} from "./components/estilosAuth";
 
 /** Imagen de la carta del centro: se puede cambiar reemplazando este archivo. */
 const IMAGEN_CARTA = require("@/assets/images/auth/clay.png");

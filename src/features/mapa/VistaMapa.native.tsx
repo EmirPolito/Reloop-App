@@ -2,8 +2,8 @@ import { useEffect, useImperativeHandle, useMemo, useRef, useState } from "react
 import { Linking, StyleSheet, View } from "react-native";
 import { WebView } from "react-native-webview";
 
-import { Text } from "@/features/shared/Text";
-import { BotonAccion, coloresMapa } from "./components/ui";
+import { Text } from "@/components/ui/Texto";
+import { BotonAccion, coloresMapa } from "./components/piezasMapa";
 import {
   estadoDePagina,
   FONDO_MAPA,

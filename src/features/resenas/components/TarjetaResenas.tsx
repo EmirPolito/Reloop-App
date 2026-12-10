@@ -1,12 +1,12 @@
 import { StyleSheet, View } from "react-native";
 
-import { UserAvatar } from "@/components/ui/UserAvatar";
+import { UserAvatar } from "@/components/ui/AvatarUsuario";
 import { IconoEstrellaDetalle } from "@/features/marketplace/components/IconosDetalle";
 import { coloresPedido } from "@/features/pedidos/colores";
 import { INTER } from "@/features/perfil/editar/editarTema";
 import { usePerfilDe } from "@/features/perfil/hooks/usePerfilDe";
-import { useAppTheme } from "@/features/shared/AppThemeProvider";
-import { Text } from "@/features/shared/Text";
+import { useAppTheme } from "@/components/tema/ProveedorTema";
+import { Text } from "@/components/ui/Texto";
 import type { Resena } from "../formatoResena";
 
 const AMARILLO = "#FFB800";

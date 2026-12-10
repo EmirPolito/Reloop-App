@@ -6,16 +6,16 @@ import Animated, {
 } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { PressableScale } from "@/components/PressableScale";
+import { PressableScale } from "@/components/PresionableEscala";
 import { MARGEN_FIJO } from "@/features/home/1-cabecera";
-import { IconoBusqueda } from "@/features/home/components/IconosTarjeta";
-import { CATEGORIES } from "@/features/marketplace/data";
-import type { CategoryId } from "@/features/marketplace/types";
-import { AppIcon } from "@/features/shared/AppIcon";
-import { useAppTheme } from "@/features/shared/AppThemeProvider";
-import { TextInput } from "@/features/shared/Text";
-import { NeblinaDesenfocada } from "./components/NeblinaDesenfocada";
-import { GROSOR_LUPA, PildoraCristal } from "./components/PildoraCristal";
+import { IconoBusqueda } from "@/components/iconos/iconosPublicacion";
+import { CATEGORIES } from "@/features/marketplace/categorias";
+import type { CategoryId } from "@/features/marketplace/tipos";
+import { AppIcon } from "@/components/ui/IconoApp";
+import { useAppTheme } from "@/components/tema/ProveedorTema";
+import { TextInput } from "@/components/ui/Texto";
+import { NeblinaDesenfocada } from "@/components/ui/NeblinaDesenfocada";
+import { GROSOR_LUPA, PildoraCristal } from "@/components/ui/PildoraCristal";
 import { FilaPildoras, PildoraOpcion } from "./components/PildoraOpcion";
 import { estilos, type ColoresBusqueda } from "./estilos";
 import {

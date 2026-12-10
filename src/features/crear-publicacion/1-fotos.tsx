@@ -9,10 +9,10 @@ import {
   View,
 } from "react-native";
 
-import { PressableScale } from "@/components/PressableScale";
-import { useAppTheme } from "@/features/shared/AppThemeProvider";
-import { Text } from "@/features/shared/Text";
-import { MAX_FOTOS } from "./draftRules";
+import { PressableScale } from "@/components/PresionableEscala";
+import { useAppTheme } from "@/components/tema/ProveedorTema";
+import { Text } from "@/components/ui/Texto";
+import { MAX_FOTOS } from "./reglasBorrador";
 
 export type OrigenFoto = "galeria" | "camara";
 

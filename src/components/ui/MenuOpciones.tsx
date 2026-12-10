@@ -3,11 +3,11 @@ import { Fragment, type ComponentProps } from "react";
 import { Modal, Pressable, StyleSheet, View } from "react-native";
 import Animated, { FadeInUp } from "react-native-reanimated";
 
-import { PressableScale } from "@/components/PressableScale";
-import { EASE_OUT } from "@/constants/motion";
-import { coloresTarjetaVendedor } from "@/features/perfil/components/TarjetaVendedor";
-import { useAppTheme } from "@/features/shared/AppThemeProvider";
-import { Text } from "@/features/shared/Text";
+import { PressableScale } from "@/components/PresionableEscala";
+import { EASE_OUT } from "@/constants/animaciones";
+import { coloresTarjetaVendedor } from "@/components/tema/coloresTarjetaVendedor";
+import { useAppTheme } from "@/components/tema/ProveedorTema";
+import { Text } from "@/components/ui/Texto";
 
 export interface OpcionMenu {
   etiqueta: string;

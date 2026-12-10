@@ -2,11 +2,11 @@ import { useCallback, useState } from "react";
 
 import { useChatActions } from "@/features/chats/ProveedorChats";
 import { openChat } from "@/features/chats/repositorioChats";
-import type { Product } from "@/features/marketplace/types";
+import type { Product } from "@/features/marketplace/tipos";
 import { useProfile } from "@/features/perfil/ProveedorPerfil";
-import { useSessionUser } from "@/features/session/SessionUserProvider";
-import { showErrorAlert } from "@/utils/alerts";
-import { totalDe, type ItemPedido, type MetodoPago } from "./formatoPedido";
+import { useSessionUser } from "@/features/session/ProveedorUsuarioSesion";
+import { showErrorAlert } from "@/utils/alertas";
+import { totalDe, type ItemPedido, type MetodoPago } from "../formatoPedido";
 
 /**
  * Manda el pedido al chat con el vendedor (lo abre o lo crea, ligado a la publicación y sin el

@@ -2,7 +2,7 @@ import { Image } from "expo-image";
 import { useState } from "react";
 import { Pressable, StyleSheet, useWindowDimensions, View } from "react-native";
 
-import { Text } from "@/features/shared/Text";
+import { Text } from "@/components/ui/Texto";
 import { CamaraCircular } from "@/features/perfil/editar/CamaraCircular";
 import { INTER, coloresEditar } from "@/features/perfil/editar/editarTema";
 import { HOST_SESION, SheetEditar } from "@/features/perfil/editar/SheetEditar";

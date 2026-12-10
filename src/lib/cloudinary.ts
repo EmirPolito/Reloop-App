@@ -1,8 +1,8 @@
 import { File } from "expo-file-system";
 import { Platform } from "react-native";
 
-import { shrinkImage } from "./imageShrink";
-import { isRemoteImage } from "./imageUrl";
+import { shrinkImage } from "./reducirImagen";
+import { isRemoteImage } from "./urlImagen";
 
 const CLOUD_NAME = process.env.EXPO_PUBLIC_CLOUDINARY_CLOUD_NAME;
 const UPLOAD_PRESET = process.env.EXPO_PUBLIC_CLOUDINARY_UPLOAD_PRESET;

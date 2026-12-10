@@ -1,4 +1,4 @@
-import type { IconName } from "@/features/shared/constants";
+import type { IconName } from "@/constants/iconos";
 import React from "react";
 import Svg, { Path } from "react-native-svg";
 

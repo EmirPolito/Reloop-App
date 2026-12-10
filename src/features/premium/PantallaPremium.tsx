@@ -7,16 +7,16 @@ import Animated, { FadeInDown } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Svg, { Defs, Path, RadialGradient, Rect, Stop } from "react-native-svg";
 
-import { PressableScale } from "@/components/PressableScale";
-import { PremiumBadge } from "@/components/ui/PremiumBadge";
-import { ENTRADA_MODULO } from "@/constants/motion";
+import { PressableScale } from "@/components/PresionableEscala";
+import { PremiumBadge } from "@/components/ui/InsigniaPremium";
+import { ENTRADA_MODULO } from "@/constants/animaciones";
 import { CloseXIcon } from "@/features/chats/components/IconosConversacion";
 import { useNavegacion } from "@/features/navigation/useNavegacion";
-import { useSessionUser } from "@/features/session/SessionUserProvider";
-import { useAppTheme } from "@/features/shared/AppThemeProvider";
-import { Text } from "@/features/shared/Text";
-import { showComingSoonAlert } from "@/utils/alerts";
-import { useIsPremium } from "./hooks/useMembership";
+import { useSessionUser } from "@/features/session/ProveedorUsuarioSesion";
+import { useAppTheme } from "@/components/tema/ProveedorTema";
+import { Text } from "@/components/ui/Texto";
+import { showComingSoonAlert } from "@/utils/alertas";
+import { useIsPremium } from "./hooks/useMembresia";
 
 const ENTRADA = FadeInDown.duration(ENTRADA_MODULO.timing.duration)
   .easing(ENTRADA_MODULO.timing.easing)

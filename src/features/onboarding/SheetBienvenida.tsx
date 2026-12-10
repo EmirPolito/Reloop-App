@@ -3,10 +3,10 @@ import { useEffect, useState } from "react";
 import type { DatosPerfil } from "@/features/perfil/temasPerfil";
 import { useProfile } from "@/features/perfil/ProveedorPerfil";
 import { completeOnboarding } from "@/features/perfil/repositorioPerfil";
-import { useIntroTerminada } from "@/features/intro/efecto-entrada";
+import { useIntroTerminada } from "@/features/intro/EfectoEntrada";
 import { useNavegacion } from "@/features/navigation/useNavegacion";
-import { useSessionUser } from "@/features/session/SessionUserProvider";
-import { showErrorAlert } from "@/utils/alerts";
+import { useSessionUser } from "@/features/session/ProveedorUsuarioSesion";
+import { showErrorAlert } from "@/utils/alertas";
 import {
   CIERRE_ONBOARDING_MS,
   DrawerOnboarding,

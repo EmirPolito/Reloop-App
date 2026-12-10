@@ -1,3 +1,4 @@
+import { coloresTarjetaVendedor } from "@/components/tema/coloresTarjetaVendedor";
 import { Ionicons } from "@expo/vector-icons";
 import { Image } from "expo-image";
 import { memo, useState, type ReactNode } from "react";
@@ -15,31 +16,31 @@ import Animated, {
   withTiming,
 } from "react-native-reanimated";
 
-import { PressableSuave } from "@/components/PressableSuave";
-import { UserAvatar } from "@/components/ui/UserAvatar";
+import { PressableSuave } from "@/components/PresionableSuave";
+import { UserAvatar } from "@/components/ui/AvatarUsuario";
 import { EstrellasCompactas } from "@/features/busqueda/components/TarjetaDestacada";
 import {
   IconoCorazon,
   IconoCorazonRelleno,
   IconoEstrella,
-} from "@/features/home/components/IconosTarjeta";
-import { useToggleFavorite } from "@/features/marketplace/hooks/useToggleFavorite";
-import { useMarketplaceState } from "@/features/marketplace/MarketplaceProvider";
+} from "@/components/iconos/iconosPublicacion";
+import { useToggleFavorite } from "@/features/marketplace/hooks/useAlternarFavorito";
+import { useMarketplaceState } from "@/features/marketplace/ProveedorPublicaciones";
 import {
   allowsProductRating,
   averageRatingLabel,
   formatProductPrice,
-} from "@/features/marketplace/rules";
-import type { Product } from "@/features/marketplace/types";
+} from "@/features/marketplace/reglasPublicacion";
+import type { Product } from "@/features/marketplace/tipos";
 import { useNavegacion } from "@/features/navigation/useNavegacion";
 import { formatNotificationTime } from "@/features/notificaciones/reglasNotificaciones";
 import { INTER } from "@/features/perfil/editar/editarTema";
-import { useIsPremium } from "@/features/premium/hooks/useMembership";
-import { useSessionUser } from "@/features/session/SessionUserProvider";
-import { Text } from "@/features/shared/Text";
-import { optimizedImageUrl } from "@/lib/imageUrl";
-import { showAlert, showErrorAlert } from "@/utils/alerts";
-import { IconoEditar, IconoPuntosVertical } from "../iconosPerfil";
+import { useIsPremium } from "@/features/premium/hooks/useMembresia";
+import { useSessionUser } from "@/features/session/ProveedorUsuarioSesion";
+import { Text } from "@/components/ui/Texto";
+import { optimizedImageUrl } from "@/lib/urlImagen";
+import { showAlert, showErrorAlert } from "@/utils/alertas";
+import { IconoEditar, IconoPuntosVertical } from "@/components/iconos/iconosApp";
 import { reportUser } from "../repositorioPerfil";
 import { COLORES_DESTACADO, type DatosPerfil } from "../temasPerfil";
 
@@ -96,19 +97,6 @@ function CorazonFoto({
 }
 const COLOR_FAVORITO = "#F2143C";
 const ALTO_PILDORA_FRANJA = 22;
-
-/** Colores de la tarjeta según el tema */
-export function coloresTarjetaVendedor(isDark: boolean) {
-  const fondo = isDark ? "#1A1C20" : "#FFFFFF";
-  const texto = isDark ? "claro" : "oscuro";
-  const principal = texto === "claro" ? "#FFFFFF" : "#101010";
-
-  return {
-    fondo,
-    principal,
-    suave: texto === "claro" ? "rgba(255,255,255,0.7)" : "rgba(16,16,16,0.55)",
-  };
-}
 
 /** Mensaje predeterminado de la franja */
 export const NOTA_POR_DEFECTO = "Escríbeme por chat si algo te interesa";

@@ -15,26 +15,26 @@ import {
   esScrollAnidado,
   useBloqueoScroll,
 } from "@/components/bloqueoScroll";
-import { PausaBrilloContext } from "@/components/ui/PremiumBadge";
-import { TRANSICION_MODULO } from "@/constants/motion";
-import type { CategoryId } from "@/features/marketplace/types";
+import { PausaBrilloContext } from "@/components/ui/InsigniaPremium";
+import { TRANSICION_MODULO } from "@/constants/animaciones";
+import type { CategoryId } from "@/features/marketplace/tipos";
 import { ResultadosUsuarios } from "@/features/busqueda/components/ResultadosUsuarios";
 import { modoDeBusqueda } from "@/features/busqueda/modoBusqueda";
 import { precargarPortadasBusqueda } from "@/features/busqueda/precargaPortadas";
 import {
   filterProducts,
   premiumPrimero,
-} from "@/features/marketplace/feedFilters";
-import { useToggleFavorite } from "@/features/marketplace/hooks/useToggleFavorite";
+} from "@/features/marketplace/filtrosInicio";
+import { useToggleFavorite } from "@/features/marketplace/hooks/useAlternarFavorito";
 import {
   useMarketplaceActions,
   useMarketplaceState,
-} from "@/features/marketplace/MarketplaceProvider";
+} from "@/features/marketplace/ProveedorPublicaciones";
 import { UNIVERSIDAD_PROPIA } from "@/features/marketplace/universidades";
 import { useNavegacion } from "@/features/navigation/useNavegacion";
-import { useDuenosPremium } from "@/features/premium/hooks/useMembership";
-import { useAppTheme } from "@/features/shared/AppThemeProvider";
-import { useProductCardWidth } from "@/hooks/useProductCardWidth";
+import { useDuenosPremium } from "@/features/premium/hooks/useMembresia";
+import { useAppTheme } from "@/components/tema/ProveedorTema";
+import { useProductCardWidth } from "@/hooks/useAnchoTarjetaPublicacion";
 import {
   ALTO_CABECERA,
   ALTO_FILA_PILDORAS,

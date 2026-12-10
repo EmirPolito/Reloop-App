@@ -1,4 +1,4 @@
-import { crearSuscripcionCompartida } from "@/lib/sharedSubscription";
+import { crearSuscripcionCompartida } from "@/lib/suscripcionCompartida";
 import type { DatosPerfil } from "../temasPerfil";
 import { subscribeProfile } from "../repositorioPerfil";
 

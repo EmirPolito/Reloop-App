@@ -2,9 +2,9 @@ import { Skeleton } from "heroui-native";
 import { memo } from "react";
 import { StyleSheet, View } from "react-native";
 
-import { PRODUCT_GRID_GAP } from "@/constants/layout";
-import { coloresTarjetaVendedor } from "@/features/perfil/components/TarjetaVendedor";
-import { useAppTheme } from "@/features/shared/AppThemeProvider";
+import { PRODUCT_GRID_GAP } from "@/constants/medidas";
+import { coloresTarjetaVendedor } from "@/components/tema/coloresTarjetaVendedor";
+import { useAppTheme } from "@/components/tema/ProveedorTema";
 import { RADIO_TARJETA } from "./components/TarjetaPublicacion";
 
 /** Filas de tarjetas mientras cargan las publicaciones */

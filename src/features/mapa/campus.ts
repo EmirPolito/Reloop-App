@@ -41,12 +41,6 @@ export const CAMPUS_CAJA = {
   este: -94.3994,
 } as const;
 
-/** Donde abre el mapa */
-export const REGION_INICIAL = {
-  latitude: 18.0479,
-  longitude: -94.40154,
-} as const;
-
 /**
  * Hasta dónde se puede mover el mapa: solo la universidad. Por el sur sobra un poco para que las
  * tarjetas no tapen los edificios.

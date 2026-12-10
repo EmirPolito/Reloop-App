@@ -8,7 +8,7 @@ import {
   type ViewStyle,
 } from "react-native";
 
-import { useAppTheme } from "@/features/shared/AppThemeProvider";
+import { useAppTheme } from "@/components/tema/ProveedorTema";
 
 /** Alto del buscador del inicio (el del módulo de búsqueda mide lo mismo) */
 export const ALTO_PILDORA = 50;

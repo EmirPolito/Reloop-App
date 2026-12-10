@@ -2,7 +2,7 @@ import { LinearGradient } from "expo-linear-gradient";
 import { useMemo } from "react";
 import { Platform, type StyleProp, type ViewStyle } from "react-native";
 
-import { useAppTheme } from "@/features/shared/AppThemeProvider";
+import { useAppTheme } from "@/components/tema/ProveedorTema";
 
 const ES_ANDROID = Platform.OS === "android";
 

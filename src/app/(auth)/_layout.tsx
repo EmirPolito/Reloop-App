@@ -1,9 +1,9 @@
 import { Stack, useSegments } from "expo-router";
 import { View } from "react-native";
 
-import { AuthFormProvider } from "@/features/auth/AuthFormProvider";
-import { useAuth } from "@/features/auth/AuthProvider";
-import { FondoCristal } from "@/features/auth/components/authStyles";
+import { AuthFormProvider } from "@/features/auth/ProveedorFormularioAuth";
+import { useAuth } from "@/features/auth/ProveedorAuth";
+import { FondoCristal } from "@/features/auth/components/estilosAuth";
 import { STACK_SCREEN_OPTIONS } from "@/features/navigation/opcionesPila";
 
 export const unstable_settings = { anchor: "login" };

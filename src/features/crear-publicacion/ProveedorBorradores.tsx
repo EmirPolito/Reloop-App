@@ -6,7 +6,7 @@ import {
   type PropsWithChildren,
 } from "react";
 
-import { useRequiredContext } from "@/hooks/useRequiredContext";
+import { useRequiredContext } from "@/hooks/useContextoObligatorio";
 
 type Drafts = Record<string, string>;
 type DraftAction = { key: string; value: string };

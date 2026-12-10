@@ -5,10 +5,10 @@ import Animated, {
   type DerivedValue,
 } from "react-native-reanimated";
 
-import { PressableScale } from "@/components/PressableScale";
-import { PremiumBadge } from "@/components/ui/PremiumBadge";
-import { UserAvatar } from "@/components/ui/UserAvatar";
-import { Text } from "@/features/shared/Text";
+import { PressableScale } from "@/components/PresionableEscala";
+import { PremiumBadge } from "@/components/ui/InsigniaPremium";
+import { UserAvatar } from "@/components/ui/AvatarUsuario";
+import { Text } from "@/components/ui/Texto";
 import { fondoPerfil } from "./estilos";
 import type { DatosPerfil } from "./temasPerfil";
 

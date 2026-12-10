@@ -7,14 +7,14 @@ import type { ReactNode } from "react";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import "../global.css";
 
-import { AuthProvider, useAuth } from "@/features/auth/AuthProvider";
-import { AnimatedSplash } from "@/features/intro/efecto-entrada";
+import { AuthProvider, useAuth } from "@/features/auth/ProveedorAuth";
+import { AnimatedSplash } from "@/features/intro/EfectoEntrada";
 import {
   STACK_SCREEN_OPTIONS,
   TRANSPARENT_NAVIGATION_THEME,
 } from "@/features/navigation/opcionesPila";
-import { AppFrame } from "@/features/shared/AppFrame";
-import { AppThemeProvider } from "@/features/shared/AppThemeProvider";
+import { AppFrame } from "@/features/session/MarcoApp";
+import { AppThemeProvider } from "@/components/tema/ProveedorTema";
 
 import {
   Poppins_400Regular,

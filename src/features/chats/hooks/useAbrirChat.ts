@@ -1,12 +1,12 @@
 import { useCallback, useRef } from "react";
 
 import { conSalida } from "@/components/salidaModulo";
-import type { Product } from "@/features/marketplace/types";
+import type { Product } from "@/features/marketplace/tipos";
 import { useNavegacion } from "@/features/navigation/useNavegacion";
 import { useNotificar } from "@/features/notificaciones/hooks/useNotificar";
 import { useProfile } from "@/features/perfil/ProveedorPerfil";
-import { useSessionUser } from "@/features/session/SessionUserProvider";
-import { showAlert, showErrorAlert } from "@/utils/alerts";
+import { useSessionUser } from "@/features/session/ProveedorUsuarioSesion";
+import { showAlert, showErrorAlert } from "@/utils/alertas";
 import { openChat, type ChatParty } from "../repositorioChats";
 
 /**

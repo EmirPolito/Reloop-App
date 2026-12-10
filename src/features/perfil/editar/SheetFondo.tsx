@@ -3,10 +3,10 @@ import { Asset } from "expo-asset";
 import { useMemo, useState } from "react";
 import { StyleSheet, View } from "react-native";
 
-import { PressableSuave } from "@/components/PressableSuave";
-import { Text } from "@/features/shared/Text";
-import { useImagePicker } from "@/hooks/useImagePicker";
-import { showErrorAlert } from "@/utils/alerts";
+import { PressableSuave } from "@/components/PresionableSuave";
+import { Text } from "@/components/ui/Texto";
+import { useImagePicker } from "@/hooks/useSelectorImagen";
+import { showErrorAlert } from "@/utils/alertas";
 import { CarruselFondos } from "./CarruselFondos";
 import { ALTO_CONTENIDO_SHEET, INTER, coloresEditar } from "./editarTema";
 import { BotonGuardar } from "./BotonGuardar";

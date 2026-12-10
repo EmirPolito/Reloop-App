@@ -2,12 +2,12 @@ import { Image } from "expo-image";
 import { useState } from "react";
 import { StyleSheet, View, type StyleProp, type ViewStyle } from "react-native";
 
-import { OrbAvatar } from "@/components/ui/OrbAvatar";
-import { PremiumBadge } from "@/components/ui/PremiumBadge";
-import { useAppTheme } from "@/features/shared/AppThemeProvider";
-import { Text } from "@/features/shared/Text";
-import { optimizedImageUrl } from "@/lib/imageUrl";
-import { getInitials } from "@/utils/text";
+import { OrbAvatar } from "@/components/ui/AvatarOrbe";
+import { PremiumBadge } from "@/components/ui/InsigniaPremium";
+import { useAppTheme } from "@/components/tema/ProveedorTema";
+import { Text } from "@/components/ui/Texto";
+import { optimizedImageUrl } from "@/lib/urlImagen";
+import { getInitials } from "@/utils/texto";
 
 /** La insignia mide un poco más de la mitad del avatar y sobresale por la esquina */
 const ESCALA_INSIGNIA = 0.58;

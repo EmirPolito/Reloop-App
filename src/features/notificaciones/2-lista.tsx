@@ -16,11 +16,11 @@ import {
   fondoCristalSuave,
   RADIO_TARJETA_CRISTAL,
 } from "@/components/ui/cristalSuave";
-import { coloresCristal } from "@/features/busqueda/components/PildoraCristal";
+import { coloresCristal } from "@/components/ui/PildoraCristal";
 import type { Disolvedor } from "@/components/ui/Disolvible";
 import { IconoNotificacionRellena } from "@/components/ui/IconoNotificacion";
-import { IllustratedEmptyState } from "@/components/ui/IllustratedEmptyState";
-import { Text } from "@/features/shared/Text";
+import { IllustratedEmptyState } from "@/components/ui/EstadoVacioIlustrado";
+import { Text } from "@/components/ui/Texto";
 import { FilaNotificacion } from "./components/FilaNotificacion";
 import type { NotificationSection } from "./reglasNotificaciones";
 import type { AppNotification } from "./tipos";

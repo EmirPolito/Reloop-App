@@ -2,9 +2,9 @@ import { Image } from "expo-image";
 import { memo } from "react";
 import { StyleSheet, View } from "react-native";
 
-import { PressableScale } from "@/components/PressableScale";
-import { categoryFor } from "@/features/marketplace/data";
-import type { CategoryId } from "@/features/marketplace/types";
+import { PressableScale } from "@/components/PresionableEscala";
+import { categoryFor } from "@/features/marketplace/categorias";
+import type { CategoryId } from "@/features/marketplace/tipos";
 import { portadaCategoria } from "../precargaPortadas";
 
 /** Separación entre tarjetas, de lado y hacia abajo */

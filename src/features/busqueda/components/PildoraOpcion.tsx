@@ -2,9 +2,9 @@ import { Image } from "expo-image";
 import { memo, type PropsWithChildren } from "react";
 import { ScrollView, StyleSheet } from "react-native";
 
-import { PressableScale } from "@/components/PressableScale";
-import { Text } from "@/features/shared/Text";
-import { PildoraCristal } from "./PildoraCristal";
+import { PressableScale } from "@/components/PresionableEscala";
+import { Text } from "@/components/ui/Texto";
+import { PildoraCristal } from "@/components/ui/PildoraCristal";
 
 /** Alto de las píldoras de debajo de los buscadores */
 export const ALTO_PILDORA_OPCION = 38;

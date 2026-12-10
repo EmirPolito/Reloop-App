@@ -1,13 +1,13 @@
 import {
   allowsProductRating,
   categoryPriceMode,
-} from "@/features/marketplace/rules";
+} from "@/features/marketplace/reglasPublicacion";
 import type {
   NewProductData,
   OpcionGuardada,
-} from "@/features/marketplace/productRepository";
-import type { CategoryId } from "@/features/marketplace/types";
-import { parsePrice } from "@/utils/price";
+} from "@/features/marketplace/repositorioPublicaciones";
+import type { CategoryId } from "@/features/marketplace/tipos";
+import { parsePrice } from "@/utils/precio";
 
 /** Texto corto de cada categoría en el selector del formulario (crear y editar). */
 export const FORM_CATEGORY_LABELS: Record<CategoryId, string> = {

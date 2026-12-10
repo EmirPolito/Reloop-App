@@ -1,6 +1,7 @@
 import {
   collection,
   doc,
+  getDoc,
   increment,
   limit,
   onSnapshot,
@@ -12,9 +13,9 @@ import {
 } from "firebase/firestore";
 import { useEffect, useState } from "react";
 
-import { mapReview } from "@/features/marketplace/productMappers";
+import { mapReview } from "@/features/marketplace/mapeoPublicaciones";
 import { db } from "@/lib/firebase";
-import { describeFirestoreError } from "@/lib/firestoreValues";
+import { describeFirestoreError } from "@/lib/valoresFirestore";
 import type { Resena } from "./formatoResena";
 
 const PRODUCTS = "productos";
@@ -108,13 +109,14 @@ export function useEstadoResena(
 
 /**
  * Guarda la reseña y suma sus estrellas al promedio de la publicación en un solo lote: las
- * reglas comprueban que las dos cosas cuadren y que el vendedor la haya pedido.
+ * reglas comprueban que las dos cosas cuadren y que el vendedor la haya pedido. Devuelve
+ * de quién es la publicación, para avisarle (`null` si no se pudo leer).
  */
 export async function enviarResena(
   productoId: string,
   autor: { id: string; nombre: string },
   { estrellas, texto }: { estrellas: number; texto: string },
-): Promise<void> {
+): Promise<string | null> {
   const batch = writeBatch(db);
   batch.set(resenaRef(productoId, autor.id), {
     autor: autor.nombre,
@@ -127,4 +129,9 @@ export async function enviarResena(
     resenasCount: increment(1),
   });
   await batch.commit();
+  // La reseña ya quedó: si esto falla solo se pierde el aviso
+  const publicacion = await getDoc(doc(db, PRODUCTS, productoId)).catch(
+    () => null,
+  );
+  return publicacion?.data()?.ownerId ?? null;
 }

@@ -1,7 +1,7 @@
 import { useLocalSearchParams } from "expo-router";
 
-import { TabScene } from "@/components/TabScene";
-import { DetailScreen } from "@/features/marketplace/DetailScreen";
+import { TabScene } from "@/components/EscenaModulo";
+import { DetailScreen } from "@/features/marketplace/PantallaDetallePublicacion";
 
 export default function ProductRoute() {
   const { id } = useLocalSearchParams<{ id: string }>();

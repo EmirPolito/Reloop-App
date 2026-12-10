@@ -1,14 +1,14 @@
 import type { PropsWithChildren } from "react";
 
-import type { SessionUser } from "@/features/auth/AuthProvider";
-import { AvisosProvider } from "@/features/avisos/AvisosProvider";
+import type { SessionUser } from "@/features/auth/ProveedorAuth";
+import { AvisosProvider } from "@/features/avisos/ProveedorAvisos";
 import { ChatProvider } from "@/features/chats/ProveedorChats";
 import { MapaProvider } from "@/features/mapa/ProveedorMapa";
-import { MarketplaceProvider } from "@/features/marketplace/MarketplaceProvider";
+import { MarketplaceProvider } from "@/features/marketplace/ProveedorPublicaciones";
 import { NotificationsProvider } from "@/features/notificaciones/ProveedorNotificaciones";
 import { ProfileProvider } from "@/features/perfil/ProveedorPerfil";
-import { DraftsProvider } from "@/features/shared/DraftsProvider";
-import { SessionUserProvider } from "./SessionUserProvider";
+import { DraftsProvider } from "@/features/crear-publicacion/ProveedorBorradores";
+import { SessionUserProvider } from "./ProveedorUsuarioSesion";
 
 /**
  * Estado de una sesión iniciada. El layout `(app)` lo monta con el uid como `key`:

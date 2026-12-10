@@ -1,6 +1,6 @@
 import { useLocalSearchParams } from "expo-router";
 
-import { TabScene } from "@/components/TabScene";
+import { TabScene } from "@/components/EscenaModulo";
 import { PantallaConversacion } from "@/features/chats/PantallaConversacion";
 
 export default function ChatRoute() {

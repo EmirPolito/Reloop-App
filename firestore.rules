@@ -131,7 +131,7 @@ service cloud.firestore {
 
     function validNotification(uid, notifId, d) {
       return d.keys().hasOnly(['tipo', 'actorId', 'actorNombre', 'actorFoto', 'actorOrbe', 'productId',
-                               'productName', 'chatId', 'texto', 'leida', 'creadoEn'])
+                               'productName', 'chatId', 'encuentroId', 'texto', 'leida', 'creadoEn'])
         && d.actorId == request.auth.uid
         && uid != request.auth.uid
         && d.actorNombre is string && d.actorNombre.size() > 0 && d.actorNombre.size() <= 30
@@ -141,13 +141,30 @@ service cloud.firestore {
         && (!('texto' in d) || (d.texto is string && d.texto.size() <= 120))
         && d.leida == false
         && d.creadoEn == request.time
-        && ((d.tipo == 'seguidor' && notifId == 'seguidor_' + request.auth.uid)
-          || (d.tipo == 'mensaje' && d.chatId is string && notifId == 'mensaje_' + request.auth.uid)
-          || (d.tipo in ['favorito', 'comentario'] && d.productId is string
-                && notifId == d.tipo + '_' + request.auth.uid + '_' + d.productId)
-          // Mapa del campus: solicitud de encuentro y sus respuestas (una por persona y motivo)
-          || (d.tipo in ['encuentro', 'encuentroAceptado', 'encuentroRechazado', 'encuentroCancelado']
-                && notifId == d.tipo + '_' + request.auth.uid));
+        && notificacionRespaldada(uid, notifId, d);
+    }
+
+    // Nadie avisa de algo que no pasó: cada tipo exige que exista el hecho que lo origina
+    // (el seguimiento, el chat entre las dos personas, la publicación, la reseña o el encuentro).
+    function notificacionRespaldada(uid, notifId, d) {
+      let actor = request.auth.uid;
+      return d.tipo == 'seguidor'
+        ? notifId == 'seguidor_' + actor
+          && exists(/databases/$(database)/documents/usuarios/$(uid)/seguidores/$(actor))
+        : d.tipo == 'mensaje'
+        ? notifId == 'mensaje_' + actor && d.chatId is string
+          && get(/databases/$(database)/documents/chats/$(d.chatId)).data.participants.hasAll([actor, uid])
+        : d.tipo in ['favorito', 'comentario']
+        ? d.productId is string && notifId == d.tipo + '_' + actor + '_' + d.productId
+          && get(/databases/$(database)/documents/productos/$(d.productId)).data.ownerId == uid
+        : d.tipo == 'resena'
+        ? d.productId is string && notifId == 'resena_' + actor + '_' + d.productId
+          && get(/databases/$(database)/documents/productos/$(d.productId)).data.ownerId == uid
+          && exists(/databases/$(database)/documents/productos/$(d.productId)/resenas/$(actor))
+        // Mapa del campus: solicitud de encuentro y sus respuestas (una por persona y motivo)
+        : d.tipo in ['encuentro', 'encuentroAceptado', 'encuentroRechazado', 'encuentroCancelado']
+          && notifId == d.tipo + '_' + actor && d.encuentroId is string
+          && get(/databases/$(database)/documents/encuentros/$(d.encuentroId)).data.participantes.hasAll([actor, uid]);
     }
 
     match /usuarios/{uid} {
@@ -223,6 +240,18 @@ service cloud.firestore {
           || (signedIn()
             && resource.data.actorId == request.auth.uid
             && validNotification(uid, notifId, request.resource.data));
+      }
+
+      // Teléfonos a los que se manda la notificación push. Solo su dueña los ve y los escribe;
+      // los lee además la Cloud Function que envía (con permisos de administrador).
+      match /dispositivos/{token} {
+        allow read, delete: if isOwner(uid);
+        allow create, update: if isOwner(uid)
+          && request.resource.data.keys().hasOnly(['token', 'plataforma', 'actualizadoEn'])
+          && request.resource.data.token == token
+          && token.matches('^Expo(nent)?PushToken\\[.+\\]$')
+          && request.resource.data.plataforma in ['ios', 'android']
+          && request.resource.data.actualizadoEn == request.time;
       }
 
       // Preferencias del mapa (privadas): si aceptó aparecer alguna vez y si está visible ahora.

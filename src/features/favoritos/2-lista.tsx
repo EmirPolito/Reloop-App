@@ -9,17 +9,17 @@ import {
   type ViewStyle,
 } from "react-native";
 
-import { PRODUCT_GRID_GAP } from "@/constants/layout";
+import { PRODUCT_GRID_GAP } from "@/constants/medidas";
 import { Disolvible, type Disolvedor } from "@/components/ui/Disolvible";
-import { IllustratedEmptyState } from "@/components/ui/IllustratedEmptyState";
+import { IllustratedEmptyState } from "@/components/ui/EstadoVacioIlustrado";
 import {
   RADIO_TARJETA,
   TarjetaPublicacion,
 } from "@/features/home/components/TarjetaPublicacion";
-import type { Product } from "@/features/marketplace/types";
-import { CapaSeleccion } from "./CapaSeleccion";
+import type { Product } from "@/features/marketplace/tipos";
+import { CapaSeleccion } from "./components/CapaSeleccion";
 import { IconoCorazonVacio } from "./components/IconoCorazonVacio";
-import { TarjetaVendedorFavorita } from "./TarjetaVendedorFavorita";
+import { TarjetaVendedorFavorita } from "./components/TarjetaVendedorFavorita";
 
 /** Las tarjetas de vendedor guardadas van primero; las publicaciones sueltas, de dos en dos */
 export type Bloque =

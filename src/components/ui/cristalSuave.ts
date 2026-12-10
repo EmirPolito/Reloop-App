@@ -1,6 +1,6 @@
 import { Platform } from "react-native";
 
-import { coloresCristal } from "@/features/busqueda/components/PildoraCristal";
+import { coloresCristal } from "@/components/ui/PildoraCristal";
 
 /**
  * Fondo de la tarjeta de los chats y de las barras de píldoras (chats, favoritos y

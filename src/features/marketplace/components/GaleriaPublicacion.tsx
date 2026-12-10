@@ -11,12 +11,12 @@ import {
   type ViewStyle,
 } from "react-native";
 
-import { PressableScale } from "@/components/PressableScale";
-import { AppIcon } from "@/features/shared/AppIcon";
-import { useAppTheme } from "@/features/shared/AppThemeProvider";
-import { PRODUCT_COLORS, PRODUCT_ICONS } from "@/features/shared/constants";
-import { optimizedImageUrl } from "@/lib/imageUrl";
-import type { CategoryId } from "../types";
+import { PressableScale } from "@/components/PresionableEscala";
+import { AppIcon } from "@/components/ui/IconoApp";
+import { useAppTheme } from "@/components/tema/ProveedorTema";
+import { PRODUCT_COLORS, PRODUCT_ICONS } from "@/constants/iconos";
+import { optimizedImageUrl } from "@/lib/urlImagen";
+import type { CategoryId } from "../tipos";
 
 const ANCHO_GRANDE = 1000;
 

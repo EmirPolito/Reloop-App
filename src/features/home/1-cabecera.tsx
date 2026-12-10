@@ -28,28 +28,28 @@ import Animated, {
 } from "react-native-reanimated";
 import { scheduleOnRN } from "react-native-worklets";
 
-import { PressableScale } from "@/components/PressableScale";
+import { PressableScale } from "@/components/PresionableEscala";
 import {
   IconoNotificacion,
   IconoNotificacionRellena,
 } from "@/components/ui/IconoNotificacion";
-import { COLA_NEBLINA, Neblina } from "@/features/busqueda/components/Neblina";
-import { CON_DESENFOQUE } from "@/features/busqueda/components/PildoraCristal";
+import { COLA_NEBLINA, Neblina } from "@/components/ui/Neblina";
+import { CON_DESENFOQUE } from "@/components/ui/PildoraCristal";
 import {
   ALTO_PILDORA_ICONO,
   FilaPildoras,
   PildoraOpcion,
 } from "@/features/busqueda/components/PildoraOpcion";
 import { ETIQUETA_BUSQUEDA } from "@/features/busqueda/frasesBusqueda";
-import { CATEGORIES } from "@/features/marketplace/data";
-import type { CategoryId } from "@/features/marketplace/types";
+import { CATEGORIES } from "@/features/marketplace/categorias";
+import type { CategoryId } from "@/features/marketplace/tipos";
 import { useNavegacion } from "@/features/navigation/useNavegacion";
 import { unreadBadgeLabel } from "@/features/notificaciones/reglasNotificaciones";
 import { useNotifications } from "@/features/notificaciones/ProveedorNotificaciones";
-import { useAppTheme } from "@/features/shared/AppThemeProvider";
-import { CATEGORY_IMAGES_CRISTAL } from "@/features/shared/constants";
-import { Text } from "@/features/shared/Text";
-import { IconoBusqueda } from "./components/IconosTarjeta";
+import { useAppTheme } from "@/components/tema/ProveedorTema";
+import { CATEGORY_IMAGES_CRISTAL } from "@/constants/iconos";
+import { Text } from "@/components/ui/Texto";
+import { IconoBusqueda } from "@/components/iconos/iconosPublicacion";
 import { useEstilosInicio } from "./estilos";
 
 /** Separación con el borde de arriba de lo que queda fijo (la usa la búsqueda) */

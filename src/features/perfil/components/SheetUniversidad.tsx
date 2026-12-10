@@ -3,9 +3,9 @@ import { useBottomSheetAwareHandlers } from "heroui-native";
 import { useState } from "react";
 import { Keyboard, StyleSheet, View } from "react-native";
 
-import { PressableSuave } from "@/components/PressableSuave";
+import { PressableSuave } from "@/components/PresionableSuave";
 import { UNIVERSIDADES } from "@/features/marketplace/universidades";
-import { Text, TextInput } from "@/features/shared/Text";
+import { Text, TextInput } from "@/components/ui/Texto";
 import { PALETA } from "../drawer/temaDrawer";
 import { HOST_SESION, SheetEditar } from "../editar/SheetEditar";
 import { ListaAjustes } from "./FilaAjuste";

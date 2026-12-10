@@ -4,19 +4,19 @@ import { Image } from "expo-image";
 import { useCallback, useState } from "react";
 import { Alert, StyleSheet, View } from "react-native";
 
-import { PressableScale } from "@/components/PressableScale";
+import { PressableScale } from "@/components/PresionableEscala";
 import { estiloTarjetaCristal } from "@/components/ui/cristalSuave";
-import { useAuth } from "@/features/auth/AuthProvider";
+import { useAuth } from "@/features/auth/ProveedorAuth";
 import {
   useMarketplaceActions,
   useMarketplaceState,
-} from "@/features/marketplace/MarketplaceProvider";
+} from "@/features/marketplace/ProveedorPublicaciones";
 import { universidadPorId } from "@/features/marketplace/universidades";
 import { IconoMapaLinea } from "@/features/mapa/IconoMapa";
 import { useMapa, useMapaAcciones } from "@/features/mapa/ProveedorMapa";
 import { useNavegacion } from "@/features/navigation/useNavegacion";
-import { useAppTheme } from "@/features/shared/AppThemeProvider";
-import { Text } from "@/features/shared/Text";
+import { useAppTheme } from "@/components/tema/ProveedorTema";
+import { Text } from "@/components/ui/Texto";
 import { coloresTarjeta } from "./estilos";
 import {
   IconoCandadoLinea,
@@ -28,7 +28,7 @@ import {
   IconoMensajeLinea,
   IconoNotificacionLinea,
   IconoSolLinea,
-} from "./iconosPerfil";
+} from "@/components/iconos/iconosApp";
 import {
   CambiarCredencial,
   type Credencial,

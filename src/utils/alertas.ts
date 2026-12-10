@@ -1,6 +1,6 @@
 import { Alert, Platform, type AlertButton } from "react-native";
 
-import { userMessageFor } from "./errors";
+import { userMessageFor } from "./errores";
 
 /**
  * `Alert.alert` de React Native no hace nada en la web, así que allí se usan los diálogos

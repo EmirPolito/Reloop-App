@@ -1,5 +1,5 @@
-import { categoryFor } from "./data";
-import type { CategoryId, Product } from "./types";
+import { categoryFor } from "./categorias";
+import type { CategoryId, Product } from "./tipos";
 
 export interface FeedFilters {
   query: string;

@@ -18,13 +18,13 @@ import {
   nombrePropio,
   textoParaCopiar,
 } from "@/features/tarjetas/formatoTarjeta";
-import { buildNewProduct, validateDraft, EMPTY_DRAFT } from "@/features/crear-publicacion/draftRules";
+import { buildNewProduct, validateDraft, EMPTY_DRAFT } from "@/features/crear-publicacion/reglasBorrador";
 import { buildHomeFeedRows, homeRowKey } from "@/features/home/filasInicio";
-import { destacadas, filterProducts, filtersReducer, NO_FILTERS } from "@/features/marketplace/feedFilters";
+import { destacadas, filterProducts, filtersReducer, NO_FILTERS } from "@/features/marketplace/filtrosInicio";
 import { modoDeBusqueda } from "@/features/busqueda/modoBusqueda";
 import { estadoBarraParaRuta } from "@/features/navigation/rutas";
 import { pasoDesdeIndice, PASOS_ONBOARDING, puedeFinalizar } from "@/features/onboarding/reglasOnboarding";
-import { isMembershipActive, mapMembership } from "@/features/premium/membershipRules";
+import { isMembershipActive, mapMembership } from "@/features/premium/reglasMembresia";
 import {
   normalizarNombre,
   normalizarUsername,
@@ -32,7 +32,7 @@ import {
   sugerirUsername,
   validarUsername,
 } from "@/features/perfil/nombreUsuario";
-import { mapProduct, mapReview } from "@/features/marketplace/productMappers";
+import { mapProduct, mapReview } from "@/features/marketplace/mapeoPublicaciones";
 import { cambiarInventarioPorPedido } from "@/features/marketplace/inventario";
 import {
   faltantePedido,
@@ -50,8 +50,8 @@ import {
   formatProductPrice,
   formatPublicationTime,
   productBadgeLabel,
-} from "@/features/marketplace/rules";
-import type { Chat, Product } from "@/features/marketplace/types";
+} from "@/features/marketplace/reglasPublicacion";
+import type { Chat, Product } from "@/features/marketplace/tipos";
 import {
   defaultProfile,
   isCurrentProfileDocument,
@@ -64,7 +64,7 @@ import {
   TEMAS,
 } from "@/features/perfil/temasPerfil";
 import { isOrb, ORBES } from "@/constants/orbes";
-import { mapNotification, toNotificationDocument } from "@/features/notificaciones/mapeoNotificaciones";
+import { mapNotification, notificacionDesdePush, toNotificationDocument } from "@/features/notificaciones/mapeoNotificaciones";
 import {
   formatNotificationTime,
   groupNotifications,
@@ -72,6 +72,8 @@ import {
   notificationMessage,
   notificationTarget,
   unreadBadgeLabel,
+  claveAnuncio,
+  llegadasNuevas,
 } from "@/features/notificaciones/reglasNotificaciones";
 import type { AppNotification } from "@/features/notificaciones/tipos";
 import { CAMPUS_CENTRO, CAMPUS_POLIGONO, estaEnCajaDelCampus, estaEnCampus } from "@/features/mapa/campus";
@@ -82,10 +84,10 @@ import { nombrePedido, productosEnMapa, seEntregaEnCampus,
   otraPersona, tocarEntrega, transicionPermitida, ubicacionVigente,
 } from "@/features/mapa/reglasMapa";
 import type { Encuentro } from "@/features/mapa/tiposMapa";
-import { isRemoteImage, optimizedImageUrl } from "@/lib/imageUrl";
-import { parsePrice } from "@/utils/price";
-import { getInitials } from "@/utils/text";
-import { isValidEmail, validarPorCampo } from "@/utils/validation";
+import { isRemoteImage, optimizedImageUrl } from "@/lib/urlImagen";
+import { parsePrice } from "@/utils/precio";
+import { getInitials } from "@/utils/texto";
+import { isValidEmail, validarPorCampo } from "@/utils/validaciones";
 
 function snap(id: string, data: DocumentData | undefined) {
   return { id, data: () => data } as unknown as DocumentSnapshot<DocumentData>;
@@ -1125,8 +1127,48 @@ describe("mapa del campus: reglas de ubicaciones y encuentros", () => {
   });
 
   it("las notificaciones de encuentro tienen id fijo por persona y motivo", () => {
-    const aviso = { type: "encuentro", productId: "p", productName: "Libro" } as const;
+    const aviso = { type: "encuentro", productId: "p", productName: "Libro", encuentroId: "e1" } as const;
     assert.equal(notificationIdFor("ana", aviso), "encuentro_ana");
     assert.equal(notificationIdFor("ana", { ...aviso, type: "encuentroAceptado" }), "encuentroAceptado_ana");
+  });
+});
+
+describe("notificaciones sin repetir", () => {
+  const ahora = 10_000_000;
+  const aviso = (over: Partial<AppNotification> = {}): AppNotification => ({
+    id: "mensaje_b",
+    type: "mensaje",
+    actorId: "b",
+    actorName: "Beto",
+    actorPhoto: null,
+    actorOrb: null,
+    chatId: "a_b",
+    read: false,
+    createdAt: ahora - 1000,
+    ...over,
+  });
+
+  it("anuncia una llegada una sola vez, y otra vez solo si se renueva", () => {
+    const vistas = new Map<string, number>();
+    assert.equal(llegadasNuevas(vistas, [aviso()], ahora).length, 1);
+    assert.equal(llegadasNuevas(vistas, [aviso()], ahora).length, 0);
+    assert.equal(llegadasNuevas(vistas, [aviso({ createdAt: ahora })], ahora).length, 1);
+  });
+
+  it("no anuncia lo leído ni lo antiguo", () => {
+    assert.equal(llegadasNuevas(new Map(), [aviso({ read: true })], ahora).length, 0);
+    assert.equal(llegadasNuevas(new Map(), [aviso({ createdAt: 0 })], ahora).length, 0);
+  });
+
+  it("la misma notificación renovada es otro anuncio", () => {
+    assert.notEqual(claveAnuncio(aviso()), claveAnuncio(aviso({ createdAt: ahora })));
+  });
+
+  it("abre la push tocada y descarta datos ajenos", () => {
+    const n = notificacionDesdePush({ id: "resena_b_p1", tipo: "resena", actorId: "b", productId: "p1" });
+    assert.ok(n);
+    assert.deepEqual(notificationTarget(n), { screen: "product", id: "p1" });
+    assert.equal(notificacionDesdePush({ tipo: "oferta", id: "x", actorId: "b" }), null);
+    assert.equal(notificacionDesdePush(undefined), null);
   });
 });

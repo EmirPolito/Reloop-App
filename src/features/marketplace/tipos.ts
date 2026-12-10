@@ -2,13 +2,9 @@ import type { Pedido } from "@/features/pedidos/formatoPedido";
 import type { SolicitudCalificacion } from "@/features/resenas/formatoResena";
 import type { TarjetaCompartida } from "@/features/tarjetas/formatoTarjeta";
 
-export type CategoryId =
-  | "venta"
-  | "cambio"
-  | "donacion"
-  | "mascota"
-  | "comida"
-  | "servicio";
+import type { CategoryId } from "@/types/categorias";
+
+export type { CategoryId };
 
 export type Product = {
   id: string;

@@ -8,7 +8,7 @@ import Animated, {
 } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { margenBajoTarjeta, MARGEN_TARJETA } from "./ui";
+import { margenBajoTarjeta, MARGEN_TARJETA } from "./piezasMapa";
 
 /** Curva de las hojas de iOS: arranca con decisión y se asienta despacio */
 const CURVA = Easing.bezier(0.32, 0.72, 0, 1);
