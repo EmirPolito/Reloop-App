@@ -40,6 +40,8 @@ interface EstadoMapa {
   cargando: boolean;
   esMiembro: boolean;
   config: ConfigMapa;
+  /** Apagó el interruptor del perfil: al abrir el mapa se le vuelve a preguntar */
+  preguntarAlVolver: boolean;
   permiso: PermisoSistema;
   serviciosActivos: boolean;
   /** Última posición propia (solo mientras se rastrea) */
@@ -62,7 +64,7 @@ interface AccionesMapa {
    */
   mostrarme: () => Promise<ResultadoActivacion>;
   /** Deja de ser visible: desaparece del mapa y se deja de rastrear */
-  ocultarme: () => Promise<boolean>;
+  ocultarme: (preguntarAlVolver?: boolean) => Promise<boolean>;
   /** Solo el permiso del sistema, sin cambiar si la persona está visible */
   pedirPermiso: () => Promise<ResultadoPermiso>;
   abrirAjustes: () => void;
@@ -75,6 +77,11 @@ const AccionesContext = createContext<AccionesMapa | null>(null);
 
 function claveOcultos(uid: string): string {
   return `mapa:ocultos:${uid}`;
+}
+
+/** Marca en el teléfono: apagó el interruptor del perfil */
+function clavePreguntar(uid: string): string {
+  return `mapa:preguntar:${uid}`;
 }
 
 const SOPORTADO = Platform.OS !== "web";
@@ -115,6 +122,30 @@ export function MapaProvider({ children }: PropsWithChildren) {
       cancelarEncuentros();
     };
   }, [miembro, uid]);
+
+  const [pregunta, setPregunta] = useState<{ uid: string; si: boolean } | null>(null);
+  useEffect(() => {
+    let vigente = true;
+    AsyncStorage.getItem(clavePreguntar(uid))
+      .catch(() => null)
+      .then((marca) => {
+        if (vigente) setPregunta({ uid, si: marca !== null });
+      });
+    return () => {
+      vigente = false;
+    };
+  }, [uid]);
+  const preguntarAlVolver = pregunta?.uid === uid ? pregunta.si : null;
+  const recordarPregunta = useCallback(
+    (si: boolean) => {
+      setPregunta({ uid, si });
+      const guardado = si
+        ? AsyncStorage.setItem(clavePreguntar(uid), "1")
+        : AsyncStorage.removeItem(clavePreguntar(uid));
+      guardado.catch((error) => console.warn("No se pudo guardar la preferencia del mapa.", error));
+    },
+    [uid],
+  );
 
   const configActual = miembro ? (config ?? CONFIG_SIN_ACTIVAR) : CONFIG_SIN_ACTIVAR;
   const encuentrosActuales = useMemo(
@@ -178,22 +209,24 @@ export function MapaProvider({ children }: PropsWithChildren) {
     if (resultado !== "concedido") return resultado;
     try {
       await activarVisibilidad(uid);
+      recordarPregunta(false);
       return "ok";
     } catch (error) {
       console.warn("No se pudo activar el mapa.", describeFirestoreError(error));
       return "error";
     }
-  }, [pedir, uid]);
+  }, [pedir, uid, recordarPregunta]);
 
-  const ocultarme = useCallback(async () => {
+  const ocultarme = useCallback(async (preguntar = false) => {
     try {
       await ocultarVisibilidad(uid);
+      if (preguntar) recordarPregunta(true);
       return true;
     } catch (error) {
       console.warn("No se pudo ocultar tu ubicación.", describeFirestoreError(error));
       return false;
     }
-  }, [uid]);
+  }, [uid, recordarPregunta]);
 
   const guardarOcultos = useCallback(
     (nuevos: string[]) => {
@@ -208,9 +241,10 @@ export function MapaProvider({ children }: PropsWithChildren) {
   const estado = useMemo<EstadoMapa>(
     () => ({
       soportado: SOPORTADO,
-      cargando: esMiembro === null || (miembro && config === null),
+      cargando: esMiembro === null || (miembro && (config === null || preguntarAlVolver === null)),
       esMiembro: miembro,
       config: configActual,
+      preguntarAlVolver: preguntarAlVolver === true,
       permiso,
       serviciosActivos,
       posicion,
@@ -224,6 +258,7 @@ export function MapaProvider({ children }: PropsWithChildren) {
       miembro,
       config,
       configActual,
+      preguntarAlVolver,
       permiso,
       serviciosActivos,
       posicion,

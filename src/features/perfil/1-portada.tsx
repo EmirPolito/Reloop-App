@@ -1,134 +1,70 @@
 import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
-import { Animated as AnimatedNativo, StyleSheet, View } from "react-native";
+import { StyleSheet, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { PUBLICACIONES } from "@/features/auth/components/CarruselFondo";
 import { optimizedImageUrl } from "@/lib/imageUrl";
+import { fondoPerfil } from "./estilos";
 
-/** Alto de la portada abierta (sin contar la barra de estado) */
-export const ALTO_PORTADA = 150;
-/** Ancho al que se pide la imagen de la portada */
+/** Alto de la portada (sin contar la barra de estado) */
+export const ALTO_PORTADA = 232;
+/** Lo que la imagen sigue por detrás del nombre, sin empujar el contenido */
+const COLA_PORTADA = 36;
+/** Ancho al que se pide la imagen */
 const ANCHO_PORTADA = 900;
-/** Alto del relleno de encima de la portada: más de lo que se puede estirar */
-const RELLENO_PORTADA = 800;
-
-/** Imagen (o degradado) de la portada y el velo de arriba; llena su contenedor */
-export function CapaPortada({
-  cover,
-  cielo,
-  insetTop,
-  onError,
-}: {
-  cover: string | null;
-  cielo: [string, string, string];
-  insetTop: number;
-  onError: () => void;
-}) {
-  return (
-    <>
-      {cover ? (
-        <Image
-          source={{ uri: optimizedImageUrl(cover, ANCHO_PORTADA) ?? cover }}
-          contentFit="cover"
-          cachePolicy="memory-disk"
-          priority="high"
-          transition={200}
-          onError={onError}
-          style={StyleSheet.absoluteFill}
-        />
-      ) : (
-        <LinearGradient colors={cielo} style={StyleSheet.absoluteFill} />
-      )}
-      {/* Velo arriba para que la hora y los botones se lean sobre cualquier imagen */}
-      <LinearGradient
-        colors={["rgba(0,0,0,0.28)", "rgba(0,0,0,0)"]}
-        style={[estilos.veloSuperior, { height: insetTop + 50 }]}
-      />
-    </>
-  );
-}
 
 /**
- * La portada dentro del scroll. Se mueve con él de forma nativa y, al estirar hacia abajo
- * (iOS), crece hacia arriba desde su base con `escala` (un valor del driver nativo de
- * Animated, conectado al scroll del lado nativo: llega en el mismo cuadro y no tiembla).
- * Encima, un relleno con la misma portada desenfocada, por si el estiramiento se asoma.
+ * Portada del perfil: una sola imagen (el fondo elegido en Editar perfil o, sin él, una foto
+ * de ejemplo de Iniciar sesión) que se difumina hacia el fondo de la pantalla.
  */
-export function PortadaEstirable({
+export function PortadaPerfil({
   cover,
-  cielo,
-  insetTop,
-  alto,
-  escala,
-  onError,
+  isDark,
 }: {
-  /** `null` sin portada (o si falló): entonces va el degradado */
   cover: string | null;
-  cielo: [string, string, string];
-  insetTop: number;
-  alto: number;
-  escala: AnimatedNativo.AnimatedInterpolation<number>;
-  onError: () => void;
+  isDark: boolean;
 }) {
+  const insets = useSafeAreaInsets();
+  // El fondo sin su canal alfa, para armar las paradas del degradado
+  const base = fondoPerfil(isDark).slice(0, 7);
+
   return (
-    <>
-      <View
-        pointerEvents="none"
-        style={[
-          estilos.relleno,
-          {
-            top: -RELLENO_PORTADA - insetTop,
-            backgroundColor: cover ? "#000000" : cielo[0],
-          },
+    <View
+      pointerEvents="none"
+      // El scroll empieza bajo la barra de estado: la portada sube hasta la hora
+      style={{
+        marginTop: -insets.top,
+        marginBottom: -COLA_PORTADA,
+        height: insets.top + ALTO_PORTADA + COLA_PORTADA,
+      }}
+    >
+      <Image
+        source={
+          cover
+            ? { uri: optimizedImageUrl(cover, ANCHO_PORTADA) ?? cover }
+            : PUBLICACIONES[1]
+        }
+        contentFit="cover"
+        // La foto de ejemplo, encuadrada arriba: el borde de su mesa quedaba como una línea blanca
+        contentPosition={cover ? "center" : { top: "30%", left: "50%" }}
+        cachePolicy="memory-disk"
+        transition={200}
+        style={StyleSheet.absoluteFill}
+      />
+      {/* Solo abajo (arriba la imagen va limpia), en curva suave para que no se marque línea */}
+      <LinearGradient
+        colors={[
+          `${base}00`,
+          `${base}1A`,
+          `${base}5A`,
+          `${base}A5`,
+          `${base}E5`,
+          base,
         ]}
-      >
-        {cover ? (
-          <Image
-            source={{ uri: optimizedImageUrl(cover, ANCHO_PORTADA) ?? cover }}
-            contentFit="cover"
-            contentPosition="bottom"
-            cachePolicy="memory-disk"
-            // Desenfocada: si se asoma un instante, no se nota la orilla
-            blurRadius={24}
-            style={StyleSheet.absoluteFill}
-          />
-        ) : null}
-      </View>
-      <AnimatedNativo.View
-        pointerEvents="none"
-        style={[
-          estilos.portada,
-          // El scroll empieza bajo la barra de estado: la portada sube hasta la hora
-          { top: -insetTop, height: alto, transform: [{ scale: escala }] },
-        ]}
-      >
-        <CapaPortada
-          cover={cover}
-          cielo={cielo}
-          insetTop={insetTop}
-          onError={onError}
-        />
-      </AnimatedNativo.View>
-    </>
+        locations={[0.42, 0.53, 0.65, 0.76, 0.88, 1]}
+        style={StyleSheet.absoluteFill}
+      />
+    </View>
   );
 }
-
-export const estilos = StyleSheet.create({
-  // Bloque alto justo encima del inicio del contenido
-  relleno: {
-    position: "absolute",
-    top: -RELLENO_PORTADA,
-    left: 0,
-    right: 0,
-    height: RELLENO_PORTADA,
-    overflow: "hidden",
-  },
-  portada: {
-    position: "absolute",
-    top: 0,
-    left: 0,
-    right: 0,
-    overflow: "hidden",
-    transformOrigin: "bottom",
-  },
-  veloSuperior: { position: "absolute", top: 0, left: 0, right: 0 },
-});

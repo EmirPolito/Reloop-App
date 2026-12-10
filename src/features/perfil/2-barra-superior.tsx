@@ -1,6 +1,5 @@
-import { BlurView } from "expo-blur";
 import type { ReactNode } from "react";
-import { Platform, StyleSheet, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 import Animated, {
   useAnimatedStyle,
   type DerivedValue,
@@ -10,17 +9,11 @@ import { PressableScale } from "@/components/PressableScale";
 import { PremiumBadge } from "@/components/ui/PremiumBadge";
 import { UserAvatar } from "@/components/ui/UserAvatar";
 import { Text } from "@/features/shared/Text";
-import {
-  ALTO_PORTADA,
-  CapaPortada,
-  estilos as estilosPortada,
-} from "./1-portada";
+import { fondoPerfil } from "./estilos";
 import type { DatosPerfil } from "./temasPerfil";
 
 /** Alto del header ya colapsado (sin contar la barra de estado) */
 export const ALTO_HEADER = 57;
-/** Lo que recorre la portada hasta quedar como header */
-export const RECORRIDO = ALTO_PORTADA - ALTO_HEADER;
 /** Avatar pequeño que entra al header junto al nombre */
 const LADO_AVATAR_HEADER = 38;
 
@@ -50,97 +43,53 @@ export function BotonHeaderPerfil({
 
 /**
  * Lo fijo de arriba del perfil, encima del scroll:
- * - El header colapsado: el trozo de la portada que queda al terminar el recorrido, que
- *   aparece por opacidad (la capa nunca cambia de orden respecto al scroll, que en iOS
- *   reordenaría sus vistas a mitad del gesto), con el desenfoque que entra junto al título.
- * - La barra con el título pequeño (avatar, nombre y publicaciones) y los botones.
+ * - El header (fondo sólido con avatar, nombre y publicaciones), que baja entero desde arriba:
+ *   sin fundido, así nunca se ve el contenido a través. La capa nunca cambia de orden respecto
+ *   al scroll (en iOS reordenaría sus vistas a mitad del gesto).
+ * - Los botones, que se quedan siempre en su sitio.
  */
 export function BarraSuperior({
   profile,
+  isDark,
   premium,
   publicaciones,
   derecha,
-  cover,
-  cielo,
   insetTop,
-  altoPortada,
-  headerFijoVisible,
-  progresoDesenfoque,
-  progresoTitulo,
-  onErrorPortada,
+  visible,
 }: {
   profile: DatosPerfil;
+  isDark: boolean;
   premium: boolean;
   /** Cuántas publicaciones tiene (para el subtítulo) */
   publicaciones: number;
   derecha?: ReactNode;
-  cover: string | null;
-  cielo: [string, string, string];
   insetTop: number;
-  altoPortada: number;
-  headerFijoVisible: DerivedValue<number>;
-  progresoDesenfoque: DerivedValue<number>;
-  progresoTitulo: DerivedValue<number>;
-  onErrorPortada: () => void;
+  /** De 0 (escondido arriba) a 1 (a la vista) */
+  visible: DerivedValue<number>;
 }) {
-  const estiloHeaderFijo = useAnimatedStyle(() => ({
-    opacity: headerFijoVisible.get(),
+  const alto = insetTop + ALTO_HEADER;
+  const estiloHeader = useAnimatedStyle(() => ({
+    transform: [{ translateY: (visible.get() - 1) * alto }],
   }));
-  // Desenfoque y velo: aparecen cuando el título pequeño entra
-  const estiloDesenfoque = useAnimatedStyle(() => ({
-    opacity: progresoDesenfoque.get(),
-  }));
-  const estiloTitulo = useAnimatedStyle(() => ({
-    opacity: progresoTitulo.get(),
-    transform: [{ translateY: (1 - progresoTitulo.get()) * 22 }],
-  }));
+  const colorTexto = isDark ? "#F1F5F9" : "#101010";
 
   return (
     <>
       <Animated.View
         pointerEvents="none"
+        accessibilityElementsHidden
+        importantForAccessibility="no-hide-descendants"
         style={[
-          estilos.headerFijo,
-          { height: insetTop + ALTO_HEADER },
-          estiloHeaderFijo,
+          estilos.header,
+          {
+            height: alto,
+            paddingTop: insetTop,
+            backgroundColor: fondoPerfil(isDark),
+          },
+          estiloHeader,
         ]}
       >
-        <View
-          style={[
-            estilosPortada.portada,
-            { height: altoPortada, transform: [{ translateY: -RECORRIDO }] },
-          ]}
-        >
-          <CapaPortada
-            cover={cover}
-            cielo={cielo}
-            insetTop={insetTop}
-            onError={onErrorPortada}
-          />
-        </View>
-        <Animated.View style={[StyleSheet.absoluteFill, estiloDesenfoque]}>
-          {/* En Android el desenfoque no está activo en la app: lo suple el velo */}
-          {Platform.OS !== "android" ? (
-            <BlurView
-              intensity={28}
-              tint="dark"
-              style={StyleSheet.absoluteFill}
-            />
-          ) : null}
-          <View style={[StyleSheet.absoluteFill, estilos.veloColapsado]} />
-        </Animated.View>
-      </Animated.View>
-
-      <View
-        pointerEvents="box-none"
-        style={[estilos.barra, { top: insetTop, height: ALTO_HEADER }]}
-      >
-        <Animated.View
-          pointerEvents="none"
-          accessibilityElementsHidden
-          importantForAccessibility="no-hide-descendants"
-          style={[estilos.titulo, estiloTitulo]}
-        >
+        <View style={estilos.titulo}>
           {/* El avatar entra al header junto con el nombre cuando el grande se esconde */}
           <View style={estilos.avatarHeader}>
             <UserAvatar
@@ -152,7 +101,10 @@ export function BarraSuperior({
           </View>
           <View style={estilos.textoTitulo}>
             <View style={estilos.filaTitulo}>
-              <Text numberOfLines={1} style={estilos.tituloNombre}>
+              <Text
+                numberOfLines={1}
+                style={[estilos.tituloNombre, { color: colorTexto }]}
+              >
                 {profile.name}
               </Text>
               {premium ? (
@@ -163,36 +115,28 @@ export function BarraSuperior({
                 />
               ) : null}
             </View>
-            <Text numberOfLines={1} style={estilos.tituloSub}>
+            <Text
+              numberOfLines={1}
+              style={[estilos.tituloSub, { color: colorTexto }]}
+            >
               {publicaciones} {publicaciones === 1 ? "subido" : "subidos"}
             </Text>
           </View>
-        </Animated.View>
-        <View style={estilos.derecha}>{derecha}</View>
+        </View>
+      </Animated.View>
+
+      <View
+        pointerEvents="box-none"
+        style={[estilos.botones, { top: insetTop, height: ALTO_HEADER }]}
+      >
+        {derecha}
       </View>
     </>
   );
 }
 
 const estilos = StyleSheet.create({
-  headerFijo: {
-    position: "absolute",
-    top: 0,
-    left: 0,
-    right: 0,
-    overflow: "hidden",
-  },
-  veloColapsado: { backgroundColor: "rgba(0,0,0,0.28)" },
-  barra: {
-    position: "absolute",
-    left: 0,
-    right: 0,
-    flexDirection: "row",
-    alignItems: "center",
-    paddingHorizontal: 15,
-    paddingBottom: 4,
-    gap: 12,
-  },
+  header: { position: "absolute", top: 0, left: 0, right: 0 },
   botonHeader: {
     width: 38,
     height: 36,
@@ -203,25 +147,33 @@ const estilos = StyleSheet.create({
   },
   titulo: {
     flex: 1,
-    minWidth: 0,
-    paddingLeft: 4,
+    paddingLeft: 19,
+    // Deja libre el lado de los botones
+    paddingRight: 112,
+    paddingBottom: 4,
     flexDirection: "row",
     alignItems: "center",
     gap: 10,
   },
   avatarHeader: { borderRadius: 100, borderWidth: 0, overflow: "hidden" },
-  textoTitulo: { flex: 1, minWidth: 0 },
+  textoTitulo: { flex: 1, minWidth: 0, top: -3 },
   filaTitulo: { flexDirection: "row", alignItems: "center", gap: 5 },
   tituloNombre: {
     flexShrink: 1,
     fontFamily: "Inter_500Medium",
     fontSize: 14.5,
-    color: "#FFFFFF",
   },
   tituloSub: {
     fontFamily: "Inter_400Regular",
     fontSize: 12,
-    color: "#ffffffd1",
+    opacity: 0.65,
   },
-  derecha: { flexDirection: "row", alignItems: "center", gap: 10 },
+  botones: {
+    position: "absolute",
+    right: 15,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 10,
+    paddingBottom: 4,
+  },
 });

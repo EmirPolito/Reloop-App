@@ -210,15 +210,6 @@ export function gradienteHeader(
   return [a, b, c, `${c.slice(0, 7)}00`];
 }
 
-/** Degradado del cielo en la cabecera del perfil (acompaña al scroll y no baja con él) */
-export function gradienteCieloPerfil(
-  color: ColorPerfil,
-  isDark: boolean,
-): [string, string, string] {
-  const tema = TEMAS[color] ?? TEMAS.azul;
-  return isDark ? tema.gradientDark : tema.gradientLight;
-}
-
 /** Botón de acción principal (crear publicación, enviar mensaje): un solo estilo fijo */
 export const ESTILO_BOTON_ACCION = {
   colors: ["#72b4ffff", "#4fa1ffff", "#3493ffff"] as [string, string, string],

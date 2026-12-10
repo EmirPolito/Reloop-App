@@ -1,10 +1,11 @@
 import { ORBES } from "@/constants/orbes";
 import { optimizedImageUrl } from "@/lib/imageUrl";
 import { getInitials } from "@/utils/text";
-import { LIMITES_VISTA, REGION_INICIAL } from "./campus";
+import { LIMITES_VISTA } from "./campus";
+import { CODIGO_MAQUETA } from "./capaMaqueta";
 import type { Coordenada } from "./geometria";
 import { estiloCampus, FONDO_MAPA } from "./estiloCampus";
-import { APERTURA } from "./plano";
+import { MAQUETA } from "./maqueta";
 import type { PersonaMapa, PropsVistaMapa } from "./tiposVista";
 
 export { FONDO_MAPA };
@@ -61,32 +62,39 @@ export function estadoDePagina({
   };
 }
 
-const ZOOM_CAMPUS = 17;
-const ZOOM_MAXIMO = 20;
+const ZOOM_CAMPUS = 18.15;
+/** Para recorrerla de cerca, sin verlo todo como un plano */
+const ZOOM_MINIMO = 17.5;
+const ZOOM_MAXIMO = 19.8;
+/** Inclinación con la que se ve la maqueta */
+const INCLINACION = 55;
 
 const CONFIG = {
-  centro: lngLat(REGION_INICIAL),
+  /** El centro de la escuela, algo al poniente para que no lo tape la tarjeta de abajo */
+  centro: [-94.40148, 18.04772],
   lado: LADO_AVATAR,
   zoomCampus: ZOOM_CAMPUS,
   zoomMaximo: ZOOM_MAXIMO,
+  zoomMinimo: ZOOM_MINIMO,
   campus: { claro: estiloCampus("claro"), oscuro: estiloCampus("oscuro") },
   /** Zona de prueba: unos 200 m a los lados y más a lo alto, para que quepan los dos sobre la tarjeta */
   zoomZona: 16.6,
   zonaLng: 0.0018,
   zonaLat: 0.004,
-  /** Zoom al centrar en una persona o en mí: unos 150 m de ancho */
-  zoomCerca: 17.6,
+  /** Zoom al centrar en una persona o en mí: unos 70 m de ancho */
+  zoomCerca: 18.8,
+  maqueta: MAQUETA,
+  inclinacion: INCLINACION,
   /** Aquí el límite es de lo que se ve, no del centro */
   limites: [
     [LIMITES_VISTA.oeste, LIMITES_VISTA.sur],
     [LIMITES_VISTA.este, LIMITES_VISTA.norte],
   ],
-  apertura: APERTURA,
 };
 
 /**
- * La página con el mapa: MapLibre y los estilos de OpenFreeMap (datos de OpenStreetMap), gratis y
- * sin clave. El campus no usa el mapa base: es el plano de `estiloCampus.ts`.
+ * La página con el mapa (MapLibre, gratis y sin clave). El campus es una maqueta en 3D
+ * (`maqueta.ts` y `capaMaqueta.ts`); la zona de prueba usa los estilos de OpenFreeMap (datos de OpenStreetMap).
  * Recibe datos por `actualizar(estado)` y avisa con `MensajeMapa`. Los textos de las
  * personas se ponen siempre con `textContent`: nunca se interpretan como HTML.
  */
@@ -106,7 +114,7 @@ export const PAGINA_MAPA = `<!DOCTYPE html>
   /* Varios en el mismo sitio: se ve uno con cuántos más hay */
   .oculto { visibility: hidden; }
   .avatar[data-mas]::after { content: attr(data-mas); position: absolute; right: -8px; top: -7px; min-width: 18px; height: 18px; padding: 0 3px; box-sizing: border-box; border-radius: 999px; border: 1.5px solid #fff; background: #1F2937; color: #fff; font: 700 10px/15px -apple-system, Roboto, sans-serif; text-align: center; }
-  .girar { position: absolute; left: 10px; top: calc(var(--arriba, 0px) + 40px); width: 40px; height: 40px; border: 0; border-radius: 50%; background: #fff; color: #1F2A37; font: 700 11px -apple-system, Roboto, sans-serif; box-shadow: 0 4px 12px rgba(20,30,20,.28); }
+  .girar { position: absolute; z-index: 10; left: calc(50% - 24.5px); top: calc(var(--arriba, 70px) - 62px); width: 49px; height: 49px; border: 0; border-radius: 50%; background: #fff; color: #1F2A37; font: 700 11px -apple-system, Roboto, sans-serif; box-shadow: 0 4px 12px rgba(20,30,20,.28); }
   .girar.activo { background: #1C77FF; color: #fff; }
   .oscuro .girar { background: #232B36; color: #E8EEF6; }
   .oscuro .girar.activo { background: #1C77FF; color: #fff; }
@@ -125,10 +133,14 @@ export const PAGINA_MAPA = `<!DOCTYPE html>
 <script>
 (function () {
   var C = ${JSON.stringify(CONFIG)};
+  ${CODIGO_MAQUETA}
   var ESTILO = { claro: 'https://tiles.openfreemap.org/styles/positron', oscuro: 'https://tiles.openfreemap.org/styles/dark' };
   var mapa = null, estado = null, oscuro = null, zona = null, marcadores = {}, espera = null, cuadro = 0, rutaEn = 0;
   // Lo mínimo que tarda un avatar en llegar a su nueva posición: algo más que un paso, para no detenerse
   var PASO_MS = 1100;
+
+  // Quien pide menos movimiento ve las líneas quietas
+  var quieto = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   function marcadorYo() {
     var m = estado.marcadores.find(function (m) { return m.tipo === 'yo'; });
@@ -188,7 +200,7 @@ export const PAGINA_MAPA = `<!DOCTYPE html>
     };
   }
 
-  // La zona de prueba está lejos del campus: ahí va el mapa base en vez del plano
+  // La zona de prueba está lejos del campus: ahí va el mapa base en vez de la maqueta
   function estilo() {
     var modo = oscuro ? 'oscuro' : 'claro';
     return estado.zona ? ESTILO[modo] : C.campus[modo];
@@ -197,11 +209,25 @@ export const PAGINA_MAPA = `<!DOCTYPE html>
   // Se repite al cambiar entre claro y oscuro: cada estilo llega sin nuestras capas
   function ponerCapas() {
     if (mapa.getSource('ruta')) return;
-    var redonda = { 'line-cap': 'round', 'line-join': 'round' };
     mapa.addSource('ruta', { type: 'geojson', tolerance: 0, data: datosRuta() });
-    var tenue = ['case', ['get', 'marcada'], 1, 0.4];
-    mapa.addLayer({ id: 'ruta-borde', type: 'line', source: 'ruta', layout: redonda, paint: { 'line-color': '#F59E0B', 'line-width': 14, 'line-opacity': ['case', ['get', 'marcada'], 0.22, 0] } });
-    mapa.addLayer({ id: 'ruta-linea', type: 'line', source: 'ruta', layout: redonda, paint: { 'line-color': '#F5A312', 'line-width': 6, 'line-opacity': tenue } });
+    // La maqueta va debajo de la línea
+    if (!estado.zona) mapa.addLayer(capaMaqueta(C.maqueta, oscuro));
+    // Solo la línea: negra, delgada y a trazos (de noche, clara para que se vea)
+    mapa.addLayer({ id: 'ruta-linea', type: 'line', source: 'ruta', layout: { 'line-join': 'round' }, paint: { 'line-color': oscuro ? '#F3F4F6' : '#111111', 'line-width': 2.6, 'line-dasharray': guion(0), 'line-dasharray-transition': { duration: 0 }, 'line-opacity': ['case', ['get', 'marcada'], 1, 0.45] } });
+  }
+
+  // Los trazos caminan de mí hacia la otra persona: es el mismo dibujo, corrido un poco cada vez
+  var PASOS_GUION = 12;
+  function guion(paso) {
+    var trazo = 1.5, hueco = 1.5, f = (trazo + hueco) * (1 - (paso % PASOS_GUION) / PASOS_GUION);
+    return f < hueco ? [0, f, trazo, hueco - f] : [f - hueco, hueco, trazo - (f - hueco), 0];
+  }
+  var pasoGuion = 0;
+  function moverGuiones() {
+    setInterval(function () {
+      if (!mapa.getLayer('ruta-linea') || !estado.rutas.length || document.hidden) return;
+      mapa.setPaintProperty('ruta-linea', 'line-dasharray', guion(++pasoGuion));
+    }, 90);
   }
 
   // Una vuelta completa alrededor de lo que se está viendo; tocar el mapa la detiene
@@ -218,7 +244,9 @@ export const PAGINA_MAPA = `<!DOCTYPE html>
       var antes = null, girado = 0;
       boton.classList.add('activo');
       vuelta = requestAnimationFrame(function paso(ahora) {
-        var grados = antes === null ? 0 : Math.min(3, (ahora - antes) * 0.03);
+        // Arranca y frena suave
+        var ritmo = Math.max(0.15, Math.min(1, girado / 40, (360 - girado) / 40));
+        var grados = antes === null ? 0 : Math.min(3, (ahora - antes) * 0.03) * ritmo;
         antes = ahora;
         girado += grados;
         mapa.setBearing(mapa.getBearing() + grados);
@@ -227,13 +255,6 @@ export const PAGINA_MAPA = `<!DOCTYPE html>
     });
     mapa.getCanvas().addEventListener('touchstart', parar, { passive: true });
     mapa.getCanvas().addEventListener('mousedown', parar);
-  }
-
-  // En el plano las distancias van "abiertas" (ver plano.ts); en la zona de prueba, no
-  function abrir(p) {
-    var a = C.apertura;
-    if (estado && estado.zona) return p;
-    return [a.origen[0] + (p[0] - a.origen[0]) * a.factor, a.origen[1] + (p[1] - a.origen[1]) * a.factor];
   }
 
   // Los vendedores que se taparían se juntan en uno; muy de cerca se abren en abanico.
@@ -372,15 +393,23 @@ export const PAGINA_MAPA = `<!DOCTYPE html>
     mapa = new maplibregl.Map({
       container: 'mapa',
       style: estilo(),
-      center: C.centro, zoom: C.zoomCampus, minZoom: 16, maxZoom: C.zoomMaximo, maxBounds: C.limites,
-      // Plano y con el norte arriba; se gira con dos dedos o con el botón 360
+      center: C.centro, zoom: C.zoomCampus, minZoom: C.zoomMinimo, maxZoom: C.zoomMaximo, maxBounds: C.limites,
+      // Inclinada y derecha con la cuadrícula de la escuela; se gira con dos dedos o con el botón 360
+      pitch: estado.zona ? 0 : C.inclinacion, bearing: estado.zona ? 0 : C.maqueta.giro,
       maxPitch: 60,
+      // Orillas suaves en los edificios
+      canvasContextAttributes: { antialias: true },
       attributionControl: false
     });
-    mapa.addControl(new maplibregl.AttributionControl({ compact: true, customAttribution: 'Overture Maps · © OpenStreetMap' }), 'top-left');
+    mapa.addControl(new maplibregl.AttributionControl({ compact: true, customAttribution: estado.zona ? '© OpenStreetMap' : 'Trazado sobre imágenes © Esri, Vantor' }), 'top-left');
     if (!estado.zona) ponerBotonGirar();
     mapa.on('style.load', ponerCapas);
-    mapa.once('load', function () { clearTimeout(espera); avisar({ tipo: 'listo' }); setTimeout(plegarCreditos, 5000); });
+    mapa.once('load', function () {
+      clearTimeout(espera);
+      if (!quieto) moverGuiones();
+      avisar({ tipo: 'listo' });
+      setTimeout(plegarCreditos, 5000);
+    });
     mapa.on('move', function () {
       agrupar();
       separar();
@@ -405,8 +434,6 @@ export const PAGINA_MAPA = `<!DOCTYPE html>
   window.actualizar = function (nuevo) {
     if (!window.maplibregl) return;
     estado = nuevo;
-    nuevo.marcadores.forEach(function (m) { m.lngLat = abrir(m.lngLat); });
-    nuevo.rutas.forEach(function (r) { r.puntos = r.puntos.map(abrir); });
     var cambioTema = oscuro !== nuevo.oscuro;
     oscuro = nuevo.oscuro;
     try {
@@ -422,9 +449,9 @@ export const PAGINA_MAPA = `<!DOCTYPE html>
       if (!cambioTema) ponerRuta();
     } catch (e) { avisar({ tipo: 'error' }); }
   };
-  window.centrarEn = function (c) { if (mapa) mapa.easeTo({ center: abrir(c), zoom: C.zoomCerca, duration: 450 }); };
-  window.verCampus = function () { if (mapa) mapa.easeTo({ center: zona || C.centro, zoom: zona ? C.zoomZona : C.zoomCampus, bearing: 0, pitch: 0, duration: 450 }); };
-  window.encuadrar = function (caja, margen) { if (mapa) mapa.fitBounds(caja.map(abrir), { padding: margen, bearing: mapa.getBearing(), maxZoom: 18.8, duration: 600 }); };
+  window.centrarEn = function (c) { if (mapa) mapa.easeTo({ center: c, zoom: C.zoomCerca, duration: 450 }); };
+  window.verCampus = function () { if (mapa) mapa.easeTo({ center: zona || C.centro, zoom: zona ? C.zoomZona : C.zoomCampus, bearing: zona ? 0 : C.maqueta.giro, pitch: zona ? 0 : C.inclinacion, duration: 450 }); };
+  window.encuadrar = function (caja, margen) { if (mapa) mapa.fitBounds(caja, { padding: margen, bearing: mapa.getBearing(), maxZoom: C.zoomMaximo, duration: 600 }); };
 })();
 </script>
 </body>

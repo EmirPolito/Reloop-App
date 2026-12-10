@@ -60,6 +60,7 @@ export function useSeguidores(userId: string) {
   }, [pending, userId, uid, isFollowing, notify]);
 
   return {
+    followerIds,
     followersCount: followerIds.length,
     isFollowing,
     pending,

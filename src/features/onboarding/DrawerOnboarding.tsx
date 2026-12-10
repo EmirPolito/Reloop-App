@@ -14,8 +14,7 @@ import {
 } from "@/features/shared/AppThemeProvider";
 import { PasoAvatar } from "./1-avatar";
 import { PasoFondo } from "./2-fondo";
-import { ETIQUETAS_EJEMPLO, PasoEtiquetas } from "./3-etiquetas";
-import { PasoUsuario } from "./4-usuario";
+import { PasoUsuario } from "./3-usuario";
 import {
   HojaOnboarding,
   type DireccionPaso,
@@ -37,7 +36,6 @@ const ALTO_BASE = 281;
 
 const PASO_AVATAR = PASOS_ONBOARDING.indexOf("avatar");
 const PASO_FONDO = PASOS_ONBOARDING.indexOf("fondo");
-const PASO_ETIQUETAS = PASOS_ONBOARDING.indexOf("etiquetas");
 const PASO_USUARIO = PASOS_ONBOARDING.indexOf("usuario");
 
 /**
@@ -45,8 +43,7 @@ const PASO_USUARIO = PASOS_ONBOARDING.indexOf("usuario");
  * entra deslizándose desde la derecha, como pasar una hoja:
  * 1. Avatar: el mismo selector de Editar perfil (orbes, Tomar / Elegir).
  * 2. Fondo: un carrusel de imágenes cuadradas, como el de avatares.
- * 3. Etiquetas: propio, del mismo alto que el de avatar.
- * 4. Usuario: el @usuario asignado, que se puede cambiar. Al terminar, quien lo usa lleva a
+ * 3. Usuario: el @usuario asignado, que se puede cambiar. Al terminar, quien lo usa lleva a
  *    la persona a su perfil.
  *
  * Solo dibuja: quien lo usa decide cómo se guarda cada cambio.
@@ -128,7 +125,7 @@ export function DrawerOnboarding({
       isDark={isDark}
       onBack={enAvatar ? flujo.volver : () => ir(paso - 1)}
       altoMinimo={altoAvatar}
-      tituloNegrita={paso === PASO_ETIQUETAS || paso === PASO_USUARIO}
+      tituloNegrita={paso === PASO_USUARIO}
       permitirArrastrarContenido={!(enAvatar && flujo.paso === "ajustar")}
     >
       {conProveedores(
@@ -148,18 +145,6 @@ export function DrawerOnboarding({
                 isDark={isDark}
                 onGuardar={(cover) => onGuardar({ cover })}
                 onContinuar={siguiente}
-              />
-            ) : paso === PASO_ETIQUETAS ? (
-              <PasoEtiquetas
-                inicial={
-                  profile.pills.length > 0 ? profile.pills : ETIQUETAS_EJEMPLO
-                }
-                isDark={isDark}
-                onContinuar={async (pills) => {
-                  await onGuardar({ pills });
-                  siguiente();
-                }}
-                onSaltar={siguiente}
               />
             ) : paso === PASO_USUARIO ? (
               <PasoUsuario

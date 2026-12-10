@@ -15,16 +15,16 @@ Las dos pantallas usan la misma vista, `VistaPerfil.tsx`. Los archivos numerados
 
 | Archivo                     | Qué tiene                                                                                                                                                                 |
 | --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `PantallaPerfil.tsx`        | El perfil propio: tus datos, el lápiz para editar, Premium y los ajustes al final.                                                                                        |
+| `PantallaPerfil.tsx`        | El perfil propio: tus datos, Premium y los ajustes al final.                                                                                                              |
 | `PantallaPerfilPublico.tsx` | El perfil de otra persona: Mensaje, Seguir y reportar.                                                                                                                    |
 | `VistaPerfil.tsx`           | El archivo que junta todo: el scroll y las animaciones que lo siguen. **Empieza por aquí.**                                                                               |
-| `1-portada.tsx`             | La portada (imagen o degradado), que se estira al jalar hacia abajo.                                                                                                      |
-| `2-barra-superior.tsx`      | Lo fijo de arriba: el header en que se convierte la portada, el título pequeño y los botones.                                                                             |
-| `3-informacion.tsx`         | Avatar, píldoras, nombre, @usuario, descripción, estadísticas y acciones.                                                                                                 |
-| `4-publicaciones.tsx`       | Solo las publicaciones (sin pestañas): la tarjeta grande (con insignia y 4 o más) y debajo las publicaciones de dos en dos, del tamaño de home. |
-| `5-ajustes.tsx`             | Los ajustes al final del perfil propio: correo, contraseña, notificaciones, modo oscuro, legal, universidad y cerrar sesión.                                              |
+| `1-portada.tsx`             | La imagen de fondo difuminada de arriba (el fondo elegido en Editar perfil).                                                                                              |
+| `2-barra-superior.tsx`      | Lo fijo de arriba: el header sólido que baja al hacer scroll y los botones.                                                                                               |
+| `3-informacion.tsx`         | Avatar, nombre, descripción, píldoras de estadísticas, fotos de seguidores y seguidos, y acciones.                                                                        |
+| `4-publicaciones.tsx`       | Solo las publicaciones (sin pestañas): la tarjeta grande (con insignia y 4 o más) y debajo las publicaciones de dos en dos, del tamaño de home.                           |
+| `5-ajustes.tsx`             | Los ajustes al final del perfil propio: editar perfil, correo, contraseña, notificaciones, modo oscuro, legal, universidad y cerrar sesión.                               |
 | `components/`               | Piezas de esas partes, como `TarjetaVendedor` (la tarjeta grande, que también usa el inicio), `ListaPublicaciones`, `FilaAjuste`, `TogglesAnimados` y `SheetUniversidad`. |
-| `editar/`                   | Editar perfil y sus drawers: foto, avatar, fondo, textos, etiquetas y diseño de la tarjeta.                                                                               |
+| `editar/`                   | Editar perfil y sus drawers: foto, avatar, fondo, textos y diseño de la tarjeta.                                                                                          |
 | `seguidores/`               | La lista de seguidores y seguidos.                                                                                                                                        |
 | `hooks/`                    | Datos en vivo de un perfil.                                                                                                                                               |
 | `drawer/`                   | Colores de los drawers.                                                                                                                                                   |
@@ -47,7 +47,6 @@ Los hooks:
 | `SheetAvatar.tsx`, `SelectorAvatar.tsx`, `CarruselAvatares.tsx`, `CamaraCircular.tsx`, `AjustarFoto.tsx` | La foto: elegir avatar o foto, tomarla con la cámara y recortarla en círculo.                                        |
 | `SheetFondo.tsx`, `CarruselFondos.tsx`                                                                   | El fondo de la portada.                                                                                              |
 | `SheetsTexto.tsx`                                                                                        | Nombre, descripción y @usuario (con la revisión de si está libre).                                                   |
-| `SheetEtiquetas.tsx`                                                                                     | Las etiquetas del perfil.                                                                                            |
 | `SheetTarjeta.tsx`                                                                                       | El diseño de la tarjeta grande: mensaje de abajo, píldora y sus colores, con vista previa real.                      |
 | `VistaPreviaPerfil.tsx`                                                                                  | La vista previa del perfil que se va editando.                                                                       |
 | `editarTema.ts`                                                                                          | Tipografía, colores y medidas de editar perfil. Los colores de los drawers están en `drawer/temaDrawer.ts`.          |
@@ -70,9 +69,7 @@ Los hooks:
 
 ## Cómo funciona
 
-- **Todo sigue al dedo.** El scroll mueve en el hilo de UI la portada que colapsa en header, el avatar que se encoge, y el título y el desenfoque que entran.
-  - Cada animación usa un valor recortado a su rango, así que fuera de él no manda nada.
-- **Portada sin temblor.** El estiramiento al jalar hacia abajo va con el driver nativo de Animated, conectado al scroll del lado nativo. Así llega en el mismo cuadro y no tiembla en Expo Go.
+- **Header sin fundido.** Cuando el nombre grande pasa por arriba, el header baja entero y sólido (en el hilo de UI).
 - **Pausa al moverse.** Mientras algo se mueve, las animaciones decorativas se pausan (`PausaBrilloContext`): el brillo de las insignias, también durante el rebote de arriba.
 - **Carga.** Mientras cargan, las publicaciones y la lista de seguidores muestran esqueletos con el `Skeleton` de HeroUI.
 
@@ -80,5 +77,5 @@ Los hooks:
 
 - **Alto de la portada o del header:** `ALTO_PORTADA` en `1-portada.tsx` y `ALTO_HEADER` en `2-barra-superior.tsx`.
 - **Tamaño del avatar o cuánto sobresale:** `LADO_AVATAR` en `estilos.ts`, y `SOLAPE_AVATAR` y `BORDE_AVATAR` en `3-informacion.tsx`.
-- **Cuándo entra el título pequeño:** `ENTRADA_TITULO` y `ADELANTO_HEADER` en `VistaPerfil.tsx`.
+- **Cuánto tarda en bajar el header:** `ENTRADA_HEADER` en `VistaPerfil.tsx`.
 - **Opciones de los ajustes:** `5-ajustes.tsx`.

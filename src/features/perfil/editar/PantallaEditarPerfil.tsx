@@ -22,16 +22,9 @@ import {
   IconoFlecha,
   IconoImagenLinea,
 } from "../iconosPerfil";
-import {
-  MAX_DESCRIPCION,
-  MAX_NOMBRE,
-  MAX_PILDORAS,
-  type DatosPerfil,
-  type PildoraPerfilData,
-} from "../temasPerfil";
+import { MAX_DESCRIPCION, MAX_NOMBRE, type DatosPerfil } from "../temasPerfil";
 import { useProfile } from "../ProveedorPerfil";
 import { SheetAvatar } from "./SheetAvatar";
-import { SheetEtiquetas } from "./SheetEtiquetas";
 import { SheetFondo } from "./SheetFondo";
 import { SheetDescripcion, SheetNombre, SheetUsername } from "./SheetsTexto";
 import { VistaPreviaPerfil } from "./VistaPreviaPerfil";
@@ -48,20 +41,18 @@ const CIERRE_DRAWER_MS = 450;
 /** Lo que se espera a que un drawer recién montado esté listo */
 const MONTAJE_DRAWER_MS = 80;
 
-type Sheet =
-  "fondo" | "avatar" | "etiquetas" | "nombre" | "username" | "descripcion";
+type Sheet = "fondo" | "avatar" | "nombre" | "username" | "descripcion";
 
 /** Cambios en curso que la vista previa muestra antes de guardarlos */
 interface Borrador {
   name?: string;
   username?: string;
   description?: string;
-  pills?: PildoraPerfilData[];
 }
 
 /**
  * Editar perfil: arriba, una vista previa en tiempo real del perfil; debajo, una tarjeta
- * con las opciones (fondo, foto o avatar, etiquetas, nombre, username y descripción) que
+ * con las opciones (fondo, foto o avatar, nombre, username y descripción) que
  * se editan en drawers.
  */
 export function PantallaEditarPerfil() {
@@ -80,7 +71,7 @@ export function PantallaEditarPerfil() {
 
   const [sheet, setSheet] = useState<Sheet | null>(null);
   const [borrador, setBorrador] = useState<Borrador>({});
-  // Cada drawer se monta la primera vez que se abre (6 drawers a la vez hacían lenta la pantalla)
+  // Cada drawer se monta la primera vez que se abre (varios drawers a la vez hacían lenta la pantalla)
   const [montados, setMontados] = useState<ReadonlySet<Sheet>>(new Set());
 
   // Si se abre un drawer mientras el anterior aún termina de cerrarse, su animación de cierre
@@ -118,11 +109,6 @@ export function PantallaEditarPerfil() {
       setBorrador((b) => ({ ...b, [campo]: valor })),
     [],
   );
-  const verPills = useCallback(
-    (pills: PildoraPerfilData[]) => verBorrador("pills", pills),
-    [verBorrador],
-  );
-
   /** Cada cambio se guarda al confirmarlo; si falla se avisa y se relanza el error */
   const guardar = async (cambios: Partial<DatosPerfil>) => {
     try {
@@ -139,7 +125,6 @@ export function PantallaEditarPerfil() {
       name: borrador.name?.trim() || profile.name,
       username: borrador.username || profile.username,
       description: borrador.description ?? profile.description,
-      pills: borrador.pills ?? profile.pills,
     }),
     [profile, borrador],
   );
@@ -204,14 +189,6 @@ export function PantallaEditarPerfil() {
                   textColor={textoFila}
                   onPress={() => abrir("avatar")}
                   right={derecha()}
-                />
-                <FilaAjuste
-                  bg={rowBg}
-                  icon={icono("pricetag-outline")}
-                  label="Etiquetas"
-                  textColor={textoFila}
-                  onPress={() => abrir("etiquetas")}
-                  right={derecha(`${profile.pills.length}/${MAX_PILDORAS}`)}
                 />
                 <FilaAjuste
                   bg={rowBg}
@@ -283,22 +260,6 @@ export function PantallaEditarPerfil() {
           isDark={isDark}
           onClose={cerrarSheet}
           onGuardar={guardar}
-        />
-      ) : null}
-      {montados.has("etiquetas") ? (
-        <SheetEtiquetas
-          visible={sheet === "etiquetas"}
-          pills={profile.pills}
-          isDark={isDark}
-          onClose={(guardado) => cerrarCampo("pills", guardado)}
-          onBorrador={verPills}
-          onGuardar={(pills) =>
-            guardar({
-              pills: pills
-                .map((x) => ({ ...x, text: x.text.trim() }))
-                .filter((x) => x.text.length > 0),
-            })
-          }
         />
       ) : null}
       {montados.has("nombre") ? (

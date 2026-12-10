@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { ActivityIndicator, StyleSheet, View } from "react-native";
 
 import { useNavegacion } from "@/features/navigation/useNavegacion";
@@ -12,9 +11,6 @@ import { SimulacionEncuentro } from "./SimulacionEncuentro";
 import { RECORRIDO_SIMULADO } from "./simulacion";
 import { useMapa } from "./ProveedorMapa";
 
-// Solo al simular: la pantalla de primera vez sale una vez por cada recarga de la app
-let introVista = !RECORRIDO_SIMULADO;
-
 /**
  * Puerta del mapa. Decide qué se ve según tres cosas que no son lo mismo: ser miembro UTSV,
  * lo que la persona aceptó en ReLoop y el permiso del teléfono. Solo con las tres hay mapa.
@@ -24,7 +20,6 @@ export function PantallaMapa() {
   const { isDark } = useAppTheme();
   const colores = coloresMapa(isDark);
   const mapa = useMapa();
-  const [conIntro, setConIntro] = useState(!introVista);
 
   if (mapa.cargando) {
     return (
@@ -52,16 +47,9 @@ export function PantallaMapa() {
     );
   }
 
-  if (!mapa.config.consentimiento || conIntro) {
-    return (
-      <IntroUbicacion
-        onSalir={back}
-        onListo={() => {
-          introVista = true;
-          setConIntro(false);
-        }}
-      />
-    );
+  // La primera vez, y otra vez solo si apagó el interruptor del perfil
+  if (!mapa.config.consentimiento || mapa.preguntarAlVolver) {
+    return <IntroUbicacion onSalir={back} />;
   }
   if (mapa.permiso !== "concedido" || !mapa.serviciosActivos) {
     return <PermisoNecesario onSalir={back} />;

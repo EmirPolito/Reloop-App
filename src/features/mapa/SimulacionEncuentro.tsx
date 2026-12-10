@@ -175,7 +175,7 @@ function SimulacionComprador({
         }}
         rutas={(pedido || abierta) && !terminado ? [{ uid: vendedor.uid, puntos: ruta.puntos, marcada: estado === "aceptado" }] : []}
         zona={estaEnCajaDelCampus(inicio) ? null : inicio}
-        margenSuperior={insets.top + 62}
+        margenSuperior={insets.top + 70}
         margenInferior={altoTarjeta + margenBajoTarjeta(insets.bottom)}
         isDark={isDark}
         controlRef={control}

@@ -44,6 +44,7 @@ export function PanelEncuentro({
   esComprador,
   otro,
   interesados,
+  elegidas,
   onCambiar,
   premium,
   categoria,
@@ -63,7 +64,9 @@ export function PanelEncuentro({
   otro: PersonaMapa;
   /** Todas las personas con un encuentro abierto, contando esta */
   interesados: readonly PersonaMapa[];
-  /** Muestra el encuentro con otra de ellas */
+  /** Aquellas cuya ruta se ve en el mapa */
+  elegidas?: readonly string[];
+  /** Suma o quita su ruta y muestra su encuentro */
   onCambiar: (uid: string) => void;
   premium: boolean;
   /** La de lo que se pidió; `null` si ya no existe */
@@ -132,20 +135,26 @@ export function PanelEncuentro({
     <TarjetaMapa isDark={isDark}>
       {interesados.length > 1 ? (
         <View style={estilos.interesados}>
-          <Text style={[estilos.sub, { color: colores.suave }]}>{interesados.length} encuentros</Text>
+          <View>
+            <Text style={[estilos.sub, { color: colores.suave }]}>{interesados.length} encuentros</Text>
+            <Text style={[estilos.sub, { color: colores.suave }]}>Toca para ver una o varias rutas</Text>
+          </View>
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={estilos.avatares}>
-            {interesados.map((persona) => (
-              <PressableScale
-                key={persona.uid}
-                accessibilityRole="button"
-                accessibilityState={{ selected: persona.uid === otro.uid }}
-                accessibilityLabel={`Ver el encuentro con ${persona.nombre}`}
-                onPress={() => onCambiar(persona.uid)}
-                style={[estilos.aro, { borderColor: persona.uid === otro.uid ? COLOR_ENCUENTRO : "transparent" }]}
-              >
-                <UserAvatar photo={persona.foto} orb={persona.orbe} name={persona.nombre} size={32} />
-              </PressableScale>
-            ))}
+            {interesados.map((persona) => {
+              const elegida = elegidas?.includes(persona.uid) ?? persona.uid === otro.uid;
+              return (
+                <PressableScale
+                  key={persona.uid}
+                  accessibilityRole="button"
+                  accessibilityState={{ selected: elegida }}
+                  accessibilityLabel={`Ruta de ${persona.nombre}`}
+                  onPress={() => onCambiar(persona.uid)}
+                  style={[estilos.aro, { borderColor: elegida ? COLOR_ENCUENTRO : "transparent", opacity: elegida ? 1 : 0.45 }]}
+                >
+                  <UserAvatar photo={persona.foto} orb={persona.orbe} name={persona.nombre} size={32} />
+                </PressableScale>
+              );
+            })}
           </ScrollView>
         </View>
       ) : null}

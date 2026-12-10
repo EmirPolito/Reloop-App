@@ -1,16 +1,11 @@
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import {
-  Animated as AnimatedNativo,
-  Platform,
-  StyleSheet,
-  View,
-} from "react-native";
+import type { ReactNode } from "react";
+import { Platform, StyleSheet, View } from "react-native";
 import Animated, {
-  Extrapolation,
-  interpolate,
+  Easing,
   useAnimatedScrollHandler,
   useDerivedValue,
   useSharedValue,
+  withTiming,
 } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -22,25 +17,22 @@ import {
 import { PausaBrilloContext } from "@/components/ui/PremiumBadge";
 import type { FeedStatus } from "@/features/marketplace/hooks/useMarketplaceData";
 import type { Product } from "@/features/marketplace/types";
-import { ALTO_PORTADA, PortadaEstirable } from "./1-portada";
-import { ALTO_HEADER, BarraSuperior, RECORRIDO } from "./2-barra-superior";
+import { ALTO_PORTADA, PortadaPerfil } from "./1-portada";
+import { ALTO_HEADER, BarraSuperior } from "./2-barra-superior";
 import { InformacionPerfil } from "./3-informacion";
 import { PublicacionesPerfil } from "./4-publicaciones";
 import { fondoPerfil } from "./estilos";
-import { gradienteCieloPerfil, type DatosPerfil } from "./temasPerfil";
+import type { DatosPerfil } from "./temasPerfil";
 
-/** Recorrido con el que el título pequeño entra al header */
-const ENTRADA_TITULO = 28;
-/** Píxeles de anticipación para que el desenfoque y el título salgan un poco antes */
-const ADELANTO_HEADER = 22;
+/** Lo que tarda en bajar o subir el header */
+const ENTRADA_HEADER = { duration: 120, easing: Easing.out(Easing.cubic) };
 /** Margen a los lados de las publicaciones: el mismo de home */
 const MARGEN_LATERAL = 16;
 
 /**
- * El perfil (propio y público), al estilo de los perfiles de X (ver `README.md`): la portada
- * se queda arriba y, al hacer scroll, se encoge hasta ser el header y se desenfoca; el nombre
- * entra deslizándose al header cuando el grande pasa por debajo; el avatar se encoge y se
- * esconde tras la portada. Todo sigue al dedo en el hilo de UI.
+ * El perfil (propio y público, ver `README.md`): tres fotos difuminadas de portada, el
+ * avatar, el nombre y las píldoras centrados, y las publicaciones. Al hacer scroll, cuando el
+ * nombre grande pasa por debajo, baja desde arriba un header sólido con el nombre.
  */
 export function VistaPerfil({
   profile,
@@ -64,7 +56,13 @@ export function VistaPerfil({
   derecha?: ReactNode;
   /** Debajo de la descripción: Mensaje y Seguir (perfil ajeno) */
   acciones?: ReactNode;
-  stats: { publicaciones: number; seguidores: number; reputacion: string };
+  stats: {
+    publicaciones: number;
+    seguidores: number;
+    seguidoresIds: string[];
+    seguidosIds: string[];
+    reputacion: string;
+  };
   /** Al tocar Seguidores: abre la lista de seguidores y seguidos */
   onSeguidores?: () => void;
   publicaciones: {
@@ -83,9 +81,8 @@ export function VistaPerfil({
   const scrollY = useSharedValue(0);
   // 1 mientras el dedo o la inercia mueven el scroll
   const arrastre = useSharedValue(0);
-  // Dónde termina el nombre grande: ahí empieza a entrar el título pequeño
+  // Dónde termina el nombre grande: al pasar por ahí baja el header
   const finNombre = useSharedValue(Number.MAX_SAFE_INTEGER);
-  const [fallaPortada, setFallaPortada] = useState<string | null>(null);
   const esIOS = Platform.OS === "ios";
 
   // Mientras se arrastran las fotos de la tarjeta grande, el perfil no se mueve
@@ -116,108 +113,39 @@ export function VistaPerfil({
     },
   });
   // Las insignias detienen su brillo mientras algo se mueve: el scroll, el carrusel de la
-  // tarjeta grande o el rebote al estirar arriba (si arrancaba ahí, la portada temblaba)
+  // tarjeta grande o el rebote al estirar arriba
   const desplazando = useDerivedValue<number>(() =>
     arrastre.get() === 1 || bloqueo.get() === 1 || scrollY.get() < 0 ? 1 : 0,
   );
 
-  // Cada animación depende de un valor ya recortado a su rango: fuera de él no cambia y no
-  // hay nada que actualizar (con el scroll en crudo se mandarían estilos en cada cuadro)
-  const colapso = useDerivedValue(() =>
-    Math.min(Math.max(scrollY.get(), 0), RECORRIDO),
+  // El header no sigue al dedo: a medio recorrido se veía transparente. Solo se sabe si el
+  // nombre ya pasó, y entonces baja (o sube) entero y sólido
+  const pasoElNombre = useDerivedValue<number>(() =>
+    scrollY.get() >= finNombre.get() - altoHeader ? 1 : 0,
   );
-  // El header colapsado entra por opacidad al terminar el recorrido
-  const headerFijoVisible = useDerivedValue<number>(() =>
-    scrollY.get() >= RECORRIDO ? 1 : 0,
+  const headerVisible = useDerivedValue<number>(() =>
+    withTiming(pasoElNombre.get(), ENTRADA_HEADER),
   );
-  const progresoTitulo = useDerivedValue(() =>
-    interpolate(
-      scrollY.get(),
-      [
-        finNombre.get() - altoHeader - ADELANTO_HEADER,
-        finNombre.get() - altoHeader - ADELANTO_HEADER + ENTRADA_TITULO,
-      ],
-      [0, 1],
-      Extrapolation.CLAMP,
-    ),
-  );
-  const progresoDesenfoque = useDerivedValue(() =>
-    interpolate(
-      scrollY.get(),
-      [
-        finNombre.get() - altoHeader - ENTRADA_TITULO - ADELANTO_HEADER,
-        finNombre.get() - altoHeader - ADELANTO_HEADER,
-      ],
-      [0, 1],
-      Extrapolation.CLAMP,
-    ),
-  );
-
-  // El estiramiento de la portada va con el driver nativo de Animated, conectado al evento
-  // de scroll del lado nativo: se aplica en el mismo cuadro que el scroll (con Reanimated,
-  // sin su opción nativa que Expo Go no permite, llegaba un cuadro tarde y temblaba)
-  const scrollRef = useRef<Animated.ScrollView>(null);
-  const [scrollNativo] = useState(() => new AnimatedNativo.Value(0));
-  useEffect(() => {
-    const vista = scrollRef.current;
-    // En web no hay módulo nativo de Animated (lanza error) ni scroll de más hacia abajo
-    // que estire la portada: se queda a su escala normal
-    if (!vista || Platform.OS === "web") return;
-    const enlace = AnimatedNativo.attachNativeEvent(
-      vista,
-      "onScroll",
-      [{ nativeEvent: { contentOffset: { y: scrollNativo } } }],
-      undefined,
-    );
-    return () => enlace.detach();
-  }, [scrollNativo]);
-  const escalaPortada = useMemo(
-    () =>
-      scrollNativo.interpolate({
-        inputRange: [-altoPortada, 0],
-        outputRange: [2, 1],
-        extrapolateLeft: "extend",
-        extrapolateRight: "clamp",
-      }),
-    [scrollNativo, altoPortada],
-  );
-
-  const cover =
-    profile.cover !== null && profile.cover !== fallaPortada
-      ? profile.cover
-      : null;
-  const cielo = gradienteCieloPerfil(profile.color, isDark);
-  const alFallarPortada = () => setFallaPortada(profile.cover);
 
   return (
     <BloqueoScrollContext.Provider value={bloqueo}>
       <PausaBrilloContext.Provider value={desplazando}>
         <View style={{ flex: 1, backgroundColor: fondoPerfil(isDark) }}>
           <Animated.ScrollView
-            ref={scrollRef}
             animatedProps={propsBloqueo}
-            // El marco del scroll empieza bajo la barra de estado y la portada se dibuja hacia
-            // arriba (`overflow: visible`): en iOS 26 la pestaña aplica su efecto de borde
-            // (el nublado blanco) al scroll que toca la hora, y así no queda nada debajo de ella
+            // El marco del scroll empieza bajo la barra de estado (`overflow: visible`): en iOS 26
+            // la pestaña aplica su efecto de borde (el nublado blanco) al scroll que toca la hora
             style={[estilos.scroll, { marginTop: insets.top }]}
             onScroll={onScroll}
             // Sin `scrollEventThrottle`: Animated.ScrollView usa 1 (un evento por cuadro); con
             // 16 las animaciones del header iban a ~60 Hz en pantallas de 120 Hz
             showsVerticalScrollIndicator={false}
             contentContainerStyle={{
-              paddingTop: ALTO_PORTADA,
               paddingBottom: 115,
             }}
           >
-            {/* Dentro del scroll y detrás del avatar (que se dibuja después) */}
-            <PortadaEstirable
-              cover={cover}
-              cielo={cielo}
-              insetTop={insets.top}
-              alto={altoPortada}
-              escala={escalaPortada}
-              onError={alFallarPortada}
-            />
+            {/* Antes que la información: el avatar se dibuja encima */}
+            <PortadaPerfil cover={profile.cover} isDark={isDark} />
 
             <InformacionPerfil
               profile={profile}
@@ -228,7 +156,6 @@ export function VistaPerfil({
               acciones={acciones}
               onSeguidores={onSeguidores}
               altoPortada={altoPortada}
-              colapso={colapso}
               finNombre={finNombre}
             />
 
@@ -247,17 +174,12 @@ export function VistaPerfil({
 
           <BarraSuperior
             profile={profile}
+            isDark={isDark}
             premium={premium}
             publicaciones={stats.publicaciones}
             derecha={derecha}
-            cover={cover}
-            cielo={cielo}
             insetTop={insets.top}
-            altoPortada={altoPortada}
-            headerFijoVisible={headerFijoVisible}
-            progresoDesenfoque={progresoDesenfoque}
-            progresoTitulo={progresoTitulo}
-            onErrorPortada={alFallarPortada}
+            visible={headerVisible}
           />
         </View>
       </PausaBrilloContext.Provider>

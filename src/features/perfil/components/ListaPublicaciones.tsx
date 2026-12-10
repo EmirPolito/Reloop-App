@@ -20,8 +20,8 @@ import { describeFirestoreError } from "@/lib/firestoreValues";
 const SEPARACION_FILAS = 14;
 
 /**
- * Publicaciones del perfil una por una, de dos en dos y del mismo tamaño que en home, sin
- * encabezado (ya se sabe de quién es). En el perfil propio, dentro de la foto y abajo, los
+ * Publicaciones del perfil una por una, de dos en dos y del mismo tamaño que en home. En el
+ * perfil propio, sin la píldora del vendedor y, dentro de la foto y abajo, los
  * botones de republicar, editar (abre un drawer) y eliminar (pide confirmar); cada acción avisa
  * arriba al terminar.
  */
@@ -78,7 +78,7 @@ export const ListaPublicaciones = memo(function ListaPublicaciones({
               key={item.id}
               item={item}
               cardWidth={cardWidth}
-              sinEncabezado
+              sinEncabezado={isOwn}
               favorite={favoritos.has(item.id)}
               onOpen={onOpen}
               onOpenSeller={openUserProfile}

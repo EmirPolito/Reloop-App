@@ -43,7 +43,7 @@ Antes de entregar cambios corre `npm run typecheck`, `npm run lint` y `npm test`
 - **Inicio.** Búsqueda, categorías, y las publicaciones de la comunidad en tiempo real.
 - **Publicaciones.** Se crean con hasta 4 fotos, nombre, descripción, categoría y precio; en ventas y comidas, también con productos (cada uno con foto y precio). Admiten reportes y favoritos. En ventas y comidas se piden desde la publicación (cantidades, resumen y método de pago) y el pedido llega al chat; ahí el vendedor puede pedir una calificación, y las reseñas de quienes compraron dan las estrellas de la publicación y la valoración del perfil.
 - **Chats.** Una conversación por pareja de personas, con mensajes y fotos en tiempo real, aviso de mensajes sin leer, búsqueda y acceso a la publicación de la que se habla. Las llamadas y videollamadas aún no están disponibles.
-- **Perfil.** Foto, nombre, descripción, etiquetas, stickers y color, guardados en la nube. Cualquier persona puede ver el perfil público de otra. Incluye el modo oscuro.
+- **Perfil.** Foto, nombre, descripción, stickers y color, guardados en la nube. Cualquier persona puede ver el perfil público de otra. Incluye el modo oscuro.
 - Cambiar correo, cambiar contraseña, términos y privacidad muestran "próximamente".
 - La interfaz usa la tipografía Poppins.
 

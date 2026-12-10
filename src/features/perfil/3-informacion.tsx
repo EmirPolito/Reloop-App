@@ -1,31 +1,25 @@
 import type { ReactNode } from "react";
-import { StyleSheet, View } from "react-native";
-import Animated, {
-  Extrapolation,
-  interpolate,
-  useAnimatedStyle,
-  type DerivedValue,
-  type SharedValue,
-} from "react-native-reanimated";
+import { StyleSheet, View, type LayoutChangeEvent } from "react-native";
+import type { SharedValue } from "react-native-reanimated";
 
 import { PressableScale } from "@/components/PressableScale";
 import { PremiumBadge } from "@/components/ui/PremiumBadge";
+import { UserAvatar } from "@/components/ui/UserAvatar";
+import { IconoEstrella } from "@/features/home/components/IconosTarjeta";
 import { Text } from "@/features/shared/Text";
-import { RECORRIDO } from "./2-barra-superior";
 import { PerfilAvatar } from "./components/PerfilAvatar";
-import { LADO_AVATAR, coloresTarjeta, fondoPerfil } from "./estilos";
-import { conArroba } from "./nombreUsuario";
-import { PildoraPerfil } from "./PildoraPerfil";
+import { LADO_AVATAR, fondoPerfil } from "./estilos";
+import { usePerfilesDe } from "./hooks/usePerfilDe";
+import { IconoPerfil, IconoPublicaciones } from "./iconosPerfil";
 import { DESCRIPCION_POR_DEFECTO, type DatosPerfil } from "./temasPerfil";
 
-/** Cuánto sobresale el avatar por encima del borde inferior de la portada */
-export const SOLAPE_AVATAR = 44;
+/** Cuánto sube el avatar sobre la portada (menos = más abajo) */
+export const SOLAPE_AVATAR = 108;
 /** Borde del color de la pantalla alrededor del avatar */
-export const BORDE_AVATAR = 3;
-/** Tamaño final del avatar al colapsar (se esconde bajo el header) */
-const ESCALA_AVATAR_MIN = 0.6;
-/** Espacio entre el avatar y el nombre */
-const ESPACIO_NOMBRE = 0;
+export const BORDE_AVATAR = 4;
+/** Cuántos círculos caben en las fotos encimadas de seguidores */
+const CIRCULOS_SEGUIDORES = 4;
+const LADO_SEGUIDOR = 34;
 
 /** Formatea números grandes estilo red social: 12.6k, 1.2M */
 export function formatearNumero(valor: number): string {
@@ -40,43 +34,65 @@ export function formatearNumero(valor: number): string {
   return String(valor);
 }
 
-/** Una estadística: el número arriba y su nombre debajo */
-export function Estadistica({
-  valor,
-  etiqueta,
-  colorTexto,
-  suave,
+/** Avatar, nombre y descripción, centrados (también la vista previa de Editar perfil) */
+export function IdentidadPerfil({
+  profile,
+  isDark,
+  placeholder,
+  premium,
+  onLayoutNombre,
 }: {
-  valor: string;
-  etiqueta: string;
-  colorTexto: string;
-  suave: string;
+  profile: DatosPerfil;
+  isDark: boolean;
+  placeholder: "icono" | "iniciales";
+  premium: boolean;
+  onLayoutNombre?: (e: LayoutChangeEvent) => void;
 }) {
+  const colorTexto = isDark ? "#F1F5F9" : "#101010";
+  const ladoMarco = LADO_AVATAR + BORDE_AVATAR * 2;
+
   return (
-    <View style={estilos.estadistica}>
-      <Text
-        numberOfLines={1}
-        style={[estilos.estadisticaValor, { color: colorTexto }]}
+    <View style={estilos.identidad}>
+      <View
+        style={{
+          width: ladoMarco,
+          height: ladoMarco,
+          borderRadius: ladoMarco / 2,
+          padding: BORDE_AVATAR,
+          backgroundColor: fondoPerfil(isDark),
+        }}
       >
-        {valor}
-      </Text>
-      <Text
-        numberOfLines={1}
-        adjustsFontSizeToFit
-        minimumFontScale={0.8}
-        style={[estilos.estadisticaEtiqueta, { color: suave }]}
-      >
-        {etiqueta}
+        <View style={estilos.avatar}>
+          <PerfilAvatar
+            photo={profile.photo}
+            orb={profile.orb}
+            color={profile.color}
+            name={profile.name}
+            placeholder={placeholder}
+          />
+        </View>
+      </View>
+
+      <View style={estilos.filaNombre} onLayout={onLayoutNombre}>
+        <Text numberOfLines={2} style={[estilos.nombre, { color: colorTexto }]}>
+          {profile.name}
+        </Text>
+        {premium ? (
+          <PremiumBadge size={24} style={estilos.insigniaNombre} />
+        ) : null}
+      </View>
+
+      <Text style={[estilos.descripcion, { color: colorTexto }]}>
+        {profile.description.trim() || DESCRIPCION_POR_DEFECTO}
       </Text>
     </View>
   );
 }
 
 /**
- * Debajo de la portada: el avatar (sobresale de ella y se encoge al colapsar) con las píldoras
- * a su derecha; luego nombre, @usuario, descripción, las tres estadísticas y las acciones
- * (Mensaje y Seguir en el perfil ajeno). Avisa dónde termina el nombre para que el título
- * pequeño del header entre justo cuando el grande pasa por debajo.
+ * Debajo de la portada: avatar, nombre, descripción, las tres píldoras (posts, valoración y
+ * seguidores), las fotos de los seguidores y las acciones. Avisa dónde termina el nombre para
+ * que el título pequeño del header entre justo cuando el grande pasa por debajo.
  */
 export function InformacionPerfil({
   profile,
@@ -87,173 +103,186 @@ export function InformacionPerfil({
   acciones,
   onSeguidores,
   altoPortada,
-  colapso,
   finNombre,
 }: {
   profile: DatosPerfil;
   isDark: boolean;
   placeholder: "icono" | "iniciales";
   premium: boolean;
-  stats: { publicaciones: number; seguidores: number; reputacion: string };
+  stats: {
+    publicaciones: number;
+    seguidores: number;
+    seguidoresIds: string[];
+    seguidosIds: string[];
+    reputacion: string;
+  };
   acciones?: ReactNode;
   onSeguidores?: () => void;
   altoPortada: number;
-  /** Scroll recortado al recorrido de la portada */
-  colapso: DerivedValue<number>;
   finNombre: SharedValue<number>;
 }) {
-  const fondo = fondoPerfil(isDark);
-  const { suave } = coloresTarjeta(isDark);
-  // Lo de debajo de los números: en oscuro, claro pero no tanto
-  const suaveStats = isDark ? "#C4C7CC" : suave;
   const colorTexto = isDark ? "#F1F5F9" : "#101010";
-  const colorLinea = isDark ? "#ffffff24" : "#E4E4E7";
-  const ladoMarco = LADO_AVATAR + BORDE_AVATAR * 2;
-
-  // El avatar se encoge hacia abajo a la izquierda mientras la portada colapsa
-  const estiloAvatar = useAnimatedStyle(() => ({
-    transform: [
-      {
-        scale: interpolate(
-          colapso.get(),
-          [0, RECORRIDO],
-          [1, ESCALA_AVATAR_MIN],
-          Extrapolation.CLAMP,
-        ),
-      },
-    ],
-  }));
+  const fondoPildora = { backgroundColor: isDark ? "#ffffff17" : "#EDEDEF" };
+  const textoPildora = [estilos.textoPildora, { color: colorTexto }];
 
   return (
     <>
-      <View
-        style={[
-          estilos.filaAvatar,
-          { marginTop: -SOLAPE_AVATAR - BORDE_AVATAR },
-        ]}
-      >
-        <Animated.View
-          style={[
-            {
-              width: ladoMarco,
-              height: ladoMarco,
-              borderRadius: ladoMarco / 2,
-              padding: BORDE_AVATAR,
-              backgroundColor: fondo,
-              transformOrigin: "left bottom",
-            },
-            estiloAvatar,
-          ]}
-        >
-          <View style={estilos.avatar}>
-            <PerfilAvatar
-              photo={profile.photo}
-              orb={profile.orb}
-              color={profile.color}
-              name={profile.name}
-              placeholder={placeholder}
-            />
-          </View>
-        </Animated.View>
+      <IdentidadPerfil
+        profile={profile}
+        isDark={isDark}
+        placeholder={placeholder}
+        premium={premium}
+        onLayoutNombre={(e) => {
+          const { y, height } = e.nativeEvent.layout;
+          // La identidad empieza antes de que termine la portada
+          finNombre.set(
+            altoPortada - SOLAPE_AVATAR - BORDE_AVATAR + y + height,
+          );
+        }}
+      />
 
-        {profile.pills.length > 0 ? (
-          <View style={estilos.pildorasAvatar}>
-            {profile.pills.map((pill) => (
-              <PildoraPerfil
-                key={pill.id}
-                text={pill.text}
-                color={pill.color}
-                icon={pill.icon}
-                isDark={isDark}
-              />
-            ))}
-          </View>
-        ) : null}
+      <View style={estilos.stats}>
+        <View style={[estilos.pildora, fondoPildora]}>
+          <IconoPublicaciones size={15} color={colorTexto} />
+          <Text style={textoPildora}>
+            {formatearNumero(stats.publicaciones)}{" "}
+            {stats.publicaciones === 1 ? "post" : "posts"}
+          </Text>
+        </View>
+        <View style={[estilos.pildora, fondoPildora]}>
+          <IconoEstrella size={14} color={colorTexto} />
+          <Text style={textoPildora}>{stats.reputacion} valoración</Text>
+        </View>
+        <PressableScale
+          accessibilityRole="button"
+          accessibilityLabel="Ver seguidores y seguidos"
+          disabled={!onSeguidores}
+          onPress={onSeguidores}
+          scaleTo={0.96}
+          hitSlop={8}
+          style={[estilos.pildora, fondoPildora]}
+        >
+          <IconoPerfil size={15} color={colorTexto} />
+          <Text style={textoPildora}>
+            {formatearNumero(stats.seguidores)}{" "}
+            {stats.seguidores === 1 ? "seguidor" : "seguidores"}
+          </Text>
+        </PressableScale>
       </View>
 
-      <View style={estilos.info}>
-        <View
-          style={estilos.filaNombre}
-          onLayout={(e) => {
-            const { y, height } = e.nativeEvent.layout;
-            // `info` empieza tras la fila del avatar: se suma su posición
-            finNombre.set(
-              altoPortada +
-                (ladoMarco - SOLAPE_AVATAR) +
-                ESPACIO_NOMBRE +
-                y +
-                height,
-            );
-          }}
-        >
-          <Text
-            numberOfLines={2}
-            style={[estilos.nombre, { color: colorTexto }]}
-          >
-            {profile.name}
-          </Text>
-          {premium ? (
-            <PremiumBadge size={24} style={estilos.insigniaNombre} />
-          ) : null}
-        </View>
-        {profile.username ? (
-          <Text
-            // En oscuro, el mismo claro que en Editar perfil
-            style={[estilos.usuario, { color: isDark ? "#C4C7CC" : suave }]}
-          >
-            {conArroba(profile.username)}
-          </Text>
-        ) : null}
-
-        <Text style={[estilos.descripcion, { color: colorTexto }]}>
-          {profile.description.trim() || DESCRIPCION_POR_DEFECTO}
-        </Text>
-
-        {/* Las tres estadísticas, sin iconos, separadas por dos líneas finas */}
-        <View style={estilos.stats}>
-          <Estadistica
-            valor={formatearNumero(stats.publicaciones)}
-            etiqueta={stats.publicaciones === 1 ? "Subido" : "Subidos"}
-            colorTexto={colorTexto}
-            suave={suaveStats}
-          />
-          <View style={[estilos.linea, { backgroundColor: colorLinea }]} />
-          <PressableScale
-            accessibilityRole="button"
-            accessibilityLabel="Ver seguidores y seguidos"
-            disabled={!onSeguidores}
-            onPress={onSeguidores}
-            scaleTo={0.96}
-            style={estilos.estadisticaBoton}
-          >
-            <Estadistica
-              valor={formatearNumero(stats.seguidores)}
-              etiqueta={stats.seguidores === 1 ? "Seguidor" : "Seguidores"}
-              colorTexto={colorTexto}
-              suave={suaveStats}
-            />
-          </PressableScale>
-          <View style={[estilos.linea, { backgroundColor: colorLinea }]} />
-          <Estadistica
-            valor={stats.reputacion}
-            etiqueta="Valoración"
-            colorTexto={colorTexto}
-            suave={suaveStats}
-          />
-        </View>
-
-        {acciones ? <View style={estilos.acciones}>{acciones}</View> : null}
+      <View style={estilos.grupos}>
+        <GrupoPersonas
+          titulo="Seguidores"
+          ids={stats.seguidoresIds}
+          isDark={isDark}
+          onPress={onSeguidores}
+        />
+        <GrupoPersonas
+          titulo="Seguidos"
+          ids={stats.seguidosIds}
+          isDark={isDark}
+          onPress={onSeguidores}
+        />
       </View>
+
+      {acciones ? <View style={estilos.acciones}>{acciones}</View> : null}
     </>
   );
 }
 
+/**
+ * Fotos encimadas con su nombre debajo (Seguidores o Seguidos): hasta cuatro; si hay más, el
+ * último círculo dice cuántos faltan ("+5"). Sin nadie, un círculo vacío. Al tocarlas abre la
+ * lista completa.
+ */
+function GrupoPersonas({
+  titulo,
+  ids,
+  isDark,
+  onPress,
+}: {
+  titulo: string;
+  ids: string[];
+  isDark: boolean;
+  onPress?: () => void;
+}) {
+  const visibles = ids.slice(
+    0,
+    ids.length > CIRCULOS_SEGUIDORES
+      ? CIRCULOS_SEGUIDORES - 1
+      : CIRCULOS_SEGUIDORES,
+  );
+  const restantes = ids.length - visibles.length;
+  const perfiles = usePerfilesDe(visibles);
+  const borde = { borderColor: fondoPerfil(isDark) };
+  const relleno = { backgroundColor: isDark ? "#2A2A2A" : "#EDEDEF" };
+
+  return (
+    <PressableScale
+      accessibilityRole="button"
+      accessibilityLabel={`${titulo}: ${ids.length}`}
+      disabled={!onPress}
+      onPress={onPress}
+      scaleTo={0.96}
+      style={estilos.grupo}
+    >
+      <View style={estilos.apilados}>
+        {ids.length === 0 ? (
+          <View style={[estilos.seguidor, estilos.circulo, borde, relleno]}>
+            <IconoPerfil size={18} color="#9CA3AF" />
+          </View>
+        ) : null}
+        {visibles.map((id, i) => {
+          const perfil = perfiles.get(id);
+          return (
+            <View
+              key={id}
+              style={[estilos.seguidor, borde, i > 0 && estilos.encimado]}
+            >
+              <UserAvatar
+                photo={perfil?.photo ?? null}
+                orb={perfil?.orb ?? null}
+                name={perfil?.name ?? "Usuario"}
+                size={LADO_SEGUIDOR}
+              />
+            </View>
+          );
+        })}
+        {restantes > 0 ? (
+          <View
+            style={[
+              estilos.seguidor,
+              estilos.encimado,
+              estilos.circulo,
+              borde,
+              relleno,
+            ]}
+          >
+            <Text
+              style={[
+                estilos.textoRestantes,
+                { color: isDark ? "#F1F5F9" : "#101010" },
+              ]}
+            >
+              +{formatearNumero(restantes)}
+            </Text>
+          </View>
+        ) : null}
+      </View>
+      <Text
+        style={[estilos.tituloGrupo, { color: isDark ? "#F1F5F9" : "#101010" }]}
+      >
+        {titulo}
+      </Text>
+    </PressableScale>
+  );
+}
+
 const estilos = StyleSheet.create({
-  filaAvatar: {
-    flexDirection: "row",
-    alignItems: "flex-end",
-    justifyContent: "space-between",
-    paddingHorizontal: 16,
+  identidad: {
+    marginTop: -SOLAPE_AVATAR - BORDE_AVATAR,
+    alignItems: "center",
+    paddingHorizontal: 32,
   },
   avatar: {
     width: LADO_AVATAR,
@@ -261,57 +290,68 @@ const estilos = StyleSheet.create({
     borderRadius: LADO_AVATAR / 2,
     overflow: "hidden",
   },
-  // Píldoras a la derecha del avatar
-  pildorasAvatar: {
-    flex: 1,
-    flexDirection: "row",
-    flexWrap: "nowrap",
-    alignItems: "center",
-    justifyContent: "flex-end",
-    gap: 9,
-    marginLeft: 10,
-    marginRight: -6,
-    paddingBottom: 14,
-    overflow: "hidden",
-  },
-  info: { paddingHorizontal: 16, paddingTop: ESPACIO_NOMBRE, gap: 4 },
   filaNombre: {
     flexDirection: "row",
     alignItems: "center",
     gap: 6,
-    marginTop: 1,
+    marginTop: 4,
   },
   nombre: {
     flexShrink: 1,
+    textAlign: "center",
     fontFamily: "Inter_600SemiBold",
     fontSize: 19,
     letterSpacing: -0.4,
     lineHeight: 26,
   },
   insigniaNombre: { marginTop: 1.55, marginLeft: -4 },
-  usuario: { fontFamily: "Inter_400Regular", fontSize: 14.5, marginTop: -6.5 },
   descripcion: {
+    textAlign: "center",
     fontFamily: "Inter_400Regular",
-    fontSize: 15,
+    fontSize: 14.5,
     lineHeight: 20,
-    marginTop: 9,
+    marginTop: 4,
   },
-  // Tres estadísticas a todo el ancho, más abajo que las píldoras para que no se vean juntas
-  stats: { flexDirection: "row", alignItems: "center", marginTop: 30 },
-  estadistica: { flex: 1, alignItems: "center", gap: 2 },
-  estadisticaBoton: { flex: 1 },
-  estadisticaValor: {
-    fontFamily: "Inter_500Medium",
-    fontSize: 17,
-    lineHeight: 22,
+  stats: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    justifyContent: "center",
+    gap: 8,
+    marginTop: 14,
+    paddingHorizontal: 12,
   },
-  estadisticaEtiqueta: {
-    fontFamily: "Inter_400Regular",
-    fontSize: 13.5,
-    lineHeight: 17,
+  pildora: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 5,
+    height: 26,
+    paddingHorizontal: 10,
+    borderRadius: 13,
   },
-  // Las dos líneas finas que separan las estadísticas
-  linea: { width: StyleSheet.hairlineWidth * 2, height: 34 },
+  textoPildora: { fontFamily: "Inter_500Medium", fontSize: 12 },
+  grupos: {
+    flexDirection: "row",
+    justifyContent: "center",
+    gap: 32,
+    marginTop: 16,
+  },
+  grupo: { alignItems: "center", gap: 6 },
+  apilados: { flexDirection: "row", alignItems: "center" },
+  tituloGrupo: { fontFamily: "Inter_500Medium", fontSize: 13 },
+  seguidor: { borderWidth: 2, borderRadius: LADO_SEGUIDOR },
+  encimado: { marginLeft: -11 },
+  circulo: {
+    width: LADO_SEGUIDOR + 4,
+    height: LADO_SEGUIDOR + 4,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  textoRestantes: { fontFamily: "Inter_600SemiBold", fontSize: 12 },
   // Mensaje y Seguir: uno junto al otro y del mismo ancho
-  acciones: { flexDirection: "row", gap: 10, marginTop: 14 },
+  acciones: {
+    flexDirection: "row",
+    gap: 10,
+    marginTop: 14,
+    paddingHorizontal: 16,
+  },
 });

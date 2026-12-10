@@ -60,6 +60,7 @@ encuentro) y se renueva cada 45 s (20 s en encuentro) si estás quieto. Solo en 
 - `repositorioMapa.ts`, `repositorioEncuentros.ts`: Firestore. `reglasMapa.ts`, `campus.ts`,
   `geometria.ts`, `ruta.ts`: lógica pura con pruebas en `tests/domain.test.ts`.
 - `PantallaMapa.tsx`, `MapaInteractivo.tsx`, `VistaMapa.native.tsx`, `components/`: interfaz.
-- `plano.ts` (qué hay en el campus y dónde) y `estiloCampus.ts` (lo dibuja como mapa plano, estilo
-  navegación). Las distancias se "abren" para que quepan muchas personas, y los vendedores que se
+- El campus es una maqueta en 3D calcada de la foto satelital: `maqueta.ts` (edificios, caminos,
+  canchas y setos, en metros) y `capaMaqueta.ts` (cómo se dibuja, con WebGL y sin librerías). La intro de
+  ubicación sale la primera vez y después solo si se apaga el interruptor del perfil. Los vendedores que se
   taparían se agrupan con un contador.

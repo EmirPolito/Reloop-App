@@ -24,6 +24,7 @@ import { estaEnCampus } from "./campus";
 import { distanciaMetros, type Coordenada } from "./geometria";
 import { useAccionesEncuentro } from "./hooks/useAccionesEncuentro";
 import { useEncuadre } from "./hooks/useEncuadre";
+import { useEntregas } from "./hooks/useEntregas";
 import { useProductosDe } from "./hooks/useProductosDe";
 import { useRuta } from "./hooks/useRuta";
 import { useUbicacionesCampus } from "./hooks/useUbicacionesCampus";
@@ -101,11 +102,11 @@ export function MapaInteractivo({ onSalir }: { onSalir: () => void }) {
   const [altoMedido, setAltoTarjeta] = useState(0);
   const { personas: visibles, error: errorLectura } = useUbicacionesCampus(uid, true);
 
-  // Todos los que le quieren comprar (o a quienes les pidió); el panel muestra uno a la vez
+  // Todos los que le quieren comprar (o a quienes les pidió); se ven las rutas de los elegidos
   const abiertos = useMemo(() => encuentrosVigentes(mapa.encuentros, uid), [mapa.encuentros, uid]);
   const otros = useMemo(() => abiertos.map((e) => otraPersona(e, uid)), [abiertos, uid]);
-  const [enPanel, setEnPanel] = useState<string | null>(null);
-  const encuentro = abiertos.find((e) => otraPersona(e, uid) === enPanel) ?? abiertos[0] ?? null;
+  const { elegidas, enPanel, tocar } = useEntregas(otros);
+  const encuentro = abiertos.find((e) => otraPersona(e, uid) === enPanel) ?? null;
   const otroUid = encuentro ? otraPersona(encuentro, uid) : null;
   // Dónde va cada uno y el camino hasta ahí, por persona
   const [seguimientos, setSeguimientos] = useState<ReadonlyMap<string, Seguimiento>>(new Map());
@@ -206,10 +207,10 @@ export function MapaInteractivo({ onSalir }: { onSalir: () => void }) {
     }
     return abiertos.flatMap((e) => {
       const id = otraPersona(e, uid);
-      const ruta = seguimientos.get(id)?.ruta;
+      const ruta = elegidas.includes(id) ? seguimientos.get(id)?.ruta : null;
       return ruta ? [{ uid: id, puntos: ruta.puntos, marcada: e.estado === "aceptado" }] : [];
     });
-  }, [abiertos, seguimientos, uid, rutaElegida, elegida]);
+  }, [abiertos, elegidas, seguimientos, uid, rutaElegida, elegida]);
 
   const aviso = useAvisoDeCierre(mapa.encuentros);
 
@@ -266,7 +267,7 @@ export function MapaInteractivo({ onSalir }: { onSalir: () => void }) {
     if (posicionPropia) control.current?.centrarEn(posicionPropia);
   };
   const verTodo = () => {
-    const lejos = encuentro ? [...seguimientos.values()].map((s) => s.coordenada) : [destino];
+    const lejos = encuentro ? elegidas.map((id) => seguimientos.get(id)?.coordenada ?? null) : [destino];
     const puntos = [posicionPropia, ...lejos].filter((c) => c !== null);
     if (puntos.length > 1) control.current?.encuadrar(puntos);
     else control.current?.verCampus();
@@ -316,7 +317,7 @@ export function MapaInteractivo({ onSalir }: { onSalir: () => void }) {
             setSeleccionada(id);
             if (id) setEligiendo(false);
           }
-          else if (id && otros.includes(id)) setEnPanel(id);
+          else if (id && otros.includes(id)) tocar(id);
         }}
         rutas={rutas}
         margenSuperior={margenSuperior}
@@ -356,7 +357,8 @@ export function MapaInteractivo({ onSalir }: { onSalir: () => void }) {
               esComprador={encuentro.compradorId === uid}
               otro={personaPendiente}
               interesados={interesados}
-              onCambiar={setEnPanel}
+              elegidas={elegidas}
+              onCambiar={tocar}
               premium={premium.has(personaPendiente.uid)}
               categoria={categoriaPedida ? categoryFor(categoriaPedida).label : null}
               ruta={seguido?.ruta ?? null}

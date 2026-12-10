@@ -35,27 +35,27 @@ export const MARGEN_CAMPUS_M = 100;
  * afina con el polígono.
  */
 export const CAMPUS_CAJA = {
-  sur: 18.0462,
+  sur: 18.0460,
   norte: 18.0499,
   oeste: -94.4044,
   este: -94.3994,
 } as const;
 
-/** Donde abre el mapa (en el plano, con las distancias ya abiertas de `plano.ts`) */
+/** Donde abre el mapa */
 export const REGION_INICIAL = {
-  latitude: 18.04796,
-  longitude: -94.40132,
+  latitude: 18.0479,
+  longitude: -94.40154,
 } as const;
 
 /**
- * Hasta dónde se puede mover el mapa: solo la escuela y el monte que la rodea. Por el sur sobra
- * terreno para que las tarjetas no tapen los edificios.
+ * Hasta dónde se puede mover el mapa: solo la universidad. Por el sur sobra un poco para que las
+ * tarjetas no tapen los edificios.
  */
 export const LIMITES_VISTA = {
-  sur: 18.0443,
-  norte: 18.0525,
-  oeste: -94.4056,
-  este: -94.3984,
+  sur: 18.0455,
+  norte: 18.0502,
+  oeste: -94.4042,
+  este: -94.3990,
 } as const;
 
 /** `true` si el punto está dentro del campus o a menos de `margen` metros de su orilla */

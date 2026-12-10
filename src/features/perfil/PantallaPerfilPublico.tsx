@@ -11,6 +11,7 @@ import { BotonHeaderPerfil } from "./2-barra-superior";
 import { VistaPerfil } from "./VistaPerfil";
 import { EsqueletoPerfil } from "./components/EsqueletoPerfil";
 import { useSeguidores } from "./hooks/useSeguidores";
+import { useSiguiendo } from "./hooks/useSiguiendo";
 import { usePerfilPublico } from "./hooks/usePerfilPublico";
 import {
   IconoCheck,
@@ -32,7 +33,9 @@ export function PantallaPerfilPublico({ userId }: { userId: string }) {
     useUserProducts(userId);
   const { openProduct, openFollows } = useNavegacion();
   const openChat = useAbrirChat();
-  const { followersCount, isFollowing, toggleFollow } = useSeguidores(userId);
+  const { followerIds, followersCount, isFollowing, toggleFollow } =
+    useSeguidores(userId);
+  const followingIds = useSiguiendo(userId);
   const premium = useIsPremium(userId);
   const isOwn = userId === uid;
 
@@ -79,6 +82,8 @@ export function PantallaPerfilPublico({ userId }: { userId: string }) {
         stats={{
           publicaciones: userProducts.length,
           seguidores: followersCount,
+          seguidoresIds: followerIds,
+          seguidosIds: followingIds,
           reputacion: averageRatingLabel(userProducts),
         }}
         onSeguidores={() => openFollows(userId)}

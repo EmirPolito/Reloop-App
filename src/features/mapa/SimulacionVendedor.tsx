@@ -13,6 +13,7 @@ import { BotonAccion, coloresMapa, margenBajoTarjeta, TarjetaMapa } from "./comp
 import { TarjetaDeslizante, ZonaTarjetas } from "./components/TarjetaDeslizante";
 import type { Coordenada } from "./geometria";
 import { useEncuadre } from "./hooks/useEncuadre";
+import { useEntregas } from "./hooks/useEntregas";
 import { useVisibilidad } from "./hooks/useVisibilidad";
 import { caminosDeCompradores, rutaDelComprador } from "./simulacion";
 import type { ControlMapa } from "./tiposVista";
@@ -48,7 +49,6 @@ export function SimulacionVendedor({
   const { visible, alternar } = useVisibilidad();
   const [altoTarjeta, setAltoTarjeta] = useState(0);
   const [avances, setAvances] = useState<Avances>(AL_EMPEZAR);
-  const [enPanel, setEnPanel] = useState<string | null>(null);
 
   const andando = Object.values(avances).some((a) => a !== null && a < 1);
   useEffect(() => {
@@ -73,7 +73,8 @@ export function SimulacionVendedor({
     const ruta = rutaDelComprador(caminos[i], avance ?? 0);
     return [{ ...comprador, ruta, aceptado: avance !== null, coordenada: ruta.puntos[ruta.puntos.length - 1] }];
   });
-  const actual = abiertos.find((c) => c.uid === enPanel) ?? abiertos[0] ?? null;
+  const { elegidas, enPanel, tocar } = useEntregas(abiertos.map((c) => c.uid));
+  const actual = abiertos.find((c) => c.uid === enPanel) ?? null;
 
   const quitar = (id: string) =>
     setAvances((previos) => Object.fromEntries(Object.entries(previos).filter(([otro]) => otro !== id)));
@@ -85,10 +86,10 @@ export function SimulacionVendedor({
         personas={abiertos}
         yo={visible ? { uid, nombre: profile.name, foto: profile.photo, orbe: profile.orb, coordenada: yo } : null}
         seleccionada={abiertos.length > 1 ? (actual?.uid ?? null) : null}
-        onSeleccionar={(id) => id && setEnPanel(id)}
-        rutas={abiertos.map((c) => ({ uid: c.uid, puntos: c.ruta.puntos, marcada: c.aceptado }))}
+        onSeleccionar={(id) => id && tocar(id)}
+        rutas={abiertos.filter((c) => elegidas.includes(c.uid)).map((c) => ({ uid: c.uid, puntos: c.ruta.puntos, marcada: c.aceptado }))}
         zona={estaEnCajaDelCampus(yo) ? null : yo}
-        margenSuperior={insets.top + 62}
+        margenSuperior={insets.top + 70}
         margenInferior={altoTarjeta + margenBajoTarjeta(insets.bottom)}
         isDark={isDark}
         controlRef={control}
@@ -100,7 +101,7 @@ export function SimulacionVendedor({
         onSalir={onSalir}
         onVisibilidad={alternar}
         onUbicarme={() => control.current?.centrarEn(yo)}
-        onVerTodo={() => control.current?.encuadrar([yo, ...abiertos.map((c) => c.coordenada)])}
+        onVerTodo={() => control.current?.encuadrar([yo, ...abiertos.filter((c) => elegidas.includes(c.uid)).map((c) => c.coordenada)])}
       />
 
       <ZonaTarjetas>
@@ -122,7 +123,8 @@ export function SimulacionVendedor({
               esComprador={false}
               otro={actual}
               interesados={abiertos}
-              onCambiar={setEnPanel}
+              elegidas={elegidas}
+              onCambiar={tocar}
               premium={false}
               categoria={actual.categoria}
               ruta={actual.ruta}

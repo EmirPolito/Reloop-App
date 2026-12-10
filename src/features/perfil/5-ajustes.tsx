@@ -22,6 +22,7 @@ import {
   IconoCandadoLinea,
   IconoCerrarSesionLinea,
   IconoDocumentoLinea,
+  IconoEditar,
   IconoFlecha,
   IconoLunaLinea,
   IconoMensajeLinea,
@@ -45,13 +46,12 @@ import {
 /**
  * Ajustes al final del perfil propio: General y Más (términos, privacidad, cerrar sesión y
  * eliminar cuenta),
- * con las opciones separadas por una línea. Editar perfil está
- * en el botón de arriba a la derecha del perfil.
+ * con las opciones separadas por una línea. Editar perfil es la primera de General.
  */
 export function AjustesPerfil({ isDark }: { isDark: boolean }) {
   const { signOut } = useAuth();
   const { setIsDark } = useAppTheme();
-  const { openLegal } = useNavegacion();
+  const { openLegal, openEditProfile } = useNavegacion();
   const [notificationsEnabled, setNotificationsEnabled] = useState(true);
 
   const [confirmando, setConfirmando] = useState(false);
@@ -71,7 +71,7 @@ export function AjustesPerfil({ isDark }: { isDark: boolean }) {
   const cambiarUbicacion = useCallback(
     async (visible: boolean) => {
       if (!visible) {
-        if (!(await ocultarme())) {
+        if (!(await ocultarme(true))) {
           Alert.alert("No se pudo ocultar tu ubicación", "Inténtalo de nuevo.");
         }
         return;
@@ -122,6 +122,14 @@ export function AjustesPerfil({ isDark }: { isDark: boolean }) {
       {/* ========================== GENERAL ========================== */}
       <View style={[styles.settingsCard, tarjeta]}>
         <ListaAjustes isDark={isDark}>
+          <FilaAjuste
+            bg={rowBg}
+            icon={<IconoEditar size={22} color={colorIcono} />}
+            label="Editar perfil"
+            textColor={textoFila}
+            onPress={openEditProfile}
+            right={<IconoFlecha size={22} color={flecha} />}
+          />
           <FilaAjuste
             bg={rowBg}
             icon={

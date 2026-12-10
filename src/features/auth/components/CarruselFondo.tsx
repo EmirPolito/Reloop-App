@@ -16,7 +16,7 @@ import Animated, {
 } from "react-native-reanimated";
 
 /** Publicaciones de ejemplo (comida, ventas, etc.) que pasan de fondo. */
-const PUBLICACIONES = [
+export const PUBLICACIONES = [
   require("@/assets/images/auth/Nueva carpeta/1.jpeg"),
   require("@/assets/images/auth/Nueva carpeta/2.jpeg"),
   require("@/assets/images/auth/Nueva carpeta/3.jpeg"),

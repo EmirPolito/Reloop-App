@@ -155,6 +155,24 @@ export function encuentrosVigentes(encuentros: readonly Encuentro[], uid: string
     .filter((e) => !vistos.has(otraPersona(e, uid)) && vistos.add(otraPersona(e, uid)));
 }
 
+export interface SeleccionEntregas {
+  /** Personas cuya ruta se ve en el mapa */
+  elegidas: string[];
+  /** De quién es el panel */
+  enPanel: string | null;
+}
+
+/**
+ * Al tocar a alguien: se suma a las rutas que se ven y pasa al panel. Tocar a quien ya está en el
+ * panel quita su ruta, salvo que sea la única.
+ */
+export function tocarEntrega({ elegidas, enPanel }: SeleccionEntregas, id: string): SeleccionEntregas {
+  if (!elegidas.includes(id)) return { elegidas: [...elegidas, id], enPanel: id };
+  if (id !== enPanel || elegidas.length === 1) return { elegidas, enPanel: id };
+  const quedan = elegidas.filter((otra) => otra !== id);
+  return { elegidas: quedan, enPanel: quedan[quedan.length - 1] };
+}
+
 /** Redondea a ~1 m (5 decimales): nadie necesita más precisión y no se guarda de más */
 export function redondearCoordenada(valor: number): number {
   return Math.round(valor * 1e5) / 1e5;

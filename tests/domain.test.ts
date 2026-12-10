@@ -79,7 +79,7 @@ import { distanciaMetros, estaDentroDePoligono, formatearDistancia, formatearDur
 import { ajustarRuta, calcularRuta, rutaDesdeRespuesta, rutaRecta } from "@/features/mapa/ruta";
 import { nombrePedido, productosEnMapa, seEntregaEnCampus,
   CRITERIO_ENCUENTRO, CRITERIO_VISIBLE, debePublicar, encuentrosVigentes, mapConfigMapa, mapEncuentro, mapUbicacion,
-  otraPersona, transicionPermitida, ubicacionVigente,
+  otraPersona, tocarEntrega, transicionPermitida, ubicacionVigente,
 } from "@/features/mapa/reglasMapa";
 import type { Encuentro } from "@/features/mapa/tiposMapa";
 import { isRemoteImage, optimizedImageUrl } from "@/lib/imageUrl";
@@ -187,8 +187,8 @@ describe("barra de navegación por ruta", () => {
 });
 
 describe("onboarding", () => {
-  it("son cuatro pasos: avatar, fondo, etiquetas y usuario", () => {
-    assert.deepEqual([...PASOS_ONBOARDING], ["avatar", "fondo", "etiquetas", "usuario"]);
+  it("son tres pasos: avatar, fondo y usuario", () => {
+    assert.deepEqual([...PASOS_ONBOARDING], ["avatar", "fondo", "usuario"]);
   });
   it("retoma el paso guardado y vuelve al primero si el valor no sirve", () => {
     assert.equal(pasoDesdeIndice("2"), 2);
@@ -1092,6 +1092,16 @@ describe("mapa del campus: reglas de ubicaciones y encuentros", () => {
     assert.deepEqual(encuentrosVigentes(varios, "vendedor").map((e) => e.compradorId), ["comprador", "otro"]);
     assert.equal(otraPersona(encuentro("aceptado"), "comprador"), "vendedor");
     assert.equal(otraPersona(encuentro("aceptado"), "vendedor"), "comprador");
+  });
+
+  it("el vendedor ve la ruta de una o varias entregas y puede quitarlas", () => {
+    const una = { elegidas: ["a"], enPanel: "a" };
+    const dos = tocarEntrega(una, "b");
+    assert.deepEqual(dos, { elegidas: ["a", "b"], enPanel: "b" });
+    assert.deepEqual(tocarEntrega(dos, "a"), { elegidas: ["a", "b"], enPanel: "a" });
+    assert.deepEqual(tocarEntrega(dos, "b"), { elegidas: ["a"], enPanel: "a" });
+    // La única que queda no se quita
+    assert.deepEqual(tocarEntrega(una, "a"), una);
   });
 
   it("un encuentro mal formado se descarta", () => {
