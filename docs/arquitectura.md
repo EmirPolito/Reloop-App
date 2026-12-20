@@ -56,9 +56,9 @@ Archivos en español; las APIs de React, Expo y Firebase y los términos habitua
 | Reglas puras | `reglasX.ts` | `reglasBorrador.ts` |
 | Tipos y estilos de la feature | `tipos.ts`, `estilos.ts` | |
 
-**Numeración.** Cuando una pantalla se divide en secciones visibles, viven en la raíz de la feature numeradas de arriba abajo (`1-cabecera`, `2-lista`), junto a `PantallaX.tsx`. Las piezas auxiliares van en `components/`; hooks, repositorios y tipos no se numeran. No se crean secciones artificiales: `auth`, `legal`, `mapa` o `pedidos` no las tienen porque sus pantallas no se dividen así.
+**Numeración.** Cuando una pantalla se divide en secciones visibles, viven en la raíz de la feature numeradas de arriba abajo (`1-cabecera`, `2-lista`), junto a `PantallaX.tsx`. Las piezas auxiliares van en `components/`; hooks, repositorios y tipos no se numeran. Si una feature tiene varias pantallas con secciones, cada una va en su carpeta (`chats/conversacion/`, `chats/buscar/`). No se crean secciones artificiales: `auth` y `pedidos` no las tienen porque sus pantallas no se dividen así.
 
-**Lógica aparte.** En la raíz de la feature solo queda lo que se ve (pantallas, secciones y piezas de interfaz). Lo que no dibuja nada (repositorios, mapeadores, reglas, tipos, estilos, formatos y los `ProveedorX.tsx`) va en `logica/`; los hooks, en `hooks/`. El `index.ts` de una feature, si lo tiene, se queda en la raíz.
+**Lógica aparte.** En la raíz de la feature solo queda lo que se ve (pantallas, secciones y piezas de interfaz). Lo que no dibuja nada (repositorios, mapeadores, reglas, tipos, formatos y los `ProveedorX.tsx`) va en `logica/`; los hooks, en `hooks/`. Se quedan en la raíz el `index.ts`, si lo tiene, y el archivo de estilos de las secciones (`estilos.ts`), para verlo junto a ellas.
 
 ## Flujo de datos y estado
 

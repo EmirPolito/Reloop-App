@@ -1,6 +1,6 @@
 import { Redirect, useLocalSearchParams } from "expo-router";
 
-import { CreditosFundadores } from "@/features/legal/CreditosFundadores";
+import { CreditosFundadores } from "@/features/legal/3-creditos";
 import { PantallaLegal } from "@/features/legal/PantallaLegal";
 import {
   DOCUMENTOS_LEGALES,

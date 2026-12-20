@@ -25,7 +25,6 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { conSalida } from "@/components/salidaModulo";
 import { useAvisos } from "@/features/avisos/logica/ProveedorAvisos";
 import { BackHeader } from "@/components/ui/CabeceraRegreso";
-import { DeslizarConBoton } from "@/components/ui/DeslizarConBoton";
 import { EmptyState } from "@/components/ui/EstadoVacio";
 import { ConfirmarEliminar } from "@/features/marketplace/components/ConfirmarEliminar";
 import { useProduct } from "@/features/marketplace/hooks/usePublicacionesPorId";
@@ -35,7 +34,10 @@ import { useAppTheme } from "@/components/tema/ProveedorTema";
 import { useDraft } from "@/features/crear-publicacion/logica/ProveedorBorradores";
 import { allowsProductRating } from "@/features/marketplace/logica/reglasPublicacion";
 import { BotonPedirCalificacion } from "@/features/resenas/components/BotonPedirCalificacion";
-import type { EstadoPedido, Pedido } from "@/features/pedidos/logica/formatoPedido";
+import type {
+  EstadoPedido,
+  Pedido,
+} from "@/features/pedidos/logica/formatoPedido";
 import { OlaCalificacion } from "@/features/resenas/components/OlaCalificacion";
 import { useEstadoResena } from "@/features/resenas/logica/repositorioResenas";
 import { useSessionUser } from "@/features/session/logica/ProveedorUsuarioSesion";
@@ -45,17 +47,17 @@ import { useTarjetas } from "@/features/tarjetas/logica/repositorioTarjetas";
 import { useImagePicker } from "@/hooks/useSelectorImagen";
 import { useLatestRef } from "@/hooks/useUltimoValor";
 import { showErrorAlert } from "@/utils/alertas";
-import { useChatActions, useChats } from "./logica/ProveedorChats";
-import { VisorImagenes } from "./components/VisorImagenes";
-import { BurbujaMensaje } from "./components/BurbujaMensaje";
-import { HUECO_SOBRE_TECLADO, CajaMensaje } from "./components/CajaMensaje";
-import { CabeceraConversacion } from "./components/CabeceraConversacion";
-import { SheetCamara } from "./components/SheetCamara";
-import { useMensajesConversacion } from "./hooks/useMensajesConversacion";
+import { useChatActions, useChats } from "../logica/ProveedorChats";
+import { VisorImagenes } from "../components/VisorImagenes";
+import { HUECO_SOBRE_TECLADO, CajaMensaje } from "./3-caja-mensaje";
+import { CabeceraConversacion } from "./1-cabecera";
+import { MensajesConversacion } from "./2-mensajes";
+import { SheetCamara } from "../components/SheetCamara";
+import { useMensajesConversacion } from "../hooks/useMensajesConversacion";
 import {
   THREAD_CONTENT_GAP,
   useThreadHeaderHeight,
-} from "./logica/medidasConversacion";
+} from "../logica/medidasConversacion";
 
 const NO_IMAGES: string[] = [];
 /** Lo que ocupa el botón de pedir calificación sobre el input (alto 48 + 10 de aire) */
@@ -438,38 +440,16 @@ export function PantallaConversacion({ chatId }: { chatId: string }) {
           scrollRef.current?.scrollToEnd({ animated: false });
         }}
       >
-        {/* Mis burbujas se deslizan a la izquierda para eliminarlas (solo para mí); las de la
-            otra persona no se eliminan */}
-        {visibles.map((message, index) => (
-          <DeslizarConBoton
-            key={message.id}
-            disabled={message.from !== "me"}
-            forma="burbuja"
-            alineacion={message.from === "me" ? "flex-end" : "flex-start"}
-            onDelete={async () => {
-              try {
-                await deleteMessage(chatId, message.id);
-              } catch (error) {
-                showErrorAlert("No se pudo eliminar el mensaje", error);
-                throw error;
-              }
-            }}
-          >
-            <BurbujaMensaje
-              message={message}
-              contactId={activeChat.otherId}
-              contactName={activeChat.name}
-              // El avatar sale en el primer mensaje de cada racha de la otra persona
-              showAvatar={
-                message.from === "them" && visibles[index - 1]?.from !== "them"
-              }
-              isNew={message.time >= abiertoEn}
-              onOpenImages={openImageViewer}
-              onEnviarCalificacion={setOlaCalificacion}
-              onResponderPedido={responderPedido}
-            />
-          </DeslizarConBoton>
-        ))}
+        <MensajesConversacion
+          mensajes={visibles}
+          contactId={activeChat.otherId}
+          contactName={activeChat.name}
+          abiertoEn={abiertoEn}
+          onEliminar={(messageId) => deleteMessage(chatId, messageId)}
+          onOpenImages={openImageViewer}
+          onEnviarCalificacion={setOlaCalificacion}
+          onResponderPedido={responderPedido}
+        />
       </Animated.ScrollView>
 
       {/* 2. El header va DESPUÉS de la lista, así queda por encima */}

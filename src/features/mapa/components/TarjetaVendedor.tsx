@@ -15,7 +15,7 @@ import type { DatosPerfil } from "@/features/perfil/logica/temasPerfil";
 import { Text } from "@/components/ui/Texto";
 import { optimizedImageUrl } from "@/lib/urlImagen";
 import { distanciaCorta, formatearDuracion } from "../logica/geometria";
-import { IconoMapa } from "../IconoMapa";
+import { IconoMapa } from "./IconoMapa";
 import { idOpcion } from "../logica/reglasMapa";
 import type { Ruta } from "../logica/ruta";
 import type { PersonaMapa } from "../logica/tiposVista";

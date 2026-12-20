@@ -16,7 +16,7 @@ import {
   ANCHO_BOTON_BILLETERA,
   BotonBilletera,
 } from "@/features/tarjetas/4-boton-billetera";
-import { BackArrowIcon } from "./IconosConversacion";
+import { BackArrowIcon } from "../components/IconosConversacion";
 
 /** Fuera de iOS, lo que la neblina baja por debajo del encabezado al desvanecerse */
 const COLA_NEBLINA = 56;

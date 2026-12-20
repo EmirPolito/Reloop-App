@@ -7,7 +7,7 @@ import { OrbAvatar } from "@/components/ui/AvatarOrbe";
 import { IconoUsuarios } from "@/components/iconos/iconosApp";
 import { BotonCircularAtras } from "./components/BotonAtras";
 import { IconoOjo } from "./components/IconoOjo";
-import { IconoMapa } from "./IconoMapa";
+import { IconoMapa } from "./components/IconoMapa";
 import { BotonAccion, COLOR_MARCA, coloresMapa } from "./components/piezasMapa";
 import { useMapaAcciones } from "./logica/ProveedorMapa";
 import { useAppTheme } from "@/components/tema/ProveedorTema";

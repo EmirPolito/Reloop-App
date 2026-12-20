@@ -50,7 +50,7 @@ import { useAppTheme } from "@/components/tema/ProveedorTema";
 import { CATEGORY_IMAGES_CRISTAL } from "@/constants/iconos";
 import { Text } from "@/components/ui/Texto";
 import { IconoBusqueda } from "@/components/iconos/iconosPublicacion";
-import { useEstilosInicio } from "./logica/estilos";
+import { useEstilosInicio } from "./estilos";
 
 /** Separación con el borde de arriba de lo que queda fijo (la usa la búsqueda) */
 export const MARGEN_FIJO = 8;

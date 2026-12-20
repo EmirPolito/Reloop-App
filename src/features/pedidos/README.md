@@ -4,7 +4,7 @@ Pedir en las publicaciones de venta y comida: elegir productos y cantidades, ver
 
 ## Dónde se ve
 
-- **Publicación** (`marketplace/PantallaDetallePublicacion.tsx`): la lista de productos, el resumen desplegable y la barra fija con el total y "Siguiente".
+- **Publicación** (`marketplace/PantallaDetallePublicacion.tsx`): las opciones (`5-opciones.tsx`) y la barra flotante con el total (`8-barra-pedido.tsx`).
 - **Drawer de pago**: se abre con "Siguiente". Lleva efectivo o transferencia, la descripción (obligatoria) y "Enviar".
 - **Chat**: el pedido llega como ticket (`PedidoChat`): el cabezal negro con el ticket, "Pedido" y su estado; en el papel, la foto y el nombre de la publicación (al tocarlos se abre), hora, pago, los artículos (con su foto si la tienen), el total y la "Ubicación de entrega": lo que el comprador escribió en el drawer (dónde va a estar; ahí va el vendedor). Si es por transferencia, al vendedor le recuerda mandar su tarjeta desde la billetera.
 - **Aceptar o rechazar**: el vendedor responde con ✕ (rojo) o ✓ (verde) en el cabezal. Ya respondido, sale la pastilla "Aceptado" o "Rechazado" con ⇆ para cambiar de opinión; el comprador ve la pastilla sin ⇆. Rechazado, el papel se apaga. Al comprador le llega la notificación ("Aceptó tu pedido de…"), sin banner si tiene ese chat abierto.

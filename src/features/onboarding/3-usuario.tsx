@@ -23,7 +23,7 @@ import { Text, TextInput } from "@/components/ui/Texto";
 import { showAlert, showErrorAlert } from "@/utils/alertas";
 import { BotonPaso } from "./components/BotonPaso";
 import { puedeFinalizar } from "./logica/reglasOnboarding";
-import { LETRA, coloresOnboarding } from "./logica/temaOnboarding";
+import { LETRA, coloresOnboarding } from "./temaOnboarding";
 
 const VERDE = "#4CD694";
 const ROJO = "#FF7A7A";

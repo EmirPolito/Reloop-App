@@ -51,7 +51,7 @@ import {
   TransicionFiltroContext,
 } from "./5-filas";
 import { EsqueletoInicio } from "./6-esqueleto";
-import { useEstilosInicio } from "./logica/estilos";
+import { useEstilosInicio } from "./estilos";
 import {
   buildHomeFeedRows,
   buildUserSearchRows,

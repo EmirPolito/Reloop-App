@@ -12,7 +12,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Pasos } from "@/components/ui/Pasos";
 import { NOMBRES_PASOS, PASOS_ONBOARDING } from "../logica/reglasOnboarding";
-import { LETRA, RADIO_HOJA, coloresOnboarding } from "../logica/temaOnboarding";
+import { LETRA, RADIO_HOJA, coloresOnboarding } from "../temaOnboarding";
 
 /** Nombres del indicador de pasos, en orden */
 const NOMBRES = PASOS_ONBOARDING.map((id) => NOMBRES_PASOS[id]);

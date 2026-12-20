@@ -12,12 +12,12 @@ import {
   useMarketplaceState,
 } from "@/features/marketplace/logica/ProveedorPublicaciones";
 import { universidadPorId } from "@/features/marketplace/logica/universidades";
-import { IconoMapaLinea } from "@/features/mapa/IconoMapa";
+import { IconoMapaLinea } from "@/features/mapa/components/IconoMapa";
 import { useMapa, useMapaAcciones } from "@/features/mapa/logica/ProveedorMapa";
 import { useNavegacion } from "@/features/navigation/hooks/useNavegacion";
 import { useAppTheme } from "@/components/tema/ProveedorTema";
 import { Text } from "@/components/ui/Texto";
-import { coloresTarjeta } from "./logica/estilos";
+import { coloresTarjeta } from "./estilos";
 import {
   IconoCandadoLinea,
   IconoCerrarSesionLinea,

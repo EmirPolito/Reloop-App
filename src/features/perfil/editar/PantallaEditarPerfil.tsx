@@ -16,7 +16,7 @@ import { useAppTheme } from "@/components/tema/ProveedorTema";
 import { Text } from "@/components/ui/Texto";
 import { showErrorAlert } from "@/utils/alertas";
 import { FilaAjuste, ListaAjustes } from "../components/FilaAjuste";
-import { coloresTarjeta, fondoPerfil } from "../logica/estilos";
+import { coloresTarjeta, fondoPerfil } from "../estilos";
 import {
   IconoCaritaLinea,
   IconoFlecha,

@@ -13,7 +13,7 @@ Los archivos numerados siguen el orden de la pantalla: la cabecera arriba y, deb
 | `2-sin-texto.tsx`               | Sin texto: las búsquedas recientes (se quitan con efecto de polvo y las de abajo suben suave) y las ideas de qué buscar.                 |
 | `3-resultados.tsx`              | Con texto o categoría: las publicaciones que coinciden, de dos en dos.                                                                   |
 | `4-personas.tsx`                | Con "@" al inicio: las personas que coinciden.                                                                                           |
-| `logica/estilos.ts`             | Los estilos del módulo y sus colores según el tema (`useColoresBusqueda`).                                                               |
+| `estilos.ts`             | Los estilos del módulo y sus colores según el tema (`useColoresBusqueda`).                                                               |
 | `logica/frasesBusqueda.ts`      | Los textos: frase del buscador e ideas.                                                                                                  |
 | `logica/modoBusqueda.ts`        | Si el texto busca publicaciones o personas ("@"). Lógica pura, con pruebas en `tests/domain.test.ts`.                                    |
 | `logica/repositorioPersonas.ts` | La consulta a Firestore para buscar personas por nombre o @usuario.                                                                      |

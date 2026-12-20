@@ -18,7 +18,7 @@ Los archivos numerados siguen el orden en que aparecen en la pantalla, de arriba
 | `5-filas.tsx`           | Las filas de la lista: publicaciones de dos en dos, la tarjeta grande del vendedor, y los avisos de vacío y de error.                                       |
 | `6-esqueleto.tsx`       | Las tarjetas de carga (el `Skeleton` de HeroUI) mientras llegan las publicaciones.                                                                          |
 | `logica/filasInicio.ts` | Qué filas lleva la lista y en qué orden, según las publicaciones y su estado. Lógica pura, con pruebas en `tests/domain.test.ts`.                           |
-| `logica/estilos.ts`     | Los estilos del inicio que dependen del tema (`useEstilosInicio`).                                                                                          |
+| `estilos.ts`     | Los estilos del inicio que dependen del tema (`useEstilosInicio`).                                                                                          |
 | `components/`           | Piezas que también usan otros módulos: `TarjetaPublicacion` (búsqueda, favoritos y perfil).                                                                 |
 
 ## Cómo funciona
@@ -38,4 +38,4 @@ Los archivos numerados siguen el orden en que aparecen en la pantalla, de arriba
 - **Estilo de las categorías:** `FiltrosPildoras` en `src/components/ui` (el mismo de favoritos y notificaciones); el orden, en `OPCIONES` de `3-categorias.tsx`.
 - **Link de "Saber más" de cada anuncio:** `url` en `BANNERS` de `2-banner.tsx`.
 - **Aire del anuncio a las orillas:** `MARGEN_BANNER` en `2-banner.tsx`.
-- **Separación del título de las publicaciones:** `encabezadoSeccion.marginTop` en `logica/estilos.ts`.
+- **Separación del título de las publicaciones:** `encabezadoSeccion.marginTop` en `estilos.ts`.

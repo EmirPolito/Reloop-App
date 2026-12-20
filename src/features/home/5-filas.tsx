@@ -13,7 +13,7 @@ import type { CategoryId, Product } from "@/features/marketplace/logica/tipos";
 import { universidadPorId } from "@/features/marketplace/logica/universidades";
 import { TarjetaVendedorDe } from "@/features/perfil/components/TarjetaVendedorDe";
 import { TarjetaPublicacion } from "./components/TarjetaPublicacion";
-import { useEstilosInicio } from "./logica/estilos";
+import { useEstilosInicio } from "./estilos";
 
 /**
  * Las filas de la lista del inicio. Están memorizadas: al cambiar la categoría, un favorito o

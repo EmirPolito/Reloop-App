@@ -23,7 +23,7 @@ import { Text } from "@/components/ui/Texto";
 import { CategoriasBusqueda } from "./components/CategoriasBusqueda";
 import { GROSOR_LUPA } from "@/components/ui/PildoraCristal";
 import { TarjetaDestacada } from "./components/TarjetaDestacada";
-import { estilos, type ColoresBusqueda } from "./logica/estilos";
+import { estilos, type ColoresBusqueda } from "./estilos";
 import { IDEAS_BUSQUEDA } from "./logica/frasesBusqueda";
 
 /** Las recientes que quedan se acomodan suave cuando una se va */

@@ -21,7 +21,7 @@ import { ALTO_PORTADA, PortadaPerfil } from "./1-portada";
 import { ALTO_HEADER, BarraSuperior } from "./2-barra-superior";
 import { InformacionPerfil } from "./3-informacion";
 import { PublicacionesPerfil } from "./4-publicaciones";
-import { fondoPerfil } from "./logica/estilos";
+import { fondoPerfil } from "./estilos";
 import type { DatosPerfil } from "./logica/temasPerfil";
 
 /** Lo que tarda en bajar o subir el header */

@@ -17,7 +17,7 @@ import { TextInput } from "@/components/ui/Texto";
 import { NeblinaDesenfocada } from "@/components/ui/NeblinaDesenfocada";
 import { GROSOR_LUPA, PildoraCristal } from "@/components/ui/PildoraCristal";
 import { FilaPildoras, PildoraOpcion } from "./components/PildoraOpcion";
-import { estilos, type ColoresBusqueda } from "./logica/estilos";
+import { estilos, type ColoresBusqueda } from "./estilos";
 import {
   ETIQUETA_BUSQUEDA,
   FRASE_BUSQUEDA_FIJA,

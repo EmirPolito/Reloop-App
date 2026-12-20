@@ -4,7 +4,7 @@ import { getInitials } from "@/utils/texto";
 import { LIMITES_VISTA } from "./campus";
 import { CODIGO_MAQUETA } from "./capaMaqueta";
 import type { Coordenada } from "./geometria";
-import { estiloCampus, FONDO_MAPA } from "./estiloCampus";
+import { estiloCampus, FONDO_MAPA } from "../estiloCampus";
 import { MAQUETA } from "./maqueta";
 import type { PersonaMapa, PropsVistaMapa } from "./tiposVista";
 

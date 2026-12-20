@@ -3,15 +3,15 @@ import { Linking, StyleSheet, View } from "react-native";
 import { WebView } from "react-native-webview";
 
 import { Text } from "@/components/ui/Texto";
-import { BotonAccion, coloresMapa } from "./components/piezasMapa";
+import { BotonAccion, coloresMapa } from "./piezasMapa";
 import {
   estadoDePagina,
   FONDO_MAPA,
   lngLat,
   PAGINA_MAPA,
   type MensajeMapa,
-} from "./logica/paginaMapa";
-import type { PropsVistaMapa } from "./logica/tiposVista";
+} from "../logica/paginaMapa";
+import type { PropsVistaMapa } from "../logica/tiposVista";
 
 /** Dirección propia de la página: solo le da un origen seguro, no se visita */
 const ORIGEN = "https://mapa.reloop.invalid/";

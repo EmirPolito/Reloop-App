@@ -5,7 +5,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { PressableSuave } from "@/components/PresionableSuave";
 import { Text } from "@/components/ui/Texto";
-import type { DocumentoLegal } from "./logica/textosLegales";
+import type { DocumentoLegal } from "../logica/textosLegales";
 
 /** Alto del drawer: fijo, para que el texto se desplace dentro y no quede hueco abajo */
 const SNAP_POINTS = ["90%"];

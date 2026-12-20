@@ -15,7 +15,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { PressableScale } from "@/components/PresionableEscala";
 import { bottomInsetBarra, ALTO_CAPSULA } from "@/features/navigation/barra/estilos";
-import { IconoMapa } from "../IconoMapa";
+import { IconoMapa } from "./IconoMapa";
 
 /** Aire entre el botón de crear y este */
 const SEPARACION = 12;

@@ -37,7 +37,7 @@ import { CabeceraBusqueda } from "./1-cabecera";
 import { VistaSinTexto } from "./2-sin-texto";
 import { enFilas, VistaResultados } from "./3-resultados";
 import { VistaPersonas } from "./4-personas";
-import { estilos, useColoresBusqueda } from "./logica/estilos";
+import { estilos, useColoresBusqueda } from "./estilos";
 import { useBusquedasRecientes } from "./hooks/useBusquedasRecientes";
 import { modoDeBusqueda } from "./logica/modoBusqueda";
 

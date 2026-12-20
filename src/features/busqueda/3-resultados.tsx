@@ -8,7 +8,7 @@ import { IllustratedEmptyState } from "@/components/ui/EstadoVacioIlustrado";
 import { BulkSearchIcon } from "@/features/chats/components/IconosChats";
 import { TarjetaPublicacion } from "@/features/home/components/TarjetaPublicacion";
 import type { Product } from "@/features/marketplace/logica/tipos";
-import { estilos } from "./logica/estilos";
+import { estilos } from "./estilos";
 
 /** Fila de dos publicaciones (la cuadrícula del inicio) */
 export type FilaResultados = { key: string; products: Product[] };

@@ -16,7 +16,7 @@ import { distanciaCorta, formatearDuracion } from "../logica/geometria";
 import type { Ruta } from "../logica/ruta";
 import type { Encuentro } from "../logica/tiposMapa";
 import type { PersonaMapa } from "../logica/tiposVista";
-import { IconoMapa } from "../IconoMapa";
+import { IconoMapa } from "./IconoMapa";
 import { IconoCategoria, IconoTiempo } from "./iconosTarjeta";
 import {
   BotonAccion,

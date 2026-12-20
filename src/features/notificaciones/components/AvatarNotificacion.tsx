@@ -7,7 +7,7 @@ import {
 } from "@/components/iconos/iconosBarraPerfil";
 import { UserAvatar } from "@/components/ui/AvatarUsuario";
 import { usePerfilDe } from "@/features/perfil/hooks/usePerfilDe";
-import { IconoMapa } from "@/features/mapa/IconoMapa";
+import { IconoMapa } from "@/features/mapa/components/IconoMapa";
 import { IconoMensaje } from "@/components/iconos/iconosApp";
 import { IconoEstrella } from "@/components/iconos/iconosPublicacion";
 import { useIsPremium } from "@/features/premium/hooks/useMembresia";

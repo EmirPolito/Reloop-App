@@ -4,10 +4,10 @@ import { useNavegacion } from "@/features/navigation/hooks/useNavegacion";
 import { useAppTheme } from "@/components/tema/ProveedorTema";
 import { Text } from "@/components/ui/Texto";
 import { BotonAccion, coloresMapa } from "./components/piezasMapa";
-import { IntroUbicacion } from "./IntroUbicacion";
-import { MapaInteractivo } from "./MapaInteractivo";
-import { PermisoNecesario } from "./PermisoNecesario";
-import { SimulacionEncuentro } from "./SimulacionEncuentro";
+import { IntroUbicacion } from "./1-intro-ubicacion";
+import { MapaInteractivo } from "./3-mapa";
+import { PermisoNecesario } from "./2-permiso";
+import { SimulacionEncuentro } from "./components/SimulacionEncuentro";
 import { RECORRIDO_SIMULADO } from "./logica/simulacion";
 import { useMapa } from "./logica/ProveedorMapa";
 

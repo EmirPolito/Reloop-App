@@ -3,7 +3,7 @@
 Mapa interactivo en tiempo real, exclusivo para miembros de la Universidad Tecnológica del
 Sureste de Veracruz. Solo en iPhone y Android, con MapLibre dentro de una WebView (`logica/paginaMapa.ts`) y el
 estilo gratuito de OpenFreeMap (datos de OpenStreetMap, sin clave de API). Funciona en Expo Go. En la web no existe:
-`VistaMapa.tsx` es un stub y la pantalla avisa.
+`components/VistaMapa.tsx` es un stub y la pantalla avisa.
 
 ## Tres cosas distintas
 
@@ -14,8 +14,8 @@ estilo gratuito de OpenFreeMap (datos de OpenStreetMap, sin clave de API). Funci
 | **Permiso del sistema**              | iPhone/Android                             | la persona, en el diálogo o en Ajustes                    |
 
 El botón "Mapa" (inicio, sobre el de crear) sale solo a miembros. Sin consentimiento se ve
-la intro (`IntroUbicacion`); con consentimiento pero sin permiso, `PermisoNecesario`; con todo,
-`MapaInteractivo`. El interruptor "Aparecer en el mapa" del perfil solo existe después de
+la intro (`1-intro-ubicacion.tsx`); con consentimiento pero sin permiso, `2-permiso.tsx`; con todo,
+`3-mapa.tsx`. El interruptor "Aparecer en el mapa" del perfil solo existe después de
 haber aceptado una vez; apagarlo borra tu posición y deja de rastrearte.
 
 ## Datos y privacidad
@@ -59,7 +59,8 @@ encuentro) y se renueva cada 45 s (20 s en encuentro) si estás quieto. Solo en 
 - `hooks/`: `useRastreo`, `usePermisoUbicacion`, `useUbicacionesCampus`, `useRuta`, `useAccionesEncuentro`…
 - `logica/repositorioMapa.ts`, `logica/repositorioEncuentros.ts`: Firestore. `logica/reglasMapa.ts`, `logica/campus.ts`,
   `logica/geometria.ts`, `logica/ruta.ts`: lógica pura con pruebas en `tests/domain.test.ts`.
-- `PantallaMapa.tsx`, `MapaInteractivo.tsx`, `VistaMapa.native.tsx`, `components/`: interfaz.
+- `PantallaMapa.tsx` decide qué se ve; `1-intro-ubicacion.tsx`, `2-permiso.tsx` y `3-mapa.tsx` son lo que puede
+  mostrar, en ese orden. `components/` tiene el resto de la interfaz (`VistaMapa`, las simulaciones, `IconoMapa`…).
 - El campus es una maqueta en 3D calcada de la foto satelital: `logica/maqueta.ts` (edificios, caminos,
   canchas y setos, en metros) y `logica/capaMaqueta.ts` (cómo se dibuja, con WebGL y sin librerías). La intro de
   ubicación sale la primera vez y después solo si se apaga el interruptor del perfil. Los vendedores que se

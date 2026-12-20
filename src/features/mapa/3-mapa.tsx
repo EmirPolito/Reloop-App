@@ -34,7 +34,7 @@ import { useMapa, useMapaAcciones } from "./logica/ProveedorMapa";
 import { encuentrosVigentes, nombrePedido, otraPersona, productosEnMapa } from "./logica/reglasMapa";
 import type { Encuentro, EstadoEncuentro } from "./logica/tiposMapa";
 import type { ControlMapa, PersonaMapa, RutaMapa } from "./logica/tiposVista";
-import { VistaMapa } from "./VistaMapa";
+import { VistaMapa } from "./components/VistaMapa";
 
 /**
  * Solo en desarrollo: el mapa muestra los alrededores del teléfono en vez del campus, para probar

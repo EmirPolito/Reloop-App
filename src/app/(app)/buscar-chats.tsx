@@ -1,5 +1,5 @@
 import { TabScene } from "@/components/EscenaModulo";
-import { PantallaBuscarChats } from "@/features/chats/PantallaBuscarChats";
+import { PantallaBuscarChats } from "@/features/chats/buscar/PantallaBuscarChats";
 
 export default function BuscarChatsRoute() {
   return (

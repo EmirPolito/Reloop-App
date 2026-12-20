@@ -12,7 +12,7 @@ import Animated, {
 } from "react-native-reanimated";
 import { Circle, G, Path, Svg } from "react-native-svg";
 
-import { IconoMapa, IconoMapaLinea } from "@/features/mapa/IconoMapa";
+import { IconoMapa, IconoMapaLinea } from "@/features/mapa/components/IconoMapa";
 import { IconoNotificacionLinea, IconoLunaLinea } from "@/components/iconos/iconosApp";
 
 /** Misma curva con rebote del toggle original (cubic-bezier(0.68, -0.55, 0.265, 1.55)) */

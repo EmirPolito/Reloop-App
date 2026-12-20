@@ -24,17 +24,23 @@ Los archivos numerados siguen el orden de la pantalla, de arriba hacia abajo.
 
 ### Conversación y búsqueda
 
-| Archivo                    | Qué tiene                                                                                                    |
-| -------------------------- | ------------------------------------------------------------------------------------------------------------ |
-| `PantallaConversacion.tsx` | Una conversación: los mensajes, la cabecera, el visor de fotos y la caja para escribir. Sube con el teclado. |
-| `PantallaBuscarChats.tsx`  | Buscar personas para escribirles, con las búsquedas recientes.                                               |
-| `components/`              | Las piezas de la conversación y la fila de la lista.                                                         |
+| Archivo                                 | Qué tiene                                                                                                                   |
+| --------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| `conversacion/PantallaConversacion.tsx` | Una conversación: junta sus secciones, el visor de fotos y las hojas. Sube con el teclado.                                  |
+| `conversacion/1-cabecera.tsx`           | Volver, el avatar y el nombre, y la billetera de tarjetas (de `src/features/tarjetas`) a la derecha.                        |
+| `conversacion/2-mensajes.tsx`           | Las burbujas; las tuyas se deslizan para eliminarlas.                                                                       |
+| `conversacion/3-caja-mensaje.tsx`       | La caja para escribir. Lo que va en `encima` (el botón de pedir calificación) queda anclado arriba del input y sube con él. |
+| `buscar/PantallaBuscarChats.tsx`        | Buscar personas para escribirles: junta sus secciones.                                                                      |
+| `buscar/1-barra.tsx`                    | Volver y el título.                                                                                                         |
+| `buscar/2-recientes.tsx`                | Sin nada escrito: las búsquedas recientes, que se vuelven polvo al quitarlas.                                               |
+| `buscar/3-resultados.tsx`               | Con algo escrito: las personas encontradas, la carga o el aviso.                                                            |
+| `buscar/components/FilasBuscar.tsx`     | Las filas de texto y de persona, y la X para quitarlas.                                                                     |
+| `components/`                           | Las piezas que comparten las pantallas de chats.                                                                            |
 
 Las piezas de `components/`:
 
 - **`BurbujaMensaje`:** cada mensaje, con su texto y sus fotos. Los mensajes con tarjeta, pedido o solicitud de calificación se dibujan sin burbuja, con `TarjetaChat`, `PedidoChat` (de `pedidos`) y `SolicitudChat` (de `resenas`).
-- **`CajaMensaje` y `BotonEnviar`:** la caja para escribir y el botón de enviar. Lo que va en `encima` (el botón de pedir calificación) queda anclado arriba del input y sube con él.
-- **`CabeceraConversacion`:** la cabecera con volver, el avatar y el nombre, y la billetera de tarjetas (de `src/features/tarjetas`) a la derecha.
+- **`BotonEnviar`:** el botón de enviar de la caja.
 - **`VisorImagenes`:** el visor de fotos a pantalla completa.
 - **`FilaChat`:** un chat en la lista.
 - **`IconosChats` e `IconosConversacion`:** los iconos.

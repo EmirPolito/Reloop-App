@@ -5,7 +5,7 @@ import Animated, {
 } from "react-native-reanimated";
 
 import { ResultadosUsuarios } from "./components/ResultadosUsuarios";
-import { estilos } from "./logica/estilos";
+import { estilos } from "./estilos";
 
 /** Al escribir "@": personas que coinciden (o las sugeridas con solo "@") */
 export const VistaPersonas = memo(function VistaPersonas({

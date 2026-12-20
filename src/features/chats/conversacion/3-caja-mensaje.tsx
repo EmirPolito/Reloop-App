@@ -17,14 +17,11 @@ import Animated, {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { PressableScale } from "@/components/PresionableEscala";
-import {
-  ALTO_PILDORA,
-  PildoraCristal,
-} from "@/components/ui/PildoraCristal";
+import { ALTO_PILDORA, PildoraCristal } from "@/components/ui/PildoraCristal";
 import { useAppTheme } from "@/components/tema/ProveedorTema";
 import { TextInput } from "@/components/ui/Texto";
-import { BotonEnviar } from "./BotonEnviar";
-import { CloseXIcon } from "./IconosConversacion";
+import { BotonEnviar } from "../components/BotonEnviar";
+import { CloseXIcon } from "../components/IconosConversacion";
 
 // Miniaturas seleccionadas sobre el input: entrada lenta y suave
 const SOFT_EASE = Easing.out(Easing.cubic);

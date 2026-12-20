@@ -16,7 +16,7 @@ Los archivos numerados siguen el orden de los pasos.
 | `components/`                  | `HojaOnboarding` (la card con el título y el indicador de pasos), `BotonPaso`, `CarruselFondos` y `Piezas` (el botón de la palomita). |
 | `logica/reglasOnboarding.ts`   | Los pasos, sus nombres y títulos, y las reglas para retomar y terminar. Tiene pruebas en `tests/domain.test.ts`.                      |
 | `logica/progresoOnboarding.ts` | Recuerda en este dispositivo en qué paso iba cada cuenta.                                                                             |
-| `logica/temaOnboarding.ts`     | Tipografía, colores y medidas propios del onboarding.                                                                                 |
+| `temaOnboarding.ts`     | Tipografía, colores y medidas propios del onboarding.                                                                                 |
 
 ## Cómo funciona
 
@@ -28,5 +28,5 @@ Los archivos numerados siguen el orden de los pasos.
 ## Cambios comunes
 
 - **Agregar o quitar un paso:** `PASOS_ONBOARDING`, `NOMBRES_PASOS` y `TITULOS_ONBOARDING` en `logica/reglasOnboarding.ts`, y su página en `DrawerOnboarding.tsx`.
-- **Colores del onboarding:** `coloresOnboarding` en `logica/temaOnboarding.ts`.
+- **Colores del onboarding:** `coloresOnboarding` en `temaOnboarding.ts`.
 - **Colores o tamaño del indicador de pasos:** `coloresPasos` y `LADO` en `src/components/ui/Pasos.tsx`.
