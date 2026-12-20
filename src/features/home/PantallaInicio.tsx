@@ -1,5 +1,5 @@
 import { memo, useCallback, useEffect, useMemo, useRef } from "react";
-import { Platform, View, type LayoutChangeEvent } from "react-native";
+import { Platform, StyleSheet, View } from "react-native";
 import Animated, {
   useAnimatedScrollHandler,
   useDerivedValue,
@@ -35,23 +35,20 @@ import { useNavegacion } from "@/features/navigation/hooks/useNavegacion";
 import { useDuenosPremium } from "@/features/premium/hooks/useMembresia";
 import { useAppTheme } from "@/components/tema/ProveedorTema";
 import { useProductCardWidth } from "@/hooks/useAnchoTarjetaPublicacion";
-import {
-  ALTO_CABECERA,
-  ALTO_FILA_PILDORAS,
-  CabeceraInicio,
-} from "./1-cabecera";
-import { BannerInicio } from "./2-banner";
-import { CategoriasInicio } from "./3-categorias";
-import { TituloSeccion } from "./4-titulo";
+import { ALTO_CABECERA, CabeceraInicio } from "./1-cabecera";
+import { BuscadorInicio } from "./2-buscador";
+import { ALTO_CURVA, CategoriasInicio, CurvaZonaGris } from "./3-categorias";
+import { AnunciosInicio } from "./4-anuncios";
+import { TituloSeccion } from "./5-titulo";
 import {
   AvisoError,
   AvisoSinPublicaciones,
   FilaPublicaciones,
   FilaVendedor,
   TransicionFiltroContext,
-} from "./5-filas";
-import { EsqueletoInicio } from "./6-esqueleto";
-import { useEstilosInicio } from "./estilos";
+} from "./6-filas";
+import { EsqueletoInicio } from "./7-esqueleto";
+import { coloresInicio, useEstilosInicio } from "./estilos";
 import {
   buildHomeFeedRows,
   buildUserSearchRows,
@@ -59,17 +56,19 @@ import {
   type HomeFeedRow,
 } from "./logica/filasInicio";
 
-/** Aire entre la cabecera fija y lo primero de la lista (el banner) */
-const ESPACIO_BAJO_CABECERA = 12;
+/** Aire arriba de los resultados de personas (modo "@"), que no llevan la parte de arriba */
+const ESPACIO_ARRIBA_PERSONAS = 12;
 
 /**
- * Pantalla de inicio: la cabecera fija arriba y, debajo, una sola lista con el banner, las
- * categorías, el título y las publicaciones (ver `README.md`). Las pestañas siguen montadas
- * al navegar, así que conserva el scroll.
+ * Pantalla de inicio: el header fijo (logo y campana) y, debajo, una sola lista: el buscador
+ * en blanco y, desde la curva, la zona gris con las categorías, los anuncios, el título de la
+ * sección y las publicaciones, que pasan por debajo del header (ver `README.md`). Las
+ * pestañas siguen montadas al navegar, así que conserva el scroll.
  */
 export const PantallaInicio = memo(function PantallaInicio() {
   const { isDark } = useAppTheme();
   const estilos = useEstilosInicio();
+  const c = coloresInicio(isDark);
   const {
     products: todos,
     status,
@@ -106,6 +105,7 @@ export const PantallaInicio = memo(function PantallaInicio() {
     [products],
   );
   const premium = useDuenosPremium(duenos);
+  // Con una categoría elegida se esconden los anuncios; al quitarla vuelven
   const rows = useMemo(
     () =>
       buscaUsuarios
@@ -114,6 +114,7 @@ export const PantallaInicio = memo(function PantallaInicio() {
             premiumPrimero(filterProducts(products, filters), premium),
             status,
             premium,
+            filters.category === null,
           ),
     [buscaUsuarios, busqueda.termino, products, filters, status, premium],
   );
@@ -121,12 +122,12 @@ export const PantallaInicio = memo(function PantallaInicio() {
   // Buscar en un Set es directo (en el arreglo había que recorrerlo por cada tarjeta)
   const favoritos = useMemo(() => new Set(favorites), [favorites]);
 
-  // Scroll de la lista (hilo de UI): la neblina de la cabecera y sus píldoras lo siguen
-  const scrollY = useSharedValue(0);
   // Mientras se arrastran las fotos de una tarjeta grande, la lista no se mueve
   const { bloqueo, propsBloqueo } = useBloqueoScroll();
   // 1 mientras el dedo o la inercia mueven la lista
   const arrastre = useSharedValue(0);
+  // Scroll de la lista (hilo de UI): la transición del header lo sigue
+  const scrollY = useSharedValue(0);
   // Los eventos de las filas horizontales (categorías, carruseles) también llegan aquí: se
   // ignoran en todos, o arrastrar una fila pausaba y redibujaba lo de la lista a medio gesto
   const alHacerScroll = useAnimatedScrollHandler({
@@ -155,49 +156,6 @@ export const PantallaInicio = memo(function PantallaInicio() {
   // Mientras la lista o un carrusel se mueven, las animaciones decorativas se detienen
   const pausa = useDerivedValue<number>(() =>
     arrastre.get() === 1 || bloqueo.get() === 1 ? 1 : 0,
-  );
-
-  // Alto del banner y de las categorías cuadradas: al pasar estas pueden salir las píldoras
-  const altoBanner = useSharedValue(0);
-  const altoCategorias = useSharedValue(0);
-  const alMedirBanner = useCallback(
-    (event: LayoutChangeEvent) =>
-      altoBanner.set(event.nativeEvent.layout.height),
-    [altoBanner],
-  );
-  const alMedirCategorias = useCallback(
-    (event: LayoutChangeEvent) =>
-      altoCategorias.set(event.nativeEvent.layout.height),
-    [altoCategorias],
-  );
-  // Alto del título y de la primera tarjeta grande (las de vendedor van justo después del
-  // título): hasta ahí la cabecera va en oscuro en tema claro; luego, sobre las publicaciones,
-  // en blanco
-  const altoTitulo = useSharedValue(0);
-  const altoPrimeraTarjeta = useSharedValue(0);
-  const hayTarjeta = rows[3]?.type === "seller";
-  const alMedirTitulo = useCallback(
-    (event: LayoutChangeEvent) =>
-      altoTitulo.set(event.nativeEvent.layout.height),
-    [altoTitulo],
-  );
-  const alMedirPrimeraTarjeta = useCallback(
-    (event: LayoutChangeEvent) =>
-      altoPrimeraTarjeta.set(event.nativeEvent.layout.height),
-    [altoPrimeraTarjeta],
-  );
-  const finZonaClara = useDerivedValue(() =>
-    altoCategorias.get() > 0 && altoTitulo.get() > 0
-      ? altoBanner.get() +
-        altoCategorias.get() +
-        altoTitulo.get() +
-        (hayTarjeta ? altoPrimeraTarjeta.get() : 0)
-      : 0,
-  );
-  const umbralPildoras = useDerivedValue(() =>
-    altoCategorias.get() > 0
-      ? altoBanner.get() + altoCategorias.get() - ALTO_FILA_PILDORAS
-      : 0,
   );
 
   // Al cambiar de categoría: las publicaciones salen (se desvanecen y bajan), se aplica el
@@ -230,31 +188,28 @@ export const PantallaInicio = memo(function PantallaInicio() {
   // Cada tipo de fila tiene su componente memorizado: aunque esta función se cree de nuevo,
   // las filas que no cambiaron no se vuelven a dibujar
   const renderItem = useCallback(
-    ({ item, index }: { item: HomeFeedRow; index: number }) => {
+    ({ item }: { item: HomeFeedRow }) => {
       switch (item.type) {
-        case "banner":
+        case "intro":
+          // La parte blanca: el buscador y, al pie, la curva donde empieza la zona gris
           return (
-            <View onLayout={alMedirBanner}>
-              <BannerInicio />
+            <View style={[styles.arriba, { backgroundColor: c.arriba }]}>
+              <BuscadorInicio onBuscar={openSearch} />
+              <CurvaZonaGris />
             </View>
           );
         case "categories":
           return (
-            <View onLayout={alMedirCategorias}>
-              <CategoriasInicio
-                activeCategory={activeCategory}
-                onToggleCategory={elegirCategoria}
-              />
-            </View>
+            <CategoriasInicio
+              activeCategory={activeCategory}
+              onToggleCategory={elegirCategoria}
+            />
           );
+        case "banner":
+          return <AnunciosInicio />;
         case "sectionTitle":
           return (
-            <View onLayout={alMedirTitulo}>
-              <TituloSeccion
-                activeCategory={activeCategory}
-                count={item.count}
-              />
-            </View>
+            <TituloSeccion activeCategory={activeCategory} count={item.count} />
           );
         case "users":
           return (
@@ -277,8 +232,8 @@ export const PantallaInicio = memo(function PantallaInicio() {
               activeCategory={activeCategory}
             />
           );
-        case "seller": {
-          const fila = (
+        case "seller":
+          return (
             <FilaVendedor
               ownerId={item.ownerId}
               products={item.products}
@@ -286,13 +241,6 @@ export const PantallaInicio = memo(function PantallaInicio() {
               onOpen={openProduct}
             />
           );
-          // La primera (justo después del título) se mide: ahí termina la zona clara
-          return index === 3 ? (
-            <View onLayout={alMedirPrimeraTarjeta}>{fila}</View>
-          ) : (
-            fila
-          );
-        }
         case "products":
           return (
             <FilaPublicaciones
@@ -308,6 +256,8 @@ export const PantallaInicio = memo(function PantallaInicio() {
     },
     [
       isDark,
+      c.arriba,
+      openSearch,
       activeCategory,
       query,
       sinComunidad,
@@ -319,10 +269,6 @@ export const PantallaInicio = memo(function PantallaInicio() {
       toggleFavorite,
       elegirCategoria,
       reload,
-      alMedirBanner,
-      alMedirCategorias,
-      alMedirTitulo,
-      alMedirPrimeraTarjeta,
     ],
   );
 
@@ -330,24 +276,28 @@ export const PantallaInicio = memo(function PantallaInicio() {
     <BloqueoScrollContext.Provider value={bloqueo}>
       <PausaBrilloContext.Provider value={pausa}>
         <TransicionFiltroContext.Provider value={filtro}>
-          <View style={{ flex: 1 }}>
+          <View style={[styles.pantalla, { backgroundColor: c.arriba }]}>
+            {/* Abajo, el gris de la zona de abajo: al estirar la lista al final no se ve blanco */}
+            <View
+              pointerEvents="none"
+              style={[styles.mitadAbajo, { backgroundColor: c.abajo }]}
+            />
             <Animated.FlatList
               animatedProps={propsBloqueo}
-              // Empieza debajo de la hora; el anuncio sube por detrás de ella (ver `2-banner`)
-              style={[
-                estilos.lista,
-                { marginTop: arriba, overflow: "visible" },
-              ]}
+              // Empieza debajo de la hora (lo que pasa por ahí se recorta); el header fijo va
+              // encima y el contenido pasa por debajo de él
+              style={[estilos.lista, { marginTop: arriba }]}
               data={rows}
               keyExtractor={homeRowKey}
               keyboardShouldPersistTaps="handled"
               contentContainerStyle={[
                 estilos.contenido,
-                // El anuncio va arriba del todo (la cabecera queda encima de él); sin anuncio
-                // (búsqueda de personas), la lista empieza debajo de la cabecera fija
+                styles.contenido,
                 {
+                  backgroundColor: c.abajo,
+                  // Sin la parte de arriba (modo "@"), lo primero queda debajo del header
                   paddingTop: buscaUsuarios
-                    ? ALTO_CABECERA + ESPACIO_BAJO_CABECERA
+                    ? ALTO_CABECERA + ESPACIO_ARRIBA_PERSONAS
                     : 0,
                 },
               ]}
@@ -361,19 +311,31 @@ export const PantallaInicio = memo(function PantallaInicio() {
               // tienen su propio scroll; en Android sí ayuda (es lo que hace por defecto)
               removeClippedSubviews={Platform.OS === "android"}
             />
-            <CabeceraInicio
-              scrollY={scrollY}
-              arrastre={arrastre}
-              arriba={arriba}
-              umbralPildoras={umbralPildoras}
-              finZonaClara={finZonaClara}
-              activeCategory={activeCategory}
-              onToggleCategory={elegirCategoria}
-              onBuscar={openSearch}
-            />
+            <CabeceraInicio scrollY={scrollY} arriba={arriba} />
           </View>
         </TransicionFiltroContext.Provider>
       </PausaBrilloContext.Provider>
     </BloqueoScrollContext.Provider>
   );
+});
+
+const styles = StyleSheet.create({
+  pantalla: { flex: 1 },
+  mitadAbajo: {
+    position: "absolute",
+    left: 0,
+    right: 0,
+    bottom: 0,
+    height: "50%",
+  },
+  // Lo corto (cargando, sin publicaciones) también llena de gris hasta abajo
+  contenido: { flexGrow: 1 },
+  // Hasta las orillas, con el margen de la lista por dentro. Arriba deja el lugar del header
+  // fijo (en blanco: al estirar la lista hacia abajo no se ve una franja gris)
+  arriba: {
+    marginHorizontal: -16,
+    paddingHorizontal: 16,
+    paddingTop: ALTO_CABECERA,
+    paddingBottom: ALTO_CURVA + 22,
+  },
 });

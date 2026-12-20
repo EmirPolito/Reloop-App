@@ -1,6 +1,6 @@
 # Inicio (home)
 
-La primera pestaña de la app: una sola lista con el anuncio hasta arriba (la cabecera va encima de él), las categorías, el título y las publicaciones.
+La primera pestaña de la app. Arriba, fijo, el logo con la campana. Debajo, una sola lista: el buscador en blanco y, desde la curva, la zona gris con las categorías, los anuncios y las publicaciones, que pasan por debajo del header al hacer scroll.
 
 La ruta que la muestra es `src/app/(app)/(tabs)/index.tsx`.
 
@@ -8,34 +8,36 @@ La ruta que la muestra es `src/app/(app)/(tabs)/index.tsx`.
 
 Los archivos numerados siguen el orden en que aparecen en la pantalla, de arriba hacia abajo.
 
-| Archivo                 | Qué tiene                                                                                                                                                   |
-| ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `PantallaInicio.tsx`    | El archivo que junta todo: lee las publicaciones, arma la lista y conecta el scroll con la cabecera. **Empieza por aquí.**                                  |
-| `1-cabecera.tsx`        | Lo fijo de arriba: logo, búsqueda y campana; las píldoras de categorías (apagadas con `PILDORAS_ACTIVAS`) y la neblina borrosa que aparece al hacer scroll. |
-| `2-banner.tsx`          | El carrusel de anuncios (esquinas redondeadas, sin llegar a las orillas) con avance automático, "Saber más" con el link de cada anuncio y sus puntos.       |
-| `3-categorias.tsx`      | Las categorías en las mismas píldoras que favoritos (Todas, Comidas y las demás), que se deslizan de lado. Tocar una filtra la lista.                       |
-| `4-titulo.tsx`          | "Todas las publicaciones" (o "Filtrada por…") y cuántas hay.                                                                                                |
-| `5-filas.tsx`           | Las filas de la lista: publicaciones de dos en dos, la tarjeta grande del vendedor, y los avisos de vacío y de error.                                       |
-| `6-esqueleto.tsx`       | Las tarjetas de carga (el `Skeleton` de HeroUI) mientras llegan las publicaciones.                                                                          |
-| `logica/filasInicio.ts` | Qué filas lleva la lista y en qué orden, según las publicaciones y su estado. Lógica pura, con pruebas en `tests/domain.test.ts`.                           |
-| `estilos.ts`     | Los estilos del inicio que dependen del tema (`useEstilosInicio`).                                                                                          |
-| `components/`           | Piezas que también usan otros módulos: `TarjetaPublicacion` (búsqueda, favoritos y perfil).                                                                 |
+| Archivo                              | Qué tiene                                                                                                             |
+| ------------------------------------ | --------------------------------------------------------------------------------------------------------------------- |
+| `PantallaInicio.tsx`                 | El archivo que junta todo: lee las publicaciones y arma la lista. **Empieza por aquí.**                               |
+| `1-cabecera.tsx`                     | El header fijo: el logo (el de Verificar correo, teñido según el tema) y la campana. Se achican un poco al bajar.     |
+| `2-buscador.tsx`                     | El buscador gris con frases que cambian; al tocarlo lleva al módulo de búsqueda.                                      |
+| `3-categorias.tsx`                   | La curva donde empieza la zona gris y las categorías en cuadros redondeados. Tocar una filtra la lista.               |
+| `4-anuncios.tsx`                     | Los anuncios en un carrusel que avanza solo, parejo y sin pausas. Se esconden mientras hay una categoría elegida.     |
+| `5-titulo.tsx`                       | "Todas las publicaciones" (o "Filtrada por…") y cuántas hay.                                                          |
+| `6-filas.tsx`                        | Las filas de la lista: publicaciones de dos en dos, la tarjeta grande del vendedor, y los avisos de vacío y de error. |
+| `7-esqueleto.tsx`                    | Las tarjetas de carga (el `Skeleton` de HeroUI) mientras llegan las publicaciones.                                    |
+| `logica/filasInicio.ts`              | Qué filas lleva la lista y en qué orden. Lógica pura, con pruebas en `tests/domain.test.ts`.                          |
+| `estilos.ts`                         | Los colores de las dos zonas (`coloresInicio`) y los estilos que dependen del tema (`useEstilosInicio`).              |
+| `components/PlaceholderRotativo.tsx` | Las frases que cambian dentro del buscador.                                                                           |
+| `components/TarjetaPublicacion.tsx`  | La tarjeta de una publicación; también la usan búsqueda, favoritos y perfil.                                          |
 
 ## Cómo funciona
 
-- **Una sola lista.** El anuncio, las categorías, el título y las publicaciones son filas de la misma `FlatList`. Solo se dibujan las que están cerca de la pantalla.
-- **Cabecera sobre el anuncio.** Búsqueda, logo y campana van en blanco sobre el anuncio; al pasarlo aparece la neblina y cambian a oscuro (y la barra de estado con ellos).
-- **Tarjeta grande.** Quien tiene insignia (Premium) y más de 3 publicaciones a la vista sale en una tarjeta grande (`seller`), y esas tarjetas van primero. Las demás publicaciones van sueltas de dos en dos (`products`). Ver `agruparPorVendedor` en `marketplace/agrupacionVendedores.ts`.
-- **Filas memorizadas.** Cada fila solo se vuelve a dibujar si cambian sus publicaciones o su estado de favorito. Por eso cambiar de categoría o marcar un favorito no redibuja toda la pantalla.
-- **Al cambiar de categoría.** Las publicaciones salen (se desvanecen y bajan un poco), se aplica el filtro y el contenido nuevo sube suave a su lugar (`elegirCategoria` en `PantallaInicio.tsx` y `ConTransicionFiltro` en `5-filas.tsx`).
-- **Scroll en el hilo de UI.** La neblina de la cabecera y las píldoras siguen al scroll sin pasar por React.
-  - Mientras algo se mueve, las animaciones decorativas se pausan (`PausaBrilloContext`): el avance del banner y el brillo de las insignias.
+- **Una sola lista.** Del buscador a las publicaciones, todo son filas de la misma `FlatList`, y solo se dibujan las que están cerca de la pantalla. La lista empieza debajo de la hora; lo que pasa por ahí se recorta.
+- **Header fijo.** Siempre a la vista, sin línea. Al bajar, el logo y la campana se achican un poco siguiendo al dedo, en el hilo de UI.
+- **Dos zonas.** Arriba en blanco (gris oscuro en modo oscuro) y, desde la curva (`CurvaZonaGris`), la zona gris hasta el final.
+- **Anuncios.** Van dos veces seguidas y se desplazan con `useFrameCallback` solo con el inicio a la vista. Con una categoría elegida no se ponen (`buildHomeFeedRows` recibe `conAnuncios`); al quitarla vuelven.
+- **Tarjeta grande.** Quien tiene insignia (Premium) y más de 3 publicaciones a la vista sale en una tarjeta grande (`seller`), y esas tarjetas van primero. Ver `agruparPorVendedor` en `marketplace/logica/agrupacionVendedores.ts`.
+- **Al cambiar de categoría.** Las publicaciones salen (se desvanecen y bajan un poco), se aplica el filtro y el contenido nuevo sube suave a su lugar (`elegirCategoria` en `PantallaInicio.tsx` y `ConTransicionFiltro` en `6-filas.tsx`).
+- **Pausa al desplazar.** Mientras la lista se mueve, el brillo de las insignias y las frases del buscador se detienen (`PausaBrilloContext`).
 
 ## Cambios comunes
 
-- **Volver a mostrar las píldoras del header:** `PILDORAS_ACTIVAS = true` en `1-cabecera.tsx`.
-- **Ajustar la neblina de arriba:** constantes `OPACIDAD_ARRIBA`, `OPACIDAD_PILDORAS`, `INTENSIDAD_DESENFOQUE` y `BAJO_SIN_PILDORAS` en `1-cabecera.tsx`.
-- **Estilo de las categorías:** `FiltrosPildoras` en `src/components/ui` (el mismo de favoritos y notificaciones); el orden, en `OPCIONES` de `3-categorias.tsx`.
-- **Link de "Saber más" de cada anuncio:** `url` en `BANNERS` de `2-banner.tsx`.
-- **Aire del anuncio a las orillas:** `MARGEN_BANNER` en `2-banner.tsx`.
+- **Colores de las dos zonas o de la palabra resaltada:** `coloresInicio` en `estilos.ts`.
+- **Forma de la curva:** el `Path` y `ALTO_CURVA` en `3-categorias.tsx`.
+- **Frases del buscador:** `FRASES_BUSQUEDA` en `busqueda/logica/frasesBusqueda.ts`.
+- **Transición del header:** `TRAMO`, `ESCALA_LOGO` y `ESCALA_CAMPANA` en `1-cabecera.tsx`.
+- **Anuncios:** imágenes y links en `ANUNCIOS`; velocidad en `VELOCIDAD`; tamaño en `medidas` (`4-anuncios.tsx`).
 - **Separación del título de las publicaciones:** `encabezadoSeccion.marginTop` en `estilos.ts`.

@@ -9,7 +9,7 @@ import { useEliminarConEfecto } from "@/components/ui/Disolvible";
 import { MenuOpciones } from "@/components/ui/MenuOpciones";
 import { useAvisos } from "@/features/avisos/logica/ProveedorAvisos";
 import { modoDeBusqueda } from "@/features/busqueda/logica/modoBusqueda";
-import { EsqueletoInicio } from "@/features/home/6-esqueleto";
+import { EsqueletoInicio } from "@/features/home/7-esqueleto";
 import { CATEGORIES } from "@/features/marketplace/logica/categorias";
 import { filterProducts } from "@/features/marketplace/logica/filtrosInicio";
 import { useProductsByIds } from "@/features/marketplace/hooks/usePublicacionesPorId";

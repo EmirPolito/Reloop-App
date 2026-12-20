@@ -4,7 +4,7 @@ import { View } from "react-native";
 import { categoryFor } from "@/features/marketplace/logica/categorias";
 import type { CategoryId } from "@/features/marketplace/logica/tipos";
 import { Text } from "@/components/ui/Texto";
-import { ConTransicionFiltro } from "./5-filas";
+import { ConTransicionFiltro } from "./6-filas";
 import { useEstilosInicio } from "./estilos";
 
 /**

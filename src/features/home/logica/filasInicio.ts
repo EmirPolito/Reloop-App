@@ -2,8 +2,10 @@ import type { FeedStatus } from "@/features/marketplace/hooks/useDatosPublicacio
 import { agruparPorVendedor } from "@/features/marketplace/logica/agrupacionVendedores";
 import type { Product } from "@/features/marketplace/logica/tipos";
 
-/** Filas del inicio: banner, título de sección, categorías y los productos de dos en dos. */
+/** Filas del inicio: arriba, categorías, anuncios, título de sección y los productos de dos en dos. */
 export type HomeFeedRow =
+  /** El buscador (el header va fijo, fuera de la lista) */
+  | { type: "intro" }
   | { type: "banner" }
   | { type: "categories" }
   /** `count`: publicaciones mostradas (`null` mientras cargan) */
@@ -22,11 +24,13 @@ export function buildHomeFeedRows(
   status: FeedStatus,
   /** Quienes tienen insignia (Premium): solo ellos salen en tarjeta grande */
   conInsignia: ReadonlySet<string>,
+  /** Los anuncios se esconden mientras hay una categoría elegida */
+  conAnuncios = true,
 ): HomeFeedRow[] {
   const rows: HomeFeedRow[] = [
-    { type: "banner" },
-    // Las píldoras de categorías van entre el anuncio y el título
+    { type: "intro" },
     { type: "categories" },
+    ...(conAnuncios ? [{ type: "banner" } as const] : []),
     {
       type: "sectionTitle",
       count: status === "loading" ? null : products.length,
@@ -44,7 +48,7 @@ export function buildHomeFeedRows(
   return rows;
 }
 
-/** Filas del modo "@": solo los resultados de personas (sin banner ni categorías). */
+/** Filas del modo "@": solo los resultados de personas (sin anuncios ni categorías). */
 export function buildUserSearchRows(term: string): HomeFeedRow[] {
   return [{ type: "users", term }];
 }

@@ -1,4 +1,11 @@
-/** Texto del buscador vacío (fijo, sin animar) */
+/** Frases que rotan en el buscador del inicio (se cambian solo aquí) */
+export const FRASES_BUSQUEDA = [
+  "Busca productos",
+  "Busca comida",
+  "Busca @usuario",
+] as const;
+
+/** Texto del buscador vacío (fijo, sin animar): el del módulo de búsqueda y el del inicio sin movimiento */
 export const FRASE_BUSQUEDA_FIJA = "Buscar productos o @usuario";
 
 /** Lo que oye el lector de pantalla */
