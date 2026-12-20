@@ -1,9 +1,13 @@
 import { createContext, memo, useContext, type ReactNode } from "react";
-import { StyleSheet, View } from "react-native";
+import { StyleSheet, View, useWindowDimensions } from "react-native";
 import Animated, {
   useAnimatedStyle,
   type SharedValue,
 } from "react-native-reanimated";
+
+import { useBloquearListaAlArrastrar } from "@/components/bloqueoScroll";
+import { Text } from "@/components/ui/Texto";
+import { MAX_CONTENT_WIDTH } from "@/constants/medidas";
 
 import { PrimaryButton } from "@/components/ui/Botones";
 import { EmptyState } from "@/components/ui/EstadoVacio";
@@ -11,9 +15,15 @@ import { IllustratedEmptyState } from "@/components/ui/EstadoVacioIlustrado";
 import { BulkSearchIcon } from "@/features/chats/components/IconosChats";
 import type { CategoryId, Product } from "@/features/marketplace/logica/tipos";
 import { universidadPorId } from "@/features/marketplace/logica/universidades";
-import { TarjetaVendedorDe } from "@/features/perfil/components/TarjetaVendedorDe";
+import { TarjetaGratis } from "./components/TarjetaGratis";
 import { TarjetaPublicacion } from "./components/TarjetaPublicacion";
 import { useEstilosInicio } from "./estilos";
+
+/** Margen de la lista a los lados: la fila de destacadas llega hasta las orillas */
+const MARGEN_LISTA = 16;
+/** Ancho de una destacada respecto al de la pantalla: asoma la siguiente */
+const ANCHO_DESTACADA = 0.6;
+const ESPACIO_DESTACADAS = 12;
 
 /**
  * Las filas de la lista del inicio. Están memorizadas: al cambiar la categoría, un favorito o
@@ -49,7 +59,7 @@ function mismasPublicaciones(a: Product[], b: Product[]) {
   return a.length === b.length && a.every((p, i) => p === b[i]);
 }
 
-/** Dos publicaciones sueltas lado a lado (o una y un hueco del mismo ancho) */
+/** Dos publicaciones gratis lado a lado (o una y un hueco del mismo ancho) */
 export const FilaPublicaciones = memo(
   function FilaPublicaciones({
     products,
@@ -71,7 +81,7 @@ export const FilaPublicaciones = memo(
       <ConTransicionFiltro>
         <View style={estilos.filaPublicaciones}>
           {products.map((product) => (
-            <TarjetaPublicacion
+            <TarjetaGratis
               key={product.id}
               item={product}
               cardWidth={cardWidth}
@@ -98,39 +108,90 @@ export const FilaPublicaciones = memo(
     ),
 );
 
-/** La tarjeta grande de quien tiene insignia y 3 o más publicaciones */
-export const FilaVendedor = memo(
-  function FilaVendedor({
-    ownerId,
+/**
+ * Las destacadas: las publicaciones de quienes tienen Premium, con la foto en toda la tarjeta
+ * y la info dentro, en una fila que se desliza de lado.
+ */
+export const FilaDestacadas = memo(
+  function FilaDestacadas({
     products,
-    isDark,
+    favoritos,
     onOpen,
+    onOpenSeller,
+    onToggleFavorite,
   }: {
-    ownerId: string;
     products: Product[];
-    isDark: boolean;
+    favoritos: ReadonlySet<string>;
     onOpen: (productId: string) => void;
+    onOpenSeller: (ownerId: string) => void;
+    onToggleFavorite: (productId: string) => void;
   }) {
     const estilos = useEstilosInicio();
+    const { width } = useWindowDimensions();
+    const ancho = Math.round(
+      Math.min(width, MAX_CONTENT_WIDTH) * ANCHO_DESTACADA,
+    );
+    // Mientras se arrastra la fila, la lista del inicio no se mueve
+    const alArrastrar = useBloquearListaAlArrastrar();
     return (
       <ConTransicionFiltro>
-        <View style={estilos.filaVendedor}>
-          <TarjetaVendedorDe
-            ownerId={ownerId}
-            products={products}
-            isDark={isDark}
-            onOpen={onOpen}
-          />
-        </View>
+        <Text
+          accessibilityRole="header"
+          style={[estilos.tituloSeccion, estilosDestacadas.titulo]}
+        >
+          Destacadas
+        </Text>
+        <Animated.ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          onScroll={alArrastrar}
+          scrollEventThrottle={16}
+          // Se detiene con una tarjeta al inicio
+          snapToInterval={ancho + ESPACIO_DESTACADAS}
+          decelerationRate="fast"
+          style={estilosDestacadas.fila}
+          contentContainerStyle={estilosDestacadas.contenido}
+        >
+          {products.map((product) => (
+            <TarjetaPublicacion
+              key={product.id}
+              item={product}
+              cardWidth={ancho}
+              favorite={favoritos.has(product.id)}
+              onOpen={onOpen}
+              onOpenSeller={onOpenSeller}
+              onToggleFavorite={onToggleFavorite}
+            />
+          ))}
+        </Animated.ScrollView>
       </ConTransicionFiltro>
     );
   },
   (antes, ahora) =>
-    antes.ownerId === ahora.ownerId &&
-    antes.isDark === ahora.isDark &&
     antes.onOpen === ahora.onOpen &&
-    mismasPublicaciones(antes.products, ahora.products),
+    antes.onOpenSeller === ahora.onOpenSeller &&
+    antes.onToggleFavorite === ahora.onToggleFavorite &&
+    mismasPublicaciones(antes.products, ahora.products) &&
+    ahora.products.every(
+      (p) => antes.favoritos.has(p.id) === ahora.favoritos.has(p.id),
+    ),
 );
+
+const estilosDestacadas = StyleSheet.create({
+  titulo: {
+    fontFamily: "Inter_700Bold",
+    fontWeight: "700",
+    marginTop: 24,
+    marginBottom: 14,
+  },
+  // Hasta las orillas; la sombra de las tarjetas no se recorta
+  fila: { marginHorizontal: -MARGEN_LISTA, overflow: "visible" },
+  contenido: {
+    paddingHorizontal: MARGEN_LISTA,
+    paddingBottom: 8,
+    gap: ESPACIO_DESTACADAS,
+  },
+});
 
 /** Sin publicaciones: el mensaje depende de la universidad, la búsqueda y la categoría */
 export const AvisoSinPublicaciones = memo(function AvisoSinPublicaciones({

@@ -21,10 +21,7 @@ import type { CategoryId } from "@/features/marketplace/logica/tipos";
 import { ResultadosUsuarios } from "@/features/busqueda/components/ResultadosUsuarios";
 import { modoDeBusqueda } from "@/features/busqueda/logica/modoBusqueda";
 import { precargarPortadasBusqueda } from "@/features/busqueda/logica/precargaPortadas";
-import {
-  filterProducts,
-  premiumPrimero,
-} from "@/features/marketplace/logica/filtrosInicio";
+import { filterProducts } from "@/features/marketplace/logica/filtrosInicio";
 import { useToggleFavorite } from "@/features/marketplace/hooks/useAlternarFavorito";
 import {
   useMarketplaceActions,
@@ -43,8 +40,8 @@ import { TituloSeccion } from "./5-titulo";
 import {
   AvisoError,
   AvisoSinPublicaciones,
+  FilaDestacadas,
   FilaPublicaciones,
-  FilaVendedor,
   TransicionFiltroContext,
 } from "./6-filas";
 import { EsqueletoInicio } from "./7-esqueleto";
@@ -99,7 +96,7 @@ export const PantallaInicio = memo(function PantallaInicio() {
     [todos, universidad],
   );
   const sinComunidad = universidad !== UNIVERSIDAD_PROPIA;
-  // Las publicaciones de quienes tienen Premium salen primero
+  // Las publicaciones de quienes tienen Premium van en las destacadas
   const duenos = useMemo(
     () => [...new Set(products.map((product) => product.ownerId))],
     [products],
@@ -111,7 +108,7 @@ export const PantallaInicio = memo(function PantallaInicio() {
       buscaUsuarios
         ? buildUserSearchRows(busqueda.termino)
         : buildHomeFeedRows(
-            premiumPrimero(filterProducts(products, filters), premium),
+            filterProducts(products, filters),
             status,
             premium,
             filters.category === null,
@@ -122,7 +119,7 @@ export const PantallaInicio = memo(function PantallaInicio() {
   // Buscar en un Set es directo (en el arreglo había que recorrerlo por cada tarjeta)
   const favoritos = useMemo(() => new Set(favorites), [favorites]);
 
-  // Mientras se arrastran las fotos de una tarjeta grande, la lista no se mueve
+  // Mientras se arrastra una fila horizontal (las destacadas), la lista no se mueve
   const { bloqueo, propsBloqueo } = useBloqueoScroll();
   // 1 mientras el dedo o la inercia mueven la lista
   const arrastre = useSharedValue(0);
@@ -232,13 +229,14 @@ export const PantallaInicio = memo(function PantallaInicio() {
               activeCategory={activeCategory}
             />
           );
-        case "seller":
+        case "featured":
           return (
-            <FilaVendedor
-              ownerId={item.ownerId}
+            <FilaDestacadas
               products={item.products}
-              isDark={isDark}
+              favoritos={favoritos}
               onOpen={openProduct}
+              onOpenSeller={openUserProfile}
+              onToggleFavorite={toggleFavorite}
             />
           );
         case "products":

@@ -16,7 +16,7 @@ Los archivos numerados siguen el orden en que aparecen en la pantalla, de arriba
 | `3-categorias.tsx`                   | La curva donde empieza la zona gris y las categorías en cuadros redondeados. Tocar una filtra la lista.               |
 | `4-anuncios.tsx`                     | Los anuncios en un carrusel que avanza solo, parejo y sin pausas. Se esconden mientras hay una categoría elegida.     |
 | `5-titulo.tsx`                       | "Todas las publicaciones" (o "Filtrada por…") y cuántas hay.                                                          |
-| `6-filas.tsx`                        | Las filas de la lista: publicaciones de dos en dos, la tarjeta grande del vendedor, y los avisos de vacío y de error. |
+| `6-filas.tsx`                        | Las filas de la lista: las destacadas (Premium), las gratis de dos en dos y los avisos de vacío y de error. |
 | `7-esqueleto.tsx`                    | Las tarjetas de carga (el `Skeleton` de HeroUI) mientras llegan las publicaciones.                                    |
 | `logica/filasInicio.ts`              | Qué filas lleva la lista y en qué orden. Lógica pura, con pruebas en `tests/domain.test.ts`.                          |
 | `estilos.ts`                         | Los colores de las dos zonas (`coloresInicio`) y los estilos que dependen del tema (`useEstilosInicio`).              |
@@ -29,7 +29,7 @@ Los archivos numerados siguen el orden en que aparecen en la pantalla, de arriba
 - **Header fijo.** Siempre a la vista, sin línea. Al bajar, el logo y la campana se achican un poco siguiendo al dedo, en el hilo de UI.
 - **Dos zonas.** Arriba en blanco (gris oscuro en modo oscuro) y, desde la curva (`CurvaZonaGris`), la zona gris hasta el final.
 - **Anuncios.** Van dos veces seguidas y se desplazan con `useFrameCallback` solo con el inicio a la vista. Con una categoría elegida no se ponen (`buildHomeFeedRows` recibe `conAnuncios`); al quitarla vuelven.
-- **Tarjeta grande.** Quien tiene insignia (Premium) y más de 3 publicaciones a la vista sale en una tarjeta grande (`seller`), y esas tarjetas van primero. Ver `agruparPorVendedor` en `marketplace/logica/agrupacionVendedores.ts`.
+- **Dos tipos de publicación.** Las de quien tiene Premium van en **Destacadas**: una fila con desplazamiento lateral, con la foto en toda la tarjeta y la info dentro (`FilaDestacadas`, con `TarjetaPublicacion`). Las de cuenta gratis van debajo, de dos en dos, en un cuadro con la foto arriba y la info abajo (`components/TarjetaGratis.tsx`). Ver `buildHomeFeedRows`.
 - **Al cambiar de categoría.** Las publicaciones salen (se desvanecen y bajan un poco), se aplica el filtro y el contenido nuevo sube suave a su lugar (`elegirCategoria` en `PantallaInicio.tsx` y `ConTransicionFiltro` en `6-filas.tsx`).
 - **Pausa al desplazar.** Mientras la lista se mueve, el brillo de las insignias y las frases del buscador se detienen (`PausaBrilloContext`).
 

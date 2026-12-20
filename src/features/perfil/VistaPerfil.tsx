@@ -161,7 +161,6 @@ export function VistaPerfil({
 
             <PublicacionesPerfil
               publicaciones={publicaciones.items}
-              perfil={profile}
               status={publicaciones.status}
               isOwn={publicaciones.isOwn}
               isDark={isDark}

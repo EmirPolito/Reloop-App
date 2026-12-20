@@ -45,8 +45,6 @@ function crearEstilos(isDark: boolean) {
       gap: PRODUCT_GRID_GAP,
       marginBottom: 14,
     },
-    // La tarjeta grande ocupa todo el ancho (mide sus fotos según su ancho)
-    filaVendedor: { width: "100%", marginBottom: 17 },
     // "Todas las publicaciones" y, a la derecha, cuántas hay
     encabezadoSeccion: {
       flexDirection: "row",

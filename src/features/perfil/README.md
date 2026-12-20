@@ -47,7 +47,6 @@ Los hooks:
 | `SheetAvatar.tsx`, `SelectorAvatar.tsx`, `CarruselAvatares.tsx`, `CamaraCircular.tsx`, `AjustarFoto.tsx` | La foto: elegir avatar o foto, tomarla con la cámara y recortarla en círculo.                                        |
 | `SheetFondo.tsx`, `CarruselFondos.tsx`                                                                   | El fondo de la portada.                                                                                              |
 | `SheetsTexto.tsx`                                                                                        | Nombre, descripción y @usuario (con la revisión de si está libre).                                                   |
-| `SheetTarjeta.tsx`                                                                                       | El diseño de la tarjeta grande: mensaje de abajo, píldora y sus colores, con vista previa real.                      |
 | `VistaPreviaPerfil.tsx`                                                                                  | La vista previa del perfil que se va editando.                                                                       |
 | `editarTema.ts`                                                                                          | Tipografía, colores y medidas de editar perfil. Los colores de los drawers están en `drawer/temaDrawer.ts`.          |
 

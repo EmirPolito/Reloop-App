@@ -99,7 +99,7 @@ const COLOR_FAVORITO = "#F2143C";
 const ALTO_PILDORA_FRANJA = 22;
 
 /** Mensaje predeterminado de la franja */
-export const NOTA_POR_DEFECTO = "Escríbeme por chat si algo te interesa";
+const NOTA_POR_DEFECTO = "Escríbeme por chat si algo te interesa";
 
 /** Solo el primer nombre */
 export function primerNombre(nombre: string): string {
