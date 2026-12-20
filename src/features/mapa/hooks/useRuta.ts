@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 
-import type { Coordenada } from "../geometria";
-import { ajustarRuta, calcularRuta, rutaRecta, type Ruta } from "../ruta";
+import type { Coordenada } from "../logica/geometria";
+import { ajustarRuta, calcularRuta, rutaRecta, type Ruta } from "../logica/ruta";
 
 /** ~11 m: la ruta se vuelve a pedir solo cuando alguno de los extremos se movió más que esto */
 function clave(punto: Coordenada): string {

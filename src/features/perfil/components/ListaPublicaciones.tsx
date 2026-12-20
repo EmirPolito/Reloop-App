@@ -8,11 +8,11 @@ import { AccionesPublicacion } from "@/features/marketplace/components/AccionesP
 import { ConfirmarEliminar } from "@/features/marketplace/components/ConfirmarEliminar";
 import { SheetEditarPublicacion } from "@/features/marketplace/components/SheetEditarPublicacion";
 import { useToggleFavorite } from "@/features/marketplace/hooks/useAlternarFavorito";
-import { useMarketplaceState } from "@/features/marketplace/ProveedorPublicaciones";
-import { deleteProduct } from "@/features/marketplace/repositorioPublicaciones";
-import type { Product } from "@/features/marketplace/tipos";
-import { useAvisos } from "@/features/avisos/ProveedorAvisos";
-import { useNavegacion } from "@/features/navigation/useNavegacion";
+import { useMarketplaceState } from "@/features/marketplace/logica/ProveedorPublicaciones";
+import { deleteProduct } from "@/features/marketplace/logica/repositorioPublicaciones";
+import type { Product } from "@/features/marketplace/logica/tipos";
+import { useAvisos } from "@/features/avisos/logica/ProveedorAvisos";
+import { useNavegacion } from "@/features/navigation/hooks/useNavegacion";
 import { useProductCardWidth } from "@/hooks/useAnchoTarjetaPublicacion";
 import { describeFirestoreError } from "@/lib/valoresFirestore";
 

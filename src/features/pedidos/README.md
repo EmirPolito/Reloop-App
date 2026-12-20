@@ -13,11 +13,11 @@ Pedir en las publicaciones de venta y comida: elegir productos y cantidades, ver
 
 | Archivo                         | Qué tiene                                                                                                                                                      |
 | ------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `formatoPedido.ts`              | Tipos, totales, formato de dinero, qué falta para mandar y cómo se lee de Firestore. Pruebas en `tests/domain.test.ts`.                                        |
+| `logica/formatoPedido.ts`       | Tipos, totales, formato de dinero, qué falta para mandar y cómo se lee de Firestore. Pruebas en `tests/domain.test.ts`.                                        |
 | `hooks/useMandarPedido.ts`      | Abre o crea el chat ligado a la publicación (sin el mensaje de interés), manda el pedido y lleva a la conversación.                                            |
-| `colores.ts`                    | El azul de pedir (`#11A8FF`) y los colores de la publicación, el pedido y las reseñas en claro y oscuro.                                                       |
+| `logica/colores.ts`             | El azul de pedir (`#11A8FF`) y los colores de la publicación, el pedido y las reseñas en claro y oscuro.                                                       |
 | `components/ListaProductos.tsx` | Cada producto, sin tarjeta ni borde: foto, nombre con X, descripción corta, precio y cantidad (− y +).                                                         |
-| (resumen)                       | El resumen del pedido se arma en el detalle de la publicación.                                                                                       |
+| (resumen)                       | El resumen del pedido se arma en el detalle de la publicación.                                                                                                 |
 | `components/SheetPago.tsx`      | El drawer "Método de pago": opciones separadas con su círculo (palomita al elegir) y la descripción. Usa el `SheetEditar` de perfil, en la capa `HOST_SESION`. |
 | `components/IconosPago.tsx`     | Efectivo (insignia amarilla con $ blanco) y transferencia (tarjeta en rosa rojizo).                                                                            |
 | `components/PedidoChat.tsx`     | El ticket del pedido en el chat, con su estado.                                                                                                                |

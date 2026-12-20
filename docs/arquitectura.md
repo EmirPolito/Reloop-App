@@ -19,7 +19,7 @@ Reglas de importación:
 1. `src/app` solo declara rutas: lee parámetros y monta una pantalla de una feature.
 2. `components`, `constants`, `hooks`, `lib`, `types` y `utils` **no importan features**.
 3. Una feature puede usar a otra (por ejemplo, `chats` usa `marketplace`), pero sin ciclos. Hoy no hay ninguno.
-4. Solo los repositorios (`repositorioX.ts`) hablan con Firestore desde una feature; las pantallas usan hooks y proveedores. Las excepciones actuales son pocas y de infraestructura de sesión (`features/auth/servicioAuth.ts`, `features/perfil/eliminarCuenta.ts`, `features/notificaciones/push/servicioPush.ts`).
+4. Solo los repositorios (`repositorioX.ts`) hablan con Firestore desde una feature; las pantallas usan hooks y proveedores. Las excepciones actuales son pocas y de infraestructura de sesión (`features/auth/logica/servicioAuth.ts`, `features/perfil/logica/eliminarCuenta.ts`, `features/notificaciones/push/servicioPush.ts`).
 5. Se usa `@/` entre carpetas lejanas y ruta relativa dentro de la misma feature.
 
 ## Carpetas
@@ -58,9 +58,11 @@ Archivos en español; las APIs de React, Expo y Firebase y los términos habitua
 
 **Numeración.** Cuando una pantalla se divide en secciones visibles, viven en la raíz de la feature numeradas de arriba abajo (`1-cabecera`, `2-lista`), junto a `PantallaX.tsx`. Las piezas auxiliares van en `components/`; hooks, repositorios y tipos no se numeran. No se crean secciones artificiales: `auth`, `legal`, `mapa` o `pedidos` no las tienen porque sus pantallas no se dividen así.
 
+**Lógica aparte.** En la raíz de la feature solo queda lo que se ve (pantallas, secciones y piezas de interfaz). Lo que no dibuja nada (repositorios, mapeadores, reglas, tipos, estilos, formatos y los `ProveedorX.tsx`) va en `logica/`; los hooks, en `hooks/`. El `index.ts` de una feature, si lo tiene, se queda en la raíz.
+
 ## Flujo de datos y estado
 
-`SessionProviders` (`features/session/ProveedoresSesion.tsx`) monta, con `key={uid}`, los proveedores de la sesión: perfil, publicaciones, chats, notificaciones, borradores, mapa y avisos. Al cerrar sesión se desmontan y se cancelan sus suscripciones.
+`SessionProviders` (`features/session/logica/ProveedoresSesion.tsx`) monta, con `key={uid}`, los proveedores de la sesión: perfil, publicaciones, chats, notificaciones, borradores, mapa y avisos. Al cerrar sesión se desmontan y se cancelan sus suscripciones.
 
 ```
 Firestore ──onSnapshot──▶ repositorio ──mapeo──▶ proveedor o hook ──▶ pantalla

@@ -23,12 +23,12 @@ import { scheduleOnRN } from "react-native-worklets";
 
 import { conSalida, registrarSalida } from "@/components/salidaModulo";
 import { TRANSICION_MODULO } from "@/constants/animaciones";
-import { useMarketplaceState } from "@/features/marketplace/ProveedorPublicaciones";
-import { destacadas, filterProducts } from "@/features/marketplace/filtrosInicio";
+import { useMarketplaceState } from "@/features/marketplace/logica/ProveedorPublicaciones";
+import { destacadas, filterProducts } from "@/features/marketplace/logica/filtrosInicio";
 import { useToggleFavorite } from "@/features/marketplace/hooks/useAlternarFavorito";
-import type { CategoryId } from "@/features/marketplace/tipos";
-import { UNIVERSIDAD_PROPIA } from "@/features/marketplace/universidades";
-import { useNavegacion } from "@/features/navigation/useNavegacion";
+import type { CategoryId } from "@/features/marketplace/logica/tipos";
+import { UNIVERSIDAD_PROPIA } from "@/features/marketplace/logica/universidades";
+import { useNavegacion } from "@/features/navigation/hooks/useNavegacion";
 import { useAppTheme } from "@/components/tema/ProveedorTema";
 import { FuenteTexto, TextInput } from "@/components/ui/Texto";
 import { useLatestRef } from "@/hooks/useUltimoValor";
@@ -37,9 +37,9 @@ import { CabeceraBusqueda } from "./1-cabecera";
 import { VistaSinTexto } from "./2-sin-texto";
 import { enFilas, VistaResultados } from "./3-resultados";
 import { VistaPersonas } from "./4-personas";
-import { estilos, useColoresBusqueda } from "./estilos";
+import { estilos, useColoresBusqueda } from "./logica/estilos";
 import { useBusquedasRecientes } from "./hooks/useBusquedasRecientes";
-import { modoDeBusqueda } from "./modoBusqueda";
+import { modoDeBusqueda } from "./logica/modoBusqueda";
 
 /** Entrada y salida: las mismas de los demás módulos */
 const { entrada: ENTRADA, salida: SALIDA } = TRANSICION_MODULO;

@@ -3,7 +3,7 @@ import { useRouter } from "expo-router";
 import { conSalida } from "@/components/salidaModulo";
 import { TabScene } from "@/components/EscenaModulo";
 
-import { useAuthForm } from "@/features/auth/ProveedorFormularioAuth";
+import { useAuthForm } from "@/features/auth/logica/ProveedorFormularioAuth";
 import { IniciarSesionPage } from "@/features/auth/PantallaIniciarSesion";
 
 export default function LoginRoute() {

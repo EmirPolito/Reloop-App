@@ -3,27 +3,27 @@ import { useEffect, useRef, useState } from "react";
 import { Alert, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { categoryFor } from "@/features/marketplace/categorias";
-import type { Product } from "@/features/marketplace/tipos";
-import { useProfile } from "@/features/perfil/ProveedorPerfil";
-import { useSessionUser } from "@/features/session/ProveedorUsuarioSesion";
+import { categoryFor } from "@/features/marketplace/logica/categorias";
+import type { Product } from "@/features/marketplace/logica/tipos";
+import { useProfile } from "@/features/perfil/logica/ProveedorPerfil";
+import { useSessionUser } from "@/features/session/logica/ProveedorUsuarioSesion";
 import { useAppTheme } from "@/components/tema/ProveedorTema";
 import { Text } from "@/components/ui/Texto";
-import { estaEnCajaDelCampus } from "./campus";
+import { estaEnCajaDelCampus } from "./logica/campus";
 import { ControlesMapa } from "./components/ControlesMapa";
 import { PanelEncuentro } from "./components/PanelEncuentro";
 import { TarjetaMostrar } from "./components/TarjetaMostrar";
 import { TarjetaVendedor, type LineaPedido } from "./components/TarjetaVendedor";
 import { BotonAccion, coloresMapa, margenBajoTarjeta, TarjetaMapa } from "./components/piezasMapa";
 import { TarjetaDeslizante, ZonaTarjetas } from "./components/TarjetaDeslizante";
-import type { Coordenada } from "./geometria";
+import type { Coordenada } from "./logica/geometria";
 import { useEncuadre } from "./hooks/useEncuadre";
 import { useVisibilidad } from "./hooks/useVisibilidad";
-import { useMapa, useMapaAcciones } from "./ProveedorMapa";
-import { nombrePedido } from "./reglasMapa";
-import { leerRecorrido, momentoSimulado } from "./simulacion";
+import { useMapa, useMapaAcciones } from "./logica/ProveedorMapa";
+import { nombrePedido } from "./logica/reglasMapa";
+import { leerRecorrido, momentoSimulado } from "./logica/simulacion";
 import { SimulacionVendedor } from "./SimulacionVendedor";
-import type { ControlMapa } from "./tiposVista";
+import type { ControlMapa } from "./logica/tiposVista";
 import { VistaMapa } from "./VistaMapa";
 
 /** Un paso por segundo: entre paso y paso, la página mueve los avatares sola y sin saltos */

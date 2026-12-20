@@ -17,7 +17,7 @@ import Animated, {
 import { EASE_OUT_CUBIC } from "@/constants/animaciones";
 import { INTER } from "@/features/perfil/editar/editarTema";
 import { Text } from "@/components/ui/Texto";
-import { AZUL_PEDIR, coloresPedido } from "../colores";
+import { AZUL_PEDIR, coloresPedido } from "../logica/colores";
 
 /** Arcoíris suave del borde de la ola */
 const ARCOIRIS = [

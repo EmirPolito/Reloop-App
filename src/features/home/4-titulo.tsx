@@ -1,11 +1,11 @@
 import { memo } from "react";
 import { View } from "react-native";
 
-import { categoryFor } from "@/features/marketplace/categorias";
-import type { CategoryId } from "@/features/marketplace/tipos";
+import { categoryFor } from "@/features/marketplace/logica/categorias";
+import type { CategoryId } from "@/features/marketplace/logica/tipos";
 import { Text } from "@/components/ui/Texto";
 import { ConTransicionFiltro } from "./5-filas";
-import { useEstilosInicio } from "./estilos";
+import { useEstilosInicio } from "./logica/estilos";
 
 /**
  * Título de la lista: "Todas las publicaciones" o, con una categoría activa, "Filtrada por

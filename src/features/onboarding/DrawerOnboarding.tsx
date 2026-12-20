@@ -1,13 +1,13 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { View } from "react-native";
 
-import type { SessionUser } from "@/features/auth/ProveedorAuth";
+import type { SessionUser } from "@/features/auth/logica/ProveedorAuth";
 import {
   TITULOS_AVATAR,
   useFlujoAvatar,
 } from "@/features/perfil/editar/SelectorAvatar";
-import type { DatosPerfil } from "@/features/perfil/temasPerfil";
-import { SessionUserProvider } from "@/features/session/ProveedorUsuarioSesion";
+import type { DatosPerfil } from "@/features/perfil/logica/temasPerfil";
+import { SessionUserProvider } from "@/features/session/logica/ProveedorUsuarioSesion";
 import {
   AppThemeContext,
   useAppTheme,
@@ -19,7 +19,7 @@ import {
   HojaOnboarding,
   type DireccionPaso,
 } from "./components/HojaOnboarding";
-import { PASOS_ONBOARDING, TITULOS_ONBOARDING } from "./reglasOnboarding";
+import { PASOS_ONBOARDING, TITULOS_ONBOARDING } from "./logica/reglasOnboarding";
 
 /** Lo que tarda en bajar el drawer al terminar (igual que en Editar perfil) */
 export const CIERRE_ONBOARDING_MS = 450;

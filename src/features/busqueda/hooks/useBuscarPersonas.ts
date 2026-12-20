@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 
 import { describeFirestoreError } from "@/lib/valoresFirestore";
-import { searchUsers, type UsuarioEncontrado } from "../repositorioPersonas";
+import { searchUsers, type UsuarioEncontrado } from "../logica/repositorioPersonas";
 
 /** Espera tras la última tecla antes de consultar */
 const ESPERA_MS = 300;

@@ -2,10 +2,10 @@ import { View } from "react-native";
 
 import { useAbrirChat } from "@/features/chats/hooks/useAbrirChat";
 import { useUserProducts } from "@/features/marketplace/hooks/usePublicacionesDeUsuario";
-import { averageRatingLabel } from "@/features/marketplace/reglasPublicacion";
-import { useNavegacion } from "@/features/navigation/useNavegacion";
+import { averageRatingLabel } from "@/features/marketplace/logica/reglasPublicacion";
+import { useNavegacion } from "@/features/navigation/hooks/useNavegacion";
 import { useIsPremium } from "@/features/premium/hooks/useMembresia";
-import { useSessionUser } from "@/features/session/ProveedorUsuarioSesion";
+import { useSessionUser } from "@/features/session/logica/ProveedorUsuarioSesion";
 import { useAppTheme } from "@/components/tema/ProveedorTema";
 import { BotonHeaderPerfil } from "./2-barra-superior";
 import { VistaPerfil } from "./VistaPerfil";
@@ -18,7 +18,7 @@ import {
   IconoMensajeLinea,
   IconoSeguirUsuario,
 } from "@/components/iconos/iconosApp";
-import { defaultProfile } from "./mapeoPerfil";
+import { defaultProfile } from "./logica/mapeoPerfil";
 
 /**
  * Perfil de otra persona (o el propio, visto como lo ven las demás), con la misma

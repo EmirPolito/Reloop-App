@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useState } from "react";
 
 import { useNotificar } from "@/features/notificaciones/hooks/useNotificar";
-import { useSessionUser } from "@/features/session/ProveedorUsuarioSesion";
+import { useSessionUser } from "@/features/session/logica/ProveedorUsuarioSesion";
 import { describeFirestoreError } from "@/lib/valoresFirestore";
 import { showErrorAlert } from "@/utils/alertas";
-import { follow, subscribeFollowers, unfollow } from "../repositorioSeguidores";
+import { follow, subscribeFollowers, unfollow } from "../logica/repositorioSeguidores";
 
 interface Loaded {
   userId: string;

@@ -1,6 +1,6 @@
 import { ActivityIndicator, StyleSheet, View } from "react-native";
 
-import { useNavegacion } from "@/features/navigation/useNavegacion";
+import { useNavegacion } from "@/features/navigation/hooks/useNavegacion";
 import { useAppTheme } from "@/components/tema/ProveedorTema";
 import { Text } from "@/components/ui/Texto";
 import { BotonAccion, coloresMapa } from "./components/piezasMapa";
@@ -8,8 +8,8 @@ import { IntroUbicacion } from "./IntroUbicacion";
 import { MapaInteractivo } from "./MapaInteractivo";
 import { PermisoNecesario } from "./PermisoNecesario";
 import { SimulacionEncuentro } from "./SimulacionEncuentro";
-import { RECORRIDO_SIMULADO } from "./simulacion";
-import { useMapa } from "./ProveedorMapa";
+import { RECORRIDO_SIMULADO } from "./logica/simulacion";
+import { useMapa } from "./logica/ProveedorMapa";
 
 /**
  * Puerta del mapa. Decide qué se ve según tres cosas que no son lo mismo: ser miembro UTSV,

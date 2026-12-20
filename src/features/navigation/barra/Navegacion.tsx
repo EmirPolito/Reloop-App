@@ -10,7 +10,7 @@ import Animated, {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { scheduleOnRN } from "react-native-worklets";
 
-import type { Tab } from "@/features/navigation/rutas";
+import type { Tab } from "@/features/navigation/logica/rutas";
 import { useLatestRef } from "@/hooks/useUltimoValor";
 import {
   BotonPestana,

@@ -3,11 +3,11 @@ import { useState } from "react";
 import { Keyboard, StyleSheet, View } from "react-native";
 
 import { PressableScale } from "@/components/PresionableEscala";
-import { mensajeDeError } from "@/features/auth/servicioAuth";
+import { mensajeDeError } from "@/features/auth/logica/servicioAuth";
 import { useAppTheme } from "@/components/tema/ProveedorTema";
 import { Text, TextInput } from "@/components/ui/Texto";
 import { isValidEmail, MIN_PASSWORD_LENGTH } from "@/utils/validaciones";
-import { cambiarContrasena, cambiarCorreo } from "../cambiarCredenciales";
+import { cambiarContrasena, cambiarCorreo } from "../logica/cambiarCredenciales";
 import { HOST_SESION, SheetEditar } from "../editar/SheetEditar";
 import { ANCHO_SHEET_AJUSTES } from "./SheetUniversidad";
 

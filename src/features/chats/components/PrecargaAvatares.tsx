@@ -1,7 +1,7 @@
 import { Image } from "expo-image";
 import { useEffect, useMemo } from "react";
 
-import type { Chat } from "@/features/marketplace/tipos";
+import type { Chat } from "@/features/marketplace/logica/tipos";
 import { usePerfilesDe } from "@/features/perfil/hooks/usePerfilDe";
 import { optimizedImageUrl } from "@/lib/urlImagen";
 import { LADO_AVATAR } from "./FilaChat";

@@ -1,10 +1,10 @@
 import { useEffect, useState } from "react";
 
-import type { ChatMessage } from "@/features/marketplace/tipos";
-import { useSessionUser } from "@/features/session/ProveedorUsuarioSesion";
+import type { ChatMessage } from "@/features/marketplace/logica/tipos";
+import { useSessionUser } from "@/features/session/logica/ProveedorUsuarioSesion";
 import { describeFirestoreError } from "@/lib/valoresFirestore";
-import type { ChatsStatus } from "../ProveedorChats";
-import { subscribeMessages } from "../repositorioChats";
+import type { ChatsStatus } from "../logica/ProveedorChats";
+import { subscribeMessages } from "../logica/repositorioChats";
 
 const NO_MESSAGES: ChatMessage[] = [];
 

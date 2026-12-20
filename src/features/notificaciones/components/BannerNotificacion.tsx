@@ -22,8 +22,8 @@ import {
   notificationIcon,
   notificationMessage,
   notificationTitle,
-} from "../reglasNotificaciones";
-import type { AppNotification } from "../tipos";
+} from "../logica/reglasNotificaciones";
+import type { AppNotification } from "../logica/tipos";
 import { AvatarNotificacion } from "./AvatarNotificacion";
 
 /** Tiempo a la vista antes de recogerse sola */

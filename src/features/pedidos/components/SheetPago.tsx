@@ -17,14 +17,14 @@ import {
 } from "@/features/perfil/editar/SheetEditar";
 import { INTER } from "@/features/perfil/editar/editarTema";
 import { Text, TextInput } from "@/components/ui/Texto";
-import { AZUL_PEDIR, coloresPedido } from "../colores";
+import { AZUL_PEDIR, coloresPedido } from "../logica/colores";
 import {
   LARGO_NOTA,
   METODOS_PAGO,
   formatearDinero,
   nombreMetodo,
   type MetodoPago,
-} from "../formatoPedido";
+} from "../logica/formatoPedido";
 import { MonedaIcon, TarjetaPagoIcon } from "./IconosPago";
 import { OlaEnviado } from "./OlaEnviado";
 

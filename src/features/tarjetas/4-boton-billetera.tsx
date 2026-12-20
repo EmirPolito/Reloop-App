@@ -1,5 +1,5 @@
 import { PressableScale } from "@/components/PresionableEscala";
-import { useTarjetas } from "./repositorioTarjetas";
+import { useTarjetas } from "./logica/repositorioTarjetas";
 import { Billetera } from "./3-billetera";
 
 /** La billetera pequeña mide 300 × esto de ancho */

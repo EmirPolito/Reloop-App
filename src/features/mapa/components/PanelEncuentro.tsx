@@ -12,10 +12,10 @@ import { PressableScale } from "@/components/PresionableEscala";
 import { UserAvatar } from "@/components/ui/AvatarUsuario";
 import { IconoChatLinea } from "@/components/iconos/iconosApp";
 import { Text } from "@/components/ui/Texto";
-import { distanciaCorta, formatearDuracion } from "../geometria";
-import type { Ruta } from "../ruta";
-import type { Encuentro } from "../tiposMapa";
-import type { PersonaMapa } from "../tiposVista";
+import { distanciaCorta, formatearDuracion } from "../logica/geometria";
+import type { Ruta } from "../logica/ruta";
+import type { Encuentro } from "../logica/tiposMapa";
+import type { PersonaMapa } from "../logica/tiposVista";
 import { IconoMapa } from "../IconoMapa";
 import { IconoCategoria, IconoTiempo } from "./iconosTarjeta";
 import {

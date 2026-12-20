@@ -3,7 +3,7 @@ import { View } from "react-native";
 
 import { PortadaPerfil } from "../1-portada";
 import { IdentidadPerfil } from "../3-informacion";
-import type { DatosPerfil } from "../temasPerfil";
+import type { DatosPerfil } from "../logica/temasPerfil";
 
 /**
  * Vista previa del perfil en tiempo real: la misma cabecera del perfil (portada, avatar,

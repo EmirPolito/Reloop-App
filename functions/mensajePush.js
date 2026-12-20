@@ -1,6 +1,6 @@
 // Decide si una notificación guardada se manda como push y con qué texto. Sin Firebase, para
 // poder probarlo (`npm run test:domain`). El texto debe coincidir con lo que muestra la app
-// (src/features/notificaciones/reglasNotificaciones.ts).
+// (src/features/notificaciones/logica/reglasNotificaciones.ts).
 
 /** Un mismo aviso (que no sea un mensaje) no vuelve a sonar antes de esto. */
 export const SILENCIO_MS = 60 * 60 * 1000;

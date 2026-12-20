@@ -15,18 +15,18 @@ import { BotonBarra, LADO_BOTON_BARRA } from "@/components/ui/BotonBarra";
 import { BackArrowIcon } from "@/features/chats/components/IconosConversacion";
 import { EmptyState } from "@/components/ui/EstadoVacio";
 import { useAbrirChat } from "@/features/chats/hooks/useAbrirChat";
-import { useNavegacion } from "@/features/navigation/useNavegacion";
-import { AZUL_PEDIR, coloresPedido } from "@/features/pedidos/colores";
+import { useNavegacion } from "@/features/navigation/hooks/useNavegacion";
+import { AZUL_PEDIR, coloresPedido } from "@/features/pedidos/logica/colores";
 import { ListaProductos } from "@/features/pedidos/components/ListaProductos";
 import { SheetPago } from "@/features/pedidos/components/SheetPago";
 import {
   formatearDinero,
   type ItemPedido,
-} from "@/features/pedidos/formatoPedido";
+} from "@/features/pedidos/logica/formatoPedido";
 import { useMandarPedido } from "@/features/pedidos/hooks/useMandarPedido";
 import { INTER } from "@/features/perfil/editar/editarTema";
 import { TarjetaResenas } from "@/features/resenas/components/TarjetaResenas";
-import { useResenas } from "@/features/resenas/repositorioResenas";
+import { useResenas } from "@/features/resenas/logica/repositorioResenas";
 import { useAppTheme } from "@/components/tema/ProveedorTema";
 import { Text } from "@/components/ui/Texto";
 import { AvatarVendedor } from "./components/AvatarVendedor";
@@ -39,13 +39,13 @@ import {
   IconoReportarDetalle,
   IconoUbicacionDetalle,
 } from "./components/IconosDetalle";
-import { categoryFor } from "./categorias";
+import { categoryFor } from "./logica/categorias";
 import { useProduct } from "./hooks/usePublicacionesPorId";
 import { useReportProduct } from "./hooks/useReportarPublicacion";
 import { useToggleFavorite } from "./hooks/useAlternarFavorito";
-import { useMarketplaceState } from "./ProveedorPublicaciones";
-import { allowsProductRating } from "./reglasPublicacion";
-import type { Product, ProductOption } from "./tipos";
+import { useMarketplaceState } from "./logica/ProveedorPublicaciones";
+import { allowsProductRating } from "./logica/reglasPublicacion";
+import type { Product, ProductOption } from "./logica/tipos";
 
 const MARGEN_LADOS = 18;
 /** El azul del botón de la bolsa */

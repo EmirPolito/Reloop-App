@@ -9,7 +9,7 @@ import { AvatarVendedor } from "@/features/marketplace/components/AvatarVendedor
 import {
   THREAD_HEADER_CONTENT_HEIGHT,
   THREAD_HEADER_Z,
-} from "@/features/chats/medidasConversacion";
+} from "@/features/chats/logica/medidasConversacion";
 import { useAppTheme } from "@/components/tema/ProveedorTema";
 import { Text } from "@/components/ui/Texto";
 import {

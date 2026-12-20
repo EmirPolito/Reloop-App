@@ -3,11 +3,11 @@ import * as Haptics from "expo-haptics";
 import { StyleSheet, View } from "react-native";
 
 import { PressableScale } from "@/components/PresionableEscala";
-import { useAvisos } from "@/features/avisos/ProveedorAvisos";
+import { useAvisos } from "@/features/avisos/logica/ProveedorAvisos";
 import { useAppTheme } from "@/components/tema/ProveedorTema";
 import { Text } from "@/components/ui/Texto";
 import { showErrorAlert } from "@/utils/alertas";
-import { textoParaCopiar, type TarjetaCompartida } from "./formatoTarjeta";
+import { textoParaCopiar, type TarjetaCompartida } from "./logica/formatoTarjeta";
 import { CopiarIcon } from "./2-iconos";
 import { TarjetaBancaria } from "./1-cara-tarjeta";
 

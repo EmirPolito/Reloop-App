@@ -15,10 +15,10 @@ import {
   CabeceraFlotante,
   useScrollCabecera,
 } from "@/components/ui/CabeceraFlotante";
-import { useAvisos } from "@/features/avisos/ProveedorAvisos";
+import { useAvisos } from "@/features/avisos/logica/ProveedorAvisos";
 import { BackArrowIcon } from "@/features/chats/components/IconosConversacion";
-import { useNavegacion } from "@/features/navigation/useNavegacion";
-import { useSessionUser } from "@/features/session/ProveedorUsuarioSesion";
+import { useNavegacion } from "@/features/navigation/hooks/useNavegacion";
+import { useSessionUser } from "@/features/session/logica/ProveedorUsuarioSesion";
 import { useAppTheme } from "@/components/tema/ProveedorTema";
 import { Text, TextInput } from "@/components/ui/Texto";
 import { showAlert, showErrorAlert } from "@/utils/alertas";
@@ -36,13 +36,13 @@ import {
   type ColorTarjeta,
   type ColorVista,
   type Tarjeta,
-} from "./formatoTarjeta";
+} from "./logica/formatoTarjeta";
 import {
   actualizarTarjeta,
   eliminarTarjeta,
   guardarTarjeta,
   useTarjetas,
-} from "./repositorioTarjetas";
+} from "./logica/repositorioTarjetas";
 
 const NUEVA = "nueva";
 /** Aire a los lados del contenido */

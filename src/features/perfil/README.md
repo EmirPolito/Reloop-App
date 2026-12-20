@@ -56,16 +56,16 @@ Los hooks:
 
 ### Datos y reglas
 
-| Archivo                                                                                              | Qué tiene                                                                                                    |
-| ---------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
-| `ProveedorPerfil.tsx`                                                                                | El perfil propio en vivo y cómo guardarlo (`useProfile`).                                                    |
-| `temasPerfil.ts`                                                                                     | Tipos y opciones del perfil: colores, píldoras, el diseño de la tarjeta grande y sus límites.                |
-| `mapeoPerfil.ts`                                                                                     | Convierte el documento de Firestore en datos del perfil y al revés. Tiene pruebas en `tests/domain.test.ts`. |
-| `nombreUsuario.ts`                                                                                   | Reglas del @usuario: normalizar, validar y sugerir. Tiene pruebas.                                           |
-| `repositorioPerfil.ts`, `repositorioSeguidores.ts`, `repositorioUsername.ts`, `repositorioCuenta.ts` | Las lecturas y escrituras en Firestore.                                                                      |
-| `guardarPerfilPropio.ts`                                                                             | Guarda el perfil propio, subiendo antes la foto si es nueva.                                                 |
-| `estilos.ts`                                                                                         | Colores y medidas compartidas del perfil.                                                                    |
-| `iconosPerfil.tsx`                                                                                   | Los iconos de línea que usa toda la app.                                                                     |
+| Archivo                                                                                                                          | Qué tiene                                                                                                    |
+| -------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| `logica/ProveedorPerfil.tsx`                                                                                                     | El perfil propio en vivo y cómo guardarlo (`useProfile`).                                                    |
+| `logica/temasPerfil.ts`                                                                                                          | Tipos y opciones del perfil: colores, píldoras, el diseño de la tarjeta grande y sus límites.                |
+| `logica/mapeoPerfil.ts`                                                                                                          | Convierte el documento de Firestore en datos del perfil y al revés. Tiene pruebas en `tests/domain.test.ts`. |
+| `logica/nombreUsuario.ts`                                                                                                        | Reglas del @usuario: normalizar, validar y sugerir. Tiene pruebas.                                           |
+| `logica/repositorioPerfil.ts`, `logica/repositorioSeguidores.ts`, `logica/repositorioUsername.ts`, `logica/repositorioCuenta.ts` | Las lecturas y escrituras en Firestore.                                                                      |
+| `logica/guardarPerfilPropio.ts`                                                                                                  | Guarda el perfil propio, subiendo antes la foto si es nueva.                                                 |
+| `logica/estilos.ts`                                                                                                              | Colores y medidas compartidas del perfil.                                                                    |
+| `iconosPerfil.tsx`                                                                                                               | Los iconos de línea que usa toda la app.                                                                     |
 
 ## Cómo funciona
 
@@ -76,6 +76,6 @@ Los hooks:
 ## Cambios comunes
 
 - **Alto de la portada o del header:** `ALTO_PORTADA` en `1-portada.tsx` y `ALTO_HEADER` en `2-barra-superior.tsx`.
-- **Tamaño del avatar o cuánto sobresale:** `LADO_AVATAR` en `estilos.ts`, y `SOLAPE_AVATAR` y `BORDE_AVATAR` en `3-informacion.tsx`.
+- **Tamaño del avatar o cuánto sobresale:** `LADO_AVATAR` en `logica/estilos.ts`, y `SOLAPE_AVATAR` y `BORDE_AVATAR` en `3-informacion.tsx`.
 - **Cuánto tarda en bajar el header:** `ENTRADA_HEADER` en `VistaPerfil.tsx`.
 - **Opciones de los ajustes:** `5-ajustes.tsx`.

@@ -1,10 +1,10 @@
 import { useEffect, useMemo, useState } from "react";
 
-import { useSessionUser } from "@/features/session/ProveedorUsuarioSesion";
+import { useSessionUser } from "@/features/session/logica/ProveedorUsuarioSesion";
 import { describeFirestoreError } from "@/lib/valoresFirestore";
-import { useMarketplaceState } from "../ProveedorPublicaciones";
-import { subscribeProduct } from "../repositorioPublicaciones";
-import type { Product } from "../tipos";
+import { useMarketplaceState } from "../logica/ProveedorPublicaciones";
+import { subscribeProduct } from "../logica/repositorioPublicaciones";
+import type { Product } from "../logica/tipos";
 
 const NO_IDS: string[] = [];
 

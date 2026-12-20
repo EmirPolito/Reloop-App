@@ -7,12 +7,12 @@ import type { ReactNode } from "react";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import "../global.css";
 
-import { AuthProvider, useAuth } from "@/features/auth/ProveedorAuth";
+import { AuthProvider, useAuth } from "@/features/auth/logica/ProveedorAuth";
 import { AnimatedSplash } from "@/features/intro/EfectoEntrada";
 import {
   STACK_SCREEN_OPTIONS,
   TRANSPARENT_NAVIGATION_THEME,
-} from "@/features/navigation/opcionesPila";
+} from "@/features/navigation/logica/opcionesPila";
 import { AppFrame } from "@/features/session/MarcoApp";
 import { AppThemeProvider } from "@/components/tema/ProveedorTema";
 

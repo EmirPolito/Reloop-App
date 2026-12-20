@@ -1,6 +1,6 @@
 import { Alert } from "react-native";
 
-import { useMapa, useMapaAcciones } from "../ProveedorMapa";
+import { useMapa, useMapaAcciones } from "../logica/ProveedorMapa";
 
 /** El botón del ojo: si apareces en el mapa y cómo cambiarlo */
 export function useVisibilidad() {

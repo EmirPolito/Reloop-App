@@ -8,8 +8,8 @@ import { BuscadorBlanco } from "@/components/ui/BuscadorBlanco";
 import { CabeceraFlotante } from "@/components/ui/CabeceraFlotante";
 import { FiltrosPildoras } from "@/components/ui/FiltrosPildoras";
 import { BackArrowIcon } from "@/features/chats/components/IconosConversacion";
-import { CATEGORIES } from "@/features/marketplace/categorias";
-import type { CategoryId } from "@/features/marketplace/tipos";
+import { CATEGORIES } from "@/features/marketplace/logica/categorias";
+import type { CategoryId } from "@/features/marketplace/logica/tipos";
 import { IconoEliminarLinea } from "@/components/iconos/iconosApp";
 import { Text } from "@/components/ui/Texto";
 

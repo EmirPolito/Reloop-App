@@ -25,24 +25,24 @@ import {
   IconoEstrella,
 } from "@/components/iconos/iconosPublicacion";
 import { useToggleFavorite } from "@/features/marketplace/hooks/useAlternarFavorito";
-import { useMarketplaceState } from "@/features/marketplace/ProveedorPublicaciones";
+import { useMarketplaceState } from "@/features/marketplace/logica/ProveedorPublicaciones";
 import {
   allowsProductRating,
   averageRatingLabel,
   formatProductPrice,
-} from "@/features/marketplace/reglasPublicacion";
-import type { Product } from "@/features/marketplace/tipos";
-import { useNavegacion } from "@/features/navigation/useNavegacion";
-import { formatNotificationTime } from "@/features/notificaciones/reglasNotificaciones";
+} from "@/features/marketplace/logica/reglasPublicacion";
+import type { Product } from "@/features/marketplace/logica/tipos";
+import { useNavegacion } from "@/features/navigation/hooks/useNavegacion";
+import { formatNotificationTime } from "@/features/notificaciones/logica/reglasNotificaciones";
 import { INTER } from "@/features/perfil/editar/editarTema";
 import { useIsPremium } from "@/features/premium/hooks/useMembresia";
-import { useSessionUser } from "@/features/session/ProveedorUsuarioSesion";
+import { useSessionUser } from "@/features/session/logica/ProveedorUsuarioSesion";
 import { Text } from "@/components/ui/Texto";
 import { optimizedImageUrl } from "@/lib/urlImagen";
 import { showAlert, showErrorAlert } from "@/utils/alertas";
 import { IconoEditar, IconoPuntosVertical } from "@/components/iconos/iconosApp";
-import { reportUser } from "../repositorioPerfil";
-import { COLORES_DESTACADO, type DatosPerfil } from "../temasPerfil";
+import { reportUser } from "../logica/repositorioPerfil";
+import { COLORES_DESTACADO, type DatosPerfil } from "../logica/temasPerfil";
 
 /** Ancho de cada foto respecto al ancho de la tarjeta */
 const PROPORCION_FOTO = 0.32;

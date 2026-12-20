@@ -5,8 +5,8 @@ import {
   MENSAJE_INVALIDO,
   normalizarUsername,
   validarUsername,
-} from "../nombreUsuario";
-import { isUsernameAvailable } from "../repositorioUsername";
+} from "../logica/nombreUsuario";
+import { isUsernameAvailable } from "../logica/repositorioUsername";
 
 /** Espera tras la última tecla antes de consultar */
 const ESPERA_MS = 300;

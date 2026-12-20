@@ -10,14 +10,14 @@ import Animated, {
 import { scheduleOnRN } from "react-native-worklets";
 
 import { Navegacion } from "@/features/navigation/barra/Navegacion";
-import { useChats } from "@/features/chats/ProveedorChats";
+import { useChats } from "@/features/chats/logica/ProveedorChats";
 import { BotonMapa } from "@/features/mapa/components/BotonMapa";
-import { useMapa, useMapaDisponible } from "@/features/mapa/ProveedorMapa";
-import { useSessionUser } from "@/features/session/ProveedorUsuarioSesion";
-import { useNotifications } from "@/features/notificaciones/ProveedorNotificaciones";
+import { useMapa, useMapaDisponible } from "@/features/mapa/logica/ProveedorMapa";
+import { useSessionUser } from "@/features/session/logica/ProveedorUsuarioSesion";
+import { useNotifications } from "@/features/notificaciones/logica/ProveedorNotificaciones";
 import { useAppTheme } from "@/components/tema/ProveedorTema";
-import { estadoBarraParaRuta, type Tab } from "./rutas";
-import { useNavegacion } from "./useNavegacion";
+import { estadoBarraParaRuta, type Tab } from "./logica/rutas";
+import { useNavegacion } from "./hooks/useNavegacion";
 
 /** Aparece o se oculta al entrar a una pantalla sin barra (conversación, publicación...) */
 const TRANSICION = { duration: 110, easing: Easing.out(Easing.cubic) };

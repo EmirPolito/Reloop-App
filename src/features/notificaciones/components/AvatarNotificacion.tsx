@@ -12,7 +12,7 @@ import { IconoMensaje } from "@/components/iconos/iconosApp";
 import { IconoEstrella } from "@/components/iconos/iconosPublicacion";
 import { useIsPremium } from "@/features/premium/hooks/useMembresia";
 import type { ComponentType } from "react";
-import type { AppNotification, NotificationType } from "../tipos";
+import type { AppNotification, NotificationType } from "../logica/tipos";
 
 /** Icono y color del círculo de cada tipo que no es "te empezó a seguir" (fondo del color, icono blanco). */
 const ICONOS: Record<

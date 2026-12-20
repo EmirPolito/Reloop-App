@@ -1,15 +1,15 @@
 import { useCallback } from "react";
 
 import { useNotificar } from "@/features/notificaciones/hooks/useNotificar";
-import { useSessionUser } from "@/features/session/ProveedorUsuarioSesion";
+import { useSessionUser } from "@/features/session/logica/ProveedorUsuarioSesion";
 import { describeFirestoreError } from "@/lib/valoresFirestore";
 import {
   borrarEncuentro,
   cambiarEstadoEncuentro,
   pedirEncuentro,
-} from "../repositorioEncuentros";
-import { otraPersona, transicionPermitida } from "../reglasMapa";
-import type { Encuentro, EstadoEncuentro, NuevoEncuentro } from "../tiposMapa";
+} from "../logica/repositorioEncuentros";
+import { otraPersona, transicionPermitida } from "../logica/reglasMapa";
+import type { Encuentro, EstadoEncuentro, NuevoEncuentro } from "../logica/tiposMapa";
 
 type MotivoAviso = "encuentroAceptado" | "encuentroRechazado" | "encuentroCancelado";
 

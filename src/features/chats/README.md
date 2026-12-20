@@ -41,14 +41,14 @@ Las piezas de `components/`:
 
 ### Datos y reglas
 
-| Archivo                  | Qué tiene                                                                                                                                                     |
-| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `ProveedorChats.tsx`     | Los chats en vivo y sus acciones: enviar, mandar una tarjeta, marcar como leído y eliminar (`useChats`, `useChatActions`).                                    |
-| `repositorioChats.ts`    | Las lecturas y escrituras en Firestore.                                                                                                                       |
-| `mapeoChats.ts`          | Convierte los documentos de Firestore en chats y mensajes. Tiene pruebas en `tests/domain.test.ts`.                                                           |
-| `filtrosChats.ts`        | Filtra chats por texto.                                                                                                                                       |
-| `medidasConversacion.ts` | Altos de la cabecera y de la tarjeta de la conversación.                                                                                                      |
-| `hooks/`                 | `useMensajesConversacion` (los mensajes en vivo), `useMensajesSinLeer` (cuántos sin leer tiene cada chat) y `useAbrirChat` (abre o crea el chat con alguien). |
+| Archivo                         | Qué tiene                                                                                                                                                     |
+| ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `logica/ProveedorChats.tsx`     | Los chats en vivo y sus acciones: enviar, mandar una tarjeta, marcar como leído y eliminar (`useChats`, `useChatActions`).                                    |
+| `logica/repositorioChats.ts`    | Las lecturas y escrituras en Firestore.                                                                                                                       |
+| `logica/mapeoChats.ts`          | Convierte los documentos de Firestore en chats y mensajes. Tiene pruebas en `tests/domain.test.ts`.                                                           |
+| `logica/filtrosChats.ts`        | Filtra chats por texto.                                                                                                                                       |
+| `logica/medidasConversacion.ts` | Altos de la cabecera y de la tarjeta de la conversación.                                                                                                      |
+| `hooks/`                        | `useMensajesConversacion` (los mensajes en vivo), `useMensajesSinLeer` (cuántos sin leer tiene cada chat) y `useAbrirChat` (abre o crea el chat con alguien). |
 
 ## Cómo funciona
 
@@ -63,4 +63,4 @@ Las piezas de `components/`:
 
 - **Filtros de la lista:** `opciones` y `visibleChats` en `PantallaChats.tsx`.
 - **Esquinas de la tarjeta o espacio sobre el nav:** `RADIO_TARJETA` en `4-lista.tsx` y `ESPACIO_ABAJO` en `PantallaChats.tsx`.
-- **Altos de la conversación:** `medidasConversacion.ts`.
+- **Altos de la conversación:** `logica/medidasConversacion.ts`.

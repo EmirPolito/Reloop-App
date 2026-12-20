@@ -7,7 +7,7 @@ import { useAppTheme } from "@/components/tema/ProveedorTema";
 import { Text } from "@/components/ui/Texto";
 import { BotonCircularAtras } from "./components/BotonAtras";
 import { BotonAccion, coloresMapa } from "./components/piezasMapa";
-import { useMapa, useMapaAcciones } from "./ProveedorMapa";
+import { useMapa, useMapaAcciones } from "./logica/ProveedorMapa";
 
 /**
  * La persona ya aceptó aparecer en el mapa, pero el teléfono no deja usar la ubicación (la

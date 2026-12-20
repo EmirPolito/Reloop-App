@@ -6,7 +6,7 @@ import Animated, { FadeIn, FadeOut } from "react-native-reanimated";
 import { PressableSuave } from "@/components/PresionableSuave";
 import { Text } from "@/components/ui/Texto";
 import { useImagePicker } from "@/hooks/useSelectorImagen";
-import type { DatosPerfil } from "../temasPerfil";
+import type { DatosPerfil } from "../logica/temasPerfil";
 import { AjustarFoto } from "./AjustarFoto";
 import { CamaraCircular, type FotoTomada } from "./CamaraCircular";
 import { CarruselAvatares, indiceDeAvatar } from "./CarruselAvatares";

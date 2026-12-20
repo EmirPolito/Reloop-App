@@ -1,8 +1,8 @@
-import { useSessionUser } from "@/features/session/ProveedorUsuarioSesion";
-import type { Product } from "@/features/marketplace/tipos";
-import { useNavegacion } from "@/features/navigation/useNavegacion";
+import { useSessionUser } from "@/features/session/logica/ProveedorUsuarioSesion";
+import type { Product } from "@/features/marketplace/logica/tipos";
+import { useNavegacion } from "@/features/navigation/hooks/useNavegacion";
 import { usePerfilDe } from "../hooks/usePerfilDe";
-import { defaultProfile } from "../mapeoPerfil";
+import { defaultProfile } from "../logica/mapeoPerfil";
 import { TarjetaVendedor } from "./TarjetaVendedor";
 
 /**

@@ -13,8 +13,8 @@ Las estrellas reales de venta y comida: el vendedor pide la calificación en el 
 
 | Archivo                                 | Qué tiene                                                                                                                         |
 | --------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
-| `formatoResena.ts`                      | Tipos, la palabra de cada estrella, qué falta para mandar y cómo se lee la solicitud del chat. Pruebas en `tests/domain.test.ts`. |
-| `repositorioResenas.ts`                 | Las reseñas en vivo (`useResenas`), si ya se pidió o se escribió (`useEstadoResena`) y `enviarResena`.                            |
+| `logica/formatoResena.ts`               | Tipos, la palabra de cada estrella, qué falta para mandar y cómo se lee la solicitud del chat. Pruebas en `tests/domain.test.ts`. |
+| `logica/repositorioResenas.ts`          | Las reseñas en vivo (`useResenas`), si ya se pidió o se escribió (`useEstadoResena`) y `enviarResena`.                            |
 | `components/Estrellas.tsx`              | Estrellas de 1 a 5 (iconos de Iconly): para elegir (con la palabra al lado y un salto en ola) o solo para mostrar.                |
 | `components/TarjetaResenas.tsx`         | La sección de reseñas de la publicación.                                                                                          |
 | `components/SolicitudChat.tsx`          | El mensaje de la solicitud en el chat.                                                                                            |

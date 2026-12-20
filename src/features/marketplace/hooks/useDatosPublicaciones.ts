@@ -5,8 +5,8 @@ import {
   subscribeFavorites,
   subscribeMyReports,
   subscribeProducts,
-} from "../repositorioPublicaciones";
-import type { Product } from "../tipos";
+} from "../logica/repositorioPublicaciones";
+import type { Product } from "../logica/tipos";
 
 export type FeedStatus = "loading" | "ready" | "error";
 

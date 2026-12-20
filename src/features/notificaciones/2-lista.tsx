@@ -22,8 +22,8 @@ import { IconoNotificacionRellena } from "@/components/ui/IconoNotificacion";
 import { IllustratedEmptyState } from "@/components/ui/EstadoVacioIlustrado";
 import { Text } from "@/components/ui/Texto";
 import { FilaNotificacion } from "./components/FilaNotificacion";
-import type { NotificationSection } from "./reglasNotificaciones";
-import type { AppNotification } from "./tipos";
+import type { NotificationSection } from "./logica/reglasNotificaciones";
+import type { AppNotification } from "./logica/tipos";
 
 /** Tarjetas de carga mientras llegan las notificaciones */
 const FILAS_ESQUELETO = 6;

@@ -1,23 +1,23 @@
 import * as Location from "expo-location";
 import { useEffect, useRef, useState } from "react";
 
-import { estaEnCampus } from "../campus";
-import type { Coordenada } from "../geometria";
+import { estaEnCampus } from "../logica/campus";
+import type { Coordenada } from "../logica/geometria";
 import {
   borrarUbicacion,
   publicarUbicacion,
-} from "../repositorioMapa";
+} from "../logica/repositorioMapa";
 import {
   borrarPosicionEncuentro,
   publicarPosicionEncuentro,
-} from "../repositorioEncuentros";
+} from "../logica/repositorioEncuentros";
 import {
   CRITERIO_ENCUENTRO,
   CRITERIO_VISIBLE,
   debePublicar,
   PRECISION_MAXIMA_M,
   type CriterioPublicacion,
-} from "../reglasMapa";
+} from "../logica/reglasMapa";
 
 /** Última posición propia que dio el GPS */
 export interface PosicionPropia {

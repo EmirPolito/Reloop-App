@@ -4,8 +4,8 @@ import { showAlert, showErrorAlert } from "@/utils/alertas";
 import {
   useMarketplaceActions,
   useMarketplaceState,
-} from "../ProveedorPublicaciones";
-import type { Product } from "../tipos";
+} from "../logica/ProveedorPublicaciones";
+import type { Product } from "../logica/tipos";
 
 /** Pide confirmación y reporta la publicación. */
 export function useReportProduct() {

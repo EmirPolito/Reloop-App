@@ -8,13 +8,13 @@ import { BuscadorBlanco } from "@/components/ui/BuscadorBlanco";
 import { IllustratedEmptyState } from "@/components/ui/EstadoVacioIlustrado";
 import { BulkSearchIcon } from "@/features/chats/components/IconosChats";
 import { BackArrowIcon } from "@/features/chats/components/IconosConversacion";
-import { useNavegacion } from "@/features/navigation/useNavegacion";
+import { useNavegacion } from "@/features/navigation/hooks/useNavegacion";
 import { useAppTheme } from "@/components/tema/ProveedorTema";
 import { Text } from "@/components/ui/Texto";
 import { describeFirestoreError } from "@/lib/valoresFirestore";
-import { getFollowers, getFollowing } from "../repositorioSeguidores";
+import { getFollowers, getFollowing } from "../logica/repositorioSeguidores";
 import { usePerfilesDe } from "../hooks/usePerfilDe";
-import { normalizarNombre } from "../nombreUsuario";
+import { normalizarNombre } from "../logica/nombreUsuario";
 import { FilaSeguidor, FilaSeguidorEsqueleto } from "./FilaSeguidor";
 
 /**

@@ -40,17 +40,17 @@ import {
   FilaPildoras,
   PildoraOpcion,
 } from "@/features/busqueda/components/PildoraOpcion";
-import { ETIQUETA_BUSQUEDA } from "@/features/busqueda/frasesBusqueda";
-import { CATEGORIES } from "@/features/marketplace/categorias";
-import type { CategoryId } from "@/features/marketplace/tipos";
-import { useNavegacion } from "@/features/navigation/useNavegacion";
-import { unreadBadgeLabel } from "@/features/notificaciones/reglasNotificaciones";
-import { useNotifications } from "@/features/notificaciones/ProveedorNotificaciones";
+import { ETIQUETA_BUSQUEDA } from "@/features/busqueda/logica/frasesBusqueda";
+import { CATEGORIES } from "@/features/marketplace/logica/categorias";
+import type { CategoryId } from "@/features/marketplace/logica/tipos";
+import { useNavegacion } from "@/features/navigation/hooks/useNavegacion";
+import { unreadBadgeLabel } from "@/features/notificaciones/logica/reglasNotificaciones";
+import { useNotifications } from "@/features/notificaciones/logica/ProveedorNotificaciones";
 import { useAppTheme } from "@/components/tema/ProveedorTema";
 import { CATEGORY_IMAGES_CRISTAL } from "@/constants/iconos";
 import { Text } from "@/components/ui/Texto";
 import { IconoBusqueda } from "@/components/iconos/iconosPublicacion";
-import { useEstilosInicio } from "./estilos";
+import { useEstilosInicio } from "./logica/estilos";
 
 /** Separación con el borde de arriba de lo que queda fijo (la usa la búsqueda) */
 export const MARGEN_FIJO = 8;

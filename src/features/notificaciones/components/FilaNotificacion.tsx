@@ -14,8 +14,8 @@ import {
   formatNotificationTime,
   notificationMessage,
   notificationTitle,
-} from "../reglasNotificaciones";
-import type { AppNotification } from "../tipos";
+} from "../logica/reglasNotificaciones";
+import type { AppNotification } from "../logica/tipos";
 import { AvatarNotificacion } from "./AvatarNotificacion";
 
 const COLOR_PUNTO = "#1C77FF";

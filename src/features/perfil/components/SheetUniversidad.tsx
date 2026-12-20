@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Keyboard, StyleSheet, View } from "react-native";
 
 import { PressableSuave } from "@/components/PresionableSuave";
-import { UNIVERSIDADES } from "@/features/marketplace/universidades";
+import { UNIVERSIDADES } from "@/features/marketplace/logica/universidades";
 import { Text, TextInput } from "@/components/ui/Texto";
 import { PALETA } from "../drawer/temaDrawer";
 import { HOST_SESION, SheetEditar } from "../editar/SheetEditar";

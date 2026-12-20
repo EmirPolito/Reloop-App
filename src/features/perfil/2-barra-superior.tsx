@@ -9,8 +9,8 @@ import { PressableScale } from "@/components/PresionableEscala";
 import { PremiumBadge } from "@/components/ui/InsigniaPremium";
 import { UserAvatar } from "@/components/ui/AvatarUsuario";
 import { Text } from "@/components/ui/Texto";
-import { fondoPerfil } from "./estilos";
-import type { DatosPerfil } from "./temasPerfil";
+import { fondoPerfil } from "./logica/estilos";
+import type { DatosPerfil } from "./logica/temasPerfil";
 
 /** Alto del header ya colapsado (sin contar la barra de estado) */
 export const ALTO_HEADER = 57;

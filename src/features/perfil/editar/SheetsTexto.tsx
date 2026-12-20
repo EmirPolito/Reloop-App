@@ -12,8 +12,8 @@ import {
 import { Text, TextInput } from "@/components/ui/Texto";
 import { showAlert, showErrorAlert } from "@/utils/alertas";
 import { useUsernameDisponible } from "../hooks/useUsernameDisponible";
-import { MAX_USERNAME, normalizarUsername } from "../nombreUsuario";
-import { UsernameError, claimUsername } from "../repositorioUsername";
+import { MAX_USERNAME, normalizarUsername } from "../logica/nombreUsuario";
+import { UsernameError, claimUsername } from "../logica/repositorioUsername";
 import { ALTO_CONTENIDO_SHEET, INTER, coloresEditar } from "./editarTema";
 import { BotonGuardar } from "./BotonGuardar";
 import { SheetEditar } from "./SheetEditar";

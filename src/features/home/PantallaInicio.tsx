@@ -17,21 +17,21 @@ import {
 } from "@/components/bloqueoScroll";
 import { PausaBrilloContext } from "@/components/ui/InsigniaPremium";
 import { TRANSICION_MODULO } from "@/constants/animaciones";
-import type { CategoryId } from "@/features/marketplace/tipos";
+import type { CategoryId } from "@/features/marketplace/logica/tipos";
 import { ResultadosUsuarios } from "@/features/busqueda/components/ResultadosUsuarios";
-import { modoDeBusqueda } from "@/features/busqueda/modoBusqueda";
-import { precargarPortadasBusqueda } from "@/features/busqueda/precargaPortadas";
+import { modoDeBusqueda } from "@/features/busqueda/logica/modoBusqueda";
+import { precargarPortadasBusqueda } from "@/features/busqueda/logica/precargaPortadas";
 import {
   filterProducts,
   premiumPrimero,
-} from "@/features/marketplace/filtrosInicio";
+} from "@/features/marketplace/logica/filtrosInicio";
 import { useToggleFavorite } from "@/features/marketplace/hooks/useAlternarFavorito";
 import {
   useMarketplaceActions,
   useMarketplaceState,
-} from "@/features/marketplace/ProveedorPublicaciones";
-import { UNIVERSIDAD_PROPIA } from "@/features/marketplace/universidades";
-import { useNavegacion } from "@/features/navigation/useNavegacion";
+} from "@/features/marketplace/logica/ProveedorPublicaciones";
+import { UNIVERSIDAD_PROPIA } from "@/features/marketplace/logica/universidades";
+import { useNavegacion } from "@/features/navigation/hooks/useNavegacion";
 import { useDuenosPremium } from "@/features/premium/hooks/useMembresia";
 import { useAppTheme } from "@/components/tema/ProveedorTema";
 import { useProductCardWidth } from "@/hooks/useAnchoTarjetaPublicacion";
@@ -51,13 +51,13 @@ import {
   TransicionFiltroContext,
 } from "./5-filas";
 import { EsqueletoInicio } from "./6-esqueleto";
-import { useEstilosInicio } from "./estilos";
+import { useEstilosInicio } from "./logica/estilos";
 import {
   buildHomeFeedRows,
   buildUserSearchRows,
   homeRowKey,
   type HomeFeedRow,
-} from "./filasInicio";
+} from "./logica/filasInicio";
 
 /** Aire entre la cabecera fija y lo primero de la lista (el banner) */
 const ESPACIO_BAJO_CABECERA = 12;

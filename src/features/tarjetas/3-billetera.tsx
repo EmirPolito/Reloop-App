@@ -28,7 +28,7 @@ import {
   ultimos4,
   type ColorVista,
   type Tarjeta,
-} from "./formatoTarjeta";
+} from "./logica/formatoTarjeta";
 import { OjoIcon, OjoTachadoIcon } from "./2-iconos";
 import { PROPORCION_TARJETA, TarjetaBancaria } from "./1-cara-tarjeta";
 

@@ -5,7 +5,7 @@ import {
   type FlujoAvatar,
 } from "@/features/perfil/editar/SelectorAvatar";
 import { BotonPaso } from "./components/BotonPaso";
-import { SUBIR_CARRUSEL } from "./temaOnboarding";
+import { SUBIR_CARRUSEL } from "./logica/temaOnboarding";
 
 /**
  * Paso 1: el avatar, con el mismo selector de Editar perfil (orbes, Tomar / Elegir). En su

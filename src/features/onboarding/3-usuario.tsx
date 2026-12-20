@@ -13,17 +13,17 @@ import { useUsernameDisponible } from "@/features/perfil/hooks/useUsernameDispon
 import {
   MAX_USERNAME,
   normalizarUsername,
-} from "@/features/perfil/nombreUsuario";
+} from "@/features/perfil/logica/nombreUsuario";
 import {
   UsernameError,
   claimUsername,
-} from "@/features/perfil/repositorioUsername";
-import { useSessionUser } from "@/features/session/ProveedorUsuarioSesion";
+} from "@/features/perfil/logica/repositorioUsername";
+import { useSessionUser } from "@/features/session/logica/ProveedorUsuarioSesion";
 import { Text, TextInput } from "@/components/ui/Texto";
 import { showAlert, showErrorAlert } from "@/utils/alertas";
 import { BotonPaso } from "./components/BotonPaso";
-import { puedeFinalizar } from "./reglasOnboarding";
-import { LETRA, coloresOnboarding } from "./temaOnboarding";
+import { puedeFinalizar } from "./logica/reglasOnboarding";
+import { LETRA, coloresOnboarding } from "./logica/temaOnboarding";
 
 const VERDE = "#4CD694";
 const ROJO = "#FF7A7A";

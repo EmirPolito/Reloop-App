@@ -6,12 +6,12 @@ import { Pressable, StyleSheet, View } from "react-native";
 import {
   useAvisos,
   type AvisosActions,
-} from "@/features/avisos/ProveedorAvisos";
+} from "@/features/avisos/logica/ProveedorAvisos";
 import {
   FORM_CATEGORY_LABELS,
   validateDraft,
   type ProductDraft,
-} from "@/features/crear-publicacion/reglasBorrador";
+} from "@/features/crear-publicacion/logica/reglasBorrador";
 import { BotonPaso } from "@/features/onboarding/components/BotonPaso";
 import { SheetEditar } from "@/features/perfil/editar/SheetEditar";
 import { AppIcon } from "@/components/ui/IconoApp";
@@ -20,10 +20,10 @@ import { Text, TextInput } from "@/components/ui/Texto";
 import { useImagePicker } from "@/hooks/useSelectorImagen";
 import { uploadImage } from "@/lib/cloudinary";
 import { describeFirestoreError } from "@/lib/valoresFirestore";
-import { CATEGORIES } from "../categorias";
-import { updateProduct } from "../repositorioPublicaciones";
-import { categoryPriceMode } from "../reglasPublicacion";
-import type { Product } from "../tipos";
+import { CATEGORIES } from "../logica/categorias";
+import { updateProduct } from "../logica/repositorioPublicaciones";
+import { categoryPriceMode } from "../logica/reglasPublicacion";
+import type { Product } from "../logica/tipos";
 
 /**
  * Drawer para editar una publicación propia, con los mismos campos que al crearla: foto,

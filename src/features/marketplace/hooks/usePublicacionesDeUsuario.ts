@@ -1,10 +1,10 @@
 import { useEffect, useMemo, useState } from "react";
 
-import { useSessionUser } from "@/features/session/ProveedorUsuarioSesion";
+import { useSessionUser } from "@/features/session/logica/ProveedorUsuarioSesion";
 import { describeFirestoreError } from "@/lib/valoresFirestore";
-import { useMarketplaceState } from "../ProveedorPublicaciones";
-import { subscribeUserProducts } from "../repositorioPublicaciones";
-import type { Product } from "../tipos";
+import { useMarketplaceState } from "../logica/ProveedorPublicaciones";
+import { subscribeUserProducts } from "../logica/repositorioPublicaciones";
+import type { Product } from "../logica/tipos";
 import type { FeedStatus } from "./useDatosPublicaciones";
 
 const NO_PRODUCTS: Product[] = [];

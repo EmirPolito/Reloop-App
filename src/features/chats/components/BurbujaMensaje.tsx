@@ -14,8 +14,8 @@ import {
 } from "@/components/ui/DeslizarConBoton";
 import { EASE_OUT } from "@/constants/animaciones";
 import { AvatarVendedor } from "@/features/marketplace/components/AvatarVendedor";
-import type { ChatMessage } from "@/features/marketplace/tipos";
-import type { EstadoPedido, Pedido } from "@/features/pedidos/formatoPedido";
+import type { ChatMessage } from "@/features/marketplace/logica/tipos";
+import type { EstadoPedido, Pedido } from "@/features/pedidos/logica/formatoPedido";
 import { useAppTheme } from "@/components/tema/ProveedorTema";
 import { Text } from "@/components/ui/Texto";
 import { PedidoChat } from "@/features/pedidos/components/PedidoChat";

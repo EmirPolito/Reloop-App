@@ -25,16 +25,16 @@ Las piezas de `components/`:
 
 ### Datos y reglas
 
-| Archivo                        | Qué tiene                                                                                                                       |
-| ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------- |
-| `ProveedorNotificaciones.tsx`  | Las notificaciones en vivo y sus acciones: marcar como leídas y eliminar (`useNotifications`, `useNotificationActions`).        |
-| `repositorioNotificaciones.ts` | Las lecturas y escrituras en Firestore.                                                                                         |
-| `mapeoNotificaciones.ts`       | Convierte los documentos de Firestore en notificaciones y al revés.                                                             |
-| `reglasNotificaciones.ts`      | Títulos, mensajes, a dónde lleva cada una, grupos por antigüedad y formato de la hora. Tiene pruebas en `tests/domain.test.ts`. |
-| `anunciadas.ts`                | Qué banners ya se mostraron en este teléfono, para no repetirlos.                                                               |
-| `push/`                        | Registro del teléfono y apertura de las push (ver `docs/notificaciones.md`).                                                    |
-| `tipos.ts`                     | Los tipos de notificación.                                                                                                      |
-| `hooks/`                       | `useNotificar` (avisa a otra persona, sin fallar nunca hacia quien llama) y `useAbrirNotificacion` (la marca leída y navega).   |
+| Archivo                               | Qué tiene                                                                                                                       |
+| ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| `logica/ProveedorNotificaciones.tsx`  | Las notificaciones en vivo y sus acciones: marcar como leídas y eliminar (`useNotifications`, `useNotificationActions`).        |
+| `logica/repositorioNotificaciones.ts` | Las lecturas y escrituras en Firestore.                                                                                         |
+| `logica/mapeoNotificaciones.ts`       | Convierte los documentos de Firestore en notificaciones y al revés.                                                             |
+| `logica/reglasNotificaciones.ts`      | Títulos, mensajes, a dónde lleva cada una, grupos por antigüedad y formato de la hora. Tiene pruebas en `tests/domain.test.ts`. |
+| `logica/anunciadas.ts`                | Qué banners ya se mostraron en este teléfono, para no repetirlos.                                                               |
+| `push/`                               | Registro del teléfono y apertura de las push (ver `docs/notificaciones.md`).                                                    |
+| `logica/tipos.ts`                     | Los tipos de notificación.                                                                                                      |
+| `hooks/`                              | `useNotificar` (avisa a otra persona, sin fallar nunca hacia quien llama) y `useAbrirNotificacion` (la marca leída y navega).   |
 
 ## Cómo funciona
 
@@ -45,6 +45,6 @@ Las piezas de `components/`:
 
 ## Cambios comunes
 
-- **Textos de cada tipo de aviso:** `notificationTitle` y `notificationMessage` en `reglasNotificaciones.ts`.
+- **Textos de cada tipo de aviso:** `notificationTitle` y `notificationMessage` en `logica/reglasNotificaciones.ts`.
 - **Textos de la lista vacía:** `vacio` en `PantallaNotificaciones.tsx`.
 - **Opciones del menú (marcar como leídas, seleccionar):** `MenuOpciones` en `PantallaNotificaciones.tsx`.

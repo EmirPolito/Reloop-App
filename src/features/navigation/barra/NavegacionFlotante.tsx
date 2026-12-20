@@ -26,7 +26,7 @@ import { scheduleOnRN } from "react-native-worklets";
 
 import { PressableScale } from "@/components/PresionableEscala";
 import { NavigationIcon } from "@/components/iconos/iconosBarraPerfil";
-import type { Tab } from "@/features/navigation/rutas";
+import type { Tab } from "@/features/navigation/logica/rutas";
 import {
   IconoChatLinea,
   IconoFavoritoLinea,

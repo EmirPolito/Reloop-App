@@ -1,6 +1,6 @@
 import { crearSuscripcionCompartida } from "@/lib/suscripcionCompartida";
-import type { DatosPerfil } from "../temasPerfil";
-import { subscribeProfile } from "../repositorioPerfil";
+import type { DatosPerfil } from "../logica/temasPerfil";
+import { subscribeProfile } from "../logica/repositorioPerfil";
 
 /**
  * Perfil actual de `uid` (foto, avatar orbe, nombre, @username) compartido por toda la

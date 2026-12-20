@@ -16,7 +16,7 @@ import {
   RADIO_TARJETA,
   TarjetaPublicacion,
 } from "@/features/home/components/TarjetaPublicacion";
-import type { Product } from "@/features/marketplace/tipos";
+import type { Product } from "@/features/marketplace/logica/tipos";
 import { CapaSeleccion } from "./components/CapaSeleccion";
 import { IconoCorazonVacio } from "./components/IconoCorazonVacio";
 import { TarjetaVendedorFavorita } from "./components/TarjetaVendedorFavorita";

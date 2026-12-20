@@ -2,7 +2,7 @@ import { StatusBar } from "expo-status-bar";
 import type { PropsWithChildren } from "react";
 import { View } from "react-native";
 
-import { useAuth } from "@/features/auth/ProveedorAuth";
+import { useAuth } from "@/features/auth/logica/ProveedorAuth";
 import { useAppTheme } from "@/components/tema/ProveedorTema";
 import { APP_BACKGROUND } from "@/constants/iconos";
 

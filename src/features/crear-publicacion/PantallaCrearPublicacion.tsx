@@ -12,10 +12,10 @@ import {
 import Animated, { FadeIn } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { useAvisos } from "@/features/avisos/ProveedorAvisos";
-import { categoryPriceMode } from "@/features/marketplace/reglasPublicacion";
-import type { CategoryId } from "@/features/marketplace/tipos";
-import { useNavegacion } from "@/features/navigation/useNavegacion";
+import { useAvisos } from "@/features/avisos/logica/ProveedorAvisos";
+import { categoryPriceMode } from "@/features/marketplace/logica/reglasPublicacion";
+import type { CategoryId } from "@/features/marketplace/logica/tipos";
+import { useNavegacion } from "@/features/navigation/hooks/useNavegacion";
 import { AppIcon } from "@/components/ui/IconoApp";
 import { useAppTheme } from "@/components/tema/ProveedorTema";
 import { CATEGORY_COVER_IMAGES } from "@/constants/iconos";
@@ -32,7 +32,7 @@ import {
   usesOptions,
   type DraftOption,
   type ProductDraft,
-} from "./reglasBorrador";
+} from "./logica/reglasBorrador";
 import { FotosPublicacion, type OrigenFoto } from "./1-fotos";
 import { usePublishProduct } from "./hooks/usePublicarPublicacion";
 import { ProductosPublicacion } from "./2-productos";

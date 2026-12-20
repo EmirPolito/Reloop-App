@@ -1,4 +1,4 @@
-import type { PropsVistaMapa } from "./tiposVista";
+import type { PropsVistaMapa } from "./logica/tiposVista";
 
 /**
  * Versión sin mapa (web): `react-native-webview` solo existe en iPhone y Android. La pantalla ya

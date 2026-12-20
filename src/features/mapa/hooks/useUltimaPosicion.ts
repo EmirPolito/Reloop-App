@@ -1,6 +1,6 @@
 import { useState } from "react";
 
-import type { Coordenada } from "../geometria";
+import type { Coordenada } from "../logica/geometria";
 
 /**
  * La posición actual o, si la señal se pierde un momento, la última que hubo durante el mismo

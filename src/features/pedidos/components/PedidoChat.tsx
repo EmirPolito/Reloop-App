@@ -21,20 +21,20 @@ import Animated, {
 import Svg, { Path } from "react-native-svg";
 
 import { PressableScale } from "@/components/PresionableEscala";
-import { anchoTarjetaChat } from "@/features/chats/anchoMensaje";
+import { anchoTarjetaChat } from "@/features/chats/logica/anchoMensaje";
 import { useProduct } from "@/features/marketplace/hooks/usePublicacionesPorId";
-import { useNavegacion } from "@/features/navigation/useNavegacion";
+import { useNavegacion } from "@/features/navigation/hooks/useNavegacion";
 import { INTER } from "@/features/perfil/editar/editarTema";
 import { useAppTheme } from "@/components/tema/ProveedorTema";
 import { Text } from "@/components/ui/Texto";
 import { optimizedImageUrl } from "@/lib/urlImagen";
-import { coloresPedido } from "../colores";
+import { coloresPedido } from "../logica/colores";
 import {
   formatearDinero,
   nombreMetodo,
   type EstadoPedido,
   type Pedido,
-} from "../formatoPedido";
+} from "../logica/formatoPedido";
 import { IconoPalomita, IconoTache, IconoTicket } from "./IconosPedido";
 import { MonedaIcon, TarjetaPagoIcon } from "./IconosPago";
 

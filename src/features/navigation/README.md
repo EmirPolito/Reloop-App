@@ -4,12 +4,12 @@ Las rutas de la app, la forma de moverse entre pantallas y la barra de navegaci�
 
 ## Dónde está cada cosa
 
-| Archivo               | Qué tiene                                                                                                                                                         |
-| --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `useNavegacion.ts`    | Navegar con nombres de negocio (`openProduct`, `openUserProfile`, `openNotifications`...). Las pantallas no conocen las rutas: si una cambia, solo se edita aquí. |
-| `rutas.ts`            | Las pestañas (`Tab`), la ruta de cada una y qué muestra la barra en cada ruta (`estadoBarraParaRuta`).                                                            |
-| `BarraNavegacion.tsx` | La barra de toda la app. Vive fuera de la pila de pantallas, lee la ruta actual y monta el nav de `barra/`.                                        |
-| `opcionesPila.ts`     | Las opciones de la pila de pantallas: sin encabezado, fundido corto y fondo transparente.                                                                         |
+| Archivo                  | Qué tiene                                                                                                                                                         |
+| ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `hooks/useNavegacion.ts` | Navegar con nombres de negocio (`openProduct`, `openUserProfile`, `openNotifications`...). Las pantallas no conocen las rutas: si una cambia, solo se edita aquí. |
+| `logica/rutas.ts`        | Las pestañas (`Tab`), la ruta de cada una y qué muestra la barra en cada ruta (`estadoBarraParaRuta`).                                                            |
+| `BarraNavegacion.tsx`    | La barra de toda la app. Vive fuera de la pila de pantallas, lee la ruta actual y monta el nav de `barra/`.                                                       |
+| `logica/opcionesPila.ts` | Las opciones de la pila de pantallas: sin encabezado, fundido corto y fondo transparente.                                                                         |
 
 ## Cómo funciona
 
@@ -19,6 +19,6 @@ Las rutas de la app, la forma de moverse entre pantallas y la barra de navegaci�
 
 ## Cambios comunes
 
-- **Nueva pantalla:** agrega su función en `useNavegacion.ts`.
-- **Mostrar u ocultar la barra en una ruta:** `estadoBarraParaRuta` en `rutas.ts`.
-- **Duración del cambio de pantalla:** `animationDuration` en `opcionesPila.ts`.
+- **Nueva pantalla:** agrega su función en `hooks/useNavegacion.ts`.
+- **Mostrar u ocultar la barra en una ruta:** `estadoBarraParaRuta` en `logica/rutas.ts`.
+- **Duración del cambio de pantalla:** `animationDuration` en `logica/opcionesPila.ts`.

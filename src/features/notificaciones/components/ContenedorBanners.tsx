@@ -2,16 +2,16 @@ import { usePathname } from "expo-router";
 import { useEffect, useRef, useState } from "react";
 
 import { useIntroTerminada } from "@/features/intro/EfectoEntrada";
-import { useSessionUser } from "@/features/session/ProveedorUsuarioSesion";
-import { guardarAnunciadas, leerAnunciadas } from "../anunciadas";
+import { useSessionUser } from "@/features/session/logica/ProveedorUsuarioSesion";
+import { guardarAnunciadas, leerAnunciadas } from "../logica/anunciadas";
 import { useAbrirNotificacion } from "../hooks/useAbrirNotificacion";
 import {
   useNotificationActions,
   useNotificationArrival,
   useNotifications,
-} from "../ProveedorNotificaciones";
-import { claveAnuncio } from "../reglasNotificaciones";
-import type { AppNotification } from "../tipos";
+} from "../logica/ProveedorNotificaciones";
+import { claveAnuncio } from "../logica/reglasNotificaciones";
+import type { AppNotification } from "../logica/tipos";
 import { BannerNotificacion } from "./BannerNotificacion";
 
 const RUTA_CHAT = "/chat/";

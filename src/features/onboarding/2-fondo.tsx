@@ -9,7 +9,7 @@ import { useImagePicker } from "@/hooks/useSelectorImagen";
 import { showErrorAlert } from "@/utils/alertas";
 import { BotonPaso } from "./components/BotonPaso";
 import { CarruselFondos } from "./components/CarruselFondos";
-import { LETRA, SUBIR_CARRUSEL, coloresOnboarding } from "./temaOnboarding";
+import { LETRA, SUBIR_CARRUSEL, coloresOnboarding } from "./logica/temaOnboarding";
 
 /** Fondos ya hechos para elegir; para agregar más basta con sumarlos a esta lista */
 const FONDOS = [

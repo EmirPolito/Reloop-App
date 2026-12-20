@@ -8,10 +8,10 @@ import { UserAvatar } from "@/components/ui/AvatarUsuario";
 import { IconoEstrella } from "@/components/iconos/iconosPublicacion";
 import { Text } from "@/components/ui/Texto";
 import { PerfilAvatar } from "./components/PerfilAvatar";
-import { LADO_AVATAR, fondoPerfil } from "./estilos";
+import { LADO_AVATAR, fondoPerfil } from "./logica/estilos";
 import { usePerfilesDe } from "./hooks/usePerfilDe";
 import { IconoPerfil, IconoPublicaciones } from "@/components/iconos/iconosApp";
-import { DESCRIPCION_POR_DEFECTO, type DatosPerfil } from "./temasPerfil";
+import { DESCRIPCION_POR_DEFECTO, type DatosPerfil } from "./logica/temasPerfil";
 
 /** Cuánto sube el avatar sobre la portada (menos = más abajo) */
 export const SOLAPE_AVATAR = 108;

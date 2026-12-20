@@ -3,8 +3,8 @@ import { Pressable, View } from "react-native";
 
 import { PressableScale } from "@/components/PresionableEscala";
 import { Text } from "@/components/ui/Texto";
-import { useAuth } from "./ProveedorAuth";
-import { campoDeError, mensajeDeError } from "./servicioAuth";
+import { useAuth } from "./logica/ProveedorAuth";
+import { campoDeError, mensajeDeError } from "./logica/servicioAuth";
 import { EyeIcon, LockFilledIcon, MessageIcon } from "./components/iconosAuth";
 import {
   CampoCristal,

@@ -5,7 +5,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { PUBLICACIONES } from "@/features/auth/components/CarruselFondo";
 import { optimizedImageUrl } from "@/lib/urlImagen";
-import { fondoPerfil } from "./estilos";
+import { fondoPerfil } from "./logica/estilos";
 
 /** Alto de la portada (sin contar la barra de estado) */
 export const ALTO_PORTADA = 232;

@@ -17,14 +17,14 @@ import Animated, {
 
 import { TRANSICION_MODULO } from "@/constants/animaciones";
 import { IconoBusqueda } from "@/components/iconos/iconosPublicacion";
-import type { CategoryId, Product } from "@/features/marketplace/tipos";
+import type { CategoryId, Product } from "@/features/marketplace/logica/tipos";
 import { AppIcon } from "@/components/ui/IconoApp";
 import { Text } from "@/components/ui/Texto";
 import { CategoriasBusqueda } from "./components/CategoriasBusqueda";
 import { GROSOR_LUPA } from "@/components/ui/PildoraCristal";
 import { TarjetaDestacada } from "./components/TarjetaDestacada";
-import { estilos, type ColoresBusqueda } from "./estilos";
-import { IDEAS_BUSQUEDA } from "./frasesBusqueda";
+import { estilos, type ColoresBusqueda } from "./logica/estilos";
+import { IDEAS_BUSQUEDA } from "./logica/frasesBusqueda";
 
 /** Las recientes que quedan se acomodan suave cuando una se va */
 const DURACION_ACOMODO = 420;

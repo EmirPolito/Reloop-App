@@ -5,8 +5,8 @@ import { PressableScale } from "@/components/PresionableEscala";
 import { Text } from "@/components/ui/Texto";
 import { showAlert } from "@/utils/alertas";
 import { isValidEmail } from "@/utils/validaciones";
-import { useAuth } from "./ProveedorAuth";
-import { mensajeDeError } from "./servicioAuth";
+import { useAuth } from "./logica/ProveedorAuth";
+import { mensajeDeError } from "./logica/servicioAuth";
 import { MessageIcon } from "./components/iconosAuth";
 import {
   CampoCristal,

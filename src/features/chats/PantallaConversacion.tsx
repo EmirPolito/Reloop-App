@@ -23,29 +23,29 @@ import Animated, {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { conSalida } from "@/components/salidaModulo";
-import { useAvisos } from "@/features/avisos/ProveedorAvisos";
+import { useAvisos } from "@/features/avisos/logica/ProveedorAvisos";
 import { BackHeader } from "@/components/ui/CabeceraRegreso";
 import { DeslizarConBoton } from "@/components/ui/DeslizarConBoton";
 import { EmptyState } from "@/components/ui/EstadoVacio";
 import { ConfirmarEliminar } from "@/features/marketplace/components/ConfirmarEliminar";
 import { useProduct } from "@/features/marketplace/hooks/usePublicacionesPorId";
-import { deleteProduct } from "@/features/marketplace/repositorioPublicaciones";
-import { useNavegacion } from "@/features/navigation/useNavegacion";
+import { deleteProduct } from "@/features/marketplace/logica/repositorioPublicaciones";
+import { useNavegacion } from "@/features/navigation/hooks/useNavegacion";
 import { useAppTheme } from "@/components/tema/ProveedorTema";
-import { useDraft } from "@/features/crear-publicacion/ProveedorBorradores";
-import { allowsProductRating } from "@/features/marketplace/reglasPublicacion";
+import { useDraft } from "@/features/crear-publicacion/logica/ProveedorBorradores";
+import { allowsProductRating } from "@/features/marketplace/logica/reglasPublicacion";
 import { BotonPedirCalificacion } from "@/features/resenas/components/BotonPedirCalificacion";
-import type { EstadoPedido, Pedido } from "@/features/pedidos/formatoPedido";
+import type { EstadoPedido, Pedido } from "@/features/pedidos/logica/formatoPedido";
 import { OlaCalificacion } from "@/features/resenas/components/OlaCalificacion";
-import { useEstadoResena } from "@/features/resenas/repositorioResenas";
-import { useSessionUser } from "@/features/session/ProveedorUsuarioSesion";
+import { useEstadoResena } from "@/features/resenas/logica/repositorioResenas";
+import { useSessionUser } from "@/features/session/logica/ProveedorUsuarioSesion";
 import { SelectorTarjetas } from "@/features/tarjetas/5-selector-tarjetas";
-import type { Tarjeta } from "@/features/tarjetas/formatoTarjeta";
-import { useTarjetas } from "@/features/tarjetas/repositorioTarjetas";
+import type { Tarjeta } from "@/features/tarjetas/logica/formatoTarjeta";
+import { useTarjetas } from "@/features/tarjetas/logica/repositorioTarjetas";
 import { useImagePicker } from "@/hooks/useSelectorImagen";
 import { useLatestRef } from "@/hooks/useUltimoValor";
 import { showErrorAlert } from "@/utils/alertas";
-import { useChatActions, useChats } from "./ProveedorChats";
+import { useChatActions, useChats } from "./logica/ProveedorChats";
 import { VisorImagenes } from "./components/VisorImagenes";
 import { BurbujaMensaje } from "./components/BurbujaMensaje";
 import { HUECO_SOBRE_TECLADO, CajaMensaje } from "./components/CajaMensaje";
@@ -55,7 +55,7 @@ import { useMensajesConversacion } from "./hooks/useMensajesConversacion";
 import {
   THREAD_CONTENT_GAP,
   useThreadHeaderHeight,
-} from "./medidasConversacion";
+} from "./logica/medidasConversacion";
 
 const NO_IMAGES: string[] = [];
 /** Lo que ocupa el botón de pedir calificación sobre el input (alto 48 + 10 de aire) */

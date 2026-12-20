@@ -7,10 +7,10 @@ import { conSalida } from "@/components/salidaModulo";
 import { useEliminarConEfecto } from "@/components/ui/Disolvible";
 import { IllustratedEmptyState } from "@/components/ui/EstadoVacioIlustrado";
 import { MenuOpciones } from "@/components/ui/MenuOpciones";
-import { useAvisos } from "@/features/avisos/ProveedorAvisos";
+import { useAvisos } from "@/features/avisos/logica/ProveedorAvisos";
 import { useProductsByIds } from "@/features/marketplace/hooks/usePublicacionesPorId";
-import type { CategoryId } from "@/features/marketplace/tipos";
-import { useNavegacion } from "@/features/navigation/useNavegacion";
+import type { CategoryId } from "@/features/marketplace/logica/tipos";
+import { useNavegacion } from "@/features/navigation/hooks/useNavegacion";
 import { useSiguiendo } from "@/features/perfil/hooks/useSiguiendo";
 import { useAppTheme } from "@/components/tema/ProveedorTema";
 import { useSeleccion } from "@/hooks/useSeleccion";
@@ -22,7 +22,7 @@ import { EsqueletoChats, ListaChats } from "./4-lista";
 import { BulkSearchIcon } from "./components/IconosChats";
 import { useAbrirChat } from "./hooks/useAbrirChat";
 import { useMensajesSinLeer } from "./hooks/useMensajesSinLeer";
-import { useChatActions, useChats } from "./ProveedorChats";
+import { useChatActions, useChats } from "./logica/ProveedorChats";
 
 /** Todos, los que tienen mensajes sin leer o los que hablan de una publicación */
 type Filtro = "todos" | "sinLeer" | "publicaciones";

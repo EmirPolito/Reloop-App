@@ -1,9 +1,9 @@
 import { useEffect, useState } from "react";
 
-import type { Chat } from "@/features/marketplace/tipos";
-import { useSessionUser } from "@/features/session/ProveedorUsuarioSesion";
+import type { Chat } from "@/features/marketplace/logica/tipos";
+import { useSessionUser } from "@/features/session/logica/ProveedorUsuarioSesion";
 import { describeFirestoreError } from "@/lib/valoresFirestore";
-import { subscribeUnreadCount } from "../repositorioChats";
+import { subscribeUnreadCount } from "../logica/repositorioChats";
 
 /**
  * Cuántos mensajes sin leer tiene cada chat que está sin leer (hasta 10), en tiempo real.

@@ -6,18 +6,18 @@ import { Alert, StyleSheet, View } from "react-native";
 
 import { PressableScale } from "@/components/PresionableEscala";
 import { estiloTarjetaCristal } from "@/components/ui/cristalSuave";
-import { useAuth } from "@/features/auth/ProveedorAuth";
+import { useAuth } from "@/features/auth/logica/ProveedorAuth";
 import {
   useMarketplaceActions,
   useMarketplaceState,
-} from "@/features/marketplace/ProveedorPublicaciones";
-import { universidadPorId } from "@/features/marketplace/universidades";
+} from "@/features/marketplace/logica/ProveedorPublicaciones";
+import { universidadPorId } from "@/features/marketplace/logica/universidades";
 import { IconoMapaLinea } from "@/features/mapa/IconoMapa";
-import { useMapa, useMapaAcciones } from "@/features/mapa/ProveedorMapa";
-import { useNavegacion } from "@/features/navigation/useNavegacion";
+import { useMapa, useMapaAcciones } from "@/features/mapa/logica/ProveedorMapa";
+import { useNavegacion } from "@/features/navigation/hooks/useNavegacion";
 import { useAppTheme } from "@/components/tema/ProveedorTema";
 import { Text } from "@/components/ui/Texto";
-import { coloresTarjeta } from "./estilos";
+import { coloresTarjeta } from "./logica/estilos";
 import {
   IconoCandadoLinea,
   IconoCerrarSesionLinea,

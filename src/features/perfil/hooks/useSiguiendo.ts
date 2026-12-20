@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
 
-import { useSessionUser } from "@/features/session/ProveedorUsuarioSesion";
+import { useSessionUser } from "@/features/session/logica/ProveedorUsuarioSesion";
 import { describeFirestoreError } from "@/lib/valoresFirestore";
-import { subscribeFollowing } from "../repositorioSeguidores";
+import { subscribeFollowing } from "../logica/repositorioSeguidores";
 
 /**
  * A quiénes sigue `userId` (sin él, la sesión actual), en tiempo real y con el seguido más

@@ -12,7 +12,7 @@ import {
 } from "react-native-svg";
 
 import { Text } from "@/components/ui/Texto";
-import { claveEnTarjeta, type ColorVista } from "./formatoTarjeta";
+import { claveEnTarjeta, type ColorVista } from "./logica/formatoTarjeta";
 
 /** Proporción de una tarjeta bancaria real (85.6 × 54 mm) */
 export const PROPORCION_TARJETA = 1.586;

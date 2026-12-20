@@ -1,6 +1,6 @@
 import { useState } from "react";
 
-import type { DatosPerfil } from "../temasPerfil";
+import type { DatosPerfil } from "../logica/temasPerfil";
 import { indiceDeAvatar } from "./CarruselAvatares";
 import {
   SelectorAvatar,

@@ -1,6 +1,6 @@
 import { useRouter } from "expo-router";
 
-import { useAuthForm } from "@/features/auth/ProveedorFormularioAuth";
+import { useAuthForm } from "@/features/auth/logica/ProveedorFormularioAuth";
 import { RecuperacionPage } from "@/features/auth/PantallaRecuperarContrasena";
 
 export default function RecoveryRoute() {

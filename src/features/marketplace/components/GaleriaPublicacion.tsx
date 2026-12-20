@@ -16,7 +16,7 @@ import { AppIcon } from "@/components/ui/IconoApp";
 import { useAppTheme } from "@/components/tema/ProveedorTema";
 import { PRODUCT_COLORS, PRODUCT_ICONS } from "@/constants/iconos";
 import { optimizedImageUrl } from "@/lib/urlImagen";
-import type { CategoryId } from "../tipos";
+import type { CategoryId } from "../logica/tipos";
 
 const ANCHO_GRANDE = 1000;
 

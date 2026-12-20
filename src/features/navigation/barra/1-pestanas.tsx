@@ -7,7 +7,7 @@ import Animated, {
 } from "react-native-reanimated";
 
 import { NavigationIcon } from "@/components/iconos/iconosBarraPerfil";
-import type { Tab } from "@/features/navigation/rutas";
+import type { Tab } from "@/features/navigation/logica/rutas";
 import {
   IconoChatLinea,
   IconoFavoritoLinea,

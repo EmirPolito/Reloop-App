@@ -4,12 +4,12 @@ import { useState } from "react";
 import { ScrollView, StyleSheet, useWindowDimensions, View } from "react-native";
 
 import { PressableScale } from "@/components/PresionableEscala";
-import { productBadgeLabel } from "@/features/marketplace/reglasPublicacion";
-import type { Product } from "@/features/marketplace/tipos";
-import { formatearDinero } from "@/features/pedidos/formatoPedido";
+import { productBadgeLabel } from "@/features/marketplace/logica/reglasPublicacion";
+import type { Product } from "@/features/marketplace/logica/tipos";
+import { formatearDinero } from "@/features/pedidos/logica/formatoPedido";
 import { Text } from "@/components/ui/Texto";
 import { optimizedImageUrl } from "@/lib/urlImagen";
-import { idOpcion, productosEnMapa } from "../reglasMapa";
+import { idOpcion, productosEnMapa } from "../logica/reglasMapa";
 import { IconoOjo } from "./IconoOjo";
 import { BotonAccion, coloresMapa, TarjetaMapa } from "./piezasMapa";
 

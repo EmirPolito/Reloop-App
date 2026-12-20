@@ -5,7 +5,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { ALTO_PORTADA } from "../1-portada";
 import { BORDE_AVATAR, SOLAPE_AVATAR } from "../3-informacion";
 import { EsqueletoPublicaciones } from "../4-publicaciones";
-import { LADO_AVATAR, fondoPerfil } from "../estilos";
+import { LADO_AVATAR, fondoPerfil } from "../logica/estilos";
 
 /**
  * El perfil de otra persona mientras se lee: la misma forma que el perfil de verdad (la

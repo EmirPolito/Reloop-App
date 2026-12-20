@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
 
-import { subscribeUserProducts } from "@/features/marketplace/repositorioPublicaciones";
-import type { Product } from "@/features/marketplace/tipos";
-import { useSessionUser } from "@/features/session/ProveedorUsuarioSesion";
+import { subscribeUserProducts } from "@/features/marketplace/logica/repositorioPublicaciones";
+import type { Product } from "@/features/marketplace/logica/tipos";
+import { useSessionUser } from "@/features/session/logica/ProveedorUsuarioSesion";
 import { describeFirestoreError } from "@/lib/valoresFirestore";
 
 /** Las publicaciones de una persona en tiempo real; `null` mientras llegan */

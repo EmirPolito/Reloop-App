@@ -3,10 +3,10 @@ import { Modal, Pressable, StyleSheet, View } from "react-native";
 import Animated, { FadeIn, FadeOut, ZoomIn } from "react-native-reanimated";
 
 import { PressableScale } from "@/components/PresionableEscala";
-import { mensajeDeError } from "@/features/auth/servicioAuth";
+import { mensajeDeError } from "@/features/auth/logica/servicioAuth";
 import { useAppTheme } from "@/components/tema/ProveedorTema";
 import { Text, TextInput } from "@/components/ui/Texto";
-import { eliminarCuenta } from "../eliminarCuenta";
+import { eliminarCuenta } from "../logica/eliminarCuenta";
 
 /** Código de error de Firebase, si lo trae */
 function codigo(error: unknown): string {

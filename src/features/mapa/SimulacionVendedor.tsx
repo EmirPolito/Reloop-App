@@ -2,21 +2,21 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Alert, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { useProfile } from "@/features/perfil/ProveedorPerfil";
-import { useSessionUser } from "@/features/session/ProveedorUsuarioSesion";
+import { useProfile } from "@/features/perfil/logica/ProveedorPerfil";
+import { useSessionUser } from "@/features/session/logica/ProveedorUsuarioSesion";
 import { useAppTheme } from "@/components/tema/ProveedorTema";
 import { Text } from "@/components/ui/Texto";
-import { estaEnCajaDelCampus } from "./campus";
+import { estaEnCajaDelCampus } from "./logica/campus";
 import { ControlesMapa } from "./components/ControlesMapa";
 import { PanelEncuentro } from "./components/PanelEncuentro";
 import { BotonAccion, coloresMapa, margenBajoTarjeta, TarjetaMapa } from "./components/piezasMapa";
 import { TarjetaDeslizante, ZonaTarjetas } from "./components/TarjetaDeslizante";
-import type { Coordenada } from "./geometria";
+import type { Coordenada } from "./logica/geometria";
 import { useEncuadre } from "./hooks/useEncuadre";
 import { useEntregas } from "./hooks/useEntregas";
 import { useVisibilidad } from "./hooks/useVisibilidad";
-import { caminosDeCompradores, rutaDelComprador } from "./simulacion";
-import type { ControlMapa } from "./tiposVista";
+import { caminosDeCompradores, rutaDelComprador } from "./logica/simulacion";
+import type { ControlMapa } from "./logica/tiposVista";
 import { VistaMapa } from "./VistaMapa";
 
 const CADA_MS = 1000;

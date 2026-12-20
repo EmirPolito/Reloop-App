@@ -20,10 +20,10 @@ import { BotonBarra } from "@/components/ui/BotonBarra";
 import { ENTRADA_MODULO } from "@/constants/animaciones";
 import { COLA_NEBLINA, Neblina } from "@/components/ui/Neblina";
 import { BackArrowIcon } from "@/features/chats/components/IconosConversacion";
-import { useNavegacion } from "@/features/navigation/useNavegacion";
+import { useNavegacion } from "@/features/navigation/hooks/useNavegacion";
 import { useAppTheme } from "@/components/tema/ProveedorTema";
 import { Text } from "@/components/ui/Texto";
-import type { DocumentoLegal } from "./textosLegales";
+import type { DocumentoLegal } from "./logica/textosLegales";
 
 const ENTRADA = FadeInDown.duration(ENTRADA_MODULO.timing.duration)
   .easing(ENTRADA_MODULO.timing.easing)

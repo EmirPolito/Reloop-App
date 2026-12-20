@@ -10,7 +10,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { PressableScale } from "@/components/PresionableEscala";
 import { EASE_OUT } from "@/constants/animaciones";
 import { useAppTheme } from "@/components/tema/ProveedorTema";
-import type { Tarjeta } from "./formatoTarjeta";
+import type { Tarjeta } from "./logica/formatoTarjeta";
 import { MasIcon } from "./2-iconos";
 import { TarjetaBancaria } from "./1-cara-tarjeta";
 

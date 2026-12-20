@@ -10,8 +10,8 @@ import {
   lngLat,
   PAGINA_MAPA,
   type MensajeMapa,
-} from "./paginaMapa";
-import type { PropsVistaMapa } from "./tiposVista";
+} from "./logica/paginaMapa";
+import type { PropsVistaMapa } from "./logica/tiposVista";
 
 /** Dirección propia de la página: solo le da un origen seguro, no se visita */
 const ORIGEN = "https://mapa.reloop.invalid/";

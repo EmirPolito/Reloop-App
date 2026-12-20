@@ -1,17 +1,17 @@
 # Mapa del campus (UTSV)
 
 Mapa interactivo en tiempo real, exclusivo para miembros de la Universidad Tecnológica del
-Sureste de Veracruz. Solo en iPhone y Android, con MapLibre dentro de una WebView (`paginaMapa.ts`) y el
+Sureste de Veracruz. Solo en iPhone y Android, con MapLibre dentro de una WebView (`logica/paginaMapa.ts`) y el
 estilo gratuito de OpenFreeMap (datos de OpenStreetMap, sin clave de API). Funciona en Expo Go. En la web no existe:
 `VistaMapa.tsx` es un stub y la pantalla avisa.
 
 ## Tres cosas distintas
 
-| Qué | Dónde vive | Quién la cambia |
-| --- | --- | --- |
-| Ser **miembro UTSV** | `miembrosUtsv/{uid}` (solo lectura propia) | un administrador, desde la consola de Firebase |
-| **Consentimiento** y **visibilidad** | `usuarios/{uid}/mapa/config` (privado) | la persona: la intro del mapa y el interruptor del perfil |
-| **Permiso del sistema** | iPhone/Android | la persona, en el diálogo o en Ajustes |
+| Qué                                  | Dónde vive                                 | Quién la cambia                                           |
+| ------------------------------------ | ------------------------------------------ | --------------------------------------------------------- |
+| Ser **miembro UTSV**                 | `miembrosUtsv/{uid}` (solo lectura propia) | un administrador, desde la consola de Firebase            |
+| **Consentimiento** y **visibilidad** | `usuarios/{uid}/mapa/config` (privado)     | la persona: la intro del mapa y el interruptor del perfil |
+| **Permiso del sistema**              | iPhone/Android                             | la persona, en el diálogo o en Ajustes                    |
 
 El botón "Mapa" (inicio, sobre el de crear) sale solo a miembros. Sin consentimiento se ve
 la intro (`IntroUbicacion`); con consentimiento pero sin permiso, `PermisoNecesario`; con todo,
@@ -41,9 +41,9 @@ haber aceptado una vez; apagarlo borra tu posición y deja de rastrearte.
 
 ## Distancias
 
-- Línea recta: haversine (`geometria.ts`).
+- Línea recta: haversine (`logica/geometria.ts`).
 - Ruta a pie: servicio gratuito `routing.openstreetmap.de/routed-foot` (solo viajan las dos
-  coordenadas). Como ajusta cada punto a la calle más cercana, `ruta.ts` une los puntos reales
+  coordenadas). Como ajusta cada punto a la calle más cercana, `logica/ruta.ts` une los puntos reales
   con la ruta y suma esos tramos; si el servicio falla se usa la recta y la interfaz dice "aprox.".
 - Una lectura de GPS con precisión peor a 80 m no se publica.
 
@@ -55,12 +55,12 @@ encuentro) y se renueva cada 45 s (20 s en encuentro) si estás quieto. Solo en 
 
 ## Archivos
 
-- `ProveedorMapa.tsx`: membresía, consentimiento, permiso, rastreo y encuentros de la sesión.
+- `logica/ProveedorMapa.tsx`: membresía, consentimiento, permiso, rastreo y encuentros de la sesión.
 - `hooks/`: `useRastreo`, `usePermisoUbicacion`, `useUbicacionesCampus`, `useRuta`, `useAccionesEncuentro`…
-- `repositorioMapa.ts`, `repositorioEncuentros.ts`: Firestore. `reglasMapa.ts`, `campus.ts`,
-  `geometria.ts`, `ruta.ts`: lógica pura con pruebas en `tests/domain.test.ts`.
+- `logica/repositorioMapa.ts`, `logica/repositorioEncuentros.ts`: Firestore. `logica/reglasMapa.ts`, `logica/campus.ts`,
+  `logica/geometria.ts`, `logica/ruta.ts`: lógica pura con pruebas en `tests/domain.test.ts`.
 - `PantallaMapa.tsx`, `MapaInteractivo.tsx`, `VistaMapa.native.tsx`, `components/`: interfaz.
-- El campus es una maqueta en 3D calcada de la foto satelital: `maqueta.ts` (edificios, caminos,
-  canchas y setos, en metros) y `capaMaqueta.ts` (cómo se dibuja, con WebGL y sin librerías). La intro de
+- El campus es una maqueta en 3D calcada de la foto satelital: `logica/maqueta.ts` (edificios, caminos,
+  canchas y setos, en metros) y `logica/capaMaqueta.ts` (cómo se dibuja, con WebGL y sin librerías). La intro de
   ubicación sale la primera vez y después solo si se apaga el interruptor del perfil. Los vendedores que se
   taparían se agrupan con un contador.

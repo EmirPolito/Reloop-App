@@ -1,11 +1,11 @@
 import { useEffect, useState } from "react";
 
 import type { FeedStatus } from "@/features/marketplace/hooks/useDatosPublicaciones";
-import { useSessionUser } from "@/features/session/ProveedorUsuarioSesion";
+import { useSessionUser } from "@/features/session/logica/ProveedorUsuarioSesion";
 import { describeFirestoreError } from "@/lib/valoresFirestore";
-import type { DatosPerfil } from "../temasPerfil";
-import { useProfile } from "../ProveedorPerfil";
-import { subscribeProfile } from "../repositorioPerfil";
+import type { DatosPerfil } from "../logica/temasPerfil";
+import { useProfile } from "../logica/ProveedorPerfil";
+import { subscribeProfile } from "../logica/repositorioPerfil";
 
 interface Loaded {
   userId: string;

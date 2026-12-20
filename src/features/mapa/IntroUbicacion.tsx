@@ -9,7 +9,7 @@ import { BotonCircularAtras } from "./components/BotonAtras";
 import { IconoOjo } from "./components/IconoOjo";
 import { IconoMapa } from "./IconoMapa";
 import { BotonAccion, COLOR_MARCA, coloresMapa } from "./components/piezasMapa";
-import { useMapaAcciones } from "./ProveedorMapa";
+import { useMapaAcciones } from "./logica/ProveedorMapa";
 import { useAppTheme } from "@/components/tema/ProveedorTema";
 import { Text } from "@/components/ui/Texto";
 

@@ -1,10 +1,10 @@
 import { useEffect } from "react";
 
 import { useIntroTerminada } from "@/features/intro/EfectoEntrada";
-import { useSessionUser } from "@/features/session/ProveedorUsuarioSesion";
+import { useSessionUser } from "@/features/session/logica/ProveedorUsuarioSesion";
 import { describeFirestoreError } from "@/lib/valoresFirestore";
 import { useAbrirNotificacion } from "../hooks/useAbrirNotificacion";
-import { notificacionDesdePush } from "../mapeoNotificaciones";
+import { notificacionDesdePush } from "../logica/mapeoNotificaciones";
 import { escucharToquesPush, registrarDispositivo } from "./servicioPush";
 
 /**

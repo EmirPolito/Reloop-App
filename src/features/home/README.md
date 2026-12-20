@@ -8,18 +8,18 @@ La ruta que la muestra es `src/app/(app)/(tabs)/index.tsx`.
 
 Los archivos numerados siguen el orden en que aparecen en la pantalla, de arriba hacia abajo.
 
-| Archivo              | Qué tiene                                                                                                                                                   |
-| -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `PantallaInicio.tsx` | El archivo que junta todo: lee las publicaciones, arma la lista y conecta el scroll con la cabecera. **Empieza por aquí.**                                  |
-| `1-cabecera.tsx`     | Lo fijo de arriba: logo, búsqueda y campana; las píldoras de categorías (apagadas con `PILDORAS_ACTIVAS`) y la neblina borrosa que aparece al hacer scroll. |
-| `2-banner.tsx`       | El carrusel de anuncios (esquinas redondeadas, sin llegar a las orillas) con avance automático, "Saber más" con el link de cada anuncio y sus puntos.                                                                                                 |
-| `3-categorias.tsx`   | Las categorías en las mismas píldoras que favoritos (Todas, Comidas y las demás), que se deslizan de lado. Tocar una filtra la lista.                       |
-| `4-titulo.tsx`       | "Todas las publicaciones" (o "Filtrada por…") y cuántas hay.                                                                                                |
-| `5-filas.tsx`        | Las filas de la lista: publicaciones de dos en dos, la tarjeta grande del vendedor, y los avisos de vacío y de error.                                       |
-| `6-esqueleto.tsx`    | Las tarjetas de carga (el `Skeleton` de HeroUI) mientras llegan las publicaciones.                                                                          |
-| `filasInicio.ts`     | Qué filas lleva la lista y en qué orden, según las publicaciones y su estado. Lógica pura, con pruebas en `tests/domain.test.ts`.                           |
-| `estilos.ts`         | Los estilos del inicio que dependen del tema (`useEstilosInicio`).                                                                                          |
-| `components/`        | Piezas que también usan otros módulos: `TarjetaPublicacion` (búsqueda, favoritos y perfil).                                               |
+| Archivo                 | Qué tiene                                                                                                                                                   |
+| ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `PantallaInicio.tsx`    | El archivo que junta todo: lee las publicaciones, arma la lista y conecta el scroll con la cabecera. **Empieza por aquí.**                                  |
+| `1-cabecera.tsx`        | Lo fijo de arriba: logo, búsqueda y campana; las píldoras de categorías (apagadas con `PILDORAS_ACTIVAS`) y la neblina borrosa que aparece al hacer scroll. |
+| `2-banner.tsx`          | El carrusel de anuncios (esquinas redondeadas, sin llegar a las orillas) con avance automático, "Saber más" con el link de cada anuncio y sus puntos.       |
+| `3-categorias.tsx`      | Las categorías en las mismas píldoras que favoritos (Todas, Comidas y las demás), que se deslizan de lado. Tocar una filtra la lista.                       |
+| `4-titulo.tsx`          | "Todas las publicaciones" (o "Filtrada por…") y cuántas hay.                                                                                                |
+| `5-filas.tsx`           | Las filas de la lista: publicaciones de dos en dos, la tarjeta grande del vendedor, y los avisos de vacío y de error.                                       |
+| `6-esqueleto.tsx`       | Las tarjetas de carga (el `Skeleton` de HeroUI) mientras llegan las publicaciones.                                                                          |
+| `logica/filasInicio.ts` | Qué filas lleva la lista y en qué orden, según las publicaciones y su estado. Lógica pura, con pruebas en `tests/domain.test.ts`.                           |
+| `logica/estilos.ts`     | Los estilos del inicio que dependen del tema (`useEstilosInicio`).                                                                                          |
+| `components/`           | Piezas que también usan otros módulos: `TarjetaPublicacion` (búsqueda, favoritos y perfil).                                                                 |
 
 ## Cómo funciona
 
@@ -38,4 +38,4 @@ Los archivos numerados siguen el orden en que aparecen en la pantalla, de arriba
 - **Estilo de las categorías:** `FiltrosPildoras` en `src/components/ui` (el mismo de favoritos y notificaciones); el orden, en `OPCIONES` de `3-categorias.tsx`.
 - **Link de "Saber más" de cada anuncio:** `url` en `BANNERS` de `2-banner.tsx`.
 - **Aire del anuncio a las orillas:** `MARGEN_BANNER` en `2-banner.tsx`.
-- **Separación del título de las publicaciones:** `encabezadoSeccion.marginTop` en `estilos.ts`.
+- **Separación del título de las publicaciones:** `encabezadoSeccion.marginTop` en `logica/estilos.ts`.

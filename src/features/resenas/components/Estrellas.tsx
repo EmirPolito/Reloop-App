@@ -13,7 +13,7 @@ import Svg, { Path } from "react-native-svg";
 
 import { INTER } from "@/features/perfil/editar/editarTema";
 import { Text } from "@/components/ui/Texto";
-import { etiquetaEstrellas } from "../formatoResena";
+import { etiquetaEstrellas } from "../logica/formatoResena";
 
 const AMARILLO = "#F59E0B";
 const PASOS = [1, 2, 3, 4, 5] as const;

@@ -7,27 +7,27 @@ import { conSalida } from "@/components/salidaModulo";
 import { useScrollCabecera } from "@/components/ui/CabeceraFlotante";
 import { useEliminarConEfecto } from "@/components/ui/Disolvible";
 import { MenuOpciones } from "@/components/ui/MenuOpciones";
-import { useAvisos } from "@/features/avisos/ProveedorAvisos";
-import { modoDeBusqueda } from "@/features/busqueda/modoBusqueda";
+import { useAvisos } from "@/features/avisos/logica/ProveedorAvisos";
+import { modoDeBusqueda } from "@/features/busqueda/logica/modoBusqueda";
 import { EsqueletoInicio } from "@/features/home/6-esqueleto";
-import { CATEGORIES } from "@/features/marketplace/categorias";
-import { filterProducts } from "@/features/marketplace/filtrosInicio";
+import { CATEGORIES } from "@/features/marketplace/logica/categorias";
+import { filterProducts } from "@/features/marketplace/logica/filtrosInicio";
 import { useProductsByIds } from "@/features/marketplace/hooks/usePublicacionesPorId";
 import { useToggleFavorite } from "@/features/marketplace/hooks/useAlternarFavorito";
 import {
   useMarketplaceActions,
   useMarketplaceState,
-} from "@/features/marketplace/ProveedorPublicaciones";
-import { useNavegacion } from "@/features/navigation/useNavegacion";
+} from "@/features/marketplace/logica/ProveedorPublicaciones";
+import { useNavegacion } from "@/features/navigation/hooks/useNavegacion";
 import { usePerfilesDe } from "@/features/perfil/hooks/usePerfilDe";
-import { normalizarNombre } from "@/features/perfil/nombreUsuario";
+import { normalizarNombre } from "@/features/perfil/logica/nombreUsuario";
 import { useAppTheme } from "@/components/tema/ProveedorTema";
 import { useProductCardWidth } from "@/hooks/useAnchoTarjetaPublicacion";
 import { useSeleccion } from "@/hooks/useSeleccion";
 import { showAlert, showErrorAlert } from "@/utils/alertas";
 import { CabeceraFavoritos, type Filtro } from "./1-cabecera";
 import { ListaFavoritos, PREFIJO_VENDEDOR, type Bloque } from "./2-lista";
-import { useVendedoresFavoritos } from "./vendedoresFavoritos";
+import { useVendedoresFavoritos } from "./logica/vendedoresFavoritos";
 
 /** Al cambiar de filtro la lista aparece con un fundido corto */
 const CAMBIO_FILTRO = FadeIn.duration(200);

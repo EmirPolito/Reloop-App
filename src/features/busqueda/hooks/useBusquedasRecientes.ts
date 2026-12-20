@@ -1,7 +1,7 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useCallback, useEffect, useState } from "react";
 
-import { useAuth } from "@/features/auth/ProveedorAuth";
+import { useAuth } from "@/features/auth/logica/ProveedorAuth";
 
 /** Cuántas búsquedas recientes se recuerdan */
 const MAXIMO = 8;

@@ -1,13 +1,13 @@
 import { useCallback, useRef } from "react";
 
 import { conSalida } from "@/components/salidaModulo";
-import type { Product } from "@/features/marketplace/tipos";
-import { useNavegacion } from "@/features/navigation/useNavegacion";
+import type { Product } from "@/features/marketplace/logica/tipos";
+import { useNavegacion } from "@/features/navigation/hooks/useNavegacion";
 import { useNotificar } from "@/features/notificaciones/hooks/useNotificar";
-import { useProfile } from "@/features/perfil/ProveedorPerfil";
-import { useSessionUser } from "@/features/session/ProveedorUsuarioSesion";
+import { useProfile } from "@/features/perfil/logica/ProveedorPerfil";
+import { useSessionUser } from "@/features/session/logica/ProveedorUsuarioSesion";
 import { showAlert, showErrorAlert } from "@/utils/alertas";
-import { openChat, type ChatParty } from "../repositorioChats";
+import { openChat, type ChatParty } from "../logica/repositorioChats";
 
 /**
  * Abre la conversación con otra persona: reutiliza el chat existente o crea uno nuevo

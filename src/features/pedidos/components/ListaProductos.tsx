@@ -16,11 +16,11 @@ import { estiloTarjetaCristal } from "@/components/ui/cristalSuave";
 import { Text } from "@/components/ui/Texto";
 import { EASE_OUT_CUBIC } from "@/constants/animaciones";
 import { VisorImagenes } from "@/features/chats/components/VisorImagenes";
-import type { ProductOption } from "@/features/marketplace/tipos";
+import type { ProductOption } from "@/features/marketplace/logica/tipos";
 import { INTER } from "@/features/perfil/editar/editarTema";
 import { optimizedImageUrl } from "@/lib/urlImagen";
-import { coloresPedido } from "../colores";
-import { formatearDinero, MAX_POR_ITEM } from "../formatoPedido";
+import { coloresPedido } from "../logica/colores";
+import { formatearDinero, MAX_POR_ITEM } from "../logica/formatoPedido";
 
 /** Esquinas de la tarjeta */
 const RADIO_FILA = 22;

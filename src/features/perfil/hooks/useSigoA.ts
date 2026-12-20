@@ -1,14 +1,14 @@
 import { useCallback, useEffect, useState } from "react";
 
 import { useNotificar } from "@/features/notificaciones/hooks/useNotificar";
-import { useSessionUser } from "@/features/session/ProveedorUsuarioSesion";
+import { useSessionUser } from "@/features/session/logica/ProveedorUsuarioSesion";
 import { describeFirestoreError } from "@/lib/valoresFirestore";
 import { showErrorAlert } from "@/utils/alertas";
 import {
   follow,
   subscribeIsFollowing,
   unfollow,
-} from "../repositorioSeguidores";
+} from "../logica/repositorioSeguidores";
 
 /**
  * Si la sesión actual sigue a `userId` (leyendo un solo doc, para listas largas) y `alternar`

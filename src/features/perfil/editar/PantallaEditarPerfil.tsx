@@ -9,21 +9,21 @@ import { conSalida } from "@/components/salidaModulo";
 import { estiloTarjetaCristal } from "@/components/ui/cristalSuave";
 import { ENTRADA_MODULO } from "@/constants/animaciones";
 import { BackArrowIcon } from "@/features/chats/components/IconosConversacion";
-import { useNavegacion } from "@/features/navigation/useNavegacion";
+import { useNavegacion } from "@/features/navigation/hooks/useNavegacion";
 import { useIsPremium } from "@/features/premium/hooks/useMembresia";
-import { useSessionUser } from "@/features/session/ProveedorUsuarioSesion";
+import { useSessionUser } from "@/features/session/logica/ProveedorUsuarioSesion";
 import { useAppTheme } from "@/components/tema/ProveedorTema";
 import { Text } from "@/components/ui/Texto";
 import { showErrorAlert } from "@/utils/alertas";
 import { FilaAjuste, ListaAjustes } from "../components/FilaAjuste";
-import { coloresTarjeta, fondoPerfil } from "../estilos";
+import { coloresTarjeta, fondoPerfil } from "../logica/estilos";
 import {
   IconoCaritaLinea,
   IconoFlecha,
   IconoImagenLinea,
 } from "@/components/iconos/iconosApp";
-import { MAX_DESCRIPCION, MAX_NOMBRE, type DatosPerfil } from "../temasPerfil";
-import { useProfile } from "../ProveedorPerfil";
+import { MAX_DESCRIPCION, MAX_NOMBRE, type DatosPerfil } from "../logica/temasPerfil";
+import { useProfile } from "../logica/ProveedorPerfil";
 import { SheetAvatar } from "./SheetAvatar";
 import { SheetFondo } from "./SheetFondo";
 import { SheetDescripcion, SheetNombre, SheetUsername } from "./SheetsTexto";

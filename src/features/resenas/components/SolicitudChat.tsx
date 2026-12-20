@@ -6,12 +6,12 @@ import Animated, {
 } from "react-native-reanimated";
 
 import { PressableScale } from "@/components/PresionableEscala";
-import { anchoTarjetaChat } from "@/features/chats/anchoMensaje";
+import { anchoTarjetaChat } from "@/features/chats/logica/anchoMensaje";
 import { EASE_OUT_CUBIC } from "@/constants/animaciones";
 import { INTER } from "@/features/perfil/editar/editarTema";
 import { useNotificar } from "@/features/notificaciones/hooks/useNotificar";
-import { useProfile } from "@/features/perfil/ProveedorPerfil";
-import { useSessionUser } from "@/features/session/ProveedorUsuarioSesion";
+import { useProfile } from "@/features/perfil/logica/ProveedorPerfil";
+import { useSessionUser } from "@/features/session/logica/ProveedorUsuarioSesion";
 import { useAppTheme } from "@/components/tema/ProveedorTema";
 import { Text, TextInput } from "@/components/ui/Texto";
 import { showErrorAlert } from "@/utils/alertas";
@@ -19,8 +19,8 @@ import {
   LARGO_RESENA,
   faltanteResena,
   type SolicitudCalificacion,
-} from "../formatoResena";
-import { enviarResena } from "../repositorioResenas";
+} from "../logica/formatoResena";
+import { enviarResena } from "../logica/repositorioResenas";
 import { Estrellas } from "./Estrellas";
 
 /** Lo más ancha que se pone la tarjeta en pantallas grandes */

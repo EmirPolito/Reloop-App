@@ -1,10 +1,10 @@
 import { useCallback } from "react";
 
-import { useProfile } from "@/features/perfil/ProveedorPerfil";
-import { useSessionUser } from "@/features/session/ProveedorUsuarioSesion";
+import { useProfile } from "@/features/perfil/logica/ProveedorPerfil";
+import { useSessionUser } from "@/features/session/logica/ProveedorUsuarioSesion";
 import { describeFirestoreError } from "@/lib/valoresFirestore";
-import { sendNotification } from "../repositorioNotificaciones";
-import type { NotificationPayload } from "../tipos";
+import { sendNotification } from "../logica/repositorioNotificaciones";
+import type { NotificationPayload } from "../logica/tipos";
 
 /**
  * Avisa a otra persona de algo que acaba de hacer la sesión actual (seguirla, guardar o

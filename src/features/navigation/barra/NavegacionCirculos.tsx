@@ -29,7 +29,7 @@ import {
   CON_DESENFOQUE,
   fondoCristalVisto,
 } from "@/components/ui/PildoraCristal";
-import type { Tab } from "@/features/navigation/rutas";
+import type { Tab } from "@/features/navigation/logica/rutas";
 import {
   IconoChatLinea,
   IconoFavoritoLinea,

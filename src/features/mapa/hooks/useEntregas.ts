@@ -1,6 +1,6 @@
 import { useState } from "react";
 
-import { tocarEntrega, type SeleccionEntregas } from "../reglasMapa";
+import { tocarEntrega, type SeleccionEntregas } from "../logica/reglasMapa";
 
 /**
  * Con quiénes se está viendo la ruta (una o varias entregas) y de quién es el panel. `ids` son

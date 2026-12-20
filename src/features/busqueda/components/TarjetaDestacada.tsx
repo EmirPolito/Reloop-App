@@ -7,12 +7,12 @@ import {
   IconoCorazonRelleno,
 } from "@/components/iconos/iconosPublicacion";
 import { IconoEstrellaDetalle } from "@/features/marketplace/components/IconosDetalle";
-import { categoryFor } from "@/features/marketplace/categorias";
+import { categoryFor } from "@/features/marketplace/logica/categorias";
 import {
   allowsProductRating,
   formatProductPrice,
-} from "@/features/marketplace/reglasPublicacion";
-import type { Product } from "@/features/marketplace/tipos";
+} from "@/features/marketplace/logica/reglasPublicacion";
+import type { Product } from "@/features/marketplace/logica/tipos";
 import { INTER } from "@/features/perfil/editar/editarTema";
 import { AppIcon } from "@/components/ui/IconoApp";
 import { useAppTheme } from "@/components/tema/ProveedorTema";

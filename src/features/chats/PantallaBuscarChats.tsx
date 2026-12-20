@@ -22,11 +22,11 @@ import { useBusquedasRecientes } from "@/features/busqueda/hooks/useBusquedasRec
 import { useBuscarPersonas } from "@/features/busqueda/hooks/useBuscarPersonas";
 import { IconoBusqueda } from "@/components/iconos/iconosPublicacion";
 import { AvatarVendedor } from "@/features/marketplace/components/AvatarVendedor";
-import { useNavegacion } from "@/features/navigation/useNavegacion";
+import { useNavegacion } from "@/features/navigation/hooks/useNavegacion";
 import { usePerfilDe } from "@/features/perfil/hooks/usePerfilDe";
 import { IconoPerfil } from "@/components/iconos/iconosApp";
-import { conArroba, normalizarNombre } from "@/features/perfil/nombreUsuario";
-import { useSessionUser } from "@/features/session/ProveedorUsuarioSesion";
+import { conArroba, normalizarNombre } from "@/features/perfil/logica/nombreUsuario";
+import { useSessionUser } from "@/features/session/logica/ProveedorUsuarioSesion";
 import { AppIcon } from "@/components/ui/IconoApp";
 import { useAppTheme } from "@/components/tema/ProveedorTema";
 import { Text } from "@/components/ui/Texto";

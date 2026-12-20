@@ -7,8 +7,8 @@ import { describe, it } from "node:test";
 import type { DocumentData, DocumentSnapshot } from "firebase/firestore";
 import { Timestamp } from "firebase/firestore";
 
-import { chatIdFor, introMessageFor, mapChat, mapMessage } from "@/features/chats/mapeoChats";
-import { filterChats } from "@/features/chats/filtrosChats";
+import { chatIdFor, introMessageFor, mapChat, mapMessage } from "@/features/chats/logica/mapeoChats";
+import { filterChats } from "@/features/chats/logica/filtrosChats";
 import {
   claveEnTarjeta,
   faltanteTarjeta,
@@ -17,23 +17,23 @@ import {
   formatearInstitucion,
   nombrePropio,
   textoParaCopiar,
-} from "@/features/tarjetas/formatoTarjeta";
-import { buildNewProduct, validateDraft, EMPTY_DRAFT } from "@/features/crear-publicacion/reglasBorrador";
-import { buildHomeFeedRows, homeRowKey } from "@/features/home/filasInicio";
-import { destacadas, filterProducts, filtersReducer, NO_FILTERS } from "@/features/marketplace/filtrosInicio";
-import { modoDeBusqueda } from "@/features/busqueda/modoBusqueda";
-import { estadoBarraParaRuta } from "@/features/navigation/rutas";
-import { pasoDesdeIndice, PASOS_ONBOARDING, puedeFinalizar } from "@/features/onboarding/reglasOnboarding";
-import { isMembershipActive, mapMembership } from "@/features/premium/reglasMembresia";
+} from "@/features/tarjetas/logica/formatoTarjeta";
+import { buildNewProduct, validateDraft, EMPTY_DRAFT } from "@/features/crear-publicacion/logica/reglasBorrador";
+import { buildHomeFeedRows, homeRowKey } from "@/features/home/logica/filasInicio";
+import { destacadas, filterProducts, filtersReducer, NO_FILTERS } from "@/features/marketplace/logica/filtrosInicio";
+import { modoDeBusqueda } from "@/features/busqueda/logica/modoBusqueda";
+import { estadoBarraParaRuta } from "@/features/navigation/logica/rutas";
+import { pasoDesdeIndice, PASOS_ONBOARDING, puedeFinalizar } from "@/features/onboarding/logica/reglasOnboarding";
+import { isMembershipActive, mapMembership } from "@/features/premium/logica/reglasMembresia";
 import {
   normalizarNombre,
   normalizarUsername,
   PATRON_USERNAME,
   sugerirUsername,
   validarUsername,
-} from "@/features/perfil/nombreUsuario";
-import { mapProduct, mapReview } from "@/features/marketplace/mapeoPublicaciones";
-import { cambiarInventarioPorPedido } from "@/features/marketplace/inventario";
+} from "@/features/perfil/logica/nombreUsuario";
+import { mapProduct, mapReview } from "@/features/marketplace/logica/mapeoPublicaciones";
+import { cambiarInventarioPorPedido } from "@/features/marketplace/logica/inventario";
 import {
   faltantePedido,
   formatearDinero,
@@ -41,8 +41,8 @@ import {
   textoPedido,
   textoRespuestaPedido,
   totalDe,
-} from "@/features/pedidos/formatoPedido";
-import { etiquetaEstrellas, faltanteResena, leerSolicitud } from "@/features/resenas/formatoResena";
+} from "@/features/pedidos/logica/formatoPedido";
+import { etiquetaEstrellas, faltanteResena, leerSolicitud } from "@/features/resenas/logica/formatoResena";
 import {
   allowsProductRating,
   averageRatingLabel,
@@ -50,21 +50,21 @@ import {
   formatProductPrice,
   formatPublicationTime,
   productBadgeLabel,
-} from "@/features/marketplace/reglasPublicacion";
-import type { Chat, Product } from "@/features/marketplace/tipos";
+} from "@/features/marketplace/logica/reglasPublicacion";
+import type { Chat, Product } from "@/features/marketplace/logica/tipos";
 import {
   defaultProfile,
   isCurrentProfileDocument,
   mapProfile,
   toProfileDocument,
-} from "@/features/perfil/mapeoPerfil";
+} from "@/features/perfil/logica/mapeoPerfil";
 import {
   ESTILO_BOTON_ACCION,
   gradienteHeader,
   TEMAS,
-} from "@/features/perfil/temasPerfil";
+} from "@/features/perfil/logica/temasPerfil";
 import { isOrb, ORBES } from "@/constants/orbes";
-import { mapNotification, notificacionDesdePush, toNotificationDocument } from "@/features/notificaciones/mapeoNotificaciones";
+import { mapNotification, notificacionDesdePush, toNotificationDocument } from "@/features/notificaciones/logica/mapeoNotificaciones";
 import {
   formatNotificationTime,
   groupNotifications,
@@ -74,16 +74,16 @@ import {
   unreadBadgeLabel,
   claveAnuncio,
   llegadasNuevas,
-} from "@/features/notificaciones/reglasNotificaciones";
-import type { AppNotification } from "@/features/notificaciones/tipos";
-import { CAMPUS_CENTRO, CAMPUS_POLIGONO, estaEnCajaDelCampus, estaEnCampus } from "@/features/mapa/campus";
-import { distanciaMetros, estaDentroDePoligono, formatearDistancia, formatearDuracion, largoLineaMetros } from "@/features/mapa/geometria";
-import { ajustarRuta, calcularRuta, rutaDesdeRespuesta, rutaRecta } from "@/features/mapa/ruta";
+} from "@/features/notificaciones/logica/reglasNotificaciones";
+import type { AppNotification } from "@/features/notificaciones/logica/tipos";
+import { CAMPUS_CENTRO, CAMPUS_POLIGONO, estaEnCajaDelCampus, estaEnCampus } from "@/features/mapa/logica/campus";
+import { distanciaMetros, estaDentroDePoligono, formatearDistancia, formatearDuracion, largoLineaMetros } from "@/features/mapa/logica/geometria";
+import { ajustarRuta, calcularRuta, rutaDesdeRespuesta, rutaRecta } from "@/features/mapa/logica/ruta";
 import { nombrePedido, productosEnMapa, seEntregaEnCampus,
   CRITERIO_ENCUENTRO, CRITERIO_VISIBLE, debePublicar, encuentrosVigentes, mapConfigMapa, mapEncuentro, mapUbicacion,
   otraPersona, tocarEntrega, transicionPermitida, ubicacionVigente,
-} from "@/features/mapa/reglasMapa";
-import type { Encuentro } from "@/features/mapa/tiposMapa";
+} from "@/features/mapa/logica/reglasMapa";
+import type { Encuentro } from "@/features/mapa/logica/tiposMapa";
 import { isRemoteImage, optimizedImageUrl } from "@/lib/urlImagen";
 import { parsePrice } from "@/utils/precio";
 import { getInitials } from "@/utils/texto";

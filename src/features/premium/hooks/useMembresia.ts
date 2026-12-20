@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
 
 import { crearSuscripcionCompartida } from "@/lib/suscripcionCompartida";
-import { subscribeMembership } from "../repositorioMembresia";
-import { isMembershipActive, type Membership } from "../reglasMembresia";
+import { subscribeMembership } from "../logica/repositorioMembresia";
+import { isMembershipActive, type Membership } from "../logica/reglasMembresia";
 
 /** Los temporizadores de JS no admiten esperas mayores a ~24.8 días */
 const ESPERA_MAXIMA_MS = 2 ** 31 - 1;

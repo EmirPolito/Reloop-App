@@ -1,15 +1,15 @@
 import { Stack } from "expo-router";
 import { PortalHost } from "heroui-native/portal";
 
-import { useAuth } from "@/features/auth/ProveedorAuth";
-import { AvisoHost } from "@/features/avisos/ProveedorAvisos";
-import { STACK_SCREEN_OPTIONS } from "@/features/navigation/opcionesPila";
+import { useAuth } from "@/features/auth/logica/ProveedorAuth";
+import { AvisoHost } from "@/features/avisos/logica/ProveedorAvisos";
+import { STACK_SCREEN_OPTIONS } from "@/features/navigation/logica/opcionesPila";
 import { ContenedorBanners } from "@/features/notificaciones/components/ContenedorBanners";
 import { ContenedorPush } from "@/features/notificaciones/push/ContenedorPush";
 import { BarraNavegacion } from "@/features/navigation/BarraNavegacion";
 import { SheetBienvenida } from "@/features/onboarding/SheetBienvenida";
 import { HOST_SESION } from "@/features/perfil/editar/SheetEditar";
-import { SessionProviders } from "@/features/session/ProveedoresSesion";
+import { SessionProviders } from "@/features/session/logica/ProveedoresSesion";
 
 export const unstable_settings = { anchor: "(tabs)" };
 

@@ -3,8 +3,8 @@ import { AppState } from "react-native";
 
 import { Text } from "@/components/ui/Texto";
 import { PressableScale } from "@/components/PresionableEscala";
-import { mensajeDeError } from "./servicioAuth";
-import { useAuth } from "./ProveedorAuth";
+import { mensajeDeError } from "./logica/servicioAuth";
+import { useAuth } from "./logica/ProveedorAuth";
 import {
   EnlaceCristal,
   estilosCristal,

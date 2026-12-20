@@ -1,11 +1,11 @@
 import { useEffect, useMemo, useState } from "react";
 
 import { describeFirestoreError } from "@/lib/valoresFirestore";
-import { subscribeUbicaciones } from "../repositorioMapa";
-import { subscribePosicionesEncuentro } from "../repositorioEncuentros";
-import { estaEnCampus } from "../campus";
-import { ubicacionVigente } from "../reglasMapa";
-import type { UbicacionVisible } from "../tiposMapa";
+import { subscribeUbicaciones } from "../logica/repositorioMapa";
+import { subscribePosicionesEncuentro } from "../logica/repositorioEncuentros";
+import { estaEnCampus } from "../logica/campus";
+import { ubicacionVigente } from "../logica/reglasMapa";
+import type { UbicacionVisible } from "../logica/tiposMapa";
 
 /** Reloj que avanza cada `cadaMs`: así lo caducado desaparece sin esperar a otro dato */
 function useReloj(cadaMs: number): number {

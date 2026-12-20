@@ -5,7 +5,7 @@ import { PantallaLegal } from "@/features/legal/PantallaLegal";
 import {
   DOCUMENTOS_LEGALES,
   esDocumentoLegal,
-} from "@/features/legal/textosLegales";
+} from "@/features/legal/logica/textosLegales";
 
 /**
  * `/legal/privacidad`, `/legal/terminos` y `/legal/acerca` (esta se lee como créditos y

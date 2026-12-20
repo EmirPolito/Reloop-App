@@ -5,8 +5,8 @@ import {
   FiltrosPildoras,
   type OpcionFiltro,
 } from "@/components/ui/FiltrosPildoras";
-import { categoryFor } from "@/features/marketplace/categorias";
-import type { CategoryId } from "@/features/marketplace/tipos";
+import { categoryFor } from "@/features/marketplace/logica/categorias";
+import type { CategoryId } from "@/features/marketplace/logica/tipos";
 
 /** Todas (sin filtro) o una categoría */
 type Filtro = "todas" | CategoryId;

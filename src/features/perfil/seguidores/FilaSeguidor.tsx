@@ -7,12 +7,12 @@ import { PressableScale } from "@/components/PresionableEscala";
 import { PressableSuave } from "@/components/PresionableSuave";
 import { TRANSICION_MODULO } from "@/constants/animaciones";
 import { AvatarVendedor } from "@/features/marketplace/components/AvatarVendedor";
-import { useSessionUser } from "@/features/session/ProveedorUsuarioSesion";
+import { useSessionUser } from "@/features/session/logica/ProveedorUsuarioSesion";
 import { useAppTheme } from "@/components/tema/ProveedorTema";
 import { Text } from "@/components/ui/Texto";
 import { usePerfilDe } from "../hooks/usePerfilDe";
 import { useSigoA } from "../hooks/useSigoA";
-import { conArroba } from "../nombreUsuario";
+import { conArroba } from "../logica/nombreUsuario";
 
 const LADO_AVATAR = 50;
 /** Al cambiar el esqueleto por la fila de verdad, entra con un fundido (no de golpe) */

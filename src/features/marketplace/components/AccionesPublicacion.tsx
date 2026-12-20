@@ -11,11 +11,11 @@ import Svg, { Path } from "react-native-svg";
 import { scheduleOnRN } from "react-native-worklets";
 
 import { PressableScale } from "@/components/PresionableEscala";
-import { useAvisos } from "@/features/avisos/ProveedorAvisos";
+import { useAvisos } from "@/features/avisos/logica/ProveedorAvisos";
 import { IconoEditar } from "@/components/iconos/iconosApp";
 import { describeFirestoreError } from "@/lib/valoresFirestore";
-import { republishProduct } from "../repositorioPublicaciones";
-import type { Product } from "../tipos";
+import { republishProduct } from "../logica/repositorioPublicaciones";
+import type { Product } from "../logica/tipos";
 
 const COLOR_ELIMINAR = "#FF6B6F";
 /** Van sobre la foto oscurecida: blancos */

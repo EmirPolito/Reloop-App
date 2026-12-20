@@ -8,13 +8,13 @@ import { useScrollCabecera } from "@/components/ui/CabeceraFlotante";
 import { useEliminarConEfecto } from "@/components/ui/Disolvible";
 import { MenuOpciones } from "@/components/ui/MenuOpciones";
 import { ENTRADA_MODULO } from "@/constants/animaciones";
-import { useAvisos } from "@/features/avisos/ProveedorAvisos";
-import { modoDeBusqueda } from "@/features/busqueda/modoBusqueda";
-import { CATEGORIES } from "@/features/marketplace/categorias";
-import { useMarketplaceState } from "@/features/marketplace/ProveedorPublicaciones";
-import { useNavegacion } from "@/features/navigation/useNavegacion";
+import { useAvisos } from "@/features/avisos/logica/ProveedorAvisos";
+import { modoDeBusqueda } from "@/features/busqueda/logica/modoBusqueda";
+import { CATEGORIES } from "@/features/marketplace/logica/categorias";
+import { useMarketplaceState } from "@/features/marketplace/logica/ProveedorPublicaciones";
+import { useNavegacion } from "@/features/navigation/hooks/useNavegacion";
 import { usePerfilesDe } from "@/features/perfil/hooks/usePerfilDe";
-import { normalizarNombre } from "@/features/perfil/nombreUsuario";
+import { normalizarNombre } from "@/features/perfil/logica/nombreUsuario";
 import { useAppTheme } from "@/components/tema/ProveedorTema";
 import { useSeleccion } from "@/hooks/useSeleccion";
 import { showAlert, showErrorAlert } from "@/utils/alertas";
@@ -24,13 +24,13 @@ import { useAbrirNotificacion } from "./hooks/useAbrirNotificacion";
 import {
   useNotificationActions,
   useNotifications,
-} from "./ProveedorNotificaciones";
+} from "./logica/ProveedorNotificaciones";
 import {
   groupNotifications,
   notificationMessage,
   notificationTitle,
-} from "./reglasNotificaciones";
-import type { AppNotification } from "./tipos";
+} from "./logica/reglasNotificaciones";
+import type { AppNotification } from "./logica/tipos";
 
 const ENTRADA = FadeInDown.duration(ENTRADA_MODULO.timing.duration)
   .easing(ENTRADA_MODULO.timing.easing)

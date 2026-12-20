@@ -3,7 +3,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Linking, Platform } from "react-native";
 
 import { useAppActiva } from "./useAppActiva";
-import type { PermisoSistema } from "../tiposMapa";
+import type { PermisoSistema } from "../logica/tiposMapa";
 
 /** Lo que pasó al pedir ubicación */
 export type ResultadoPermiso = "concedido" | PermisoSistema | "sinServicio";

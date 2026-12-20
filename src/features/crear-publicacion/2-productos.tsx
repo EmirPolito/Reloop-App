@@ -6,7 +6,7 @@ import { PressableScale } from "@/components/PresionableEscala";
 import { estiloTarjetaCristal } from "@/components/ui/cristalSuave";
 import { useAppTheme } from "@/components/tema/ProveedorTema";
 import { Text, TextInput } from "@/components/ui/Texto";
-import { MAX_OPCIONES, type DraftOption } from "./reglasBorrador";
+import { MAX_OPCIONES, type DraftOption } from "./logica/reglasBorrador";
 
 /**
  * Venta y comida: los productos que se pueden pedir (p. ej., cada sabor de refresco). Cada

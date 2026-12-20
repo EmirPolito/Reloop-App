@@ -13,8 +13,8 @@ Dónde se ve:
 | Archivo                              | Qué tiene                                                                                                                                                  |
 | ------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `PantallaTarjetas.tsx`               | El encabezado flotante (volver, título y cuántas hay), la billetera y los campos y diseños de la tarjeta nueva. **Empieza aquí.**                          |
-| `formatoTarjeta.ts`                  | Tipos, colores, formato de los campos mientras se escriben y qué se copia. Lógica pura con pruebas en `tests/domain.test.ts`.                              |
-| `repositorioTarjetas.ts`             | `useTarjetas` (en vivo, una suscripción compartida), guardar y eliminar.                                                                                   |
+| `logica/formatoTarjeta.ts`           | Tipos, colores, formato de los campos mientras se escriben y qué se copia. Lógica pura con pruebas en `tests/domain.test.ts`.                              |
+| `logica/repositorioTarjetas.ts`      | `useTarjetas` (en vivo, una suscripción compartida), guardar y eliminar.                                                                                   |
 | `components/1-cara-tarjeta.tsx`      | La cara de la tarjeta: arriba la institución, en medio y grande la clave, abajo el beneficiario. Sin textos, es la vista previa del diseño.                |
 | `components/2-iconos.tsx`            | Los iconos SVG: ojo, ojo tachado, copiar y más.                                                                                                            |
 | `components/3-billetera.tsx`         | La funda (blanca en claro, negra en oscuro): a la izquierda el ojo y el beneficiario; a la derecha la institución y la clave. Pila en pirámide de hasta 3. |
@@ -37,6 +37,6 @@ Tailwind (Uniwind) con `className` para lo fijo. Van en `style` solo las medidas
 
 ## Cambios comunes
 
-- **Colores:** `COLORES_TARJETA` en `formatoTarjeta.ts`, `DEGRADADOS` en `components/1-cara-tarjeta.tsx` y `validCardColor` en `firestore.rules`.
-- **Cuántas tarjetas:** `MAX_TARJETAS` en `formatoTarjeta.ts`.
+- **Colores:** `COLORES_TARJETA` en `logica/formatoTarjeta.ts`, `DEGRADADOS` en `components/1-cara-tarjeta.tsx` y `validCardColor` en `firestore.rules`.
+- **Cuántas tarjetas:** `MAX_TARJETAS` en `logica/formatoTarjeta.ts`.
 - **Tamaño de la billetera del chat:** `ESCALA` en `components/4-boton-billetera.tsx`.

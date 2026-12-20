@@ -1,18 +1,18 @@
 import { useEffect, useState } from "react";
 
-import type { DatosPerfil } from "@/features/perfil/temasPerfil";
-import { useProfile } from "@/features/perfil/ProveedorPerfil";
-import { completeOnboarding } from "@/features/perfil/repositorioPerfil";
+import type { DatosPerfil } from "@/features/perfil/logica/temasPerfil";
+import { useProfile } from "@/features/perfil/logica/ProveedorPerfil";
+import { completeOnboarding } from "@/features/perfil/logica/repositorioPerfil";
 import { useIntroTerminada } from "@/features/intro/EfectoEntrada";
-import { useNavegacion } from "@/features/navigation/useNavegacion";
-import { useSessionUser } from "@/features/session/ProveedorUsuarioSesion";
+import { useNavegacion } from "@/features/navigation/hooks/useNavegacion";
+import { useSessionUser } from "@/features/session/logica/ProveedorUsuarioSesion";
 import { showErrorAlert } from "@/utils/alertas";
 import {
   CIERRE_ONBOARDING_MS,
   DrawerOnboarding,
   ESPERA_APERTURA_ONBOARDING_MS,
 } from "./DrawerOnboarding";
-import { borrarPaso, guardarPaso, leerPaso } from "./progresoOnboarding";
+import { borrarPaso, guardarPaso, leerPaso } from "./logica/progresoOnboarding";
 
 /**
  * Configuración inicial de una cuenta nueva: aparece la primera vez que la persona entra

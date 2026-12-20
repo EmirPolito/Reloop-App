@@ -1,7 +1,7 @@
 import { useEffect, type RefObject } from "react";
 
-import { distanciaMetros, type Coordenada } from "../geometria";
-import type { ControlMapa } from "../tiposVista";
+import { distanciaMetros, type Coordenada } from "../logica/geometria";
+import type { ControlMapa } from "../logica/tiposVista";
 
 /**
  * Mantiene a las dos personas a la vista, entre los botones y la tarjeta: al cambiar de `etapa`

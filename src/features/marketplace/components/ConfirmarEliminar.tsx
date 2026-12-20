@@ -4,7 +4,7 @@ import Animated, { FadeIn, FadeOut, ZoomIn } from "react-native-reanimated";
 import { PressableScale } from "@/components/PresionableEscala";
 import { useAppTheme } from "@/components/tema/ProveedorTema";
 import { Text } from "@/components/ui/Texto";
-import type { Product } from "../tipos";
+import type { Product } from "../logica/tipos";
 
 /**
  * Modal para confirmar que se elimina una publicación: pregunta y ofrece Cancelar o

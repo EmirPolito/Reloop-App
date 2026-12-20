@@ -1,11 +1,11 @@
 import { useEffect } from "react";
 
-import type { Coordenada } from "../geometria";
+import type { Coordenada } from "../logica/geometria";
 import { useRuta } from "../hooks/useRuta";
 import { usePosicionDelOtro } from "../hooks/useUbicacionesCampus";
 import { useUltimaPosicion } from "../hooks/useUltimaPosicion";
-import type { Ruta } from "../ruta";
-import type { Encuentro } from "../tiposMapa";
+import type { Ruta } from "../logica/ruta";
+import type { Encuentro } from "../logica/tiposMapa";
 
 export interface Seguimiento {
   coordenada: Coordenada | null;

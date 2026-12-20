@@ -1,9 +1,9 @@
 import { useCallback } from "react";
 
-import { useNavegacion } from "@/features/navigation/useNavegacion";
-import { notificationTarget } from "../reglasNotificaciones";
-import { useNotificationActions } from "../ProveedorNotificaciones";
-import type { AppNotification } from "../tipos";
+import { useNavegacion } from "@/features/navigation/hooks/useNavegacion";
+import { notificationTarget } from "../logica/reglasNotificaciones";
+import { useNotificationActions } from "../logica/ProveedorNotificaciones";
+import type { AppNotification } from "../logica/tipos";
 
 /** Abre una notificación: la marca como leída y navega a lo que la originó. */
 export function useAbrirNotificacion() {

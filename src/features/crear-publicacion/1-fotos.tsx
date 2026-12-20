@@ -12,7 +12,7 @@ import {
 import { PressableScale } from "@/components/PresionableEscala";
 import { useAppTheme } from "@/components/tema/ProveedorTema";
 import { Text } from "@/components/ui/Texto";
-import { MAX_FOTOS } from "./reglasBorrador";
+import { MAX_FOTOS } from "./logica/reglasBorrador";
 
 export type OrigenFoto = "galeria" | "camara";
 

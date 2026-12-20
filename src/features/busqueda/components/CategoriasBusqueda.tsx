@@ -3,9 +3,9 @@ import { memo } from "react";
 import { StyleSheet, View } from "react-native";
 
 import { PressableScale } from "@/components/PresionableEscala";
-import { categoryFor } from "@/features/marketplace/categorias";
-import type { CategoryId } from "@/features/marketplace/tipos";
-import { portadaCategoria } from "../precargaPortadas";
+import { categoryFor } from "@/features/marketplace/logica/categorias";
+import type { CategoryId } from "@/features/marketplace/logica/tipos";
+import { portadaCategoria } from "../logica/precargaPortadas";
 
 /** Separación entre tarjetas, de lado y hacia abajo */
 const SEPARACION = 12;

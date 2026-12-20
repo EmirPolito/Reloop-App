@@ -4,17 +4,17 @@ import { StyleSheet, View, type StyleProp, type ViewStyle } from "react-native";
 
 import { IllustratedEmptyState } from "@/components/ui/EstadoVacioIlustrado";
 import type { FeedStatus } from "@/features/marketplace/hooks/useDatosPublicaciones";
-import { MIN_PARA_TARJETA } from "@/features/marketplace/agrupacionVendedores";
-import type { Product } from "@/features/marketplace/tipos";
+import { MIN_PARA_TARJETA } from "@/features/marketplace/logica/agrupacionVendedores";
+import type { Product } from "@/features/marketplace/logica/tipos";
 import { useDuenosPremium } from "@/features/premium/hooks/useMembresia";
-import { useSessionUser } from "@/features/session/ProveedorUsuarioSesion";
+import { useSessionUser } from "@/features/session/logica/ProveedorUsuarioSesion";
 import { showErrorAlert } from "@/utils/alertas";
 import { ListaPublicaciones } from "./components/ListaPublicaciones";
 import { TarjetaVendedor } from "./components/TarjetaVendedor";
 import { SheetTarjeta } from "./editar/SheetTarjeta";
 import { IconoPublicaciones } from "@/components/iconos/iconosApp";
-import { useProfile } from "./ProveedorPerfil";
-import type { DatosPerfil, DisenoTarjeta } from "./temasPerfil";
+import { useProfile } from "./logica/ProveedorPerfil";
+import type { DatosPerfil, DisenoTarjeta } from "./logica/temasPerfil";
 
 /** Textos del estado vacío según si el perfil es propio o ajeno */
 const VACIO: Record<"propio" | "ajeno", { title: string; message: string }> = {

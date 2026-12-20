@@ -9,20 +9,20 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { PressableScale } from "@/components/PresionableEscala";
 import { MARGEN_FIJO } from "@/features/home/1-cabecera";
 import { IconoBusqueda } from "@/components/iconos/iconosPublicacion";
-import { CATEGORIES } from "@/features/marketplace/categorias";
-import type { CategoryId } from "@/features/marketplace/tipos";
+import { CATEGORIES } from "@/features/marketplace/logica/categorias";
+import type { CategoryId } from "@/features/marketplace/logica/tipos";
 import { AppIcon } from "@/components/ui/IconoApp";
 import { useAppTheme } from "@/components/tema/ProveedorTema";
 import { TextInput } from "@/components/ui/Texto";
 import { NeblinaDesenfocada } from "@/components/ui/NeblinaDesenfocada";
 import { GROSOR_LUPA, PildoraCristal } from "@/components/ui/PildoraCristal";
 import { FilaPildoras, PildoraOpcion } from "./components/PildoraOpcion";
-import { estilos, type ColoresBusqueda } from "./estilos";
+import { estilos, type ColoresBusqueda } from "./logica/estilos";
 import {
   ETIQUETA_BUSQUEDA,
   FRASE_BUSQUEDA_FIJA,
   PISTA_BUSQUEDA,
-} from "./frasesBusqueda";
+} from "./logica/frasesBusqueda";
 
 /** Scroll en el que la neblina termina de aparecer */
 const TRAMO_NEBLINA = 24;

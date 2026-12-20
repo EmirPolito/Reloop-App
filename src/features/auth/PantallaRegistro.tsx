@@ -6,12 +6,12 @@ import { SheetLegal } from "@/features/legal/SheetLegal";
 import {
   POLITICA_PRIVACIDAD,
   TERMINOS_CONDICIONES,
-} from "@/features/legal/textosLegales";
+} from "@/features/legal/logica/textosLegales";
 import { IconoCheck } from "@/components/iconos/iconosApp";
-import { MAX_NOMBRE } from "@/features/perfil/temasPerfil";
+import { MAX_NOMBRE } from "@/features/perfil/logica/temasPerfil";
 import { Text } from "@/components/ui/Texto";
-import { useAuth } from "./ProveedorAuth";
-import { campoDeError, mensajeDeError } from "./servicioAuth";
+import { useAuth } from "./logica/ProveedorAuth";
+import { campoDeError, mensajeDeError } from "./logica/servicioAuth";
 import {
   EyeIcon,
   FaceIcon,

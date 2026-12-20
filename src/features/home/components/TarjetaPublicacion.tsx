@@ -16,8 +16,8 @@ import {
   allowsProductRating,
   formatProductPrice,
   formatPublicationTime,
-} from "@/features/marketplace/reglasPublicacion";
-import type { Product } from "@/features/marketplace/tipos";
+} from "@/features/marketplace/logica/reglasPublicacion";
+import type { Product } from "@/features/marketplace/logica/tipos";
 import { coloresTarjetaVendedor } from "@/components/tema/coloresTarjetaVendedor";
 import { usePerfilDe } from "@/features/perfil/hooks/usePerfilDe";
 import { AppIcon } from "@/components/ui/IconoApp";

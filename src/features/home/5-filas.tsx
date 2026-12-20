@@ -9,11 +9,11 @@ import { PrimaryButton } from "@/components/ui/Botones";
 import { EmptyState } from "@/components/ui/EstadoVacio";
 import { IllustratedEmptyState } from "@/components/ui/EstadoVacioIlustrado";
 import { BulkSearchIcon } from "@/features/chats/components/IconosChats";
-import type { CategoryId, Product } from "@/features/marketplace/tipos";
-import { universidadPorId } from "@/features/marketplace/universidades";
+import type { CategoryId, Product } from "@/features/marketplace/logica/tipos";
+import { universidadPorId } from "@/features/marketplace/logica/universidades";
 import { TarjetaVendedorDe } from "@/features/perfil/components/TarjetaVendedorDe";
 import { TarjetaPublicacion } from "./components/TarjetaPublicacion";
-import { useEstilosInicio } from "./estilos";
+import { useEstilosInicio } from "./logica/estilos";
 
 /**
  * Las filas de la lista del inicio. Están memorizadas: al cambiar la categoría, un favorito o
