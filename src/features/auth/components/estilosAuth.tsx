@@ -4,8 +4,8 @@
  * - `PantallaCurva`: Recuperar contraseña y Verificar correo (parte oscura y card blanca curva).
  * - `CampoCristal`, `EnlaceCristal`, `estilosCristal` y `validarPorCampo`: los usan todas.
  */
-import { LinearGradient } from "expo-linear-gradient";
 import { Image } from "expo-image";
+import { LinearGradient } from "expo-linear-gradient";
 import { StatusBar } from "expo-status-bar";
 import {
   useEffect,
@@ -21,7 +21,6 @@ import {
   Pressable,
   ScrollView,
   StyleSheet,
-  useWindowDimensions,
   View,
   type StyleProp,
   type TextInputInstance,
@@ -43,9 +42,9 @@ import Animated, {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Svg, { Path } from "react-native-svg";
 
-import { useIntroRevelada } from "@/features/intro/EfectoEntrada";
 import { useAppTheme } from "@/components/tema/ProveedorTema";
 import { Text, TextInput } from "@/components/ui/Texto";
+import { useIntroRevelada } from "@/features/intro/EfectoEntrada";
 import { validarPorCampo } from "@/utils/validaciones";
 import { CarruselFondo } from "./CarruselFondo";
 
@@ -172,8 +171,8 @@ export function useFondoOscuro(): boolean {
 /** Degradado sobre el carrusel: transparente arriba y sólido donde va el formulario. */
 const DEGRADADO_CLARO = [
   "rgba(255, 255, 255, 0)",
-  "rgba(255, 255, 255, 0.72)",
-  "#FFFFFF",
+  "rgba(244, 244, 244, 0.63)",
+  "rgba(242, 242, 242, 0.98)",
 ] as const;
 const DEGRADADO_OSCURO = [
   "rgba(0, 0, 0, 0)",
@@ -322,7 +321,7 @@ export function PantallaCristal({
               styles.contenido,
               {
                 paddingTop: insets.top + 4,
-                paddingBottom: insets.bottom + 14,
+                paddingBottom: insets.bottom + 4,
               },
             ]}
           >
@@ -438,7 +437,6 @@ export function PantallaCurva({
   children: ReactNode;
 }) {
   const insets = useSafeAreaInsets();
-  const { height } = useWindowDimensions();
   const sinMovimiento = useReducedMotion();
   const { estilo: subirConTeclado } = useSubirConTeclado();
 
@@ -496,7 +494,7 @@ export function PantallaCurva({
                 ? undefined
                 : FadeInDown.duration(600).delay(110).easing(CURVA_SUAVE)
             }
-            style={[styles.curvaCard, { minHeight: height * 0.46 }]}
+            style={styles.curvaCard}
           >
             <Svg
               width="100%"
@@ -511,7 +509,7 @@ export function PantallaCurva({
             <View
               style={[
                 styles.curvaCardContenido,
-                { paddingBottom: insets.bottom + 20 },
+                { paddingBottom: insets.bottom + 8 },
               ]}
             >
               {children}
@@ -677,8 +675,8 @@ export const SOMBRA_TEXTO = {
 /** Borde fino con reflejo superior. */
 const BORDE_LUZ = {
   borderWidth: 1,
-  borderColor: "rgba(255, 255, 255, 0.27)",
-  borderTopColor: "rgba(255, 255, 255, 0.31)",
+  borderColor: "#ffffffff",
+  borderTopColor: "#ffffffff",
 } as const;
 
 /** Estilos que cada pantalla usa dentro de la card (formulario y botón). */
@@ -709,7 +707,7 @@ export const estilosCristal = StyleSheet.create({
   // Primer botón de la card blanca cuando no hay campo arriba
   botonPrimero: { marginTop: 0 },
   // Campo gris para que se distinga sobre la card blanca
-  campoClaro: { backgroundColor: "#F2F2F4", borderColor: "#E7E7EA" },
+  campoClaro: { backgroundColor: "#ffffffff", borderColor: "#ffffffff" },
   // Avisos bajo los botones en la card blanca
   aviso: {
     marginTop: 14,
@@ -771,7 +769,7 @@ const styles = StyleSheet.create({
     // flexGrow (no flex: 1) para que no se encoja bajo su contenido y la pantalla pueda hacer scroll
     flexGrow: 1,
     justifyContent: "flex-end",
-    paddingBottom: 22,
+    paddingBottom: 6,
     width: "100%",
   },
   columna: { width: "100%", maxWidth: ANCHO_MAXIMO, alignSelf: "center" },
@@ -824,7 +822,7 @@ const styles = StyleSheet.create({
     ...BORDE_LUZ,
   },
   // Sobre el degradado blanco el campo blanco necesita un borde para distinguirse
-  campoBordeClaro: { borderColor: "#E4E4E7", borderTopColor: "#E4E4E7" },
+  campoBordeClaro: { borderColor: "#ffffffff", borderTopColor: "#ffffffff" },
   campoFila: {
     flexDirection: "row",
     alignItems: "center",

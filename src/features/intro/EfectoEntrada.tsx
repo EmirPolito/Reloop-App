@@ -35,13 +35,21 @@ import { scheduleOnRN } from "react-native-worklets";
 /* ------------------------------------------------------------------ */
 /* Ajustes                                                            */
 /* ------------------------------------------------------------------ */
-const FONDO = "#FFFFFF";
+/** Degradado del fondo, de arriba hacia abajo (del último color hacia abajo queda blanco). */
+const FONDO_COLORES = [
+  "#00147aff",
+  "#0066ffff",
+  "#60a5ff",
+  "#bce0ff",
+  "#ffffff",
+] as const;
+const FONDO_PARADAS = [0, 0.42, 0.76, 0.9, 1] as const;
 
-/** Ícono de la app (cuadrado), centrado y con las esquinas redondeadas. */
-const LOGO = require("@/assets/images/iconos-app/favicon.jpg");
-const LOGO_LADO_MAX = 108; // dp
-const LOGO_LADO_FRACCION = 0.26; // del ancho de la pantalla, sin pasar del máximo
-const LOGO_RADIO = 0.225; // radio de las esquinas, en fracción del lado (como un ícono de app)
+/** Logotipo horizontal (PNG sin fondo), centrado. */
+const LOGO = require("@/assets/images/logos-reloop/reloop-logo.png");
+const LOGO_ANCHO_MAX = 260; // dp
+const LOGO_ANCHO_FRACCION = 0.6; // del ancho de la pantalla, sin pasar del máximo
+const LOGO_PROPORCION = 3.3; // ancho / alto de la imagen
 
 /**
  * Curvas: todo frena suave al llegar, sin rebotes (los rebotes se sentían de caricatura).
@@ -65,9 +73,6 @@ const OBJETO_ENTRA_MS = 950;
 /** Los de cerca salen primero y los de las orillas después (onda hacia fuera) */
 const ONDA_INICIO_MS = 90;
 const ONDA_RETRASO_MS = 260;
-/** Brillo que cruza el logo una vez, ya asentado */
-const BRILLO_EN_MS = 380;
-const BRILLO_MS = 1000;
 /** Vaivén lento de los objetos mientras flotan */
 const FLOTAR_MS = 5200;
 const FLOTAR_PX = 3;
@@ -203,16 +208,16 @@ const ELEMENTOS: ElementoFlotante[] = [
   {
     id: "p14",
     source: require("@/assets/images/efecto-entrada/14.png"),
-    targetX: -0.62,
-    targetY: 0.02,
+    targetX: -0.42,
+    targetY: -0.24,
     rotation: 8,
     size: 0.17,
   },
   {
     id: "p15",
     source: require("@/assets/images/efecto-entrada/15.png"),
-    targetX: 0.52,
-    targetY: 0.14,
+    targetX: 0.36,
+    targetY: 0.22,
     rotation: 10,
     size: 0.18,
   },
@@ -314,7 +319,8 @@ function SplashOverlay({
   const insets = useSafeAreaInsets();
   const sinMovimiento = useReducedMotion();
 
-  const logoLado = Math.min(winW * LOGO_LADO_FRACCION, LOGO_LADO_MAX);
+  const logoAncho = Math.min(winW * LOGO_ANCHO_FRACCION, LOGO_ANCHO_MAX);
+  const logoAlto = logoAncho / LOGO_PROPORCION;
 
   // Semiejes del área segura alrededor del centro de la pantalla
   const semiAncho = winW / 2;
@@ -322,7 +328,6 @@ function SplashOverlay({
   const anchoRef = Math.min(winW, ANCHO_REFERENCIA_MAX);
 
   const logoEntrada = useSharedValue(0);
-  const brillo = useSharedValue(0);
   const flotar = useSharedValue(0);
   const salida = useSharedValue(0); // los objetos vuelven al logo
   const latido = useSharedValue(0);
@@ -354,12 +359,6 @@ function SplashOverlay({
           logoEntrada.set(
             withTiming(1, { duration: LOGO_ENTRA_MS, easing: EXPO_SALE }),
           );
-          brillo.set(
-            withDelay(
-              BRILLO_EN_MS,
-              withTiming(1, { duration: BRILLO_MS, easing: SUAVE }),
-            ),
-          );
           flotar.set(
             withRepeat(
               withTiming(1, { duration: FLOTAR_MS, easing: Easing.linear }),
@@ -377,7 +376,7 @@ function SplashOverlay({
       cancelled = true;
       if (timer) clearTimeout(timer);
     };
-  }, [ready, sinMovimiento, logoEntrada, brillo, flotar]);
+  }, [ready, sinMovimiento, logoEntrada, flotar]);
 
   // 2) Pasado el instante de flotación y resuelta la sesión: los objetos vuelven al logo,
   //    este late (con un toque háptico suave) y crece y se desvanece junto con el fondo.
@@ -467,17 +466,7 @@ function SplashOverlay({
     transform: [{ scale: 0.9 + logoEntrada.get() * 0.1 + latido.get() * 0.12 }],
   }));
 
-  // Brillo diagonal que cruza el logo una sola vez
-  const brilloStyle = useAnimatedStyle(() => ({
-    opacity: Math.sin(brillo.get() * Math.PI),
-    transform: [
-      { translateX: (brillo.get() * 2.2 - 1.1) * logoLado },
-      { rotate: "20deg" },
-    ],
-  }));
-
-  const halo = logoLado * 2.6;
-  const radio = logoLado * LOGO_RADIO;
+  const halo = logoAncho * 1.3;
 
   return (
     <View
@@ -485,9 +474,15 @@ function SplashOverlay({
       pointerEvents={ESPERAR_TOQUE && !puedeSalir ? "auto" : "none"}
       onLayout={() => setReady((r) => ({ ...r, laidOut: true }))}
     >
-      <Animated.View
-        style={[StyleSheet.absoluteFill, styles.fondo, fondoStyle]}
-      />
+      <Animated.View style={[StyleSheet.absoluteFill, fondoStyle]}>
+        <LinearGradient
+          colors={FONDO_COLORES}
+          locations={FONDO_PARADAS}
+          start={{ x: 0.5, y: 0 }}
+          end={{ x: 0.5, y: 1 }}
+          style={StyleSheet.absoluteFill}
+        />
+      </Animated.View>
 
       <View style={styles.center}>
         <Animated.View
@@ -531,51 +526,16 @@ function SplashOverlay({
           />
         ))}
 
-        {/* La sombra va por fuera: el recorte de las esquinas (para el brillo) la cortaría */}
-        <Animated.View
-          style={[
-            styles.logoSombra,
-            { width: logoLado, height: logoLado, borderRadius: radio },
-            logoStyle,
-          ]}
-        >
-          <View
-            style={[
-              styles.logo,
-              { width: logoLado, height: logoLado, borderRadius: radio },
-            ]}
-          >
-            <Image
-              source={LOGO}
-              style={{ width: logoLado, height: logoLado }}
-              contentFit="cover"
-              transition={0}
-              accessibilityLabel="ReLoop"
-              onLoad={() => setReady((r) => ({ ...r, logoLoaded: true }))}
-              onError={terminarSinAnimar}
-            />
-            {sinMovimiento ? null : (
-              <Animated.View
-                pointerEvents="none"
-                style={[
-                  styles.brillo,
-                  { width: logoLado * 0.45, height: logoLado * 1.8 },
-                  brilloStyle,
-                ]}
-              >
-                <LinearGradient
-                  colors={[
-                    "rgba(255,255,255,0)",
-                    "rgba(255,255,255,0.55)",
-                    "rgba(255,255,255,0)",
-                  ]}
-                  start={{ x: 0, y: 0.5 }}
-                  end={{ x: 1, y: 0.5 }}
-                  style={StyleSheet.absoluteFill}
-                />
-              </Animated.View>
-            )}
-          </View>
+        <Animated.View style={logoStyle}>
+          <Image
+            source={LOGO}
+            style={{ width: logoAncho, height: logoAlto }}
+            contentFit="contain"
+            transition={0}
+            accessibilityLabel="ReLoop"
+            onLoad={() => setReady((r) => ({ ...r, logoLoaded: true }))}
+            onError={terminarSinAnimar}
+          />
         </Animated.View>
       </View>
 
@@ -679,23 +639,6 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  fondo: { backgroundColor: FONDO },
-  // Sombra suave y amplia, como un ícono apoyado sobre el fondo
-  logoSombra: {
-    backgroundColor: "#FFFFFF",
-    shadowColor: "#1E3A8A",
-    shadowOpacity: 0.16,
-    shadowRadius: 22,
-    shadowOffset: { width: 0, height: 10 },
-    elevation: 10,
-  },
-  logo: {
-    overflow: "hidden",
-    backgroundColor: "#FFFFFF",
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  brillo: { position: "absolute" },
   // Todos parten del centro de la pantalla (el contenedor los centra)
   flotante: {
     position: "absolute",

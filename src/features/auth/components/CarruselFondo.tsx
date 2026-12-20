@@ -15,20 +15,27 @@ import Animated, {
   withTiming,
 } from "react-native-reanimated";
 
-/** Publicaciones de ejemplo (comida, ventas, etc.) que pasan de fondo. */
+/** Publicaciones de ejemplo (comida, mascotas y servicios, intercaladas) que pasan de fondo. */
 export const PUBLICACIONES = [
-  require("@/assets/images/auth/Nueva carpeta/1.jpeg"),
-  require("@/assets/images/auth/Nueva carpeta/2.jpeg"),
-  require("@/assets/images/auth/Nueva carpeta/3.jpeg"),
-  require("@/assets/images/auth/Nueva carpeta/4.jpeg"),
-  require("@/assets/images/auth/Nueva carpeta/5.jpeg"),
-  require("@/assets/images/auth/Nueva carpeta/6.jpeg"),
-  require("@/assets/images/auth/Nueva carpeta/7.jpeg"),
-  require("@/assets/images/auth/Nueva carpeta/8.jpeg"),
-  require("@/assets/images/auth/Nueva carpeta/9.jpeg"),
-  require("@/assets/images/auth/Nueva carpeta/10.jpeg"),
-  require("@/assets/images/auth/Nueva carpeta/11.jpeg"),
-  require("@/assets/images/auth/Nueva carpeta/13.jpeg"),
+  require("@/assets/images/auth-carrusel/comida-1.jpeg"),
+  require("@/assets/images/auth-carrusel/mascota-1.jpeg"),
+  require("@/assets/images/auth-carrusel/servicio-1.jpeg"),
+  require("@/assets/images/auth-carrusel/comida-2.jpeg"),
+  require("@/assets/images/auth-carrusel/mascota-2.jpeg"),
+  require("@/assets/images/auth-carrusel/servicio-2.jpeg"),
+  require("@/assets/images/auth-carrusel/comida-3.jpeg"),
+  require("@/assets/images/auth-carrusel/mascota-3.jpeg"),
+  require("@/assets/images/auth-carrusel/servicio-3.jpeg"),
+  require("@/assets/images/auth-carrusel/comida-4.jpeg"),
+  require("@/assets/images/auth-carrusel/mascota-4.jpeg"),
+  require("@/assets/images/auth-carrusel/servicio-4.jpeg"),
+  require("@/assets/images/auth-carrusel/comida-5.jpeg"),
+  require("@/assets/images/auth-carrusel/mascota-5.jpeg"),
+  require("@/assets/images/auth-carrusel/servicio-5.jpeg"),
+  require("@/assets/images/auth-carrusel/comida-6.jpeg"),
+  require("@/assets/images/auth-carrusel/mascota-6.jpeg"),
+  require("@/assets/images/auth-carrusel/servicio-6.jpeg"),
+  require("@/assets/images/auth-carrusel/mascota-7.jpeg"),
 ];
 
 /** Inclinación de las columnas: positiva = la parte de arriba se va a la derecha ( / ). */
