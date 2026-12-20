@@ -1,4 +1,3 @@
-import { Ionicons } from "@expo/vector-icons";
 import { useFocusEffect } from "expo-router";
 import { setStatusBarStyle } from "expo-status-bar";
 import { useCallback, useRef, useState } from "react";
@@ -6,8 +5,14 @@ import { ScrollView, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { PressableScale } from "@/components/PresionableEscala";
+import {
+  IconoCorazon,
+  IconoCorazonRelleno,
+} from "@/components/iconos/iconosPublicacion";
 import { conSalida } from "@/components/salidaModulo";
 import { BackHeader } from "@/components/ui/CabeceraRegreso";
+import { BotonBarra, LADO_BOTON_BARRA } from "@/components/ui/BotonBarra";
+import { BackArrowIcon } from "@/features/chats/components/IconosConversacion";
 import { EmptyState } from "@/components/ui/EstadoVacio";
 import { useAbrirChat } from "@/features/chats/hooks/useAbrirChat";
 import { useNavegacion } from "@/features/navigation/useNavegacion";
@@ -30,6 +35,8 @@ import { GaleriaPublicacion } from "./components/GaleriaPublicacion";
 import {
   IconoCategoriaDetalle,
   IconoEstrellaDetalle,
+  IconoFlechaDerecha,
+  IconoReportarDetalle,
   IconoUbicacionDetalle,
 } from "./components/IconosDetalle";
 import { categoryFor } from "./categorias";
@@ -37,10 +44,12 @@ import { useProduct } from "./hooks/usePublicacionesPorId";
 import { useReportProduct } from "./hooks/useReportarPublicacion";
 import { useToggleFavorite } from "./hooks/useAlternarFavorito";
 import { useMarketplaceState } from "./ProveedorPublicaciones";
-import { allowsProductRating, formatProductPrice } from "./reglasPublicacion";
+import { allowsProductRating } from "./reglasPublicacion";
 import type { Product, ProductOption } from "./tipos";
 
 const MARGEN_LADOS = 18;
+/** El azul del botón de la bolsa */
+const AZUL_BOLSA = "#2B8FF7";
 
 /** Sin productos guardados, la publicación misma es lo único que se pide */
 function opcionesDe(producto: Product): ProductOption[] {
@@ -67,7 +76,7 @@ export function DetailScreen({ productId }: { productId: string }) {
     }, [isDark]),
   );
   const c = coloresPedido(isDark);
-  const fondo = isDark ? "#111111" : "#FAFAFA";
+  const fondo = isDark ? "#111111" : "#F2F2F4";
   const { favorites, reported } = useMarketplaceState();
   const toggleFavorite = useToggleFavorite();
   const { back, openThread } = useNavegacion();
@@ -101,7 +110,6 @@ export function DetailScreen({ productId }: { productId: string }) {
   const category = categoryFor(product.category);
   const favorite = favorites.includes(product.id);
   const isReported = reported.includes(product.id);
-  const price = formatProductPrice(product);
   const seller = { id: product.ownerId, name: product.seller };
   const opciones = opcionesDe(product);
   // Sin productos aparte, lo que se puede pedir es lo que hay disponible
@@ -147,7 +155,9 @@ export function DetailScreen({ productId }: { productId: string }) {
   return (
     <View style={[tema.fill, { backgroundColor: fondo }]}>
       <ScrollView
-        style={tema.fill}
+        // Empieza bajo la hora y deja ver lo que sale de él: si pasara por detrás de la hora,
+        // iOS 26 le pone su neblina blanca encima (igual que el anuncio del inicio)
+        style={[tema.fill, { marginTop: insets.top, overflow: "visible" }]}
         contentContainerStyle={[
           styles.contenido,
           {
@@ -161,86 +171,36 @@ export function DetailScreen({ productId }: { productId: string }) {
         showsVerticalScrollIndicator={false}
       >
         {/* La barra va dentro del scroll: se va con el contenido, no se queda anclada */}
-        <View style={[styles.barra, { paddingTop: insets.top + 6 }]}>
+        <View style={[styles.barra, { paddingTop: 6 }]}>
           <View style={styles.accionesCabecera}>
-            <PressableScale
-              accessibilityRole="button"
-              accessibilityLabel="Volver"
-              onPress={volver}
-              scaleTo={0.92}
-              style={[styles.botonCabecera, { backgroundColor: c.tarjeta }]}
-            >
-              <Ionicons name="chevron-back" size={22} color={c.texto} />
-            </PressableScale>
+            {/* El mismo botón de volver que Chats */}
+            <BotonBarra etiqueta="Volver" onPress={volver}>
+              <View style={styles.flechaVolver}>
+                <BackArrowIcon size={28} color={c.texto} />
+              </View>
+            </BotonBarra>
           </View>
-          {product.isMine ? null : (
-            <PressableScale
-              accessibilityRole="button"
-              accessibilityLabel={
-                isReported ? "Publicación reportada" : "Reportar publicación"
-              }
-              accessibilityState={{ disabled: isReported }}
-              disabled={isReported}
-              onPress={() => reportProduct(product)}
-              scaleTo={0.9}
-              style={styles.botonReportar}
-            >
-              <Ionicons
-                name="flag"
-                size={21}
-                color={c.texto}
-                style={isReported ? styles.reportado : null}
-              />
-            </PressableScale>
-          )}
           <View
             pointerEvents="none"
-            style={[styles.tituloBarra, { top: insets.top + 6, height: 42 }]}
+            style={[styles.tituloBarra, { top: 6, height: LADO_BOTON_BARRA }]}
           >
-            <Text
-              accessibilityRole="header"
-              style={[
-                INTER.semibold,
-                styles.tituloBarraTexto,
-                { color: c.texto },
-              ]}
-            >
-              Pedir
-            </Text>
+            <AvatarVendedor
+              ownerId={product.ownerId}
+              fallbackName={product.seller}
+              size={42}
+            />
           </View>
-        </View>
-        <View style={styles.vendedor}>
-          <AvatarVendedor
-            ownerId={product.ownerId}
-            fallbackName={product.seller}
-            size={40}
-          />
-          <View style={styles.vendedorTexto}>
-            <Text
-              numberOfLines={1}
-              style={[
-                INTER.semibold,
-                styles.nombreVendedor,
-                { color: c.texto },
-              ]}
+          {product.isMine ? null : (
+            <BotonBarra
+              etiqueta={
+                isReported ? "Publicación reportada" : "Reportar publicación"
+              }
+              disabled={isReported}
+              onPress={() => reportProduct(product)}
             >
-              {product.seller}
-            </Text>
-            <Text
-              style={[
-                INTER.regular,
-                styles.etiquetaVendedor,
-                { color: c.suave },
-              ]}
-            >
-              Vendedor
-            </Text>
-          </View>
-          {price ? (
-            <Text style={[INTER.semibold, styles.precio, { color: c.texto }]}>
-              {price}
-            </Text>
-          ) : null}
+              <IconoReportarDetalle size={24} color={c.texto} />
+            </BotonBarra>
+          )}
         </View>
 
         <View style={styles.portada}>
@@ -248,17 +208,43 @@ export function DetailScreen({ productId }: { productId: string }) {
             imagenes={product.images}
             categoria={product.category}
             favorito={favorite}
-            onFavorito={() => toggleFavorite(product.id)}
+            // Con la barra de pedir, el corazón vive en ella
+            onFavorito={
+              conPedido && !product.isMine
+                ? undefined
+                : () => toggleFavorite(product.id)
+            }
             estilo={styles.foto}
           />
         </View>
 
-        <View style={styles.info}>
-          {/* Título y, justo debajo, la descripción (sin encabezado) */}
+        <View
+          style={[
+            styles.tarjeta,
+            styles.tarjetaTitulo,
+            { backgroundColor: c.tarjeta },
+          ]}
+        >
           <View style={styles.tituloDescripcion}>
-            <Text style={[INTER.semibold, styles.titulo, { color: c.texto }]}>
-              {product.name}
-            </Text>
+            <View style={styles.filaTitulo}>
+              <Text style={[INTER.semibold, styles.titulo, { color: c.texto }]}>
+                {product.name}
+              </Text>
+              {conPedido ? (
+                <View style={styles.calificacion}>
+                  <IconoEstrellaDetalle size={16} color="#FFB800" />
+                  <Text
+                    style={[
+                      INTER.medium,
+                      styles.calificacionTexto,
+                      { color: c.texto },
+                    ]}
+                  >
+                    {(product.rating ?? 0).toFixed(1)}
+                  </Text>
+                </View>
+              ) : null}
+            </View>
             {product.description ? (
               <Text
                 style={[INTER.regular, styles.descripcion, { color: c.suave }]}
@@ -267,47 +253,63 @@ export function DetailScreen({ productId }: { productId: string }) {
               </Text>
             ) : null}
           </View>
-          <View style={styles.filaDetalles}>
-            {conPedido ? (
-              <View style={styles.detalle}>
-                <IconoEstrellaDetalle size={17} color="#FFB800" />
-                <Text
-                  style={[
-                    INTER.regular,
-                    styles.detalleTexto,
-                    { color: c.texto },
-                  ]}
-                >
-                  {(product.rating ?? 0).toFixed(1)}
-                  {totalResenas > 0 ? ` (${totalResenas})` : ""}
-                </Text>
-              </View>
-            ) : null}
-            <View style={styles.detalle}>
-              <IconoCategoriaDetalle size={17} color={c.texto} />
+        </View>
+
+        <View style={styles.filaDetalles}>
+          <View
+            style={[
+              styles.tarjeta,
+              styles.detalle,
+              { backgroundColor: c.tarjeta },
+            ]}
+          >
+            <View style={styles.detalleEtiqueta}>
+              <IconoCategoriaDetalle size={20} color={c.texto} />
               <Text
-                numberOfLines={1}
-                style={[INTER.regular, styles.detalleTexto, { color: c.texto }]}
+                style={[
+                  INTER.regular,
+                  styles.detalleTitulo,
+                  { color: c.suave },
+                ]}
               >
-                {category.label}
+                Categoría
               </Text>
             </View>
-            {product.ubicacion ? (
-              <View style={styles.detalle}>
-                <IconoUbicacionDetalle size={17} color="#FF4D67" />
+            <Text
+              numberOfLines={1}
+              style={[INTER.medium, styles.detalleTexto, { color: c.texto }]}
+            >
+              {category.label}
+            </Text>
+          </View>
+          {product.ubicacion ? (
+            <View
+              style={[
+                styles.tarjeta,
+                styles.detalle,
+                { backgroundColor: c.tarjeta },
+              ]}
+            >
+              <View style={styles.detalleEtiqueta}>
+                <IconoUbicacionDetalle size={20} color="#FF4D67" />
                 <Text
-                  numberOfLines={1}
                   style={[
                     INTER.regular,
-                    styles.detalleTexto,
-                    { color: c.texto },
+                    styles.detalleTitulo,
+                    { color: c.suave },
                   ]}
                 >
-                  {product.ubicacion}
+                  Ubicación
                 </Text>
               </View>
-            ) : null}
-          </View>
+              <Text
+                numberOfLines={1}
+                style={[INTER.medium, styles.detalleTexto, { color: c.texto }]}
+              >
+                {product.ubicacion}
+              </Text>
+            </View>
+          ) : null}
         </View>
 
         {conPedido ? (
@@ -316,25 +318,17 @@ export function DetailScreen({ productId }: { productId: string }) {
               <>
                 <View style={styles.seccionProductos}>
                   <Text
-                    style={[
-                      INTER.semibold,
-                      styles.subtitulo,
-                      { color: c.texto },
-                    ]}
+                    style={[INTER.medium, styles.subtitulo, { color: c.texto }]}
                   >
-                    {product.options.length > 0
-                      ? "Elige tus productos"
-                      : "Elige la cantidad"}
+                    Opciones
                   </Text>
-                  <Text
-                    style={[INTER.regular, styles.ayuda, { color: c.suave }]}
-                  >
-                    {product.availableQuantity === 0
-                      ? "Sin productos disponibles."
-                      : product.options.length > 0
-                        ? "Selecciona las opciones que quieres pedir."
-                        : `${product.availableQuantity} disponibles`}
-                  </Text>
+                  {product.availableQuantity === 0 ? (
+                    <Text
+                      style={[INTER.regular, styles.ayuda, { color: c.suave }]}
+                    >
+                      Sin productos disponibles.
+                    </Text>
+                  ) : null}
                 </View>
                 <ListaProductos
                   opciones={opciones}
@@ -390,19 +384,15 @@ export function DetailScreen({ productId }: { productId: string }) {
 
       {conPedido && !product.isMine ? (
         <View
-          style={[styles.pie, { paddingBottom: Math.max(insets.bottom, 12) }]}
+          // Más abajo: se mete un poco en la zona segura de abajo
+          style={[
+            styles.pie,
+            { paddingBottom: Math.max(insets.bottom - 12, 10) },
+          ]}
         >
           <View style={[styles.pieTarjeta, { backgroundColor: c.tarjeta }]}>
+            {/* El total de lo elegido ($0.00 sin nada), sin la palabra "Total" */}
             <View style={styles.total}>
-              <Text
-                style={[
-                  INTER.regular,
-                  styles.etiquetaTotal,
-                  { color: c.suave },
-                ]}
-              >
-                Total
-              </Text>
               <Text
                 style={[INTER.semibold, styles.valorTotal, { color: c.texto }]}
               >
@@ -411,6 +401,23 @@ export function DetailScreen({ productId }: { productId: string }) {
             </View>
             <PressableScale
               accessibilityRole="button"
+              accessibilityLabel={
+                favorite ? "Quitar de favoritos" : "Agregar a favoritos"
+              }
+              accessibilityState={{ selected: favorite }}
+              onPress={() => toggleFavorite(product.id)}
+              scaleTo={0.88}
+              style={styles.botonCorazon}
+            >
+              {favorite ? (
+                <IconoCorazonRelleno size={28} color="#FF2D55" />
+              ) : (
+                <IconoCorazon size={28} color={c.texto} />
+              )}
+            </PressableScale>
+            <PressableScale
+              accessibilityRole="button"
+              accessibilityLabel="Siguiente"
               accessibilityState={{ disabled: items.length === 0 }}
               disabled={items.length === 0}
               onPress={() => setPagando(true)}
@@ -420,10 +427,7 @@ export function DetailScreen({ productId }: { productId: string }) {
                 { opacity: items.length === 0 ? 0.5 : 1 },
               ]}
             >
-              <Ionicons name="bag-handle-outline" size={19} color="#FFFFFF" />
-              <Text style={[INTER.semibold, styles.textoSiguiente]}>
-                Siguiente
-              </Text>
+              <IconoFlechaDerecha size={24} color="#FFFFFF" />
             </PressableScale>
           </View>
         </View>
@@ -448,7 +452,7 @@ export function DetailScreen({ productId }: { productId: string }) {
 const styles = StyleSheet.create({
   contenido: {
     paddingHorizontal: MARGEN_LADOS,
-    gap: 20,
+    gap: 16,
   },
   barra: {
     flexDirection: "row",
@@ -464,68 +468,39 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  botonCabecera: {
-    width: 42,
-    height: 42,
-    borderRadius: 21,
-    alignItems: "center",
-    justifyContent: "center",
-    elevation: 2,
-    shadowColor: "#000000",
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.06,
-    shadowRadius: 8,
-  },
+  // Como en Chats: la flecha, un poco a la izquierda para verse centrada
+  flechaVolver: { transform: [{ translateX: -1.5 }] },
   tituloBarraTexto: { textAlign: "center", fontSize: 18 },
-  // Un poco más cerca del vendedor (el hueco del contenido es de 20)
-  portada: { borderRadius: 24, overflow: "hidden", marginTop: -8 },
-  foto: { aspectRatio: 0.96, borderRadius: 24 },
-  // Un poco más cerca de la foto
-  info: { gap: 18, marginTop: -6 },
-  titulo: { fontSize: 18, lineHeight: 24 },
-  botonReportar: {
-    width: 42,
-    height: 42,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-
-  precio: { fontSize: 17, lineHeight: 22 },
-  vendedor: {
+  // Separada un poco más de la barra de arriba
+  portada: { borderRadius: 24, overflow: "hidden", marginTop: 8 },
+  foto: { aspectRatio: 1, borderRadius: 24 },
+  tarjeta: { borderRadius: 22 },
+  tarjetaTitulo: { padding: 16, marginTop: 10 },
+  // Escala de todo el módulo: títulos 16, descripciones y etiquetas 14
+  titulo: { flex: 1, fontSize: 16, lineHeight: 22 },
+  filaTitulo: { flexDirection: "row", alignItems: "flex-start", gap: 8 },
+  // Del alto de la línea del título, para quedar centrada con su primer renglón
+  calificacion: {
+    height: 22,
     flexDirection: "row",
     alignItems: "center",
-    gap: 10,
-    minHeight: 42,
+    gap: 4,
   },
+  calificacionTexto: { fontSize: 14 },
 
-  vendedorTexto: { flex: 1, gap: 2 },
-  nombreVendedor: { fontSize: 14.5 },
-  etiquetaVendedor: { fontSize: 12 },
+  filaDetalles: { flexDirection: "row", gap: 14 },
+  detalle: { flex: 1, minWidth: 0, gap: 10, padding: 16 },
+  detalleEtiqueta: { flexDirection: "row", alignItems: "center", gap: 6 },
+  detalleTitulo: { fontSize: 14 },
+  detalleTexto: { fontSize: 15 },
 
-  // De orilla a orilla: con dos datos, el segundo queda pegado a la derecha
-  filaDetalles: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    gap: 12,
-    marginTop: 6,
-  },
-
-  detalle: {
-    flexShrink: 1,
-    minWidth: 0,
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 5,
-  },
-
-  reportado: { opacity: 0.5 },
-  detalleTexto: { flexShrink: 1, fontSize: 13 },
-  tituloDescripcion: { gap: 2 },
+  tituloDescripcion: { gap: 4 },
+  // Del mismo tamaño que lo de debajo de Categoría y Ubicación
   subtitulo: { fontSize: 15 },
-  descripcion: { fontSize: 14.5, lineHeight: 21 },
-  seccionProductos: { gap: 4, marginTop: 14 },
-  ayuda: { fontSize: 13 },
+  descripcion: { fontSize: 14, lineHeight: 20 },
+  // Menos aire bajo el título: las opciones quedan pegadas a él
+  seccionProductos: { gap: 4, marginTop: 14, marginBottom: -4 },
+  ayuda: { fontSize: 14 },
   seccionResenas: { gap: 14, marginTop: 10 },
   botones: { flexDirection: "row", gap: 12, marginTop: 4 },
   boton: {
@@ -557,7 +532,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    gap: 12,
+    gap: 4,
     paddingVertical: 7,
     // Más aire a la izquierda: con las puntas redondas el texto quedaba pegado a la curva
     paddingLeft: 26,
@@ -571,20 +546,25 @@ const styles = StyleSheet.create({
     shadowRadius: 16,
   },
   total: { flex: 1, gap: 1 },
-  etiquetaTotal: { fontSize: 12.5 },
-  valorTotal: { fontSize: 19 },
+  // Separado de la bolsa
+  botonCorazon: {
+    marginRight: 12,
+    width: 42,
+    height: 46,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  valorTotal: { fontSize: 17 },
   // Un solo tono de azul (antes era un degradado de dos)
   botonSiguiente: {
-    backgroundColor: "#4a9cffff",
-    minWidth: 142,
+    backgroundColor: AZUL_BOLSA,
+    width: 46,
     height: 46,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
     gap: 7,
-    paddingHorizontal: 16,
     borderRadius: 23,
     overflow: "hidden",
   },
-  textoSiguiente: { color: "#FFFFFF", fontSize: 15 },
 });

@@ -81,7 +81,8 @@ export function SheetPago({
   return (
     <SheetEditar
       visible={visible}
-      titulo="Método de pago"
+      // Arriba, el total; "Método de pago" va sobre las opciones
+      titulo={`Total: ${formatearDinero(total)}`}
       isDark={isDark}
       onClose={onClose}
       onCerrado={onCerrado}
@@ -91,7 +92,6 @@ export function SheetPago({
       <Contenido
         key={vez}
         isDark={isDark}
-        total={total}
         enviando={enviando}
         enviado={enviado}
         onEnviar={async (metodo, nota) => {
@@ -122,14 +122,12 @@ const ACOMODO = 150;
 
 function Contenido({
   isDark,
-  total,
   enviando,
   enviado,
   onEnviar,
   onEnviado,
 }: {
   isDark: boolean;
-  total: number;
   enviando: boolean;
   enviado: boolean;
   onEnviar: (metodo: MetodoPago, nota: string) => Promise<void>;
@@ -167,7 +165,7 @@ function Contenido({
     >
       <View style={styles.seccion}>
         <Text style={[INTER.medium, styles.etiqueta, { color: c.suave }]}>
-          Total: {formatearDinero(total)}
+          Método de pago
         </Text>
         {/* Cada opción por separado; la elegida solo se nota por la palomita */}
         <View style={styles.opciones}>

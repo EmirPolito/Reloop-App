@@ -11,21 +11,23 @@ import Animated, {
 } from "react-native-reanimated";
 
 import { PressableScale } from "@/components/PresionableEscala";
+import { useAppTheme } from "@/components/tema/ProveedorTema";
 import { estiloTarjetaCristal } from "@/components/ui/cristalSuave";
+import { Text } from "@/components/ui/Texto";
 import { EASE_OUT_CUBIC } from "@/constants/animaciones";
 import { VisorImagenes } from "@/features/chats/components/VisorImagenes";
 import type { ProductOption } from "@/features/marketplace/tipos";
 import { INTER } from "@/features/perfil/editar/editarTema";
-import { useAppTheme } from "@/components/tema/ProveedorTema";
-import { Text } from "@/components/ui/Texto";
 import { optimizedImageUrl } from "@/lib/urlImagen";
 import { coloresPedido } from "../colores";
 import { formatearDinero, MAX_POR_ITEM } from "../formatoPedido";
 
 /** Esquinas de la tarjeta */
-const RADIO_FILA = 18;
-/** Foto cuadrada a la izquierda: llena el alto de la tarjeta, con las cuatro esquinas redondas */
-const LADO_FOTO = 72;
+const RADIO_FILA = 22;
+/** Foto cuadrada a la izquierda: es el alto de la tarjeta, con sus mismas esquinas */
+const LADO_FOTO = 90;
+/** El aire entre la foto y la orilla de la tarjeta */
+const MARGEN_FOTO = 3;
 const SIN_FOTOS: string[] = [];
 /** El número entra desde abajo al subir y desde arriba al bajar, corto y suave */
 const SUBE = FadeInDown.duration(170).easing(EASE_OUT_CUBIC);
@@ -90,7 +92,7 @@ export function Cantidad({ valor, nombre }: { valor: number; nombre: string }) {
         key={valor}
         entering={subio ? SUBE : BAJA}
         accessibilityLabel={`${valor} de ${nombre}`}
-        style={[INTER.semibold, styles.numero, { color: c.texto }]}
+        style={[INTER.medium, styles.numero, { color: c.texto }]}
       >
         {valor}
       </Animated.Text>
@@ -141,7 +143,13 @@ export function ListaProductos({
           <View
             key={opcion.id}
             // Blanca como la tarjeta de los chats
-            style={[estiloTarjetaCristal(isDark), styles.fila]}
+            style={[
+              estiloTarjetaCristal(isDark),
+              styles.fila,
+              // Blanco pleno, como las demás tarjetas de la pantalla
+              // Sin borde: la foto llega a la orilla, sin hueco alrededor
+              { backgroundColor: c.tarjeta, borderWidth: 0 },
+            ]}
           >
             <PressableScale
               accessibilityRole="imagebutton"
@@ -166,13 +174,13 @@ export function ListaProductos({
                 <View style={styles.textos}>
                   <Text
                     numberOfLines={1}
-                    style={[INTER.semibold, styles.nombre, { color: c.texto }]}
+                    style={[INTER.medium, styles.nombre, { color: c.texto }]}
                   >
                     {opcion.name}
                   </Text>
                   {opcion.description ? (
                     <Text
-                      numberOfLines={2}
+                      numberOfLines={1}
                       style={[
                         INTER.regular,
                         styles.descripcion,
@@ -184,7 +192,11 @@ export function ListaProductos({
                   ) : null}
                 </View>
                 {cantidad > 0 ? (
-                  <Animated.View entering={APARECE} exiting={DESAPARECE}>
+                  <Animated.View
+                    entering={APARECE}
+                    exiting={DESAPARECE}
+                    style={styles.quitar}
+                  >
                     <PressableScale
                       accessibilityRole="button"
                       accessibilityLabel={`Quitar ${opcion.name}`}
@@ -195,13 +207,13 @@ export function ListaProductos({
                       scaleTo={0.84}
                       hitSlop={10}
                     >
-                      <Ionicons name="close-circle" size={19} color={c.suave} />
+                      <Ionicons name="close-circle" size={21} color={c.suave} />
                     </PressableScale>
                   </Animated.View>
                 ) : null}
               </View>
               <View style={styles.abajo}>
-                <Text style={[INTER.bold, styles.precio, { color: c.texto }]}>
+                <Text style={[INTER.medium, styles.precio, { color: c.texto }]}>
                   {formatearDinero(opcion.price)}
                 </Text>
                 <View style={styles.cantidad}>
@@ -238,13 +250,16 @@ const styles = StyleSheet.create({
   fila: {
     flexDirection: "row",
     gap: 12,
+    height: LADO_FOTO,
     borderRadius: RADIO_FILA,
   },
+  // Un poco más chica que la tarjeta: queda un margen fino alrededor, con esquinas a juego
   foto: {
-    width: LADO_FOTO,
-    height: LADO_FOTO,
-    // Menos 1 por el borde de la tarjeta
-    borderRadius: RADIO_FILA - 1,
+    width: LADO_FOTO - MARGEN_FOTO * 2,
+    height: LADO_FOTO - MARGEN_FOTO * 2,
+    margin: MARGEN_FOTO,
+    marginRight: 0,
+    borderRadius: RADIO_FILA - MARGEN_FOTO,
     overflow: "hidden",
     alignItems: "center",
     justifyContent: "center",
@@ -253,8 +268,10 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: "space-between",
     // 6 (antes 8): compensa el título y los botones un poco más grandes sin crecer la tarjeta
-    paddingVertical: 6,
-    paddingRight: 10,
+    // Más aire arriba: el nombre baja un poco
+    paddingTop: 14,
+    paddingBottom: 7,
+    paddingRight: 12,
   },
   arriba: {
     flexDirection: "row",
@@ -263,8 +280,10 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   textos: { flex: 1, gap: 2 },
+  // La X de quitar, un poco más arriba que el nombre
+  quitar: { marginTop: -3 },
   nombre: { fontSize: 15 },
-  descripcion: { fontSize: 12, lineHeight: 16 },
+  descripcion: { fontSize: 14, lineHeight: 18 },
   abajo: {
     flexDirection: "row",
     alignItems: "center",
@@ -273,9 +292,9 @@ const styles = StyleSheet.create({
   precio: { fontSize: 16 },
   cantidad: { flexDirection: "row", alignItems: "center", gap: 6 },
   cantidadBoton: {
-    width: 28,
-    height: 28,
-    borderRadius: 9,
+    width: 31,
+    height: 31,
+    borderRadius: 10,
     alignItems: "center",
     justifyContent: "center",
   },

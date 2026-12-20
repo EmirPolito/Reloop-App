@@ -76,7 +76,6 @@ function ResumenResenas({
           Basado en {total} {total === 1 ? "reseña" : "reseñas"}
         </Text>
       </View>
-      <View style={[styles.separador, { backgroundColor: c.linea }]} />
       <View style={styles.barras}>
         {conteo.map((fila) => (
           <View key={fila.estrellas} style={styles.filaBarra}>
@@ -192,12 +191,7 @@ export function TarjetaResenas({
             </View>
           ))}
         </View>
-      ) : (
-        <Text style={[INTER.regular, styles.vacio, { color: c.suave }]}>
-          Aún no hay reseñas. Cuando alguien compre y califique, aquí verás su
-          opinión.
-        </Text>
-      )}
+      ) : null}
     </View>
   );
 }
@@ -208,7 +202,7 @@ const styles = StyleSheet.create({
   resumen: { gap: 14 },
   resumenArriba: { alignItems: "center", gap: 6 },
   promedio: { fontSize: 30, lineHeight: 36 },
-  basado: { fontSize: 12 },
+  basado: { fontSize: 14 },
   separador: { height: StyleSheet.hairlineWidth },
   barras: { gap: 8 },
   filaBarra: { flexDirection: "row", alignItems: "center", gap: 12 },
@@ -218,9 +212,8 @@ const styles = StyleSheet.create({
   cantidadBarra: { width: 28, fontSize: 12, textAlign: "right" },
   resena: { flexDirection: "row", gap: 12, paddingVertical: 14 },
   resenaTextos: { flex: 1, gap: 4 },
-  autor: { fontSize: 14.5 },
+  autor: { fontSize: 16 },
   estrellasFecha: { flexDirection: "row", alignItems: "center", gap: 8 },
   fecha: { fontSize: 11.5 },
-  texto: { fontSize: 13.5, lineHeight: 20, marginTop: 2 },
-  vacio: { fontSize: 13.5, lineHeight: 20, textAlign: "center" },
+  texto: { fontSize: 14, lineHeight: 20, marginTop: 2 },
 });

@@ -33,7 +33,8 @@ export function GaleriaPublicacion({
   imagenes: readonly string[];
   categoria: CategoryId;
   favorito: boolean;
-  onFavorito: () => void;
+  /** Sin esto no se muestra el corazón */
+  onFavorito?: () => void;
   /** Estilo aplicado al marco de la foto */
   estilo?: StyleProp<ViewStyle>;
 }) {
@@ -42,9 +43,7 @@ export function GaleriaPublicacion({
   const [ancho, setAncho] = useState(0);
   const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
   const unaImagen =
-    imagenes.length === 1
-      ? optimizedImageUrl(imagenes[0], ANCHO_GRANDE)
-      : null;
+    imagenes.length === 1 ? optimizedImageUrl(imagenes[0], ANCHO_GRANDE) : null;
 
   function medirMarco(event: LayoutChangeEvent) {
     setAncho(event.nativeEvent.layout.width);
@@ -118,25 +117,31 @@ export function GaleriaPublicacion({
           />
         ) : (
           <View style={styles.sinFoto}>
-            <AppIcon name={PRODUCT_ICONS[categoria]} size={58} color="#FFFFFF" />
+            <AppIcon
+              name={PRODUCT_ICONS[categoria]}
+              size={58}
+              color="#FFFFFF"
+            />
           </View>
         )}
-        <PressableScale
-          accessibilityRole="button"
-          accessibilityLabel={
-            favorito ? "Quitar de favoritos" : "Agregar a favoritos"
-          }
-          accessibilityState={{ selected: favorito }}
-          onPress={onFavorito}
-          scaleTo={0.9}
-          style={styles.corazon}
-        >
-          <Ionicons
-            name={favorito ? "heart" : "heart-outline"}
-            size={21}
-            color={favorito ? "#FF386B" : "#171717"}
-          />
-        </PressableScale>
+        {onFavorito ? (
+          <PressableScale
+            accessibilityRole="button"
+            accessibilityLabel={
+              favorito ? "Quitar de favoritos" : "Agregar a favoritos"
+            }
+            accessibilityState={{ selected: favorito }}
+            onPress={onFavorito}
+            scaleTo={0.9}
+            style={styles.corazon}
+          >
+            <Ionicons
+              name={favorito ? "heart" : "heart-outline"}
+              size={21}
+              color={favorito ? "#FF386B" : "#171717"}
+            />
+          </PressableScale>
+        ) : null}
       </View>
       {imagenes.length > 1 ? (
         <View style={styles.puntos}>
@@ -153,13 +158,14 @@ export function GaleriaPublicacion({
                 styles.punto,
                 {
                   width: i === elegida ? 20 : 7,
-                  backgroundColor: i === elegida
-                    ? isDark
-                      ? "#FFFFFF"
-                      : "#171717"
-                    : isDark
-                      ? "rgba(255,255,255,0.28)"
-                      : "rgba(23,23,23,0.2)",
+                  backgroundColor:
+                    i === elegida
+                      ? isDark
+                        ? "#FFFFFF"
+                        : "#171717"
+                      : isDark
+                        ? "rgba(255,255,255,0.28)"
+                        : "rgba(23,23,23,0.2)",
                 },
               ]}
             />
