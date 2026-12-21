@@ -17,7 +17,6 @@ import { TarjetaVendedor, type LineaPedido } from "./TarjetaVendedor";
 import { BotonAccion, coloresMapa, margenBajoTarjeta, TarjetaMapa } from "./piezasMapa";
 import { TarjetaDeslizante, ZonaTarjetas } from "./TarjetaDeslizante";
 import type { Coordenada } from "../logica/geometria";
-import { useEncuadre } from "../hooks/useEncuadre";
 import { useVisibilidad } from "../hooks/useVisibilidad";
 import { useMapa, useMapaAcciones } from "../logica/ProveedorMapa";
 import { nombrePedido } from "../logica/reglasMapa";
@@ -148,7 +147,6 @@ function SimulacionComprador({
   }, [andando]);
 
   const [altoTarjeta, setAltoTarjeta] = useState(0);
-  useEncuadre(control, yo, otro, pedido ? estado : abierta ? `abierta-${elegido}` : null, altoTarjeta);
   const personas = VENDEDORES.map(({ uid: id, nombre, foto, orbe }, i) => ({
     uid: id,
     nombre,
@@ -174,6 +172,7 @@ function SimulacionComprador({
       <VistaMapa
         personas={personas}
         yo={visible ? { uid, nombre: profile.name, foto: profile.photo, orbe: profile.orb, coordenada: yo } : null}
+        miPosicion={yo}
         seleccionada={abierta ? vendedor.uid : null}
         onSeleccionar={(id) => {
           if (pedido || eligiendo) return;
@@ -193,7 +192,7 @@ function SimulacionComprador({
         visible={apareces}
         onSalir={onSalir}
         onVisibilidad={alternar}
-        onUbicarme={() => control.current?.centrarEn(yo)}
+        onUbicarme={() => control.current?.seguirme()}
         onVerTodo={() => control.current?.encuadrar([yo, ...personas.map((p) => p.coordenada)])}
       />
 

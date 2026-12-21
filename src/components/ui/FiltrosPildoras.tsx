@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   Pressable,
   StyleSheet,
@@ -11,15 +11,12 @@ import Animated, {
   useAnimatedStyle,
   useDerivedValue,
   useSharedValue,
+  withSpring,
   withTiming,
 } from "react-native-reanimated";
 
 import { useBloquearListaAlArrastrar } from "@/components/bloqueoScroll";
-import {
-  fondoCristalSuave,
-  sombraCristalSuave,
-} from "@/components/ui/cristalSuave";
-import { coloresCristal } from "@/components/ui/PildoraCristal";
+import { AZUL_BANNER } from "@/constants/azulBanner";
 import { useAppTheme } from "@/components/tema/ProveedorTema";
 
 export interface OpcionFiltro<T extends string> {
@@ -27,39 +24,44 @@ export interface OpcionFiltro<T extends string> {
   texto: string;
 }
 
+interface Posicion {
+  x: number;
+  ancho: number;
+}
+
 /** Alto de cada píldora: más bajita que el buscador (50) */
 const ALTO = 36;
-/** Cambio de color al elegir: rápido y sin rebote, frena suave al llegar */
-const CAMBIO = { duration: 240, easing: Easing.bezier(0.25, 1, 0.5, 1) };
+/** La orilla de la marca que va adelante, y el color del texto: rápido y frena suave */
+const ADELANTE = { duration: 240, easing: Easing.bezier(0.25, 1, 0.5, 1) };
+/** La orilla de atrás la alcanza después: la marca se estira y al llegar se asienta con un rebote */
+const ATRAS = { duration: 420, dampingRatio: 0.72 };
 
-/** Colores de las píldoras: grises sueltas, y la elegida #101010 con texto blanco (en oscuro, al revés) */
+/** Grises, y la elegida en el azul del nav con texto blanco */
 function coloresPildora(isDark: boolean) {
   return {
     fondo: isDark ? "#2C2C2E" : "#F0F0F2",
     texto: isDark ? "#C4C7CC" : "#6B6B72",
-    fondoActiva: isDark ? "#ffffff" : "#101010",
-    textoActiva: isDark ? "#101010" : "#FFFFFF",
+    textoActiva: "#FFFFFF",
   };
 }
 
 /**
- * Píldoras de filtro sueltas, cada una con su fondo gris, con scroll a los lados: cada opción
- * mide lo que su texto, así la última asoma cortada a la derecha y se nota que hay más. La
- * elegida pasa a #101010 con texto blanco. Al elegir una, la fila se desplaza para dejarla al
- * centro. La usan notificaciones, favoritos y chats. Con `enMarco` van dentro de un marco de
- * cristal redondo del ancho de la tarjeta de chats: ahí las demás no llevan fondo (se ve el
- * del marco) y una sola píldora se desliza hasta la elegida, en el hilo de UI.
+ * Píldoras de filtro sueltas, cada una con su fondo gris (favoritos, notificaciones y chats).
+ * Si caben, llenan el ancho; si no, se deslizan a los lados y al elegir una la fila la deja al
+ * centro. Una sola marca azul se desliza hasta la elegida, estirándose, en el hilo de UI: va
+ * encima de los fondos grises y debajo de los textos.
  */
 export function FiltrosPildoras<T extends string>({
   opciones,
   activo,
   onCambiar,
-  enMarco = false,
+  iguales = false,
 }: {
   opciones: OpcionFiltro<T>[];
   activo: T;
   onCambiar: (id: T) => void;
-  enMarco?: boolean;
+  /** Todas del mismo ancho, de orilla a orilla de la tarjeta de chats */
+  iguales?: boolean;
 }) {
   const { isDark } = useAppTheme();
   const scroll = useRef<Animated.ScrollView>(null);
@@ -67,40 +69,39 @@ export function FiltrosPildoras<T extends string>({
   const alArrastrar = useBloquearListaAlArrastrar();
   // Solo se usa al tocar (para centrar la elegida): una ref, no estado que redibuje
   const anchoVista = useRef(0);
-  const posiciones = useRef<Record<string, { x: number; ancho: number }>>({});
-  // En el marco: dónde está y cuánto mide la píldora que se desliza (-1: aún sin medir)
-  const marcaX = useSharedValue(-1);
-  const marcaAncho = useSharedValue(0);
+  const [posiciones, setPosiciones] = useState<Record<string, Posicion>>({});
+  // Las dos orillas de la marca (sin ancho hasta medir la elegida)
+  const izquierda = useSharedValue(0);
+  const derecha = useSharedValue(0);
+  const marcada = useRef<string | null>(null);
 
-  /** Lleva la marca a una opción: de golpe la primera vez, deslizándose las demás */
-  const moverMarca = (id: string, animar: boolean) => {
-    const pos = posiciones.current[id];
-    if (!pos) return;
-    if (!animar || marcaX.get() < 0) {
-      marcaX.set(pos.x);
-      marcaAncho.set(pos.ancho);
-    } else {
-      marcaX.set(withTiming(pos.x, CAMBIO));
-      marcaAncho.set(withTiming(pos.ancho, CAMBIO));
-    }
-  };
-
-  // Si el filtro cambia (al tocar o desde fuera), la marca lo sigue
+  const elegida = posiciones[activo];
   useEffect(() => {
-    moverMarca(activo, true);
-    // moverMarca solo lee refs y valores compartidos
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [activo]);
+    if (!elegida) return;
+    const x = elegida.x;
+    const fin = elegida.x + elegida.ancho;
+    // De golpe la primera vez o si solo cambió de tamaño; al elegir otra, deslizándose
+    if (marcada.current === null || marcada.current === activo) {
+      izquierda.set(x);
+      derecha.set(fin);
+    } else if (x > izquierda.get()) {
+      derecha.set(withTiming(fin, ADELANTE));
+      izquierda.set(withSpring(x, ATRAS));
+    } else {
+      izquierda.set(withTiming(x, ADELANTE));
+      derecha.set(withSpring(fin, ATRAS));
+    }
+    marcada.current = activo;
+  }, [activo, elegida, izquierda, derecha]);
 
   const estiloMarca = useAnimatedStyle(() => ({
-    opacity: marcaX.get() < 0 ? 0 : 1,
-    width: marcaAncho.get(),
-    transform: [{ translateX: Math.max(0, marcaX.get()) }],
+    width: Math.max(0, derecha.get() - izquierda.get()),
+    transform: [{ translateX: izquierda.get() }],
   }));
 
   const elegir = (id: T) => {
     onCambiar(id);
-    const pos = posiciones.current[id];
+    const pos = posiciones[id];
     if (pos && anchoVista.current > 0) {
       scroll.current?.scrollTo({
         x: Math.max(0, pos.x + pos.ancho / 2 - anchoVista.current / 2),
@@ -109,7 +110,7 @@ export function FiltrosPildoras<T extends string>({
     }
   };
 
-  const fila = (
+  return (
     <Animated.ScrollView
       ref={scroll}
       horizontal
@@ -120,96 +121,75 @@ export function FiltrosPildoras<T extends string>({
       onLayout={(e: LayoutChangeEvent) => {
         anchoVista.current = e.nativeEvent.layout.width;
       }}
-      style={enMarco ? styles.filaEnMarco : styles.fila}
+      style={styles.fila}
       contentContainerStyle={[
         styles.contenido,
-        enMarco && styles.contenidoEnMarco,
+        iguales && styles.contenidoIguales,
       ]}
     >
-      {/* En el marco, una sola píldora que se desliza detrás de las opciones */}
-      {enMarco ? (
-        <Animated.View
-          pointerEvents="none"
-          style={[
-            styles.marca,
-            { backgroundColor: coloresPildora(isDark).fondoActiva },
-            estiloMarca,
-          ]}
-        />
-      ) : null}
+      {opciones.map(({ id }) => {
+        const pos = posiciones[id];
+        return pos ? (
+          <View
+            key={`fondo-${id}`}
+            pointerEvents="none"
+            style={[
+              styles.fondo,
+              {
+                left: pos.x,
+                width: pos.ancho,
+                backgroundColor: coloresPildora(isDark).fondo,
+              },
+            ]}
+          />
+        ) : null;
+      })}
+      <Animated.View
+        pointerEvents="none"
+        style={[styles.fondo, styles.marca, estiloMarca]}
+      />
       {opciones.map((opcion) => (
         <Opcion
           key={opcion.id}
           texto={opcion.texto}
           activa={activo === opcion.id}
           isDark={isDark}
-          enMarco={enMarco}
+          igual={iguales}
           onLayout={(e) => {
             const { x, width } = e.nativeEvent.layout;
-            posiciones.current[opcion.id] = { x, ancho: width };
-            // Al medirse la elegida (al montar o si cambia el ancho), la marca toma su lugar
-            if (opcion.id === activo) moverMarca(opcion.id, false);
+            setPosiciones((previas) => ({
+              ...previas,
+              [opcion.id]: { x, ancho: width },
+            }));
           }}
           onPress={() => elegir(opcion.id)}
         />
       ))}
     </Animated.ScrollView>
   );
-
-  if (!enMarco) return fila;
-
-  return (
-    // La sombra va por fuera: el recorte del cristal la cortaría
-    <View style={styles.marcoSombra}>
-      <View
-        style={[
-          styles.marco,
-          {
-            backgroundColor: fondoCristalSuave(isDark),
-            borderColor: coloresCristal(isDark).borde,
-          },
-        ]}
-      >
-        {fila}
-      </View>
-    </View>
-  );
 }
 
-/**
- * Una píldora: fondo y texto pasan de gris a los colores de la elegida. En el marco mide lo
- * mismo que las demás (se reparten el ancho en partes iguales) y no lleva
- * fondo propio: la marca que se desliza hace de fondo; solo cambia el color del texto.
- */
+/** El texto de una píldora, que pasa de gris a blanco al elegirla; los fondos van detrás */
 function Opcion({
   texto,
   activa,
   isDark,
-  enMarco,
+  igual,
   onPress,
   onLayout,
 }: {
   texto: string;
   activa: boolean;
   isDark: boolean;
-  enMarco: boolean;
+  igual: boolean;
   onPress: () => void;
   onLayout: (e: LayoutChangeEvent) => void;
 }) {
   const colores = coloresPildora(isDark);
 
   const progreso = useDerivedValue(() =>
-    withTiming(activa ? 1 : 0, CAMBIO),
+    withTiming(activa ? 1 : 0, ADELANTE),
   );
-  const estiloFondo = useAnimatedStyle(() => ({
-    backgroundColor: enMarco
-      ? "transparent"
-      : interpolateColor(
-          progreso.get(),
-          [0, 1],
-          [colores.fondo, colores.fondoActiva],
-        ),
-  }));
   const estiloTexto = useAnimatedStyle(() => ({
     color: interpolateColor(
       progreso.get(),
@@ -224,15 +204,16 @@ function Opcion({
       accessibilityState={{ selected: activa }}
       onPress={onPress}
       onLayout={onLayout}
-      style={enMarco && styles.estirada}
+      style={[styles.opcion, igual && styles.opcionIgual]}
     >
-      <Animated.View
-        style={[styles.opcion, enMarco && styles.opcionEstirada, estiloFondo]}
+      <Animated.Text
+        numberOfLines={1}
+        // En pantallas angostas la letra se achica un poco en vez de cortarse
+        adjustsFontSizeToFit={igual}
+        style={[styles.texto, estiloTexto]}
       >
-        <Animated.Text style={[styles.texto, estiloTexto]}>
-          {texto}
-        </Animated.Text>
-      </Animated.View>
+        {texto}
+      </Animated.Text>
     </Pressable>
   );
 }
@@ -240,41 +221,19 @@ function Opcion({
 const styles = StyleSheet.create({
   // Mismo espacio arriba y abajo que antes (la neblina de la cabecera cuenta con él)
   fila: { marginTop: 20, marginBottom: 16, flexGrow: 0 },
-  // Centradas si caben; si no, scroll desde la izquierda
-  contenido: {
-    flexGrow: 1,
-    justifyContent: "center",
-    paddingHorizontal: 15,
-    gap: 8,
-  },
-  // Marco de chats: mismo ancho, cristal y sombra que la tarjeta, pero bajito y redondo
-  marcoSombra: {
-    marginHorizontal: 12,
-    // Más abajo y casi pegado a la tarjeta (ella suma 6 arriba)
-    marginTop: 28,
-    marginBottom: 6,
-    borderRadius: 999,
-    ...sombraCristalSuave,
-  },
-  marco: { borderWidth: 1, borderRadius: 999, overflow: "hidden" },
-  filaEnMarco: { flexGrow: 0 },
-  contenidoEnMarco: { paddingHorizontal: 5, paddingVertical: 5, gap: 5 },
-  // Medida desde el borde del contenido: las posiciones de las opciones ya incluyen el margen
-  marca: {
-    position: "absolute",
-    top: 5,
-    left: 0,
-    height: ALTO,
-    borderRadius: 999,
-  },
-  // Todas del mismo ancho: se reparten el marco en partes iguales, sin importar el texto
-  estirada: { flexGrow: 1, flexBasis: 0 },
-  opcionEstirada: { alignItems: "center" },
+  contenido: { flexGrow: 1, paddingHorizontal: 15, gap: 8 },
+  // 12: el margen de la tarjeta de chats
+  contenidoIguales: { paddingHorizontal: 12, gap: 10 },
+  fondo: { position: "absolute", top: 0, height: ALTO, borderRadius: 999 },
+  marca: { left: 0, backgroundColor: AZUL_BANNER },
   opcion: {
+    flexGrow: 1,
     height: ALTO,
     paddingHorizontal: 18,
-    borderRadius: 999,
+    alignItems: "center",
     justifyContent: "center",
   },
+  // El ancho ya lo da el reparto: con menos relleno el texto cabe en pantallas angostas
+  opcionIgual: { flexBasis: 0, paddingHorizontal: 6 },
   texto: { fontFamily: "Inter_500Medium", fontSize: 14 },
 });

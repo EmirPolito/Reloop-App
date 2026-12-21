@@ -12,7 +12,6 @@ import { PanelEncuentro } from "./PanelEncuentro";
 import { BotonAccion, coloresMapa, margenBajoTarjeta, TarjetaMapa } from "./piezasMapa";
 import { TarjetaDeslizante, ZonaTarjetas } from "./TarjetaDeslizante";
 import type { Coordenada } from "../logica/geometria";
-import { useEncuadre } from "../hooks/useEncuadre";
 import { useEntregas } from "../hooks/useEntregas";
 import { useVisibilidad } from "../hooks/useVisibilidad";
 import { caminosDeCompradores, rutaDelComprador } from "../logica/simulacion";
@@ -81,13 +80,13 @@ export function SimulacionVendedor({
 
   const quitar = (id: string) =>
     setAvances((previos) => Object.fromEntries(Object.entries(previos).filter(([otro]) => otro !== id)));
-  useEncuadre(control, yo, actual?.coordenada ?? null, actual ? `${actual.uid}-${actual.aceptado}` : null, altoTarjeta);
 
   return (
     <View style={styles.pantalla}>
       <VistaMapa
         personas={abiertos}
         yo={visible ? { uid, nombre: profile.name, foto: profile.photo, orbe: profile.orb, coordenada: yo } : null}
+        miPosicion={yo}
         seleccionada={abiertos.length > 1 ? (actual?.uid ?? null) : null}
         onSeleccionar={(id) => id && tocar(id)}
         rutas={abiertos.filter((c) => elegidas.includes(c.uid)).map((c) => ({ uid: c.uid, puntos: c.ruta.puntos, marcada: c.aceptado }))}
@@ -103,7 +102,7 @@ export function SimulacionVendedor({
         visible={apareces}
         onSalir={onSalir}
         onVisibilidad={alternar}
-        onUbicarme={() => control.current?.centrarEn(yo)}
+        onUbicarme={() => control.current?.seguirme()}
         onVerTodo={() => control.current?.encuadrar([yo, ...abiertos.filter((c) => elegidas.includes(c.uid)).map((c) => c.coordenada)])}
       />
 

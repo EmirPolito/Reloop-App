@@ -1,9 +1,6 @@
 import { FiltrosPildoras } from "@/components/ui/FiltrosPildoras";
 
-/**
- * Píldoras de filtro de chats: las mismas que notificaciones y favoritos, dentro de un marco
- * redondo del ancho de la tarjeta de chats.
- */
+/** Píldoras de filtro de chats: las mismas que notificaciones y favoritos, iguales y a lo ancho de la tarjeta */
 export function PildorasSegmentadas<T extends string>({
   opciones,
   activo,
@@ -18,7 +15,7 @@ export function PildorasSegmentadas<T extends string>({
       opciones={opciones}
       activo={activo}
       onCambiar={onCambiar}
-      enMarco
+      iguales
     />
   );
 }

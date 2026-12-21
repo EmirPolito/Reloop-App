@@ -79,6 +79,8 @@ import {
 import type { AppNotification } from "@/features/notificaciones/logica/tipos";
 import { CAMPUS_CENTRO, CAMPUS_POLIGONO, estaEnCajaDelCampus, estaEnCampus } from "@/features/mapa/logica/campus";
 import { distanciaMetros, estaDentroDePoligono, formatearDistancia, formatearDuracion, largoLineaMetros } from "@/features/mapa/logica/geometria";
+import { aCoordenada, aCuadricula } from "@/features/mapa/logica/geoCampus";
+import { rutaCampus } from "@/features/mapa/logica/rutaCampus";
 import { ajustarRuta, calcularRuta, rutaDesdeRespuesta, rutaRecta } from "@/features/mapa/logica/ruta";
 import { elegirMostrar, nombrePedido, ocultosSegun, productosEnMapa, seEntregaEnCampus,
   CRITERIO_ENCUENTRO, CRITERIO_VISIBLE, debePublicar, encuentrosVigentes, mapConfigMapa, mapEncuentro, mapUbicacion,
@@ -1033,6 +1035,33 @@ describe("mapa del campus: rutas a pie", () => {
     assert.equal(real.aproximada, false);
     // Solo viajan las dos coordenadas (longitud,latitud)
     assert.match(urlPedida, /-94\.4013879,18\.0483577;-94\.402,18\.0474\?/);
+  });
+});
+
+describe("mapa del campus: rutas por los andadores", () => {
+  const ida = (a: [number, number], b: [number, number]) => rutaCampus(aCoordenada(a), aCoordenada(b));
+
+  it("la cuadrícula de la escuela va y vuelve sin moverse, y cae dentro del campus", () => {
+    const [u, v] = aCuadricula(aCoordenada([52, 55.5]));
+    assert.ok(Math.abs(u - 52) < 0.01 && Math.abs(v - 55.5) < 0.01);
+    assert.ok(estaEnCampus(aCoordenada([52, 55.5]), 0));
+  });
+
+  it("sigue el andador central en vez de cortar por el pasto", () => {
+    const ruta = ida([71, 40], [14, -30]);
+    assert.ok(ruta && !ruta.aproximada);
+    assert.ok(Math.abs(ruta.metros - 133) < 3, String(ruta.metros));
+    assert.ok(ruta.puntos.some((p) => Math.hypot(aCuadricula(p)[0] - 14, aCuadricula(p)[1] - 43) < 0.1));
+  });
+
+  it("rodea el Edificio A aunque en línea recta quede cerca", () => {
+    const ruta = ida([-24, 9], [-24, -24]);
+    assert.ok(ruta && !ruta.aproximada && ruta.metros > 60);
+  });
+
+  it("sin nada en medio va directo, y lejos del campus la da el servicio de calles", () => {
+    assert.ok(ida([-45, 29], [-43, 27])!.metros < 5);
+    assert.equal(ida([400, 400], [13, 0]), null);
   });
 });
 

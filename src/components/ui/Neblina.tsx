@@ -14,6 +14,8 @@ const ES_ANDROID = Platform.OS === "android";
 const RGB_CLARO = ES_ANDROID ? "250,250,250" : "252,252,252";
 /** El fondo exacto de la app en claro (`APP_BACKGROUND`) */
 const RGB_FONDO = "248,248,248";
+/** El blanco de favoritos y notificaciones (el del inicio) */
+const RGB_BLANCO = "255,255,255";
 const RGB_OSCURO = "22,22,22";
 
 /** Lo que baja la neblina por debajo de las píldoras: apenas un poco, ya casi transparente */
@@ -43,14 +45,23 @@ export function Neblina({
   style,
   corte = 0.6,
   suave = false,
+  blanca = false,
 }: {
   style: StyleProp<ViewStyle>;
   corte?: number;
   /** Del mismo color del fondo y sin parte sólida bajo el corte: no se nota dónde termina */
   suave?: boolean;
+  /** Para las pantallas de fondo blanco (en claro) */
+  blanca?: boolean;
 }) {
   const { isDark } = useAppTheme();
-  const rgb = isDark ? RGB_OSCURO : suave ? RGB_FONDO : RGB_CLARO;
+  const rgb = isDark
+    ? RGB_OSCURO
+    : blanca
+      ? RGB_BLANCO
+      : suave
+        ? RGB_FONDO
+        : RGB_CLARO;
 
   const { colors, locations } = useMemo(() => {
     const inicio = Math.min(Math.max(corte, 0.05), 0.95);

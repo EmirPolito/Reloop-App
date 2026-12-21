@@ -16,12 +16,11 @@ import {
   fondoCristalSuave,
   RADIO_TARJETA_CRISTAL,
 } from "@/components/ui/cristalSuave";
-import { coloresCristal } from "@/components/ui/PildoraCristal";
 import type { Disolvedor } from "@/components/ui/Disolvible";
 import { IconoNotificacionRellena } from "@/components/ui/IconoNotificacion";
 import { IllustratedEmptyState } from "@/components/ui/EstadoVacioIlustrado";
 import { Text } from "@/components/ui/Texto";
-import { FilaNotificacion } from "./components/FilaNotificacion";
+import { bordeTarjeta, FilaNotificacion } from "./components/FilaNotificacion";
 import type { NotificationSection } from "./logica/reglasNotificaciones";
 import type { AppNotification } from "./logica/tipos";
 
@@ -147,7 +146,7 @@ export function EsqueletoNotificaciones({ isDark }: { isDark: boolean }) {
             estilos.esqueletoFila,
             {
               backgroundColor: fondoCristalSuave(isDark),
-              borderColor: coloresCristal(isDark).borde,
+              borderColor: bordeTarjeta(isDark),
             },
           ]}
         >

@@ -12,7 +12,7 @@ export interface Ruta {
 }
 
 /** Velocidad al caminar para estimar el tiempo cuando no hay ruta real (m/s) */
-const VELOCIDAD_A_PIE = 1.3;
+export const VELOCIDAD_A_PIE = 1.3;
 const SERVICIO =
   "https://routing.openstreetmap.de/routed-foot/route/v1/driving";
 const ESPERA_MAXIMA_MS = 6000;
@@ -69,7 +69,7 @@ export function rutaDesdeRespuesta(
  * Muchos andadores del campus no están en el mapa y el servicio rodea por la calle: una ruta así
  * de larga no es lo que se camina, y la línea recta da una distancia más cierta.
  */
-function rodeaDeMas(metros: number, desde: Coordenada, hasta: Coordenada): boolean {
+export function rodeaDeMas(metros: number, desde: Coordenada, hasta: Coordenada): boolean {
   return metros > distanciaMetros(desde, hasta) * 1.6 + 20;
 }
 

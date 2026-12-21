@@ -4,10 +4,13 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useAppTheme } from "@/components/tema/ProveedorTema";
 import { APP_BACKGROUND } from "@/constants/iconos";
+import { coloresInicio } from "@/features/home/estilos";
 
 export default function TabsLayout() {
   const { isDark } = useAppTheme();
   const insets = useSafeAreaInsets();
+  // Favoritos y chats van en el blanco del inicio (en oscuro, el fondo de la app)
+  const blanco = isDark ? "transparent" : coloresInicio(false).fondo;
 
   return (
     <View
@@ -41,13 +44,18 @@ export default function TabsLayout() {
           {/* Favoritos y crear también: su encabezado flota con neblina detrás de la hora */}
           <Tabs.Screen
             name="favorites"
-            options={{ sceneStyle: { backgroundColor: "transparent" } }}
+            options={{ sceneStyle: { backgroundColor: blanco } }}
           />
           <Tabs.Screen
             name="create"
             options={{ sceneStyle: { backgroundColor: "transparent" } }}
           />
-          <Tabs.Screen name="chats" />
+          <Tabs.Screen
+            name="chats"
+            options={{
+              sceneStyle: { backgroundColor: blanco, paddingTop: insets.top },
+            }}
+          />
           {/* ...salvo Perfil: su portada llega hasta arriba, detrás de la hora */}
           <Tabs.Screen
             name="profile"

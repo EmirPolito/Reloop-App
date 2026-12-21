@@ -7,7 +7,6 @@ import { BotonAccion, coloresMapa } from "./piezasMapa";
 import {
   estadoDePagina,
   FONDO_MAPA,
-  lngLat,
   PAGINA_MAPA,
   type MensajeMapa,
 } from "../logica/paginaMapa";
@@ -24,6 +23,7 @@ const FUENTE = { html: PAGINA_MAPA, baseUrl: ORIGEN };
 export function VistaMapa({
   personas,
   yo,
+  miPosicion,
   seleccionada,
   onSeleccionar,
   rutas,
@@ -43,9 +43,9 @@ export function VistaMapa({
   const ordenEstado = useMemo(
     () =>
       `actualizar(${JSON.stringify(
-        estadoDePagina({ personas, yo, seleccionada, rutas, zona, margenSuperior, isDark }),
+        estadoDePagina({ personas, yo, miPosicion, seleccionada, rutas, zona, margenSuperior, margenInferior, isDark }),
       )});true;`,
-    [personas, yo, seleccionada, rutas, zona, margenSuperior, isDark],
+    [personas, yo, miPosicion, seleccionada, rutas, zona, margenSuperior, margenInferior, isDark],
   );
   useEffect(() => {
     if (cargada) web.current?.injectJavaScript(ordenEstado);
@@ -54,8 +54,7 @@ export function VistaMapa({
   useImperativeHandle(
     controlRef,
     () => ({
-      centrarEn: (coordenada) =>
-        web.current?.injectJavaScript(`centrarEn(${JSON.stringify(lngLat(coordenada))});true;`),
+      seguirme: () => web.current?.injectJavaScript("seguirme();true;"),
       verCampus: () => web.current?.injectJavaScript("verCampus();true;"),
       encuadrar: (puntos) => {
         if (puntos.length === 0) return;

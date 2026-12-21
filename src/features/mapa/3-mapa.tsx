@@ -23,7 +23,6 @@ import { TarjetaVendedor, type LineaPedido } from "./components/TarjetaVendedor"
 import { estaEnCampus } from "./logica/campus";
 import { distanciaMetros, type Coordenada } from "./logica/geometria";
 import { useAccionesEncuentro } from "./hooks/useAccionesEncuentro";
-import { useEncuadre } from "./hooks/useEncuadre";
 import { useEntregas } from "./hooks/useEntregas";
 import { useProductosDe } from "./hooks/useProductosDe";
 import { useRuta } from "./hooks/useRuta";
@@ -263,22 +262,12 @@ export function MapaInteractivo({ onSalir }: { onSalir: () => void }) {
   const salgo =
     encuentro !== null || elegida !== null || productosEnMapa(mapa.misPublicaciones, mapa.ocultos ?? []).length > 0;
   const margenSuperior = insets.top + 70;
-  const centrarEnMi = () => {
-    if (posicionPropia) control.current?.centrarEn(posicionPropia);
-  };
   const verTodo = () => {
     const lejos = encuentro ? elegidas.map((id) => seguimientos.get(id)?.coordenada ?? null) : [destino];
     const puntos = [posicionPropia, ...lejos].filter((c) => c !== null);
     if (puntos.length > 1) control.current?.encuadrar(puntos);
     else control.current?.verCampus();
   };
-  useEncuadre(
-    control,
-    posicionPropia,
-    destino,
-    encuentro ? `${encuentro.id}-${encuentro.estado}` : (elegida?.uid ?? null),
-    altoTarjeta,
-  );
 
   const mensajeEstado = !mapa.serviciosActivos
     ? "La ubicación de tu teléfono está apagada"
@@ -311,6 +300,7 @@ export function MapaInteractivo({ onSalir }: { onSalir: () => void }) {
       <VistaMapa
         personas={personas}
         yo={salgo ? yo : null}
+        miPosicion={posicionPropia}
         seleccionada={abiertos.length > 1 ? otroUid : encuentro ? null : seleccionVigente}
         onSeleccionar={(id) => {
           if (!encuentro) {
@@ -332,7 +322,7 @@ export function MapaInteractivo({ onSalir }: { onSalir: () => void }) {
         visible={apareces}
         onSalir={onSalir}
         onVisibilidad={alternarVisibilidad}
-        onUbicarme={centrarEnMi}
+        onUbicarme={() => control.current?.seguirme()}
         onVerTodo={verTodo}
       />
 

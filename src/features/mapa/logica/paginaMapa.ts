@@ -2,10 +2,9 @@ import { ORBES } from "@/constants/orbes";
 import { optimizedImageUrl } from "@/lib/urlImagen";
 import { getInitials } from "@/utils/texto";
 import { LIMITES_VISTA } from "./campus";
-import { CODIGO_MAQUETA } from "./capaMaqueta";
 import type { Coordenada } from "./geometria";
 import { estiloCampus, FONDO_MAPA } from "../estiloCampus";
-import { MAQUETA } from "./maqueta";
+import { GIRO } from "./maqueta";
 import type { PersonaMapa, PropsVistaMapa } from "./tiposVista";
 
 export { FONDO_MAPA };
@@ -44,15 +43,19 @@ function marcadorDe(persona: PersonaMapa, tipo: "persona" | "yo", elegida = fals
 export function estadoDePagina({
   personas,
   yo,
+  miPosicion,
   seleccionada,
   rutas,
   zona,
   margenSuperior,
+  margenInferior,
   isDark,
-}: Pick<PropsVistaMapa, "personas" | "yo" | "seleccionada" | "rutas" | "zona" | "margenSuperior" | "isDark">) {
+}: Omit<PropsVistaMapa, "onSeleccionar" | "controlRef">) {
   return {
     oscuro: isDark,
     arriba: margenSuperior,
+    abajo: margenInferior,
+    foco: miPosicion ? lngLat(miPosicion) : null,
     zona: zona ? lngLat(zona) : null,
     rutas: rutas.map((r) => ({ uid: r.uid, puntos: r.puntos.map(lngLat), marcada: r.marcada })),
     marcadores: [
@@ -62,16 +65,13 @@ export function estadoDePagina({
   };
 }
 
-const ZOOM_CAMPUS = 18.15;
-/** Para recorrerla de cerca, sin verlo todo como un plano */
-const ZOOM_MINIMO = 17.5;
+/** Toda la escuela a lo ancho de la pantalla */
+const ZOOM_CAMPUS = 16.8;
+const ZOOM_MINIMO = 16.6;
 const ZOOM_MAXIMO = 19.8;
-/** Inclinación con la que se ve la maqueta */
-const INCLINACION = 55;
 
 const CONFIG = {
-  /** El centro de la escuela, algo al poniente para que no lo tape la tarjeta de abajo */
-  centro: [-94.40148, 18.04772],
+  centro: [-94.40198, 18.04765],
   lado: LADO_AVATAR,
   zoomCampus: ZOOM_CAMPUS,
   zoomMaximo: ZOOM_MAXIMO,
@@ -81,10 +81,12 @@ const CONFIG = {
   zoomZona: 16.6,
   zonaLng: 0.0018,
   zonaLat: 0.004,
-  /** Zoom al centrar en una persona o en mí: unos 70 m de ancho */
-  zoomCerca: 18.8,
-  maqueta: MAQUETA,
-  inclinacion: INCLINACION,
+  /** La escuela sale derecha con la pantalla */
+  giro: GIRO,
+  /** Zoom sobre mí: unos 90 m de ancho */
+  zoomYo: 18.3,
+  /** Con alguien a quien ir: lo que haga falta para ver el camino, entre estos dos */
+  zoomRuta: [17.6, 19],
   /** Aquí el límite es de lo que se ve, no del centro */
   limites: [
     [LIMITES_VISTA.oeste, LIMITES_VISTA.sur],
@@ -93,8 +95,7 @@ const CONFIG = {
 };
 
 /**
- * La página con el mapa (MapLibre, gratis y sin clave). El campus es una maqueta en 3D
- * (`maqueta.ts` y `capaMaqueta.ts`); la zona de prueba usa los estilos de OpenFreeMap (datos de OpenStreetMap).
+ * La página con el mapa (MapLibre, gratis y sin clave), con el estilo de `estiloCampus.ts`.
  * Recibe datos por `actualizar(estado)` y avisa con `MensajeMapa`. Los textos de las
  * personas se ponen siempre con `textContent`: nunca se interpretan como HTML.
  */
@@ -107,19 +108,27 @@ export const PAGINA_MAPA = `<!DOCTYPE html>
 <style>
   html, body, #mapa { margin: 0; width: 100%; height: 100%; overflow: hidden; background: transparent; }
   * { -webkit-tap-highlight-color: transparent; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
-  .avatar { box-sizing: border-box; border-radius: 50%; border: 2.5px solid #fff; background: #fff; box-shadow: 0 3px 8px rgba(20,30,40,.3); }
-  .elegida { border-color: #F59E0B; z-index: 3; }
-  .yo { border-color: #1C77FF; z-index: 4; pointer-events: none; box-shadow: 0 0 0 6px rgba(28,119,255,.2), 0 3px 8px rgba(20,30,40,.3); }
-  .persona { z-index: 2; }
+  .persona { width: 38px; height: 38px; z-index: 2; }
+  .persona.elegida { z-index: 3; }
+  .yo { width: 38px; height: 38px; z-index: 4; pointer-events: none; }
+  .pin { position: absolute; inset: 0; transition: transform .32s cubic-bezier(.3,1.4,.5,1), opacity .32s; animation: caer .42s cubic-bezier(.3,1.3,.5,1); }
+  .elegida .pin { transform: scale(1.18); }
+  /* Con alguien a quien ir, los demás se apartan: siguen ahí, en chico */
+  .chico .pin { transform: scale(.46); opacity: .8; }
+  .chico .cara span { display: none; }
+  .chico[data-mas]::after { display: none; }
+  @keyframes caer { from { transform: translateY(-14px) scale(.6); opacity: 0; } }
+  .avatar { position: absolute; left: 0; top: 0; box-sizing: border-box; width: 38px; height: 38px; border-radius: 50%; border: 2.5px solid #fff; background: #fff; box-shadow: 0 1px 2px rgba(20,30,45,.12), 0 4px 12px rgba(20,30,45,.16); }
+  .yo::before, .yo::after { content: ''; position: absolute; inset: -7px; border-radius: 50%; background: rgba(28,119,255,.14); }
+  .yo::after { animation: pulso 2.4s ease-out infinite; }
+  @keyframes pulso { from { transform: scale(.7); opacity: 1; } to { transform: scale(1.6); opacity: 0; } }
+  .yo .pin { z-index: 1; }
   /* Varios en el mismo sitio: se ve uno con cuántos más hay */
   .oculto { visibility: hidden; }
-  .avatar[data-mas]::after { content: attr(data-mas); position: absolute; right: -8px; top: -7px; min-width: 18px; height: 18px; padding: 0 3px; box-sizing: border-box; border-radius: 999px; border: 1.5px solid #fff; background: #1F2937; color: #fff; font: 700 10px/15px -apple-system, Roboto, sans-serif; text-align: center; }
-  .girar { position: absolute; z-index: 10; left: calc(50% - 24.5px); top: calc(var(--arriba, 70px) - 62px); width: 49px; height: 49px; border: 0; border-radius: 50%; background: #fff; color: #1F2A37; font: 700 11px -apple-system, Roboto, sans-serif; box-shadow: 0 4px 12px rgba(20,30,20,.28); }
-  .girar.activo { background: #1C77FF; color: #fff; }
-  .oscuro .girar { background: #232B36; color: #E8EEF6; }
-  .oscuro .girar.activo { background: #1C77FF; color: #fff; }
+  .persona[data-mas]::after { content: attr(data-mas); position: absolute; right: -8px; top: -7px; min-width: 18px; height: 18px; padding: 0 3px; box-sizing: border-box; border-radius: 999px; border: 1.5px solid #fff; background: #1F2937; color: #fff; font: 700 10px/15px -apple-system, Roboto, sans-serif; text-align: center; }
   .cara { position: relative; display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; border-radius: 50%; overflow: hidden; background: #E5E7EB; color: #101010; font-family: -apple-system, Roboto, sans-serif; font-weight: 600; }
   .cara img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  @media (prefers-reduced-motion: reduce) { .pin, .yo::after { animation: none; transition: none; } }
   /* Los créditos van bajo los botones de arriba: abajo los taparían las tarjetas */
   .maplibregl-ctrl-top-left { top: var(--arriba, 0); left: 6px; opacity: .6; font-size: 10px; }
 </style>
@@ -133,9 +142,7 @@ export const PAGINA_MAPA = `<!DOCTYPE html>
 <script>
 (function () {
   var C = ${JSON.stringify(CONFIG)};
-  ${CODIGO_MAQUETA}
-  var ESTILO = { claro: 'https://tiles.openfreemap.org/styles/positron', oscuro: 'https://tiles.openfreemap.org/styles/dark' };
-  var mapa = null, estado = null, oscuro = null, zona = null, marcadores = {}, espera = null, cuadro = 0, rutaEn = 0;
+  var mapa = null, estado = null, oscuro = null, zona = null, marcadores = {}, espera = null, cuadro = 0, rutaEn = 0, abajo = 0;
   // Lo mínimo que tarda un avatar en llegar a su nueva posición: algo más que un paso, para no detenerse
   var PASO_MS = 1100;
 
@@ -148,7 +155,7 @@ export const PAGINA_MAPA = `<!DOCTYPE html>
   }
 
   // Junto a mí, un avatar queda pegado al mío y no encima: se calcula en la pantalla, a cualquier zoom
-  var PEGADOS_PX = C.lado + 2;
+  var PEGADOS_PX = C.lado + 8;
   function separar() {
     var mio = marcadorYo();
     estado.rutas.forEach(function (r) {
@@ -177,6 +184,24 @@ export const PAGINA_MAPA = `<!DOCTYPE html>
     });
   }
 
+  // Dobla las esquinas en curva, como una ruta de navegación
+  var CURVA_M = 5;
+  function curvar(puntos) {
+    var salida = [puntos[0]];
+    for (var i = 1; i < puntos.length - 1; i++) {
+      var p = puntos[i], a = puntos[i - 1], b = puntos[i + 1];
+      var da = metrosEntre(p, a), db = metrosEntre(p, b);
+      if (!da || !db) continue;
+      var ka = Math.min(CURVA_M, da / 2) / da, kb = Math.min(CURVA_M, db / 2) / db;
+      for (var j = 0; j <= 6; j++) {
+        var t = j / 6, x = (1 - t) * (1 - t) * ka, y = t * t * kb;
+        salida.push([p[0] + (a[0] - p[0]) * x + (b[0] - p[0]) * y, p[1] + (a[1] - p[1]) * x + (b[1] - p[1]) * y]);
+      }
+    }
+    if (puntos.length > 1) salida.push(puntos[puntos.length - 1]);
+    return salida;
+  }
+
   function datosRuta() {
     var mio = marcadorYo();
     return {
@@ -194,67 +219,101 @@ export const PAGINA_MAPA = `<!DOCTYPE html>
           var q = suyo.marcador.getLngLat();
           puntos.push(suyo.cerca ? suyo.visto : [q.lng, q.lat]);
         }
-        // Del destino hacia mí: así los guiones no se corren al avanzar
-        return { type: 'Feature', properties: { marcada: r.marcada }, geometry: { type: 'LineString', coordinates: puntos.reverse() } };
+        return { type: 'Feature', properties: { marcada: r.marcada }, geometry: { type: 'LineString', coordinates: dibujada(curvar(puntos)) } };
       })
     };
   }
 
-  // La zona de prueba está lejos del campus: ahí va el mapa base en vez de la maqueta
-  function estilo() {
-    var modo = oscuro ? 'oscuro' : 'claro';
-    return estado.zona ? ESTILO[modo] : C.campus[modo];
-  }
+  function estilo() { return C.campus[oscuro ? 'oscuro' : 'claro']; }
 
   // Se repite al cambiar entre claro y oscuro: cada estilo llega sin nuestras capas
   function ponerCapas() {
     if (mapa.getSource('ruta')) return;
     mapa.addSource('ruta', { type: 'geojson', tolerance: 0, data: datosRuta() });
-    // La maqueta va debajo de la línea
-    if (!estado.zona) mapa.addLayer(capaMaqueta(C.maqueta, oscuro));
-    // Solo la línea: negra, delgada y a trazos (de noche, clara para que se vea)
-    mapa.addLayer({ id: 'ruta-linea', type: 'line', source: 'ruta', layout: { 'line-join': 'round' }, paint: { 'line-color': oscuro ? '#F3F4F6' : '#111111', 'line-width': 2.6, 'line-dasharray': guion(0), 'line-dasharray-transition': { duration: 0 }, 'line-opacity': ['case', ['get', 'marcada'], 1, 0.45] } });
-  }
-
-  // Los trazos caminan de mí hacia la otra persona: es el mismo dibujo, corrido un poco cada vez
-  var PASOS_GUION = 12;
-  function guion(paso) {
-    var trazo = 1.5, hueco = 1.5, f = (trazo + hueco) * (1 - (paso % PASOS_GUION) / PASOS_GUION);
-    return f < hueco ? [0, f, trazo, hueco - f] : [f - hueco, hueco, trazo - (f - hueco), 0];
-  }
-  var pasoGuion = 0;
-  function moverGuiones() {
-    setInterval(function () {
-      if (!mapa.getLayer('ruta-linea') || !estado.rutas.length || document.hidden) return;
-      mapa.setPaintProperty('ruta-linea', 'line-dasharray', guion(++pasoGuion));
-    }, 90);
-  }
-
-  // Una vuelta completa alrededor de lo que se está viendo; tocar el mapa la detiene
-  var vuelta = 0;
-  function ponerBotonGirar() {
-    var boton = document.createElement('button');
-    boton.className = 'girar';
-    boton.textContent = '360°';
-    boton.setAttribute('aria-label', 'Ver alrededor');
-    document.body.appendChild(boton);
-    function parar() { cancelAnimationFrame(vuelta); vuelta = 0; boton.classList.remove('activo'); }
-    boton.addEventListener('click', function () {
-      if (vuelta) return parar();
-      var antes = null, girado = 0;
-      boton.classList.add('activo');
-      vuelta = requestAnimationFrame(function paso(ahora) {
-        // Arranca y frena suave
-        var ritmo = Math.max(0.15, Math.min(1, girado / 40, (360 - girado) / 40));
-        var grados = antes === null ? 0 : Math.min(3, (ahora - antes) * 0.03) * ritmo;
-        antes = ahora;
-        girado += grados;
-        mapa.setBearing(mapa.getBearing() + grados);
-        if (girado < 360) vuelta = requestAnimationFrame(paso); else parar();
-      });
+    // Delgada y punteada: azul claro al elegir a alguien y azul cuando ya van a encontrarse
+    [['ruta-previa', false], ['ruta-linea', true]].forEach(function (capa) {
+      mapa.addLayer({ id: capa[0], type: 'line', source: 'ruta', filter: ['==', ['get', 'marcada'], capa[1]], layout: { 'line-join': 'round', 'line-cap': 'round' }, paint: { 'line-width': 3, 'line-dasharray': [1.5, 2.6], 'line-color': tinta(capa[1]) } }, 'nombres-calles');
     });
-    mapa.getCanvas().addEventListener('touchstart', parar, { passive: true });
-    mapa.getCanvas().addEventListener('mousedown', parar);
+  }
+
+  function tinta(marcada) {
+    if (marcada) return 'rgb(28,119,255)';
+    return oscuro ? 'rgb(62,104,168)' : 'rgb(138,184,255)';
+  }
+
+  // Una ruta nueva se dibuja de mí hacia la otra persona
+  var DIBUJO_MS = 750, claveRuta = '', rutaDesde = 0;
+  function dibujada(puntos) {
+    var k = quieto ? 1 : Math.min(1, (performance.now() - rutaDesde) / DIBUJO_MS);
+    if (k === 1 || puntos.length < 2) return puntos;
+    var quedan = puntos.reduce(function (t, p, i) { return i ? t + metrosEntre(puntos[i - 1], p) : 0; }, 0) * (1 - Math.pow(1 - k, 3));
+    var salida = [puntos[0]];
+    for (var i = 1; i < puntos.length; i++) {
+      var d = metrosEntre(puntos[i - 1], puntos[i]);
+      if (quedan <= d) break;
+      quedan -= d;
+      salida.push(puntos[i]);
+    }
+    salida.push(masAdelante(puntos.slice(i - 1), quedan));
+    return salida;
+  }
+  function dibujarRuta() {
+    ponerRuta();
+    if (performance.now() - rutaDesde < DIBUJO_MS) requestAnimationFrame(dibujarRuta);
+    else ponerRuta();
+  }
+  function revisarRutas() {
+    var clave = estado.rutas.map(function (r) { return r.uid + r.marcada; }).join();
+    if (clave === claveRuta) return false;
+    claveRuta = clave; rutaDesde = performance.now();
+    // Con alguien a quien ir, la cámara vuelve conmigo
+    if (estado.rutas.length) siguiendo = true;
+    return true;
+  }
+
+  // Arranca y frena suave
+  function suave(t) { return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }
+  function parejo(t) { return t; }
+  function metrosEntre(a, b) { return new maplibregl.LngLat(a[0], a[1]).distanceTo(new maplibregl.LngLat(b[0], b[1])); }
+
+  // El punto del camino a tantos metros de su inicio
+  function masAdelante(puntos, metros) {
+    for (var i = 1; i < puntos.length; i++) {
+      var a = puntos[i - 1], b = puntos[i], d = metrosEntre(a, b);
+      if (metros <= d && d > 0) return [a[0] + (b[0] - a[0]) * metros / d, a[1] + (b[1] - a[1]) * metros / d];
+      metros -= d;
+    }
+    return puntos[puntos.length - 1];
+  }
+
+  // La cámara va conmigo, como al navegar: yo abajo y el camino hacia el frente. Sin nadie a quien
+  // ir, quedo al centro. Mover el mapa con el dedo la suelta; el botón de ubicarme la regresa.
+  var siguiendo = true, rumbo = null, vista = '';
+  function seguir(dura, ritmo) {
+    var yo = estado.foco;
+    if (!siguiendo || !yo) return;
+    if (!zona && (yo[0] < C.limites[0][0] || yo[0] > C.limites[1][0] || yo[1] < C.limites[0][1] || yo[1] > C.limites[1][1])) return;
+    var elegida = estado.marcadores.find(function (m) { return m.elegida; });
+    var ruta = (elegida && estado.rutas.find(function (r) { return r.uid === elegida.uid; })) || estado.rutas[0];
+    var alto = mapa.getContainer().clientHeight, libre = alto - estado.arriba - estado.abajo;
+    var zoom = C.zoomYo, y = estado.arriba + libre / 2;
+    if (ruta) {
+      var lejos = metrosEntre(yo, ruta.puntos[ruta.puntos.length - 1]);
+      var largo = ruta.puntos.reduce(function (t, p, i) { return i ? t + metrosEntre(ruta.puntos[i - 1], p) : 0; }, 0);
+      // Ya juntos no se gira más; y solo con una vuelta de verdad, para que no tiemble
+      if (lejos > 8) {
+        var f = masAdelante(ruta.puntos, Math.max(25, largo * 0.35));
+        var nuevo = Math.atan2((f[0] - yo[0]) * Math.cos(yo[1] * Math.PI / 180), f[1] - yo[1]) * 180 / Math.PI;
+        if (rumbo === null || Math.abs((nuevo - rumbo + 540) % 360 - 180) > 15) rumbo = nuevo;
+      }
+      zoom = Math.max(C.zoomRuta[0], Math.min(C.zoomRuta[1], Math.log2(Math.max(80, libre - 150) / Math.max(1, lejos) * 74420)));
+      y = alto - estado.abajo - 75;
+    } else rumbo = null;
+    var giro = rumbo === null ? (zona ? 0 : C.giro) : rumbo;
+    var clave = [yo, zoom.toFixed(2), giro.toFixed(1), Math.round(y)].join();
+    if (clave === vista) return;
+    vista = clave;
+    mapa.easeTo({ center: yo, zoom: zoom, bearing: giro, offset: [0, y - alto / 2], duration: quieto ? 0 : dura, easing: ritmo });
   }
 
   // Los vendedores que se taparían se juntan en uno; muy de cerca se abren en abanico.
@@ -290,9 +349,12 @@ export const PAGINA_MAPA = `<!DOCTYPE html>
 
   function avatar(m) {
     var el = document.createElement('div');
-    el.className = 'avatar ' + m.tipo + (m.elegida ? ' elegida' : '');
-    el.style.width = el.style.height = (C.lado + 5) + 'px';
+    el.className = m.tipo;
     el.setAttribute('aria-label', m.tipo === 'yo' ? 'Tu ubicación' : m.nombre);
+    var pin = document.createElement('div'), foto = document.createElement('div');
+    pin.className = 'pin';
+    foto.className = 'avatar';
+    pin.appendChild(foto);
     var cara = document.createElement('div');
     cara.className = 'cara';
     cara.style.fontSize = (C.lado * (m.orbe ? 0.4 : 0.36)) + 'px';
@@ -309,12 +371,13 @@ export const PAGINA_MAPA = `<!DOCTYPE html>
       img.src = m.foto;
       cara.appendChild(img);
     }
-    el.appendChild(cara);
+    foto.appendChild(cara);
+    el.appendChild(pin);
     if (m.tipo === 'persona') {
       el.addEventListener('click', function (e) {
         e.stopPropagation();
         // Un grupo se abre acercándose
-        if (el.hasAttribute('data-mas')) mapa.easeTo({ center: marcadores[m.id].marcador.getLngLat(), zoom: mapa.getZoom() + 1.4, duration: 450 });
+        if (el.hasAttribute('data-mas')) { siguiendo = false; mapa.easeTo({ center: marcadores[m.id].marcador.getLngLat(), zoom: mapa.getZoom() + 1.4, duration: 450 }); }
         else avisar({ tipo: 'persona', uid: m.uid });
       });
     }
@@ -375,8 +438,11 @@ export const PAGINA_MAPA = `<!DOCTYPE html>
       marcadores[id] = { firma: firma, marcador: new maplibregl.Marker({ element: crear(), subpixelPositioning: true }).setLngLat(posicion).addTo(mapa) };
     }
     estado.marcadores.forEach(function (m) {
-      var firma = JSON.stringify([m.nombre, m.foto, m.orbe, m.elegida]);
+      var firma = JSON.stringify([m.nombre, m.foto, m.orbe]);
       poner(m.id, m.lngLat, firma, function () { return avatar(m); });
+      var el = marcadores[m.id].marcador.getElement();
+      el.classList.toggle('elegida', m.elegida);
+      el.classList.toggle('chico', m.tipo === 'persona' && estado.rutas.length > 0 && !m.elegida && !estado.rutas.some(function (r) { return r.uid === m.uid; }));
     });
     Object.keys(marcadores).forEach(function (id) {
       if (!vistos[id]) { marcadores[id].marcador.remove(); delete marcadores[id]; }
@@ -394,19 +460,15 @@ export const PAGINA_MAPA = `<!DOCTYPE html>
       container: 'mapa',
       style: estilo(),
       center: C.centro, zoom: C.zoomCampus, minZoom: C.zoomMinimo, maxZoom: C.zoomMaximo, maxBounds: C.limites,
-      // Inclinada y derecha con la cuadrícula de la escuela; se gira con dos dedos o con el botón 360
-      pitch: estado.zona ? 0 : C.inclinacion, bearing: estado.zona ? 0 : C.maqueta.giro,
-      maxPitch: 60,
-      // Orillas suaves en los edificios
-      canvasContextAttributes: { antialias: true },
+      // Plano y derecho con la cuadrícula de la escuela; se gira con dos dedos
+      bearing: estado.zona ? 0 : C.giro,
+      maxPitch: 0, touchPitch: false, pitchWithRotate: false,
       attributionControl: false
     });
-    mapa.addControl(new maplibregl.AttributionControl({ compact: true, customAttribution: estado.zona ? '© OpenStreetMap' : 'Trazado sobre imágenes © Esri, Vantor' }), 'top-left');
-    if (!estado.zona) ponerBotonGirar();
+    mapa.addControl(new maplibregl.AttributionControl({ compact: true, customAttribution: estado.zona ? '' : 'Campus trazado sobre imágenes © Esri, Vantor' }), 'top-left');
     mapa.on('style.load', ponerCapas);
     mapa.once('load', function () {
       clearTimeout(espera);
-      if (!quieto) moverGuiones();
       avisar({ tipo: 'listo' });
       setTimeout(plegarCreditos, 5000);
     });
@@ -415,6 +477,9 @@ export const PAGINA_MAPA = `<!DOCTYPE html>
       separar();
       // La punta de la línea sigue al avatar pegado
       if (Object.keys(marcadores).some(function (id) { return marcadores[id].cerca; })) ponerRuta();
+    });
+    ['dragstart', 'zoomstart', 'rotatestart'].forEach(function (gesto) {
+      mapa.on(gesto, function (e) { if (e.originalEvent) siguiendo = false; });
     });
     mapa.on('click', function () { avisar({ tipo: 'mapa' }); });
     espera = setTimeout(function () { avisar({ tipo: 'error' }); }, 20000);
@@ -434,24 +499,32 @@ export const PAGINA_MAPA = `<!DOCTYPE html>
   window.actualizar = function (nuevo) {
     if (!window.maplibregl) return;
     estado = nuevo;
+    var primera = !mapa, abajoAntes = abajo;
+    abajo = nuevo.abajo;
     var cambioTema = oscuro !== nuevo.oscuro;
     oscuro = nuevo.oscuro;
     try {
       if (!mapa) crearMapa();
       else if (cambioTema) mapa.setStyle(estilo(), { diff: false });
       document.documentElement.style.setProperty('--arriba', nuevo.arriba + 'px');
-      document.body.classList.toggle('oscuro', oscuro);
       ponerZona();
+      var otraRuta = revisarRutas();
       ponerMarcadores();
       estado.rutas.forEach(function (r) { soltar(r.uid); });
       agrupar();
       separar();
-      if (!cambioTema) ponerRuta();
+      if (otraRuta) dibujarRuta();
+      else if (!cambioTema) ponerRuta();
+      // Al caminar, la cámara avanza al mismo paso que mi avatar
+      var mio = marcadorYo();
+      if (primera) seguir(0);
+      else if (otraRuta || abajo !== abajoAntes) seguir(1000, suave);
+      else seguir(mio && mio.hacia ? mio.dura : PASO_MS, parejo);
     } catch (e) { avisar({ tipo: 'error' }); }
   };
-  window.centrarEn = function (c) { if (mapa) mapa.easeTo({ center: c, zoom: C.zoomCerca, duration: 450 }); };
-  window.verCampus = function () { if (mapa) mapa.easeTo({ center: zona || C.centro, zoom: zona ? C.zoomZona : C.zoomCampus, bearing: zona ? 0 : C.maqueta.giro, pitch: zona ? 0 : C.inclinacion, duration: 450 }); };
-  window.encuadrar = function (caja, margen) { if (mapa) mapa.fitBounds(caja, { padding: margen, bearing: mapa.getBearing(), maxZoom: C.zoomMaximo, duration: 600 }); };
+  window.seguirme = function () { if (!mapa) return; siguiendo = true; vista = ''; seguir(800, suave); };
+  window.verCampus = function () { if (!mapa) return; siguiendo = false; mapa.easeTo({ center: zona || C.centro, zoom: zona ? C.zoomZona : C.zoomCampus, bearing: zona ? 0 : C.giro, duration: 900, easing: suave }); };
+  window.encuadrar = function (caja, margen) { if (!mapa) return; siguiendo = false; mapa.fitBounds(caja, { padding: margen, bearing: mapa.getBearing(), maxZoom: C.zoomRuta[1], duration: 1000, easing: suave }); };
 })();
 </script>
 </body>

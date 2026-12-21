@@ -46,10 +46,10 @@ export const CAMPUS_CAJA = {
  * tarjetas no tapen los edificios.
  */
 export const LIMITES_VISTA = {
-  sur: 18.0455,
-  norte: 18.0502,
-  oeste: -94.4042,
-  este: -94.3990,
+  sur: 18.0445,
+  norte: 18.0512,
+  oeste: -94.4048,
+  este: -94.3984,
 } as const;
 
 /** `true` si el punto está dentro del campus o a menos de `margen` metros de su orilla */

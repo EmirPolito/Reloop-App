@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 
 import type { Coordenada } from "../logica/geometria";
 import { ajustarRuta, calcularRuta, rutaRecta, type Ruta } from "../logica/ruta";
+import { rutaCampus } from "../logica/rutaCampus";
 
 /** ~11 m: la ruta se vuelve a pedir solo cuando alguno de los extremos se movió más que esto */
 function clave(punto: Coordenada): string {
@@ -9,7 +10,8 @@ function clave(punto: Coordenada): string {
 }
 
 /**
- * Ruta a pie entre dos puntos. Mientras llega la real se muestra la línea recta (con su
+ * Ruta a pie entre dos puntos. En el campus se calcula aquí mismo, por sus andadores; fuera, se
+ * pide al servicio de calles. Mientras llega la real se muestra la línea recta (con su
  * distancia exacta) y, si el servicio no responde, esa se queda con `aproximada`. Al caminar, la
  * real se va recortando; solo se pide otra si alguno se sale del camino.
  */
@@ -22,9 +24,10 @@ export function useRuta(
 
   const ajustada = useMemo(
     () =>
-      calculada && !calculada.aproximada && desde && hasta
+      (desde && hasta ? rutaCampus(desde, hasta) : null) ??
+      (calculada && !calculada.aproximada && desde && hasta
         ? ajustarRuta(calculada, desde, hasta)
-        : null,
+        : null),
     [calculada, desde, hasta],
   );
   const hacePedir = claveCompleta !== null && ajustada === null;

@@ -87,7 +87,7 @@ export function PantallaChats() {
         id: "sinLeer",
         texto: sinLeer > 0 ? `Sin leer · ${sinLeer}` : "Sin leer",
       },
-      { id: "publicaciones", texto: "Posts" },
+      { id: "publicaciones", texto: "Publicaciones" },
     ],
     [sinLeer],
   );

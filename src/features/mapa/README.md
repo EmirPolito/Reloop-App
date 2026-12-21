@@ -43,8 +43,10 @@ haber aceptado una vez; apagarlo borra tu posición y deja de rastrearte.
 
 ## Distancias
 
+- Ruta dentro del campus: `logica/rutaCampus.ts`, por los andadores de `CAMINOS` (`logica/maqueta.ts`) y sin cruzar
+  edificios; se calcula en el teléfono y no envía nada.
 - Línea recta: haversine (`logica/geometria.ts`).
-- Ruta a pie: servicio gratuito `routing.openstreetmap.de/routed-foot` (solo viajan las dos
+- Ruta a pie fuera del campus: servicio gratuito `routing.openstreetmap.de/routed-foot` (solo viajan las dos
   coordenadas). Como ajusta cada punto a la calle más cercana, `logica/ruta.ts` une los puntos reales
   con la ruta y suma esos tramos; si el servicio falla se usa la recta y la interfaz dice "aprox.".
 - Una lectura de GPS con precisión peor a 80 m no se publica.
@@ -63,7 +65,9 @@ encuentro) y se renueva cada 45 s (20 s en encuentro) si estás quieto. Solo en 
   `logica/geometria.ts`, `logica/ruta.ts`: lógica pura con pruebas en `tests/domain.test.ts`.
 - `PantallaMapa.tsx` decide qué se ve; `1-intro-ubicacion.tsx`, `2-permiso.tsx` y `3-mapa.tsx` son lo que puede
   mostrar, en ese orden. `components/` tiene el resto de la interfaz (`VistaMapa`, las simulaciones, `IconoMapa`…).
-- El campus es una maqueta en 3D calcada de la foto satelital: `logica/maqueta.ts` (edificios, caminos,
-  canchas y setos, en metros) y `logica/capaMaqueta.ts` (cómo se dibuja, con WebGL y sin librerías). La intro de
+- La cámara me sigue (`seguir` en `logica/paginaMapa.ts`): con alguien a quien ir, yo abajo y el camino hacia el
+  frente; mover el mapa la suelta y el botón de ubicarme la regresa. El mapa es plano, no se inclina.
+- Estilo gris claro con calles blancas (`estiloCampus.ts`): las calles son las de OpenStreetMap y el campus está calcado
+  de la foto satelital, en metros (`logica/maqueta.ts`; `logica/geoCampus.ts` lo pasa a coordenadas). La intro de
   ubicación sale la primera vez y después solo si se apaga el interruptor del perfil. Los vendedores que se
   taparían se agrupan con un contador.

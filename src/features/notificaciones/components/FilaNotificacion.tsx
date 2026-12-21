@@ -69,10 +69,11 @@ export function FilaNotificacion({
         onLongPress={onLongPress ? () => onLongPress(notification) : undefined}
         style={[
           styles.tarjeta,
-          // El mismo cristal que la tarjeta de los chats, sin sombra
+          // El mismo cristal que la tarjeta de los chats, sin sombra: la separa del
+          // fondo blanco un contorno fino
           {
             backgroundColor: fondoCristalSuave(isDark),
-            borderColor: coloresCristal(isDark).borde,
+            borderColor: bordeTarjeta(isDark),
           },
         ]}
       >
@@ -127,6 +128,11 @@ export function FilaNotificacion({
       </PressableSuave>
     </Disolvible>
   );
+}
+
+/** Contorno de las tarjetas: gris muy claro, que se note apenas sobre el blanco */
+export function bordeTarjeta(isDark: boolean) {
+  return isDark ? coloresCristal(isDark).borde : "#E9EBEF";
 }
 
 const styles = StyleSheet.create({
