@@ -26,8 +26,36 @@ export const PROPORCION_ANUNCIO = 0.72;
 const ALTO_DEGRADADO = 0.36;
 /** El botón redondo de la flecha: del alto de la píldora de quien anuncia */
 const LADO_FLECHA = 38;
-/** El desenfoque solo en iOS: en Android sale caro y en web la máscara no aplica */
-const CON_BLUR = Platform.OS === "ios";
+/** En Android el desenfoque sale caro: ahí va solo el oscuro */
+const CON_BLUR = Platform.OS !== "android";
+/**
+ * El desenfoque es progresivo, en dos capas: una muy ligera desde arriba y otra suave que entra
+ * donde va el texto. `desde` y `hasta`: en qué parte del degradado aparece cada una.
+ */
+const CAPAS_BORROSAS = [
+  { intensidad: 3, desde: 0, hasta: 0.7 },
+  { intensidad: 7, desde: 0.15, hasta: 1 },
+];
+/** El oscuro de abajo: azul noche en vez de negro, para no apagar los colores de la foto */
+const TONO = "8,11,20";
+const OPACIDAD_TONO = 0.5;
+const PASOS = 12;
+
+/** De nada a `maximo`, con una curva que arranca y termina despacio (sin orillas ni franjas) */
+function degradadoSuave(rgb: string, maximo: number, desde = 0, hasta = 1) {
+  const colores: string[] = [];
+  const posiciones: number[] = [];
+  for (let i = 0; i <= PASOS; i++) {
+    const t = i / PASOS;
+    colores.push(`rgba(${rgb},${(maximo * t * t * (3 - 2 * t)).toFixed(3)})`);
+    posiciones.push(desde + (hasta - desde) * t);
+  }
+  return {
+    colores: colores as unknown as readonly [string, string, ...string[]],
+    posiciones: posiciones as unknown as readonly [number, number, ...number[]],
+  };
+}
+const OSCURO = degradadoSuave(TONO, OPACIDAD_TONO, 0, 0.85);
 
 const SOMBRA_TEXTO = {
   textShadowColor: "rgba(0,0,0,0.35)",
@@ -69,32 +97,19 @@ export const TarjetaAnuncio = memo(function TarjetaAnuncio({
           style={StyleSheet.absoluteFill}
         />
 
-        {/* Abajo: el desenfoque se desvanece hacia arriba, con un oscuro para leer el texto */}
+        {/* Abajo: el desenfoque crece hacia el texto, con un oscuro para leerlo */}
         <View
           pointerEvents="none"
           style={[estilos.abajo, { height: altoDegradado }]}
         >
-          {CON_BLUR ? (
-            <MaskedView
-              style={StyleSheet.absoluteFill}
-              maskElement={
-                <LinearGradient
-                  colors={["transparent", "rgba(0,0,0,0.85)", "#000"]}
-                  locations={[0, 0.45, 1]}
-                  style={StyleSheet.absoluteFill}
-                />
-              }
-            >
-              <BlurView
-                intensity={24}
-                tint="dark"
-                style={StyleSheet.absoluteFill}
-              />
-            </MaskedView>
-          ) : null}
+          {CON_BLUR
+            ? CAPAS_BORROSAS.map((capa) => (
+                <CapaBorrosa key={capa.intensidad} {...capa} />
+              ))
+            : null}
           <LinearGradient
-            colors={["rgba(0,0,0,0)", "rgba(0,0,0,0.3)", "rgba(0,0,0,0.6)"]}
-            locations={[0, 0.45, 1]}
+            colors={OSCURO.colores}
+            locations={OSCURO.posiciones}
             style={StyleSheet.absoluteFill}
           />
         </View>
@@ -149,6 +164,53 @@ export const TarjetaAnuncio = memo(function TarjetaAnuncio({
     </View>
   );
 });
+
+/** Un desenfoque que aparece poco a poco, de arriba a abajo */
+function CapaBorrosa({
+  intensidad,
+  desde,
+  hasta,
+}: {
+  intensidad: number;
+  desde: number;
+  hasta: number;
+}) {
+  const { colores, posiciones } = degradadoSuave("0,0,0", 1, desde, hasta);
+  // El material del sistema sube la saturación: lo borroso conserva el color de la foto
+  const tinte = "systemUltraThinMaterialDark";
+  if (Platform.OS === "web") {
+    // En web `MaskedView` no recorta (dibuja la máscara encima): máscara CSS
+    const paradas = colores.map(
+      (color, i) => `${color} ${posiciones[i] * 100}%`,
+    );
+    const maskImage = `linear-gradient(to bottom, ${paradas.join(", ")})`;
+    return (
+      <BlurView
+        intensity={intensidad}
+        tint={tinte}
+        style={[StyleSheet.absoluteFill, { maskImage } as object]}
+      />
+    );
+  }
+  return (
+    <MaskedView
+      style={StyleSheet.absoluteFill}
+      maskElement={
+        <LinearGradient
+          colors={colores}
+          locations={posiciones}
+          style={StyleSheet.absoluteFill}
+        />
+      }
+    >
+      <BlurView
+        intensity={intensidad}
+        tint={tinte}
+        style={StyleSheet.absoluteFill}
+      />
+    </MaskedView>
+  );
+}
 
 const estilos = StyleSheet.create({
   tarjeta: {

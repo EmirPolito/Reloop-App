@@ -80,7 +80,7 @@ import type { AppNotification } from "@/features/notificaciones/logica/tipos";
 import { CAMPUS_CENTRO, CAMPUS_POLIGONO, estaEnCajaDelCampus, estaEnCampus } from "@/features/mapa/logica/campus";
 import { distanciaMetros, estaDentroDePoligono, formatearDistancia, formatearDuracion, largoLineaMetros } from "@/features/mapa/logica/geometria";
 import { ajustarRuta, calcularRuta, rutaDesdeRespuesta, rutaRecta } from "@/features/mapa/logica/ruta";
-import { nombrePedido, productosEnMapa, seEntregaEnCampus,
+import { elegirMostrar, nombrePedido, ocultosSegun, productosEnMapa, seEntregaEnCampus,
   CRITERIO_ENCUENTRO, CRITERIO_VISIBLE, debePublicar, encuentrosVigentes, mapConfigMapa, mapEncuentro, mapUbicacion,
   otraPersona, tocarEntrega, transicionPermitida, ubicacionVigente,
 } from "@/features/mapa/logica/reglasMapa";
@@ -1069,6 +1069,27 @@ describe("mapa del campus: reglas de ubicaciones y encuentros", () => {
     assert.equal(mapUbicacion("u", undefined), null);
     assert.ok(ubicacionVigente(buena, 1000 + 90_000));
     assert.ok(!ubicacionVigente(buena, 1000 + 101_000));
+  });
+
+  it("en el mapa nada sale hasta que su dueño lo elige", () => {
+    const base = { category: "comida", availableQuantity: 3 };
+    const a = { ...base, id: "a", options: [] };
+    const b = { ...base, id: "b", options: [{ id: "1" }, { id: "2" }] };
+    type Productos = Parameters<typeof productosEnMapa>[0];
+    const productos = [a, b] as unknown as Productos;
+    const nada = { mostradas: [], opcionesOcultas: [] };
+    const ver = (lista: Productos, eleccion: typeof nada) =>
+      productosEnMapa(lista, ocultosSegun(lista, eleccion)).map((p) => [p.id, p.options.length]);
+    assert.deepEqual(ver(productos, nada), []);
+
+    const soloB = elegirMostrar(productos, nada, ["a", "b/1"]);
+    assert.deepEqual(ver(productos, soloB), [["b", 1]]);
+    const conNueva = [...productos, { ...a, id: "c" }] as Productos;
+    assert.deepEqual(ver(conNueva, soloB), [["b", 1]], "lo nuevo empieza apagado");
+
+    const sinB = [a] as unknown as Productos;
+    const luego = elegirMostrar(sinB, soloB, []);
+    assert.deepEqual(luego.mostradas, ["b", "a"], "lo agotado conserva su elección");
   });
 
   it("en el mapa no sale lo que su dueño ocultó", () => {

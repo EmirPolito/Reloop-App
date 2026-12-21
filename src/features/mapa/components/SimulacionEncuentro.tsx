@@ -93,10 +93,14 @@ export function SimulacionEncuentro(props: { recorrido: readonly Coordenada[]; o
   const [vende, setVende] = useState(false);
   // Al entrar se elige qué mostrar, igual que en el mapa real
   const [eligiendo, setEligiendo] = useState(true);
+  const elegir = () => {
+    setVende(false);
+    setEligiendo(true);
+  };
   return vende ? (
-    <SimulacionVendedor {...props} onComprador={() => setVende(false)} />
+    <SimulacionVendedor {...props} onElegir={elegir} onComprador={() => setVende(false)} />
   ) : (
-    <SimulacionComprador {...props} eligiendo={eligiendo} onElegido={() => setEligiendo(false)} onVendedor={() => setVende(true)} />
+    <SimulacionComprador {...props} onElegir={elegir} eligiendo={eligiendo} onElegido={() => setEligiendo(false)} onVendedor={() => setVende(true)} />
   );
 }
 
@@ -104,12 +108,15 @@ function SimulacionComprador({
   recorrido,
   onSalir,
   eligiendo,
+  onElegir,
   onElegido,
   onVendedor,
 }: {
   recorrido: readonly Coordenada[];
   onSalir: () => void;
   eligiendo: boolean;
+  /** El ojo, sin nada que mostrar: vuelve a abrir la tarjeta */
+  onElegir: () => void;
   onElegido: () => void;
   onVendedor: () => void;
 }) {
@@ -122,7 +129,7 @@ function SimulacionComprador({
   const insets = useSafeAreaInsets();
   const control = useRef<ControlMapa>(null);
   // El ojo es el de verdad: también cambia el botón del inicio
-  const { visible, alternar } = useVisibilidad();
+  const { visible, apareces, alternar } = useVisibilidad(onElegir);
   const [abierta, setAbierta] = useState(false);
   // Lo pedido; mientras no haya, nadie camina
   const [pedido, setPedido] = useState<LineaPedido[] | null>(null);
@@ -183,7 +190,7 @@ function SimulacionComprador({
 
       <ControlesMapa
         isDark={isDark}
-        visible={visible}
+        visible={apareces}
         onSalir={onSalir}
         onVisibilidad={alternar}
         onUbicarme={() => control.current?.centrarEn(yo)}
@@ -195,7 +202,7 @@ function SimulacionComprador({
           <TarjetaDeslizante key="mostrar" onAlto={setAltoTarjeta}>
             <TarjetaMostrar
               productos={misPublicaciones.length > 0 ? misPublicaciones : PRODUCTOS}
-              ocultos={ocultos ?? []}
+              ocultos={misPublicaciones.length > 0 ? (ocultos ?? []) : PRODUCTOS.map((p) => p.id)}
               isDark={isDark}
               onGuardar={(nuevos) => {
                 if (misPublicaciones.length > 0) guardarOcultos(nuevos);

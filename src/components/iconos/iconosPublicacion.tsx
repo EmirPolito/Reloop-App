@@ -1,4 +1,5 @@
-import Svg, { G, Path } from "react-native-svg";
+import { useId } from "react";
+import Svg, { Defs, G, LinearGradient, Path, Stop } from "react-native-svg";
 
 /** Iconos de la tarjeta de publicación del inicio (Iconly) */
 interface IconoProps {
@@ -81,6 +82,68 @@ export function IconoCorazonRelleno({
         fillRule="evenodd"
         clipRule="evenodd"
         d="M17.6911 3.3711C15.5951 2.6941 13.6841 3.2581 12.2501 4.9541C10.8151 3.2561 8.90409 2.6951 6.81009 3.3711C4.16309 4.2231 2.51209 6.6141 2.50009 9.6101C2.47609 14.7441 7.41709 18.7661 12.0481 20.8181L12.2511 20.9081L12.4541 20.8181C17.0861 18.7661 22.0251 14.7441 22.0001 9.6101C21.9881 6.6141 20.3371 4.2231 17.6911 3.3711Z"
+        fill={color}
+      />
+    </Svg>
+  );
+}
+
+/** Escudo con palomita, con los dos azules del banner de Premium — Iconly Bold Shield Done */
+export function IconoEscudoPremium({ size = 24 }: { size?: number }) {
+  const degradado = `escudo-${useId().replace(/[^a-zA-Z0-9_-]/g, "")}`;
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 25" fill="none">
+      <Defs>
+        <LinearGradient id={degradado} x1="0" y1="0" x2="1" y2="0">
+          <Stop offset="0" stopColor="#2075FD" />
+          <Stop offset="1" stopColor="#00AAFE" />
+        </LinearGradient>
+      </Defs>
+      <Path
+        fill={`url(#${degradado})`}
+        fillRule="evenodd"
+        clipRule="evenodd"
+        d="M15.9707 10.8255L12.0727 14.7245C11.9317 14.8655 11.7417 14.9445 11.5427 14.9445C11.3437 14.9445 11.1527 14.8655 11.0117 14.7245L9.11969 12.8305C8.82669 12.5375 8.82669 12.0615 9.12069 11.7695C9.41269 11.4765 9.88769 11.4765 10.1807 11.7695L11.5427 13.1335L14.9097 9.76451C15.2027 9.47151 15.6777 9.47151 15.9707 9.76451C16.2637 10.0575 16.2637 10.5325 15.9707 10.8255ZM19.9377 5.42951C19.3317 4.82251 16.0037 2.67651 12.2497 2.67651C8.49369 2.67651 5.16769 4.82251 4.56169 5.42951C3.98069 6.01151 3.98969 6.46451 4.03369 8.97851C4.05269 9.99851 4.07769 11.3865 4.07769 13.3045C4.07769 19.8245 9.39969 22.5315 12.2497 22.5315C15.0987 22.5315 20.4217 19.8245 20.4217 13.3045C20.4217 11.3855 20.4467 9.99651 20.4657 8.97751C20.5107 6.46351 20.5187 6.01151 19.9377 5.42951Z"
+      />
+    </Svg>
+  );
+}
+
+/** Cuatro cuadros, en dos naranjas — Iconly Bold Category */
+export function IconoCategorias({ size = 24 }: { size?: number }) {
+  const degradado = `categorias-${useId().replace(/[^a-zA-Z0-9_-]/g, "")}`;
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+      <Defs>
+        <LinearGradient id={degradado} x1="0" y1="0" x2="1" y2="0">
+          <Stop offset="0" stopColor="#EC6F0C" />
+          <Stop offset="1" stopColor="#FFA733" />
+        </LinearGradient>
+      </Defs>
+      <Path
+        transform="translate(2 2)"
+        fill={`url(#${degradado})`}
+        d="M5.9199 11.4697C7.3299 11.4697 8.4599 12.6107 8.4599 14.0307V17.4397C8.4599 18.8497 7.3299 19.9997 5.9199 19.9997H2.5399C1.1399 19.9997 0 18.8497 0 17.4397V14.0307C0 12.6107 1.1399 11.4697 2.5399 11.4697ZM17.46 11.4697C18.86 11.4697 20 12.6107 20 14.0307V17.4397C20 18.8497 18.86 19.9997 17.46 19.9997H14.08C12.67 19.9997 11.54 18.8497 11.54 17.4397V14.0307C11.54 12.6107 12.67 11.4697 14.08 11.4697ZM5.9199 0C7.3299 0 8.4599 1.15 8.4599 2.561V5.97C8.4599 7.39 7.3299 8.53 5.9199 8.53H2.5399C1.1399 8.53 0 7.39 0 5.97V2.561C0 1.15 1.1399 0 2.5399 0ZM17.46 0C18.86 0 20 1.15 20 2.561V5.97C20 7.39 18.86 8.53 17.46 8.53H14.08C12.67 8.53 11.54 7.39 11.54 5.97V2.561C11.54 1.15 12.67 0 14.08 0Z"
+      />
+    </Svg>
+  );
+}
+
+/** Gráfica de pastel en dos tonos (la rebanada, más clara) — Iconly Bulk Graph */
+export function IconoGrafica({ size = 24, color = "#000000" }: IconoProps) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+      <Path
+        fillRule="evenodd"
+        clipRule="evenodd"
+        d="M11.2232 5.24146H10.7232C9.08523 5.24146 7.49923 5.72245 6.13723 6.63245C4.77523 7.54245 3.72423 8.82345 3.09723 10.3365C2.47023 11.8495 2.30823 13.4995 2.62823 15.1055C2.94723 16.7135 3.72823 18.1745 4.88723 19.3315C6.04423 20.4895 7.50523 21.2705 9.11223 21.5905C9.64823 21.6975 10.1882 21.7505 10.7272 21.7505C11.8032 21.7505 12.8722 21.5385 13.8812 21.1205C15.3942 20.4935 16.6762 19.4435 17.5852 18.0815C18.4952 16.7195 18.9762 15.1345 18.9762 13.4955V12.9955H11.2232V5.24146Z"
+        fill={color}
+      />
+      <Path
+        opacity={0.4}
+        fillRule="evenodd"
+        clipRule="evenodd"
+        d="M19.6138 4.66676C18.0558 3.10776 15.9828 2.24976 13.7778 2.24976H13.2778V11.0028H22.0318V10.5028C22.0318 8.29876 21.1728 6.22676 19.6138 4.66676Z"
         fill={color}
       />
     </Svg>

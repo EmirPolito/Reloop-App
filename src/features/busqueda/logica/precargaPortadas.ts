@@ -1,7 +1,7 @@
 import { Image, type ImageRef } from "expo-image";
 
 import type { CategoryId } from "@/features/marketplace/logica/tipos";
-import { CATEGORY_COVER_IMAGES } from "@/constants/iconos";
+import { TARJETAS_CATEGORIA } from "@/constants/tarjetasCategoria";
 
 /** Portadas ya decodificadas en memoria: al abrir la búsqueda salen al instante */
 const cargadas: Partial<Record<CategoryId, ImageRef>> = {};
@@ -14,9 +14,9 @@ let precarga: Promise<void> | null = null;
  */
 export function precargarPortadasBusqueda(): Promise<void> {
   precarga ??= Promise.all(
-    (Object.keys(CATEGORY_COVER_IMAGES) as CategoryId[]).map(async (id) => {
+    (Object.keys(TARJETAS_CATEGORIA) as CategoryId[]).map(async (id) => {
       try {
-        cargadas[id] = await Image.loadAsync(CATEGORY_COVER_IMAGES[id]);
+        cargadas[id] = await Image.loadAsync(TARJETAS_CATEGORIA[id].imagen);
       } catch {
         // Si falla, la tarjeta carga la imagen como siempre
       }
@@ -27,5 +27,5 @@ export function precargarPortadasBusqueda(): Promise<void> {
 
 /** La portada ya cargada si está lista; si no, la imagen del paquete */
 export function portadaCategoria(id: CategoryId): ImageRef | number {
-  return cargadas[id] ?? CATEGORY_COVER_IMAGES[id];
+  return cargadas[id] ?? TARJETAS_CATEGORIA[id].imagen;
 }

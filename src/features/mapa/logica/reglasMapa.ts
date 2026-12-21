@@ -242,6 +242,42 @@ export function idOpcion(productId: string, opcionId: string): string {
   return `${productId}/${opcionId}`;
 }
 
+/** Lo que alguien eligió mostrar en el mapa, guardado en su teléfono */
+export interface EleccionMapa {
+  /** Publicaciones que sí muestra; las que no están aquí empiezan apagadas */
+  mostradas: string[];
+  /** De ellas, las opciones que apagó */
+  opcionesOcultas: string[];
+}
+
+/** Lo que no se ve en el mapa: toda publicación que su dueño no eligió, y las opciones que apagó */
+export function ocultosSegun(
+  productos: readonly Pick<Product, "id" | "options">[],
+  { mostradas, opcionesOcultas }: EleccionMapa,
+): string[] {
+  const opciones = productos.flatMap((p) => p.options.map((o) => idOpcion(p.id, o.id)));
+  return [
+    ...productos.map((p) => p.id).filter((id) => !mostradas.includes(id)),
+    ...opciones.filter((id) => opcionesOcultas.includes(id)),
+  ];
+}
+
+/** La elección nueva a partir de lo que dejó oculto; lo que hoy no está disponible se conserva */
+export function elegirMostrar(
+  productos: readonly Pick<Product, "id">[],
+  previa: EleccionMapa,
+  ocultos: readonly string[],
+): EleccionMapa {
+  const ids = productos.map((p) => p.id);
+  return {
+    mostradas: [
+      ...previa.mostradas.filter((id) => !ids.includes(id)),
+      ...ids.filter((id) => !ocultos.includes(id)),
+    ],
+    opcionesOcultas: ocultos.filter((id) => !ids.includes(id)),
+  };
+}
+
 /** Lo que alguien ofrece en el mapa: se entrega en el campus y no lo ocultó (ni todas sus opciones) */
 export function productosEnMapa(productos: readonly Product[], ocultos: readonly string[]): Product[] {
   return productos.filter(seEntregaEnCampus).flatMap((producto) => {

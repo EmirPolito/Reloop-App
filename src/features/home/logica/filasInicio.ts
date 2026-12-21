@@ -6,7 +6,7 @@ import type { Product } from "@/features/marketplace/logica/tipos";
  * (Premium) y, con su título, las gratis de dos en dos.
  */
 export type HomeFeedRow =
-  /** Los anuncios (si hay alguno; se quedan aunque haya una categoría elegida) */
+  /** Los anuncios (si hay alguno; con una categoría elegida se pliegan) */
   | { type: "ads" }
   | { type: "categories" }
   /** "Todas las publicaciones" (o el nombre de la categoría elegida), sobre las normales */

@@ -34,10 +34,13 @@ const AL_EMPEZAR: Avances = Object.fromEntries(COMPRADORES.map((c) => [c.uid, nu
 export function SimulacionVendedor({
   recorrido,
   onSalir,
+  onElegir,
   onComprador,
 }: {
   recorrido: readonly Coordenada[];
   onSalir: () => void;
+  /** El ojo, sin nada que mostrar: abre la tarjeta para elegir */
+  onElegir: () => void;
   onComprador: () => void;
 }) {
   const { uid } = useSessionUser();
@@ -46,7 +49,7 @@ export function SimulacionVendedor({
   const colores = coloresMapa(isDark);
   const insets = useSafeAreaInsets();
   const control = useRef<ControlMapa>(null);
-  const { visible, alternar } = useVisibilidad();
+  const { visible, apareces, alternar } = useVisibilidad(onElegir);
   const [altoTarjeta, setAltoTarjeta] = useState(0);
   const [avances, setAvances] = useState<Avances>(AL_EMPEZAR);
 
@@ -97,7 +100,7 @@ export function SimulacionVendedor({
 
       <ControlesMapa
         isDark={isDark}
-        visible={visible}
+        visible={apareces}
         onSalir={onSalir}
         onVisibilidad={alternar}
         onUbicarme={() => control.current?.centrarEn(yo)}

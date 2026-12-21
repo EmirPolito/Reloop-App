@@ -3,6 +3,7 @@ import {
   deleteDoc,
   doc,
   getDocs,
+  getDocsFromServer,
   onSnapshot,
   orderBy,
   query,
@@ -35,18 +36,26 @@ function mapProducts(
     .filter((product): product is Product => product !== null);
 }
 
+function feedQuery() {
+  return query(collection(db, PRODUCTS), orderBy("creadoEn", "desc"));
+}
+
+/**
+ * Confirma con el servidor que las publicaciones están al día (falla sin conexión). Lo nuevo le
+ * llega a la suscripción de `subscribeProducts`.
+ */
+export async function syncProducts(): Promise<void> {
+  await getDocsFromServer(feedQuery());
+}
+
 /** Todas las publicaciones, de la más reciente a la más antigua, en tiempo real. */
 export function subscribeProducts(
   uid: string,
   onData: (products: Product[]) => void,
   onError: OnError,
 ): Unsubscribe {
-  const feed = query(
-    collection(db, PRODUCTS),
-    orderBy("creadoEn", "desc"),
-  );
   return onSnapshot(
-    feed,
+    feedQuery(),
     (snapshot) => onData(mapProducts(snapshot.docs, uid)),
     onError,
   );
@@ -63,8 +72,7 @@ export function subscribeProduct(
 ): Unsubscribe {
   return onSnapshot(
     doc(db, PRODUCTS, productId),
-    (snapshot) =>
-      onData(snapshot.exists() ? mapProduct(snapshot, uid) : null),
+    (snapshot) => onData(snapshot.exists() ? mapProduct(snapshot, uid) : null),
     onError,
   );
 }

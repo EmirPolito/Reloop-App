@@ -1,3 +1,4 @@
+import { LinearGradient } from "expo-linear-gradient";
 import { memo, useEffect } from "react";
 import { View } from "react-native";
 import Animated, {
@@ -7,23 +8,25 @@ import Animated, {
 } from "react-native-reanimated";
 
 import { PressableScale } from "@/components/PresionableEscala";
+import { AZULES_BANNER } from "@/constants/azulBanner";
 import { NavigationIcon } from "@/components/iconos/iconosBarraPerfil";
+import {
+  PolvoTarjeta,
+  useRelojPolvo,
+} from "@/features/crear-publicacion/components/PolvoTarjeta";
 import { APARECER, TAMANO_ICONO_CREAR, type Estilos } from "./estilos";
 
-/** Mismo fondo que el botón de enviar mensaje del chat; en modo oscuro va blanco */
-const COLOR_BOTON_ENVIAR = "#101010";
-const COLOR_BOTON_OSCURO = "#FFFFFF";
+/** Partículas de polvo por capa: pocas, el botón es chico */
+const PUNTOS_POLVO = 2;
 
-/** El botón redondo de crear, a la derecha de la cápsula: abre y cierra el menú de crear */
+/** El botón redondo de crear, a la derecha de la cápsula, con el degradado y el polvo del banner de Premium: abre y cierra el menú de crear */
 export const BotonCrear = memo(function BotonCrear({
   selected,
   onPress,
-  isDark,
   styles,
 }: {
   selected: boolean;
   onPress: () => void;
-  isDark: boolean;
   styles: Estilos;
 }) {
   const activo = useSharedValue(selected ? 1 : 0);
@@ -34,21 +37,17 @@ export const BotonCrear = memo(function BotonCrear({
   const inactiveStyle = useAnimatedStyle(() => ({ opacity: 1 - activo.get() }));
   const activeStyle = useAnimatedStyle(() => ({ opacity: activo.get() }));
 
-  // Claro: fondo negro e ícono blanco. Oscuro: fondo blanco e ícono negro
-  const colorIcono = isDark ? "#000000" : "#FFFFFF";
-  const colorInactivo = colorIcono;
-  const colorActivo = colorIcono;
+  const reloj = useRelojPolvo();
 
   return (
     <View style={[styles.sombra, styles.crearSombra]}>
-      <View
-        style={[
-          styles.crearCirculo,
-          {
-            backgroundColor: isDark ? COLOR_BOTON_OSCURO : COLOR_BOTON_ENVIAR,
-          },
-        ]}
+      <LinearGradient
+        colors={AZULES_BANNER}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 0 }}
+        style={styles.crearCirculo}
       >
+        <PolvoTarjeta semilla={3} reloj={reloj} puntos={PUNTOS_POLVO} />
         <PressableScale
           accessibilityRole="button"
           accessibilityState={{ selected }}
@@ -62,19 +61,19 @@ export const BotonCrear = memo(function BotonCrear({
               <NavigationIcon
                 name="add"
                 size={TAMANO_ICONO_CREAR}
-                color={colorInactivo}
+                color="#FFFFFF"
               />
             </Animated.View>
             <Animated.View style={[styles.iconoCapa, activeStyle]}>
               <NavigationIcon
                 name="add"
                 size={TAMANO_ICONO_CREAR}
-                color={colorActivo}
+                color="#FFFFFF"
               />
             </Animated.View>
           </View>
         </PressableScale>
-      </View>
+      </LinearGradient>
     </View>
   );
 });

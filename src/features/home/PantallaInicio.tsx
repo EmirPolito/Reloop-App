@@ -1,7 +1,14 @@
-import { memo, useCallback, useEffect, useMemo, useRef } from "react";
-import { Platform, StyleSheet, View } from "react-native";
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  Platform,
+  RefreshControl,
+  StyleSheet,
+  View,
+  type FlatList,
+} from "react-native";
 import Animated, {
   useAnimatedScrollHandler,
+  useAnimatedStyle,
   useDerivedValue,
   useReducedMotion,
   useSharedValue,
@@ -16,7 +23,7 @@ import {
   useBloqueoScroll,
 } from "@/components/bloqueoScroll";
 import { PausaBrilloContext } from "@/components/ui/InsigniaPremium";
-import { TRANSICION_MODULO } from "@/constants/animaciones";
+import { EASE_OUT, TRANSICION_MODULO } from "@/constants/animaciones";
 import type { CategoryId } from "@/features/marketplace/logica/tipos";
 import { ResultadosUsuarios } from "@/features/busqueda/components/ResultadosUsuarios";
 import { modoDeBusqueda } from "@/features/busqueda/logica/modoBusqueda";
@@ -33,7 +40,8 @@ import { useDuenosPremium } from "@/features/premium/hooks/useMembresia";
 import { useAnuncios } from "@/features/anuncios/hooks/useAnuncios";
 import { useAppTheme } from "@/components/tema/ProveedorTema";
 import { useProductCardWidth } from "@/hooks/useAnchoTarjetaPublicacion";
-import { ALTO_CABECERA, CabeceraInicio } from "./1-cabecera";
+import { showErrorAlert } from "@/utils/alertas";
+import { ALTO_CABECERA, CabeceraInicio, RADIO_HOJA } from "./1-cabecera";
 import { CategoriasInicio } from "./3-categorias";
 import { AnunciosInicio } from "./4-anuncios";
 import {
@@ -45,6 +53,8 @@ import {
   TransicionFiltroContext,
 } from "./6-filas";
 import { EsqueletoInicio } from "./7-esqueleto";
+import { JALON_COMPLETO, useRelojHeader } from "./components/FondoInicio";
+import { RuedaActualizar } from "./components/RuedaActualizar";
 import { coloresInicio, useEstilosInicio } from "./estilos";
 import {
   buildHomeFeedRows,
@@ -55,14 +65,20 @@ import {
 
 /** Aire arriba de los resultados de personas (modo "@") */
 const ESPACIO_ARRIBA_PERSONAS = 12;
-/** Aire entre el header y lo primero del inicio */
-const ESPACIO_ARRIBA = 6;
+/** Aire entre la orilla de la hoja y lo primero del inicio */
+const ESPACIO_ARRIBA = 16;
+/** La rueda de actualizar se ve al menos esto: si no, parpadea cuando no hay nada nuevo */
+const MINIMO_ACTUALIZANDO_MS = 900;
+/** En Android la lista no baja al jalar (no hay hueco): ahí se queda la del sistema */
+const CON_RUEDA_PROPIA = Platform.OS === "ios";
+/** Lo que la lista se queda abajo mientras se actualiza, para que se vea la rueda */
+const HUECO_RUEDA = 52;
+const MOVER_HUECO = { duration: 260, easing: EASE_OUT };
 
 /**
- * Pantalla de inicio: el header fijo (logo y campana) y, debajo, una sola lista: el buscador
- * en blanco y, desde la curva, la zona gris con las categorías, los anuncios, el título de la
- * sección y las publicaciones, que pasan por debajo del header (ver `README.md`). Las
- * pestañas siguen montadas al navegar, así que conserva el scroll.
+ * Pantalla de inicio: el header fijo, sobre azul, y debajo una hoja blanca (negra en oscuro)
+ * de esquinas redondeadas con una sola lista: los anuncios, las categorías, los títulos de cada
+ * sección y las publicaciones (ver `README.md`). Las pestañas siguen montadas al navegar, así que conserva el scroll.
  */
 export const PantallaInicio = memo(function PantallaInicio() {
   const { isDark } = useAppTheme();
@@ -75,7 +91,7 @@ export const PantallaInicio = memo(function PantallaInicio() {
     filters,
     universidad,
   } = useMarketplaceState();
-  const { toggleCategory, reload } = useMarketplaceActions();
+  const { toggleCategory, reload, refresh } = useMarketplaceActions();
   const toggleFavorite = useToggleFavorite();
   const { openProduct, openUserProfile } = useNavegacion();
   const anuncios = useAnuncios();
@@ -105,7 +121,7 @@ export const PantallaInicio = memo(function PantallaInicio() {
     [products],
   );
   const premium = useDuenosPremium(duenos);
-  // Los anuncios se quedan aunque haya una categoría elegida
+  // Con una categoría elegida siguen en la lista, pero plegados (`visible`)
   const conAnuncios = anuncios.length > 0;
   const rows = useMemo(
     () =>
@@ -135,14 +151,39 @@ export const PantallaInicio = memo(function PantallaInicio() {
   const { bloqueo, propsBloqueo } = useBloqueoScroll();
   // 1 mientras el dedo o la inercia mueven la lista
   const arrastre = useSharedValue(0);
-  // Scroll de la lista (hilo de UI): la transición del header lo sigue
-  const scrollY = useSharedValue(0);
+  // El polvo del header: se acelera al jalar para actualizar
+  const jalon = useSharedValue(0);
+  const actualizando = useSharedValue(0);
+  const { reloj, rapidez } = useRelojHeader(jalon, actualizando);
+  const hueco = useSharedValue(0);
+  const inicioGiro = useSharedValue(0);
+  const estiloHueco = useAnimatedStyle(() => ({
+    transform: [{ translateY: hueco.get() }],
+  }));
+  const [refrescando, setRefrescando] = useState(false);
+  const alActualizar = useCallback(async () => {
+    setRefrescando(true);
+    actualizando.set(1);
+    try {
+      await Promise.all([
+        // Tras un error la suscripción ya no está viva: hay que volver a abrirla
+        status === "error" ? reload() : refresh(),
+        new Promise((listo) => setTimeout(listo, MINIMO_ACTUALIZANDO_MS)),
+      ]);
+    } catch (error) {
+      showErrorAlert("No se pudo actualizar", error);
+    } finally {
+      setRefrescando(false);
+      actualizando.set(0);
+      hueco.set(withTiming(0, MOVER_HUECO));
+    }
+  }, [status, reload, refresh, actualizando, hueco]);
   // Los eventos de las filas horizontales (categorías, carruseles) también llegan aquí: se
   // ignoran en todos, o arrastrar una fila pausaba y redibujaba lo de la lista a medio gesto
   const alHacerScroll = useAnimatedScrollHandler({
     onScroll: (event) => {
       if (esScrollAnidado(event)) return;
-      scrollY.set(event.contentOffset.y);
+      jalon.set(Math.max(-event.contentOffset.y, 0));
     },
     onBeginDrag: (event) => {
       if (esScrollAnidado(event)) return;
@@ -152,6 +193,17 @@ export const PantallaInicio = memo(function PantallaInicio() {
       if (esScrollAnidado(event)) return;
       // En iOS, soltar sin velocidad no genera inercia (ni aviso de que terminó)
       if (Math.abs(event.velocity?.y ?? 0) < 0.05) arrastre.set(0);
+      // Se soltó con la rueda llena: la lista se queda un poco abajo mientras se actualiza
+      if (
+        CON_RUEDA_PROPIA &&
+        actualizando.get() === 0 &&
+        -event.contentOffset.y >= JALON_COMPLETO
+      ) {
+        actualizando.set(1);
+        inicioGiro.set(reloj.get());
+        hueco.set(withTiming(HUECO_RUEDA, MOVER_HUECO));
+        scheduleOnRN(alActualizar);
+      }
     },
     onMomentumBegin: (event) => {
       if (esScrollAnidado(event)) return;
@@ -193,6 +245,13 @@ export const PantallaInicio = memo(function PantallaInicio() {
     filtrando.current = false;
     filtro.set(withTiming(1, TRANSICION_MODULO.entrada));
   }, [activeCategory, filtro]);
+  // Al plegarse o abrirse los anuncios todo cambia de lugar: se vuelve arriba a la par, donde
+  // están las categorías
+  const lista = useRef<FlatList<HomeFeedRow>>(null);
+  const conCategoria = activeCategory !== null;
+  useEffect(() => {
+    lista.current?.scrollToOffset({ offset: 0, animated: true });
+  }, [conCategoria]);
 
   // Cada tipo de fila tiene su componente memorizado: aunque esta función se cree de nuevo,
   // las filas que no cambiaron no se vuelven a dibujar
@@ -209,7 +268,12 @@ export const PantallaInicio = memo(function PantallaInicio() {
         case "sectionTitle":
           return <TituloPublicaciones activeCategory={activeCategory} />;
         case "ads":
-          return <AnunciosInicio anuncios={anuncios} />;
+          return (
+            <AnunciosInicio
+              anuncios={anuncios}
+              visible={activeCategory === null}
+            />
+          );
         case "users":
           return (
             <ResultadosUsuarios
@@ -274,42 +338,58 @@ export const PantallaInicio = memo(function PantallaInicio() {
     <BloqueoScrollContext.Provider value={bloqueo}>
       <PausaBrilloContext.Provider value={pausa}>
         <TransicionFiltroContext.Provider value={filtro}>
-          <View style={[styles.pantalla, { backgroundColor: c.arriba }]}>
-            {/* Abajo, el gris de la zona de abajo: al estirar la lista al final no se ve blanco */}
+          <View style={[styles.pantalla, { backgroundColor: c.fondo }]}>
+            <CabeceraInicio reloj={reloj} rapidez={rapidez} arriba={arriba} />
             <View
-              pointerEvents="none"
-              style={[styles.mitadAbajo, { backgroundColor: c.abajo }]}
-            />
-            <Animated.FlatList
-              animatedProps={propsBloqueo}
-              // Empieza debajo de la hora (lo que pasa por ahí se recorta); el header fijo va
-              // encima y el contenido pasa por debajo de él
-              style={[estilos.lista, { marginTop: arriba }]}
-              data={rows}
-              keyExtractor={homeRowKey}
-              keyboardShouldPersistTaps="handled"
-              contentContainerStyle={[
-                estilos.contenido,
-                styles.contenido,
-                {
-                  backgroundColor: c.abajo,
-                  // Lo primero queda debajo del header fijo
-                  paddingTop:
-                    ALTO_CABECERA +
-                    (buscaUsuarios ? ESPACIO_ARRIBA_PERSONAS : ESPACIO_ARRIBA),
-                },
+              style={[
+                styles.hoja,
+                { marginTop: arriba + ALTO_CABECERA, backgroundColor: c.fondo },
               ]}
-              onScroll={alHacerScroll}
-              scrollEventThrottle={16}
-              renderItem={renderItem}
-              initialNumToRender={6}
-              maxToRenderPerBatch={4}
-              windowSize={7}
-              // En iOS recortar las vistas fuera de pantalla da parpadeos con tarjetas que
-              // tienen su propio scroll; en Android sí ayuda (es lo que hace por defecto)
-              removeClippedSubviews={Platform.OS === "android"}
-            />
-            <CabeceraInicio scrollY={scrollY} arriba={arriba} />
+            >
+              {CON_RUEDA_PROPIA ? (
+                <RuedaActualizar
+                  jalon={jalon}
+                  hueco={hueco}
+                  reloj={reloj}
+                  inicioGiro={inicioGiro}
+                  margen={ESPACIO_ARRIBA}
+                />
+              ) : null}
+              <Animated.FlatList
+                ref={lista}
+                animatedProps={propsBloqueo}
+                style={[estilos.lista, estiloHueco]}
+                data={rows}
+                keyExtractor={homeRowKey}
+                keyboardShouldPersistTaps="handled"
+                contentContainerStyle={[
+                  estilos.contenido,
+                  styles.contenido,
+                  {
+                    paddingTop: buscaUsuarios
+                      ? ESPACIO_ARRIBA_PERSONAS
+                      : ESPACIO_ARRIBA,
+                  },
+                ]}
+                onScroll={alHacerScroll}
+                scrollEventThrottle={16}
+                refreshControl={
+                  CON_RUEDA_PROPIA ? undefined : (
+                    <RefreshControl
+                      refreshing={refrescando}
+                      onRefresh={() => void alActualizar()}
+                    />
+                  )
+                }
+                renderItem={renderItem}
+                initialNumToRender={6}
+                maxToRenderPerBatch={4}
+                windowSize={7}
+                // En iOS recortar las vistas fuera de pantalla da parpadeos con tarjetas que
+                // tienen su propio scroll; en Android sí ayuda (es lo que hace por defecto)
+                removeClippedSubviews={Platform.OS === "android"}
+              />
+            </View>
           </View>
         </TransicionFiltroContext.Provider>
       </PausaBrilloContext.Provider>
@@ -319,13 +399,13 @@ export const PantallaInicio = memo(function PantallaInicio() {
 
 const styles = StyleSheet.create({
   pantalla: { flex: 1 },
-  mitadAbajo: {
-    position: "absolute",
-    left: 0,
-    right: 0,
-    bottom: 0,
-    height: "50%",
+  // Tapa el azul del header con sus esquinas de arriba redondeadas y recorta ahí la lista
+  hoja: {
+    flex: 1,
+    borderTopLeftRadius: RADIO_HOJA,
+    borderTopRightRadius: RADIO_HOJA,
+    overflow: "hidden",
   },
-  // Lo corto (cargando, sin publicaciones) también llena de gris hasta abajo
+  // Lo corto (cargando, sin publicaciones) también llena hasta abajo
   contenido: { flexGrow: 1 },
 });

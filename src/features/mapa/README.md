@@ -27,7 +27,9 @@ haber aceptado una vez; apagarlo borra tu posición y deja de rastrearte.
   colecciones `ubicaciones` y `posiciones` (grupo de colección) para limpiar lo que quede por
   un cierre brusco.
 - Solo se publica la posición de quien vende algo que se entrega en persona (`seEntregaEnCampus`:
-  todo menos servicios). Quien solo compra la publica únicamente mientras un vendedor debe
+  todo menos servicios) y eligió mostrarlo. Las publicaciones empiezan apagadas: se encienden en la
+  tarjeta "¿Qué quieres mostrar?" al entrar al mapa, y la elección se guarda en el teléfono
+  (`ocultosSegun`). Quien solo compra la publica únicamente mientras un vendedor debe
   responderle, y la app solo se la dibuja a ese vendedor.
 - `encuentros/{id}`: solicitud comprador → vendedor (`pendiente`, `aceptado`, `rechazado`,
   `cancelado`, `finalizado`) con el **punto de encuentro**, nunca la posición de nadie. Solo los

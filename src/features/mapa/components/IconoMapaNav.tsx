@@ -9,15 +9,15 @@ import Animated, {
   withTiming,
 } from "react-native-reanimated";
 
+import { AZUL_BANNER } from "@/constants/azulBanner";
 import { IconoMapaPlegadoLinea } from "./IconoMapa";
 
-const NARANJA = "#FF8A1F";
 /** Más claro que los demás iconos del nav */
 const GRIS = "#A8A8B0";
 /** Lo que tarda en apagarse (y otro tanto en encenderse) */
 const PARPADEO = { duration: 550, easing: Easing.inOut(Easing.quad) };
 
-/** El mapa del campus en el nav: parpadea en naranja mientras apareces en el mapa */
+/** El mapa del campus en el nav: parpadea en azul mientras apareces en el mapa */
 export function IconoMapaNav({
   size,
   activo,
@@ -41,7 +41,7 @@ export function IconoMapaNav({
 
   return (
     <Animated.View style={estilo}>
-      <IconoMapaPlegadoLinea size={size} color={activo ? NARANJA : GRIS} />
+      <IconoMapaPlegadoLinea size={size} color={activo ? AZUL_BANNER : GRIS} />
     </Animated.View>
   );
 }

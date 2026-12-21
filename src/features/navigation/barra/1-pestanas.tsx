@@ -6,6 +6,7 @@ import Animated, {
   type SharedValue,
 } from "react-native-reanimated";
 
+import { AZUL_BANNER } from "@/constants/azulBanner";
 import { NavigationIcon } from "@/components/iconos/iconosBarraPerfil";
 import type { Tab } from "@/features/navigation/logica/rutas";
 import {
@@ -74,7 +75,7 @@ export const BotonPestana = memo(function BotonPestana({
   posicion: SharedValue<number>;
   indicadorVisible: SharedValue<number>;
   showBadge: boolean;
-  /** Apareces en el mapa: su icono parpadea en naranja */
+  /** Apareces en el mapa: su icono parpadea en azul */
   mapaActivo: boolean;
   isDark: boolean;
   /** Solo para lectores de pantalla */
@@ -98,7 +99,6 @@ export const BotonPestana = memo(function BotonPestana({
   }));
 
   const colorInactivo = isDark ? "#A1A1AA" : "#52525B";
-  const colorActivo = isDark ? "#ffffffff" : "#101010";
   const IconoLinea = ICONOS_LINEA[tab.id];
 
   return (
@@ -132,15 +132,15 @@ export const BotonPestana = memo(function BotonPestana({
         </Animated.View>
         <Animated.View style={[styles.iconoCapa, activeStyle]}>
           {tab.id === "notificaciones" ? (
-            <IconoNotificacionRellena size={TAMANO_ICONO} color={colorActivo} />
+            <IconoNotificacionRellena size={TAMANO_ICONO} color={AZUL_BANNER} />
           ) : tab.id === "mapa" ? (
-            <IconoMapaPlegado size={TAMANO_ICONO} color={colorActivo} />
+            <IconoMapaPlegado size={TAMANO_ICONO} color={AZUL_BANNER} />
           ) : (
             <NavigationIcon
               name={tab.icon}
               selected
               size={TAMANO_ICONO}
-              color={colorActivo}
+              color={AZUL_BANNER}
             />
           )}
         </Animated.View>

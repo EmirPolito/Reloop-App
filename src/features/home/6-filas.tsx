@@ -6,6 +6,11 @@ import Animated, {
 } from "react-native-reanimated";
 
 import { useBloquearListaAlArrastrar } from "@/components/bloqueoScroll";
+import {
+  IconoEscudoPremium,
+  IconoGrafica,
+} from "@/components/iconos/iconosPublicacion";
+import { useAppTheme } from "@/components/tema/ProveedorTema";
 import { Text } from "@/components/ui/Texto";
 import { MAX_CONTENT_WIDTH } from "@/constants/medidas";
 
@@ -118,24 +123,28 @@ export const TituloPublicaciones = memo(function TituloPublicaciones({
   activeCategory: CategoryId | null;
 }) {
   const estilos = useEstilosInicio();
+  const { isDark } = useAppTheme();
   return (
     <ConTransicionFiltro>
-      <Text
-        accessibilityRole="header"
-        numberOfLines={1}
-        style={[estilos.tituloSeccion, estilosDestacadas.titulo]}
-      >
-        {activeCategory ? (
-          <Text style={estilosDestacadas.negrita}>
-            {categoryFor(activeCategory).label}
-          </Text>
-        ) : (
-          <>
-            Todas las{" "}
-            <Text style={estilosDestacadas.negrita}>publicaciones</Text>
-          </>
-        )}
-      </Text>
+      <View style={estilosDestacadas.encabezado}>
+        <IconoGrafica size={20} color={isDark ? "#F5F4FA" : "#000000"} />
+        <Text
+          accessibilityRole="header"
+          numberOfLines={1}
+          style={[estilos.tituloSeccion, estilosDestacadas.titulo]}
+        >
+          {activeCategory ? (
+            <Text style={estilosDestacadas.negrita}>
+              {categoryFor(activeCategory).label}
+            </Text>
+          ) : (
+            <>
+              Todas las{" "}
+              <Text style={estilosDestacadas.negrita}>publicaciones</Text>
+            </>
+          )}
+        </Text>
+      </View>
     </ConTransicionFiltro>
   );
 });
@@ -167,13 +176,16 @@ export const FilaDestacadas = memo(
     const alArrastrar = useBloquearListaAlArrastrar();
     return (
       <ConTransicionFiltro>
-        <Text
-          accessibilityRole="header"
-          style={[estilos.tituloSeccion, estilosDestacadas.titulo]}
-        >
-          Publicaciones{" "}
-          <Text style={estilosDestacadas.negrita}>destacadas</Text>
-        </Text>
+        <View style={estilosDestacadas.encabezado}>
+          <IconoEscudoPremium size={22} />
+          <Text
+            accessibilityRole="header"
+            style={[estilos.tituloSeccion, estilosDestacadas.titulo]}
+          >
+            Publicaciones{" "}
+            <Text style={estilosDestacadas.negrita}>destacadas</Text>
+          </Text>
+        </View>
         <Animated.ScrollView
           horizontal
           showsHorizontalScrollIndicator={false}
@@ -219,6 +231,11 @@ const estilosDestacadas = StyleSheet.create({
   titulo: {
     fontFamily: "Inter_400Regular",
     fontWeight: "400",
+  },
+  encabezado: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 5,
     marginBottom: 14,
   },
   negrita: { fontFamily: "Inter_700Bold", fontWeight: "700" },

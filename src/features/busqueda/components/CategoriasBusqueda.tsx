@@ -1,62 +1,130 @@
 import { Image } from "expo-image";
+import { LinearGradient } from "expo-linear-gradient";
 import { memo } from "react";
 import { StyleSheet, View } from "react-native";
 
 import { PressableScale } from "@/components/PresionableEscala";
+import { Text } from "@/components/ui/Texto";
+import {
+  ORDEN_TARJETAS,
+  TARJETAS_CATEGORIA,
+} from "@/constants/tarjetasCategoria";
+import {
+  PolvoTarjeta,
+  useRelojPolvo,
+} from "@/features/crear-publicacion/components/PolvoTarjeta";
 import { categoryFor } from "@/features/marketplace/logica/categorias";
 import type { CategoryId } from "@/features/marketplace/logica/tipos";
 import { portadaCategoria } from "../logica/precargaPortadas";
 
 /** Separación entre tarjetas, de lado y hacia abajo */
-const SEPARACION = 12;
-/** Proporción de las imágenes (321 × 199) */
-const PROPORCION = 321 / 199;
+const SEPARACION = 11;
+/** Lo que se salen del margen de la pantalla a cada lado: así son más anchas */
+const FUERA_DEL_MARGEN = 6;
+const ALTO_TARJETA = 78;
+/** Las imágenes, respecto a las de crear publicación (ahí la tarjeta ocupa todo el ancho) */
+const ESCALA_IMAGEN = 0.63;
+/** La de intercambios es más ancha: más grande tocaría el nombre */
+const ESCALA_INTERCAMBIOS = 0.57;
 
-/** De dos en dos, en este orden */
-const FILAS: CategoryId[][] = [
-  ["mascota", "cambio"],
-  ["donacion", "servicio"],
-  ["comida", "venta"],
-];
-
-/** Categorías en tarjetas con imagen, de dos en dos; al presionar crecen apenas (1.03) */
+/**
+ * Categorías de dos en dos, con el diseño de las tarjetas de crear publicación pero sin
+ * descripción: el nombre arriba a la izquierda y la imagen abajo a la derecha
+ */
 export const CategoriasBusqueda = memo(function CategoriasBusqueda({
   onElegirCategoria,
 }: {
   onElegirCategoria: (categoria: CategoryId) => void;
 }) {
+  const reloj = useRelojPolvo();
   return (
     <View style={styles.contenedor}>
-      {FILAS.map((fila) => (
-        <View key={fila.join()} style={styles.fila}>
-          {fila.map((id) => (
-            <PressableScale
-              key={id}
-              scaleTo={1.03}
-              duration={180}
-              onPress={() => onElegirCategoria(id)}
-              accessibilityRole="button"
-              accessibilityLabel={categoryFor(id).label}
-              style={styles.tarjeta}
+      {ORDEN_TARJETAS.map((id) => {
+        const { colores, medida } = TARJETAS_CATEGORIA[id];
+        const nombre = categoryFor(id).label;
+        const escala = id === "cambio" ? ESCALA_INTERCAMBIOS : ESCALA_IMAGEN;
+        return (
+          <PressableScale
+            key={id}
+            scaleTo={0.97}
+            onPress={() => onElegirCategoria(id)}
+            accessibilityRole="button"
+            accessibilityLabel={nombre}
+            style={styles.tarjeta}
+          >
+            <LinearGradient
+              colors={colores}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 1, y: 0 }}
+              style={styles.fondo}
             >
-              <Image
-                source={portadaCategoria(id)}
-                contentFit="cover"
-                cachePolicy="memory"
-                transition={0}
-                style={styles.imagen}
+              <PolvoTarjeta
+                semilla={nombre.charCodeAt(0) + nombre.charCodeAt(1)}
+                reloj={reloj}
+                puntos={7}
               />
-            </PressableScale>
-          ))}
-        </View>
-      ))}
+              <View
+                style={[
+                  styles.imagen,
+                  id === "servicio" && styles.imagenServicio,
+                ]}
+              >
+                <Image
+                  source={portadaCategoria(id)}
+                  contentFit="contain"
+                  cachePolicy="memory"
+                  transition={0}
+                  style={{
+                    width: medida.width * escala,
+                    height: medida.height * escala,
+                    marginTop: (medida.marginTop ?? 0) * escala,
+                    marginLeft: (medida.marginLeft ?? 0) * escala,
+                  }}
+                />
+              </View>
+              <Text numberOfLines={1} style={styles.nombre}>
+                {nombre}
+              </Text>
+            </LinearGradient>
+          </PressableScale>
+        );
+      })}
     </View>
   );
 });
 
 const styles = StyleSheet.create({
-  contenedor: { gap: SEPARACION },
-  fila: { flexDirection: "row", gap: SEPARACION },
-  tarjeta: { flex: 1 },
-  imagen: { width: "100%", aspectRatio: PROPORCION, borderRadius: 18 },
+  contenedor: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: SEPARACION,
+    marginHorizontal: -FUERA_DEL_MARGEN,
+  },
+  // Dos por fila: ninguna cabe tres veces y crecen parejo hasta llenarla
+  tarjeta: { flexBasis: "40%", flexGrow: 1 },
+  fondo: {
+    height: ALTO_TARJETA,
+    borderRadius: 18,
+    overflow: "hidden",
+    paddingLeft: 14,
+    paddingTop: 10,
+  },
+  nombre: {
+    fontFamily: "Inter_600SemiBold",
+    fontSize: 13.5,
+    letterSpacing: -0.3,
+    color: "#FFFFFF",
+  },
+  // Debajo del nombre: nunca se tocan
+  imagen: {
+    position: "absolute",
+    right: 2,
+    bottom: 4,
+    width: 78,
+    height: 62,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  // Un poco más arriba y a la izquierda que las demás
+  imagenServicio: { right: 7, bottom: 9 },
 });

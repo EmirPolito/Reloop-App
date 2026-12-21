@@ -5,31 +5,28 @@ import { useAppTheme } from "@/components/tema/ProveedorTema";
 import { PRODUCT_GRID_GAP } from "@/constants/medidas";
 
 /**
- * Colores del inicio: `arriba` (el header) y `abajo` (el resto) son el mismo gris claro.
+ * Colores del inicio: `fondo` es el de la hoja con el contenido; detrás del header va el azul
+ * (`components/FondoInicio.tsx`). `marca` es la categoría elegida y la pastilla de los anuncios.
  */
 export function coloresInicio(isDark: boolean) {
   return isDark
     ? {
-        arriba: "#222225",
-        abajo: "#222225",
+        fondo: "#000000",
         texto: "#F5F4FA",
         suave: "#A1A1AA",
         campo: "#2E2E33",
         tarjeta: "#2E2E33",
         acento: "#4DA3FF",
-        /** Fondo de la categoría elegida */
-        seleccion: "#2E2E33",
+        marca: "#2A2A2E",
       }
     : {
-        arriba: "#F7F7F9",
-        abajo: "#F7F7F9",
+        fondo: "#FFFFFF",
         texto: "#23242C",
         suave: "#828690",
         campo: "#FFFFFF",
         tarjeta: "#FFFFFF",
         acento: "#2B8FF7",
-        /** Fondo de la categoría elegida */
-        seleccion: "#EBEBEF",
+        marca: "#F0F1F4",
       };
 }
 

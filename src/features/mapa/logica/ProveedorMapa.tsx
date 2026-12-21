@@ -26,7 +26,14 @@ import {
   subscribeConfigMapa,
   subscribeMiembroUtsv,
 } from "./repositorioMapa";
-import { CONFIG_SIN_ACTIVAR, idOpcion, productosEnMapa, seEntregaEnCampus } from "./reglasMapa";
+import {
+  CONFIG_SIN_ACTIVAR,
+  elegirMostrar,
+  ocultosSegun,
+  productosEnMapa,
+  seEntregaEnCampus,
+  type EleccionMapa,
+} from "./reglasMapa";
 import type {
   ConfigMapa,
   Encuentro,
@@ -44,13 +51,15 @@ interface EstadoMapa {
   preguntarAlVolver: boolean;
   permiso: PermisoSistema;
   serviciosActivos: boolean;
+  /** Alguien puede verte: estás visible y muestras algo, o tienes un encuentro */
+  apareces: boolean;
   /** Última posición propia (solo mientras se rastrea) */
   posicion: PosicionPropia | null;
   senal: SenalGps;
   encuentros: Encuentro[];
   /** Mis publicaciones que se entregan en el campus */
   misPublicaciones: Product[];
-  /** De ellas, las que (o cuyas opciones) decidí no mostrar; `null` mientras se leen */
+  /** De ellas, las que (o cuyas opciones) no elegí mostrar; `null` mientras se leen */
   ocultos: readonly string[] | null;
 }
 
@@ -75,9 +84,12 @@ interface AccionesMapa {
 const EstadoContext = createContext<EstadoMapa | null>(null);
 const AccionesContext = createContext<AccionesMapa | null>(null);
 
-function claveOcultos(uid: string): string {
-  return `mapa:ocultos:${uid}`;
+function claveEleccion(uid: string): string {
+  return `mapa:mostrar:${uid}`;
 }
+
+/** Nadie sale en el mapa hasta que elige qué mostrar */
+const SIN_ELEGIR: EleccionMapa = { mostradas: [], opcionesOcultas: [] };
 
 /** Marca en el teléfono: apagó el interruptor del perfil */
 function clavePreguntar(uid: string): string {
@@ -168,25 +180,24 @@ export function MapaProvider({ children }: PropsWithChildren) {
     [products, uid],
   );
   // Se recuerda en el teléfono y viaja con la posición visible
-  const [leidos, setLeidos] = useState<{ uid: string; ocultos: string[] } | null>(null);
+  const [leidos, setLeidos] = useState<{ uid: string; eleccion: EleccionMapa } | null>(null);
   useEffect(() => {
     let vigente = true;
-    AsyncStorage.getItem(claveOcultos(uid))
-      .then((texto) => (texto ? (JSON.parse(texto) as string[]) : []))
-      .catch(() => [])
-      .then((ocultos) => {
-        if (vigente) setLeidos({ uid, ocultos });
+    AsyncStorage.getItem(claveEleccion(uid))
+      .then((texto) => (texto ? (JSON.parse(texto) as EleccionMapa) : SIN_ELEGIR))
+      .catch(() => SIN_ELEGIR)
+      .then((eleccion) => {
+        if (vigente) setLeidos({ uid, eleccion });
       });
     return () => {
       vigente = false;
     };
   }, [uid]);
-  const ocultos = leidos?.uid === uid ? leidos.ocultos : null;
-  // Sin lo que ya no existe
-  const ocultosActuales = useMemo(() => {
-    const ids = misPublicaciones.flatMap((p) => [p.id, ...p.options.map((o) => idOpcion(p.id, o.id))]);
-    return (ocultos ?? []).filter((id) => ids.includes(id));
-  }, [misPublicaciones, ocultos]);
+  const eleccion = leidos?.uid === uid ? leidos.eleccion : null;
+  const ocultos = useMemo(
+    () => (eleccion ? ocultosSegun(misPublicaciones, eleccion) : null),
+    [misPublicaciones, eleccion],
+  );
   const vende = ocultos !== null && productosEnMapa(misPublicaciones, ocultos).length > 0;
   const esperaRespuesta = encuentrosActuales.some(
     (e) => e.estado === "pendiente" && e.compradorId === uid,
@@ -194,13 +205,14 @@ export function MapaProvider({ children }: PropsWithChildren) {
 
   const concedido = permiso === "concedido";
   const visible = configActual.visible && concedido;
+  const apareces = visible && (vende || esperaRespuesta || enMarcha.length > 0);
   const rastrear =
     SOPORTADO && miembro && appActiva && concedido && (visible || enMarcha.length > 0);
   const { posicion, senal } = useRastreo({
     uid,
     rastrear,
     visible: visible && appActiva && (vende || esperaRespuesta),
-    ocultos: ocultosActuales,
+    ocultos: ocultos ?? misPublicaciones.map((p) => p.id),
     encuentros: appActiva ? enMarcha : [],
   });
 
@@ -230,12 +242,13 @@ export function MapaProvider({ children }: PropsWithChildren) {
 
   const guardarOcultos = useCallback(
     (nuevos: string[]) => {
-      setLeidos({ uid, ocultos: nuevos });
-      AsyncStorage.setItem(claveOcultos(uid), JSON.stringify(nuevos)).catch((error) =>
+      const nueva = elegirMostrar(misPublicaciones, eleccion ?? SIN_ELEGIR, nuevos);
+      setLeidos({ uid, eleccion: nueva });
+      AsyncStorage.setItem(claveEleccion(uid), JSON.stringify(nueva)).catch((error) =>
         console.warn("No se pudo guardar qué mostrar en el mapa.", error),
       );
     },
-    [uid],
+    [uid, misPublicaciones, eleccion],
   );
 
   const estado = useMemo<EstadoMapa>(
@@ -247,6 +260,7 @@ export function MapaProvider({ children }: PropsWithChildren) {
       preguntarAlVolver: preguntarAlVolver === true,
       permiso,
       serviciosActivos,
+      apareces,
       posicion,
       senal,
       encuentros: encuentrosActuales,
@@ -261,6 +275,7 @@ export function MapaProvider({ children }: PropsWithChildren) {
       preguntarAlVolver,
       permiso,
       serviciosActivos,
+      apareces,
       posicion,
       senal,
       encuentrosActuales,

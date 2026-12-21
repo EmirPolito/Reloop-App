@@ -14,6 +14,7 @@ import { scheduleOnRN } from "react-native-worklets";
 
 import { BloqueoScrollContext } from "@/components/bloqueoScroll";
 import { useAppTheme } from "@/components/tema/ProveedorTema";
+import { Text } from "@/components/ui/Texto";
 import { MAX_CONTENT_WIDTH } from "@/constants/medidas";
 import {
   PROPORCION_ANUNCIO,
@@ -21,6 +22,7 @@ import {
 } from "@/features/anuncios/components/TarjetaAnuncio";
 import type { Anuncio } from "@/features/anuncios/logica/reglasAnuncio";
 import { useNavegacion } from "@/features/navigation/hooks/useNavegacion";
+import { coloresInicio } from "./estilos";
 
 /** Margen de la lista del inicio a cada lado */
 const MARGEN_LISTA = 16;
@@ -44,13 +46,10 @@ const CAMBIO = { duration: 560, easing: Easing.out(Easing.cubic) };
 const AUTOMATICO = { duration: 1000, easing: Easing.inOut(Easing.cubic) };
 /** Al no pasar, vuelve a su lugar */
 const REGRESO = { duration: 260, easing: Easing.out(Easing.cubic) };
+/** Al elegir o quitar una categoría: se pliegan y se abren suave */
+const PLEGAR = { duration: 320, easing: Easing.inOut(Easing.cubic) };
 /** Lo que gira la tarjeta en lo más lejos de su salida */
 const GIRO = 7;
-/** Puntos de abajo: como máximo tres */
-const MAX_PUNTOS = 3;
-const LADO_PUNTO = 7;
-/** El punto del anuncio que se ve: un poco más ancho */
-const ANCHO_ACTIVO = 16;
 
 /** Módulo que siempre da de 0 a n (también con negativos) */
 function modulo(a: number, n: number) {
@@ -63,13 +62,18 @@ function modulo(a: number, n: number) {
  * dos más que asoman por arriba (abajo no se ve nada). Al pasar, el de enfrente sale de lado
  * (en zigzag: uno a la izquierda, el siguiente a la derecha, o hacia donde lo arrastres) y
  * vuelve al fondo de la pila, así que siempre se ven los mismos. Pasan solos cada pocos
- * segundos y abajo van los puntos que indican en cuál vas.
+ * segundos y abajo va una pastilla que dice en cuál vas (1/3).
  */
 export const AnunciosInicio = memo(function AnunciosInicio({
   anuncios,
+  visible,
 }: {
   anuncios: Anuncio[];
+  /** Si no, se pliegan sin desmontarse: al regresar no se vuelven a cargar ni parpadean */
+  visible: boolean;
 }) {
+  const { isDark } = useAppTheme();
+  const c = coloresInicio(isDark);
   const { width } = useWindowDimensions();
   const { openUserProfile } = useNavegacion();
   const bloqueo = useContext(BloqueoScrollContext);
@@ -111,9 +115,21 @@ export const AnunciosInicio = memo(function AnunciosInicio({
     [progreso],
   );
 
+  const abierto = useSharedValue(visible ? 1 : 0);
+  const altoTotal = useSharedValue(0);
+  useEffect(() => {
+    abierto.set(withTiming(visible ? 1 : 0, PLEGAR));
+  }, [visible, abierto]);
+  const plegado = useAnimatedStyle(() => {
+    const v = abierto.get();
+    // Abiertos del todo miden lo suyo y no se recortan (al pasar, salen de lado)
+    if (v === 1) return { height: "auto", opacity: 1, overflow: "visible" };
+    return { height: altoTotal.get() * v, opacity: v, overflow: "hidden" };
+  });
+
   // Movimiento automático, en zigzag
   useEffect(() => {
-    if (total < 2) return;
+    if (total < 2 || !visible) return;
     const reloj = setInterval(() => {
       if (arrastrando.get() === 1 || presionado.get() === 1) return;
       if (tocado.get() === 1) {
@@ -125,7 +141,7 @@ export const AnunciosInicio = memo(function AnunciosInicio({
       pasar(actual, true);
     }, CADA_MS);
     return () => clearInterval(reloj);
-  }, [total, progreso, arrastrando, presionado, tocado, lado, pasar]);
+  }, [total, visible, progreso, arrastrando, presionado, tocado, lado, pasar]);
 
   // De lado se arrastra el de enfrente (hacia cualquier lado pasa al siguiente); de arriba a
   // abajo sigue moviéndose el inicio
@@ -180,42 +196,51 @@ export const AnunciosInicio = memo(function AnunciosInicio({
     .sort((a, b) => b.atras - a.atras);
 
   return (
-    <View style={styles.zona}>
-      <GestureDetector gesture={arrastre}>
-        <View accessibilityLabel="Anuncios" style={{ height: alto + arriba }}>
-          {orden.map(({ anuncio, i }) => (
-            <CapaAnuncio
-              key={anuncio.id}
-              indice={i}
-              total={total}
-              progreso={progreso}
-              lado={lado}
-              ancho={ancho}
-              arriba={arriba}
-            >
-              <TarjetaAnuncio
-                anuncio={anuncio}
+    <Animated.View
+      accessibilityElementsHidden={!visible}
+      importantForAccessibility={visible ? "auto" : "no-hide-descendants"}
+      style={plegado}
+    >
+      <View
+        onLayout={(e) => altoTotal.set(e.nativeEvent.layout.height)}
+        style={styles.zona}
+      >
+        <GestureDetector gesture={arrastre}>
+          <View accessibilityLabel="Anuncios" style={{ height: alto + arriba }}>
+            {orden.map(({ anuncio, i }) => (
+              <CapaAnuncio
+                key={anuncio.id}
+                indice={i}
+                total={total}
+                progreso={progreso}
+                lado={lado}
                 ancho={ancho}
-                onAbrirPerfil={openUserProfile}
-              />
-            </CapaAnuncio>
-          ))}
-        </View>
-      </GestureDetector>
+                arriba={arriba}
+              >
+                <TarjetaAnuncio
+                  anuncio={anuncio}
+                  ancho={ancho}
+                  onAbrirPerfil={openUserProfile}
+                />
+              </CapaAnuncio>
+            ))}
+          </View>
+        </GestureDetector>
 
-      {total > 1 ? (
-        <View
-          pointerEvents="none"
-          accessibilityElementsHidden
-          importantForAccessibility="no-hide-descendants"
-          style={styles.puntos}
-        >
-          {Array.from({ length: Math.min(total, MAX_PUNTOS) }, (_, i) => (
-            <Punto key={i} indice={i} total={total} progreso={progreso} />
-          ))}
-        </View>
-      ) : null}
-    </View>
+        {total > 1 ? (
+          <View
+            pointerEvents="none"
+            accessibilityElementsHidden
+            importantForAccessibility="no-hide-descendants"
+            style={[styles.pastilla, { backgroundColor: c.marca }]}
+          >
+            <Text
+              style={[styles.numero, { color: c.texto }]}
+            >{`${frente + 1}/${total}`}</Text>
+          </View>
+        ) : null}
+      </View>
+    </Animated.View>
   );
 });
 
@@ -291,59 +316,23 @@ function CapaAnuncio({
   );
 }
 
-/**
- * Un punto: se estira mientras su anuncio está enfrente. Con más de tres anuncios, el primero
- * y el último tienen su punto y todos los de en medio comparten el del centro.
- */
-function Punto({
-  indice,
-  total,
-  progreso,
-}: {
-  indice: number;
-  total: number;
-  progreso: SharedValue<number>;
-}) {
-  const { isDark } = useAppTheme();
-  const estilo = useAnimatedStyle(() => {
-    const q = modulo(progreso.get(), total);
-    let enPuntos = q;
-    if (q > total - 1) {
-      // Del último al primero
-      enPuntos = Math.min(total, MAX_PUNTOS) - 1;
-      enPuntos *= total - q;
-    } else if (total > MAX_PUNTOS) {
-      if (q <= 1) enPuntos = q;
-      else if (q >= total - 2) enPuntos = q - (total - MAX_PUNTOS);
-      else enPuntos = 1;
-    }
-    const cerca = Math.abs(enPuntos - indice);
-    return {
-      width: interpolate(cerca, [0, 1], [ANCHO_ACTIVO, LADO_PUNTO], "clamp"),
-      opacity: interpolate(cerca, [0, 1], [1, 0.3], "clamp"),
-    };
-  });
-  return (
-    <Animated.View
-      style={[
-        styles.punto,
-        { backgroundColor: isDark ? "#FFFFFF" : "#1C1C1E" },
-        estilo,
-      ]}
-    />
-  );
-}
-
 const styles = StyleSheet.create({
-  zona: { marginTop: 10 },
+  // El aire de abajo es suyo: se pliega con ellos
+  zona: { paddingTop: 10, paddingBottom: 15 },
   // Encoge desde arriba: así la de atrás asoma por arriba y abajo no se ve
   capa: { position: "absolute", left: 0, transformOrigin: "top center" },
-  puntos: {
-    flexDirection: "row",
-    justifyContent: "center",
-    alignItems: "center",
-    gap: 6,
+  // Esquinas apenas redondeadas
+  pastilla: {
+    alignSelf: "center",
     marginTop: 12,
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 7,
   },
-  punto: { height: LADO_PUNTO, borderRadius: LADO_PUNTO / 2 },
+  // Cifras del mismo ancho: la pastilla no cambia de tamaño al pasar
+  numero: {
+    fontFamily: "Inter_600SemiBold",
+    fontSize: 12,
+    fontVariant: ["tabular-nums"],
+  },
 });

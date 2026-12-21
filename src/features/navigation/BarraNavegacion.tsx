@@ -43,7 +43,7 @@ export function BarraNavegacion() {
   // El mapa del campus es solo para miembros UTSV
   const mapaDisponible = useMapaDisponible();
   const { uid } = useSessionUser();
-  const { encuentros, config, permiso } = useMapa();
+  const { encuentros, apareces } = useMapa();
   const solicitudPendiente = encuentros.some(
     (e) => e.estado === "pendiente" && e.vendedorId === uid,
   );
@@ -117,7 +117,7 @@ export function BarraNavegacion() {
         onOpenMap={alAbrirMapa}
         mapaDisponible={mapaDisponible}
         // Con la barra oculta no hace falta animar su icono
-        mapaActivo={visible && config.visible && permiso === "concedido"}
+        mapaActivo={visible && apareces}
         avisarMapa={solicitudPendiente}
         isDark={isDark}
         hasUnreadChats={hayChatsSinLeer}

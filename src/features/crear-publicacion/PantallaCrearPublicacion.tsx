@@ -138,8 +138,15 @@ export function PantallaCrearPublicacion() {
           showsVerticalScrollIndicator={false}
           contentContainerStyle={[
             styles.createContent,
-            // Sin barra de navegación en esta pantalla: abajo solo la zona segura y un margen
-            { paddingTop: altoCabecera, paddingBottom: insets.bottom + 24 },
+            // Sin barra de navegación en esta pantalla: abajo solo la zona segura y un margen. Al
+            // elegir qué crear, lo justo para que la última tarjeta no toque la raya del iPhone
+            {
+              paddingTop: altoCabecera,
+              paddingBottom:
+                step === "category"
+                  ? Math.max(insets.bottom - 10, 16)
+                  : insets.bottom + 24,
+            },
           ]}
         >
           {step === "category" ? (

@@ -21,12 +21,15 @@ export function AvatarVendedor({
   fallbackName,
   size,
   ajusteInsignia,
+  sinInsignia = false,
 }: {
   ownerId: string;
   /** Nombre de la publicación, mientras llega el del perfil */
   fallbackName: string;
   size: number;
   ajusteInsignia?: { escala: number; right: number; bottom: number };
+  /** Sin la insignia de Premium, aunque la tenga */
+  sinInsignia?: boolean;
 }) {
   const { styles } = useAppTheme();
   const perfil = usePerfilDe(ownerId);
@@ -51,7 +54,7 @@ export function AvatarVendedor({
       orb={perfil?.orb ?? null}
       name={perfil?.name ?? fallbackName}
       size={size}
-      premium={premium}
+      premium={premium && !sinInsignia}
       ajusteInsignia={ajusteInsignia}
     />
   );

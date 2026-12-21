@@ -9,7 +9,7 @@ Los archivos numerados siguen el orden de la pantalla: la cabecera arriba y, deb
 | Archivo                         | Qué tiene                                                                                                                                |
 | ------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
 | `PantallaBusqueda.tsx`          | El archivo que junta todo: el texto, la categoría, la entrada y salida del módulo, y cuál vista se muestra. **Empieza por aquí.**        |
-| `1-cabecera.tsx`                | Lo fijo de arriba: volver, el buscador con frases animadas, las píldoras de categorías (con resultados) y la neblina borrosa.            |
+| `1-cabecera.tsx`                | Lo fijo de arriba: volver, el buscador con frases animadas, las píldoras de categorías (con resultados) y la neblina suave.              |
 | `2-sin-texto.tsx`               | Sin texto: las búsquedas recientes (se quitan con efecto de polvo y las de abajo suben suave) y las ideas de qué buscar.                 |
 | `3-resultados.tsx`              | Con texto o categoría: las publicaciones que coinciden, de dos en dos.                                                                   |
 | `4-personas.tsx`                | Con "@" al inicio: las personas que coinciden.                                                                                           |
@@ -39,4 +39,4 @@ Piezas de `components/`:
 
 - **Frases o ideas:** `logica/frasesBusqueda.ts`.
 - **Duración del polvo o del acomodo de recientes:** `DURACION_POLVO` y `DURACION_ACOMODO` en `2-sin-texto.tsx`.
-- **Neblina de la cabecera:** `TRAMO_NEBLINA` y los cálculos de `altoNeblina` en `1-cabecera.tsx`. El efecto en sí está en `src/components/ui/NeblinaDesenfocada.tsx`.
+- **Neblina de la cabecera:** `BAJO_CORTE` y `DESVANECE` (sin píldoras), `CORTE_PILDORAS` y `COLA_PILDORAS` (con píldoras) en `1-cabecera.tsx`. El efecto en sí está en `src/components/ui/Neblina.tsx` (`suave`).

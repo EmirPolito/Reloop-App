@@ -18,6 +18,7 @@ import {
   removeFavorites,
   reportProduct as saveReport,
   setFavorite as saveFavorite,
+  syncProducts,
 } from "./repositorioPublicaciones";
 import type { CategoryId, Product } from "./tipos";
 import { UNIVERSIDAD_PROPIA } from "./universidades";
@@ -48,6 +49,8 @@ interface MarketplaceActions {
   clearFilters: () => void;
   /** Vuelve a cargar las publicaciones después de un error. */
   reload: () => void;
+  /** Pone al día las publicaciones sin quitar las que ya se ven (jalar para actualizar). */
+  refresh: () => Promise<void>;
 }
 
 const MarketplaceStateContext = createContext<MarketplaceState | null>(null);
@@ -104,6 +107,7 @@ export function MarketplaceProvider({ children }: PropsWithChildren) {
       clearCategory: () => dispatchFilters({ type: "categoryCleared" }),
       clearFilters: () => dispatchFilters({ type: "filtersCleared" }),
       reload,
+      refresh: syncProducts,
     }),
     [uid, favoritesRef, reload],
   );

@@ -1,7 +1,12 @@
-import { memo } from "react";
+import { useFocusEffect } from "expo-router";
+import { memo, useCallback } from "react";
 import { StyleSheet, View } from "react-native";
 import Animated, {
+  cancelAnimation,
+  Easing,
   useAnimatedStyle,
+  useSharedValue,
+  withTiming,
   type SharedValue,
 } from "react-native-reanimated";
 
@@ -16,6 +21,8 @@ const SUBE = 7;
  */
 const CAPAS = 6;
 const PUNTOS_POR_CAPA = 14;
+/** En segundos: el reloj avanza parejo mientras la pantalla está abierta */
+const UNA_HORA = 3600;
 
 /** Número de 0 a 1, siempre el mismo para la misma entrada */
 function azar(n: number) {
@@ -24,20 +31,46 @@ function azar(n: number) {
   return x - Math.floor(x);
 }
 
-/** El polvo brillante del banner de Premium, para el fondo de una tarjeta de crear */
+/** El reloj del polvo de todas las tarjetas de una pantalla; se detiene al salir de ella */
+export function useRelojPolvo() {
+  const reloj = useSharedValue(0);
+  useFocusEffect(
+    useCallback(() => {
+      reloj.set(
+        withTiming(reloj.get() + UNA_HORA, {
+          duration: UNA_HORA * 1000,
+          easing: Easing.linear,
+        }),
+      );
+      return () => cancelAnimation(reloj);
+    }, [reloj]),
+  );
+  return reloj;
+}
+
+/** El polvo brillante del banner de Premium, para el fondo de una tarjeta de categoría */
 export const PolvoTarjeta = memo(function PolvoTarjeta({
   semilla,
   reloj,
+  puntos = PUNTOS_POR_CAPA,
 }: {
   /** Distinta en cada tarjeta, para que no brillen igual */
   semilla: number;
   /** Segundos que lleva la animación, compartidos por todas las tarjetas */
   reloj: SharedValue<number>;
+  /** Por capa: menos en las tarjetas chicas */
+  puntos?: number;
 }) {
   return (
     <View pointerEvents="none" style={StyleSheet.absoluteFill}>
       {Array.from({ length: CAPAS }, (_, i) => (
-        <Capa key={i} semilla={semilla * CAPAS + i} indice={i} reloj={reloj} />
+        <Capa
+          key={i}
+          semilla={semilla * CAPAS + i}
+          indice={i}
+          reloj={reloj}
+          puntos={puntos}
+        />
       ))}
     </View>
   );
@@ -47,10 +80,12 @@ function Capa({
   semilla,
   indice,
   reloj,
+  puntos,
 }: {
   semilla: number;
   indice: number;
   reloj: SharedValue<number>;
+  puntos: number;
 }) {
   const estilo = useAnimatedStyle(() => {
     const vueltas = reloj.get() / VIDA + indice / CAPAS + azar(semilla) / CAPAS;
@@ -67,7 +102,7 @@ function Capa({
   });
   return (
     <Animated.View style={[StyleSheet.absoluteFill, estilo]}>
-      {Array.from({ length: PUNTOS_POR_CAPA }, (_, i) => {
+      {Array.from({ length: puntos }, (_, i) => {
         const n = semilla * 97 + i * 13;
         const lado = 0.9 + azar(n + 3) * 1.4;
         return (

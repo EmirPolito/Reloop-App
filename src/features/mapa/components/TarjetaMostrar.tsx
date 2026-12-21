@@ -13,7 +13,7 @@ import { idOpcion, productosEnMapa } from "../logica/reglasMapa";
 import { IconoOjo } from "./IconoOjo";
 import { BotonAccion, coloresMapa, TarjetaMapa } from "./piezasMapa";
 
-/** Al entrar al mapa, quien vende decide qué publicaciones y opciones suyas se ven */
+/** Al entrar al mapa, quien vende elige qué publicaciones y opciones suyas se ven (empiezan apagadas) */
 export function TarjetaMostrar({
   productos,
   ocultos: guardados,
@@ -40,7 +40,7 @@ export function TarjetaMostrar({
       <View style={estilos.cabecera}>
         <View style={estilos.textos}>
           <Text style={[estilos.titulo, { color: colores.texto }]}>¿Qué quieres mostrar?</Text>
-          <Text style={[estilos.sub, { color: colores.suave }]}>Toca el ojo para mostrarlo u ocultarlo en el mapa</Text>
+          <Text style={[estilos.sub, { color: colores.suave }]}>Solo sales en el mapa si eliges algo. Toca el ojo para mostrarlo</Text>
         </View>
         <PressableScale
           accessibilityRole="button"

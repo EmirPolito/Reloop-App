@@ -1,5 +1,5 @@
 import { memo, type ComponentRef, type RefObject } from "react";
-import { View, type LayoutChangeEvent } from "react-native";
+import { StyleSheet, View, type LayoutChangeEvent } from "react-native";
 import Animated, {
   useAnimatedStyle,
   type SharedValue,
@@ -15,7 +15,7 @@ import type { CategoryId } from "@/features/marketplace/logica/tipos";
 import { AppIcon } from "@/components/ui/IconoApp";
 import { useAppTheme } from "@/components/tema/ProveedorTema";
 import { TextInput } from "@/components/ui/Texto";
-import { NeblinaDesenfocada } from "@/components/ui/NeblinaDesenfocada";
+import { Neblina } from "@/components/ui/Neblina";
 import { GROSOR_LUPA, PildoraCristal } from "@/components/ui/PildoraCristal";
 import { FilaPildoras, PildoraOpcion } from "./components/PildoraOpcion";
 import { estilos, type ColoresBusqueda } from "./estilos";
@@ -27,11 +27,17 @@ import {
 
 /** Scroll en el que la neblina termina de aparecer */
 const TRAMO_NEBLINA = 24;
+/** Sin píldoras, como en crear publicación: tapa hasta media altura del buscador y de ahí se desvanece */
+const BAJO_CORTE = 22;
+const DESVANECE = 90;
+/** Con píldoras, como en favoritos: tapa hasta la mitad de ellas y termina apenas debajo */
+const CORTE_PILDORAS = 38;
+const COLA_PILDORAS = 14;
 
 /**
  * Cabecera flotante del módulo: volver, la píldora del buscador (con las frases animadas
  * mientras está vacía) y, con resultados, píldoras de categorías debajo (sin píldoras sin
- * texto ni al buscar personas). Detrás, la neblina borrosa del inicio, que aparece cuando
+ * texto ni al buscar personas). Detrás, la neblina suave de crear publicación, que aparece cuando
  * hay contenido pasando por detrás.
  */
 export const CabeceraBusqueda = memo(function CabeceraBusqueda({
@@ -67,11 +73,14 @@ export const CabeceraBusqueda = memo(function CabeceraBusqueda({
   const insets = useSafeAreaInsets();
   const { isDark } = useAppTheme();
 
-  // Muy blanca hasta las píldoras (fila de 8 + 40 + 8 bajo el buscador), se desvanece a lo
-  // largo de ellas y termina en su borde de abajo; sin píldoras, justo debajo del buscador
   const sinPildoras = buscaUsuarios || !conResultados;
-  const altoNeblina = altoCabecera + (sinPildoras ? 16 : 0);
-  const finBuscador = altoCabecera - (sinPildoras ? 0 : 56);
+  const paddingTop = insets.top + MARGEN_FIJO;
+  const finTapado = sinPildoras
+    ? paddingTop + BAJO_CORTE
+    : altoCabecera - CORTE_PILDORAS;
+  const altoNeblina = sinPildoras
+    ? finTapado + DESVANECE
+    : altoCabecera + COLA_PILDORAS;
   const estiloNeblina = useAnimatedStyle(() => ({
     opacity: Math.min(Math.max(desplazado.get() / TRAMO_NEBLINA, 0), 1),
   }));
@@ -80,26 +89,18 @@ export const CabeceraBusqueda = memo(function CabeceraBusqueda({
     <View pointerEvents="box-none" style={estilos.cabecera} onLayout={onMedir}>
       <Animated.View
         pointerEvents="none"
-        style={[
-          estilos.neblina,
-          { bottom: -(altoNeblina - altoCabecera) },
-          estiloNeblina,
-        ]}
+        style={[estilos.neblina, { height: altoNeblina }, estiloNeblina]}
       >
         {altoCabecera > 0 ? (
-          <NeblinaDesenfocada
-            alto={altoNeblina}
-            inicioVelo={sinPildoras ? finBuscador - 14 : finBuscador}
-            inicioDesenfoque={
-              sinPildoras ? finBuscador - 6 : (finBuscador + altoNeblina) / 2
-            }
+          <Neblina
+            style={StyleSheet.absoluteFill}
+            corte={finTapado / altoNeblina}
+            suave
           />
         ) : null}
       </Animated.View>
 
-      <View
-        style={[estilos.filaBuscador, { paddingTop: insets.top + MARGEN_FIJO }]}
-      >
+      <View style={[estilos.filaBuscador, { paddingTop }]}>
         <BotonVolver onPress={onVolver} color={colores.texto} />
         <PildoraCristal style={estilos.pildora}>
           <IconoBusqueda

@@ -364,7 +364,6 @@ function NavegacionBase({
           selected={crearActivo}
           // Directo a elegir qué publicar
           onPress={() => irAPestana("create")}
-          isDark={isDark}
           styles={styles}
         />
       </View>

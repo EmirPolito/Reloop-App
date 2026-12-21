@@ -225,7 +225,7 @@ export function MapaInteractivo({ onSalir }: { onSalir: () => void }) {
   // Si quien estaba seleccionada se va del mapa, la tarjeta se cierra
   const seleccionVigente = elegida ? seleccionada : null;
 
-  const { visible: miVisible, alternar: alternarVisibilidad } = useVisibilidad();
+  const { visible: miVisible, apareces, alternar: alternarVisibilidad } = useVisibilidad(() => setEligiendo(true));
 
   const pedirCompra = async (lineas: LineaPedido[]) => {
     if (!elegida) return;
@@ -288,7 +288,7 @@ export function MapaInteractivo({ onSalir }: { onSalir: () => void }) {
         ? "No pudimos leer tu ubicación"
         : miVisible && mapa.senal === "buscando"
           ? "Buscando tu ubicación…"
-          : miVisible && mapa.senal === "debil"
+          : apareces && mapa.senal === "debil"
             ? "Señal GPS débil: no te mostramos aún"
             : null;
 
@@ -329,7 +329,7 @@ export function MapaInteractivo({ onSalir }: { onSalir: () => void }) {
 
       <ControlesMapa
         isDark={isDark}
-        visible={miVisible}
+        visible={apareces}
         onSalir={onSalir}
         onVisibilidad={alternarVisibilidad}
         onUbicarme={centrarEnMi}

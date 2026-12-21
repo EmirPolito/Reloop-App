@@ -1,12 +1,9 @@
 import { Image } from "expo-image";
-import { memo } from "react";
+import { useFocusEffect } from "expo-router";
+import { setStatusBarStyle } from "expo-status-bar";
+import { memo, useCallback } from "react";
 import { StyleSheet, View } from "react-native";
-import Animated, {
-  Extrapolation,
-  interpolate,
-  useAnimatedStyle,
-  type SharedValue,
-} from "react-native-reanimated";
+import type { SharedValue } from "react-native-reanimated";
 
 import { IconoFavoritoLinea } from "@/components/iconos/iconosApp";
 import { IconoBusqueda } from "@/components/iconos/iconosPublicacion";
@@ -17,7 +14,7 @@ import { AvatarVendedor } from "@/features/marketplace/components/AvatarVendedor
 import { useNavegacion } from "@/features/navigation/hooks/useNavegacion";
 import { useProfile } from "@/features/perfil/logica/ProveedorPerfil";
 import { useSessionUser } from "@/features/session/logica/ProveedorUsuarioSesion";
-import { coloresInicio } from "./estilos";
+import { FondoInicio } from "./components/FondoInicio";
 
 /** Separación con el borde de arriba de lo que queda fijo (la usa la búsqueda) */
 export const MARGEN_FIJO = 8;
@@ -27,39 +24,36 @@ const LADO_BOTON = 44;
 /** Un poco más chico que el lugar de la lupa */
 const LADO_AVATAR = 38;
 /** Alto de la fila del logo, la lupa, el corazón y el avatar (sin la barra de estado) */
-export const ALTO_CABECERA = 56;
-/** Scroll en el que termina la transición del header */
-const TRAMO = 60;
-/** Tamaño del logo y de los botones de la derecha ya con scroll */
-const ESCALA_LOGO = 0.84;
-const ESCALA_DERECHA = 0.9;
+export const ALTO_CABECERA = 76;
+/** Aire de más debajo de la fila: la deja un poco arriba del centro */
+const AIRE_ABAJO = 12;
+/** Lo que el azul sigue por detrás de las esquinas redondeadas de la hoja */
+export const RADIO_HOJA = 28;
 
 /**
  * Arriba del inicio, siempre a la vista: el logo a la izquierda y, a la derecha, la lupa (abre
- * la búsqueda), el corazón (abre favoritos) y el avatar (abre el perfil). Las notificaciones están en el nav. El contenido
- * pasa por debajo. Al hacer scroll, el logo y los botones se achican un poco;
- * sigue al dedo (no se dispara con una animación aparte), así no hay saltos ni parpadeos.
+ * la búsqueda), el corazón (abre favoritos) y el avatar (abre el perfil). Las
+ * notificaciones están en el nav. Es lo único con fondo azul: el contenido va debajo, en su hoja.
  */
 export const CabeceraInicio = memo(function CabeceraInicio({
-  scrollY,
+  reloj,
+  rapidez,
   arriba,
 }: {
-  scrollY: SharedValue<number>;
+  /** El del polvo del fondo */
+  reloj: SharedValue<number>;
+  rapidez: SharedValue<number>;
   /** Alto de la barra de estado */
   arriba: number;
 }) {
   const { isDark } = useAppTheme();
-  const c = coloresInicio(isDark);
-  const avance = (y: number) => {
-    "worklet";
-    return interpolate(y, [0, TRAMO], [0, 1], Extrapolation.CLAMP);
-  };
-  const estiloLogo = useAnimatedStyle(() => ({
-    transform: [{ scale: 1 - (1 - ESCALA_LOGO) * avance(scrollY.get()) }],
-  }));
-  const estiloDerecha = useAnimatedStyle(() => ({
-    transform: [{ scale: 1 - (1 - ESCALA_DERECHA) * avance(scrollY.get()) }],
-  }));
+  // La hora va en blanco, sobre el azul
+  useFocusEffect(
+    useCallback(() => {
+      setStatusBarStyle("light");
+      return () => setStatusBarStyle(isDark ? "light" : "dark");
+    }, [isDark]),
+  );
   const { openSearch, navigate } = useNavegacion();
   const { uid } = useSessionUser();
   const { profile } = useProfile();
@@ -68,22 +62,24 @@ export const CabeceraInicio = memo(function CabeceraInicio({
     <View
       style={[
         styles.cabecera,
-        { paddingTop: arriba, height: arriba + ALTO_CABECERA },
-        { backgroundColor: c.arriba },
+        {
+          paddingTop: arriba,
+          paddingBottom: RADIO_HOJA,
+          height: arriba + ALTO_CABECERA + RADIO_HOJA,
+        },
       ]}
     >
+      <FondoInicio reloj={reloj} rapidez={rapidez} />
       <View style={styles.barra}>
-        <Animated.View style={[styles.logoCaja, estiloLogo]}>
-          <Image
-            accessibilityLabel="Logo de ReLoop"
-            source={LOGO}
-            contentFit="contain"
-            tintColor={c.texto}
-            transition={0}
-            style={styles.logo}
-          />
-        </Animated.View>
-        <Animated.View style={[styles.derecha, estiloDerecha]}>
+        <Image
+          accessibilityLabel="Logo de ReLoop"
+          source={LOGO}
+          contentFit="contain"
+          tintColor="#FFFFFF"
+          transition={0}
+          style={styles.logo}
+        />
+        <View style={styles.derecha}>
           <PressableScale
             accessibilityRole="button"
             accessibilityLabel="Buscar"
@@ -94,7 +90,7 @@ export const CabeceraInicio = memo(function CabeceraInicio({
           >
             <IconoBusqueda
               size={26}
-              color={c.texto}
+              color="#FFFFFF"
               grosorExtra={GROSOR_LUPA}
             />
           </PressableScale>
@@ -106,7 +102,7 @@ export const CabeceraInicio = memo(function CabeceraInicio({
             hitSlop={6}
             style={[styles.boton, styles.favoritos]}
           >
-            <IconoFavoritoLinea size={26} color={c.texto} />
+            <IconoFavoritoLinea size={26} color="#FFFFFF" />
           </PressableScale>
           <PressableScale
             accessibilityRole="button"
@@ -119,21 +115,25 @@ export const CabeceraInicio = memo(function CabeceraInicio({
               ownerId={uid}
               fallbackName={profile.name}
               size={LADO_AVATAR}
+              // Es azul: sobre el azul del header no se distingue
+              sinInsignia
             />
           </PressableScale>
-        </Animated.View>
+        </View>
       </View>
     </View>
   );
 });
 
 const styles = StyleSheet.create({
-  // Fija arriba, de orilla a orilla, encima de la lista
+  // Fija arriba, de orilla a orilla, detrás de la hoja con la lista
   cabecera: {
     position: "absolute",
     top: 0,
     left: 0,
     right: 0,
+    // Recorta el polvo a su propio alto
+    overflow: "hidden",
   },
   barra: {
     flex: 1,
@@ -141,20 +141,17 @@ const styles = StyleSheet.create({
     maxWidth: 760,
     alignSelf: "center",
     paddingHorizontal: 16,
+    paddingBottom: AIRE_ABAJO,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
   },
   // Proporción del PNG del logo (con su aire alrededor)
-  logo: { width: 76, height: 38 },
-  // Se achica desde su orilla izquierda, sin despegarse del margen
-  logoCaja: { marginLeft: -4, transformOrigin: "left center" },
+  logo: { width: 76, height: 38, marginLeft: -4 },
   derecha: {
     flexDirection: "row",
     alignItems: "center",
     gap: 10,
-    // Se achica desde su orilla derecha
-    transformOrigin: "right center",
   },
   // Un poco hacia la lupa, sin mover los otros dos
   favoritos: { left: -4 },
