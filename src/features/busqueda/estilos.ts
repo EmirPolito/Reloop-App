@@ -4,10 +4,6 @@ import { StyleSheet } from "react-native";
 import { PRODUCT_GRID_GAP } from "@/constants/medidas";
 import { useAppTheme } from "@/components/tema/ProveedorTema";
 import { APP_BACKGROUND } from "@/constants/iconos";
-import { ALTO_PILDORA } from "@/components/ui/PildoraCristal";
-
-/** Botón de volver: del alto del buscador, sin pasarlo */
-const LADO_VOLVER = ALTO_PILDORA;
 
 /** Colores del módulo según el tema */
 export interface ColoresBusqueda {
@@ -57,14 +53,6 @@ export const estilos = StyleSheet.create({
     alignItems: "center",
     gap: 10,
     paddingHorizontal: 16,
-  },
-  circulo: {
-    width: LADO_VOLVER,
-    height: LADO_VOLVER,
-    minHeight: LADO_VOLVER,
-    paddingHorizontal: 0,
-    paddingVertical: 0,
-    justifyContent: "center",
   },
   pildora: { flex: 1 },
   // El input y, encima de él, las frases que rotan

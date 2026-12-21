@@ -11,8 +11,10 @@ import { scheduleOnRN } from "react-native-worklets";
 
 import { Navegacion } from "@/features/navigation/barra/Navegacion";
 import { useChats } from "@/features/chats/logica/ProveedorChats";
-import { BotonMapa } from "@/features/mapa/components/BotonMapa";
-import { useMapa, useMapaDisponible } from "@/features/mapa/logica/ProveedorMapa";
+import {
+  useMapa,
+  useMapaDisponible,
+} from "@/features/mapa/logica/ProveedorMapa";
 import { useSessionUser } from "@/features/session/logica/ProveedorUsuarioSesion";
 import { useNotifications } from "@/features/notificaciones/logica/ProveedorNotificaciones";
 import { useAppTheme } from "@/components/tema/ProveedorTema";
@@ -38,7 +40,7 @@ export function BarraNavegacion() {
   const { chats } = useChats();
   const { unreadCount } = useNotifications();
   const { navigate, openNotifications, openMap } = useNavegacion();
-  // El mapa del campus es solo para miembros UTSV y sale en el inicio, sobre el botón de crear
+  // El mapa del campus es solo para miembros UTSV
   const mapaDisponible = useMapaDisponible();
   const { uid } = useSessionUser();
   const { encuentros, config, permiso } = useMapa();
@@ -91,6 +93,11 @@ export function BarraNavegacion() {
     [conBloqueo, openNotifications],
   );
 
+  const alAbrirMapa = useCallback(
+    () => conBloqueo("mapa", openMap),
+    [conBloqueo, openMap],
+  );
+
   return (
     // Cubre la pantalla sin quitarle toques al contenido: solo la barra los recibe
     <Animated.View
@@ -107,18 +114,15 @@ export function BarraNavegacion() {
         // Ya en notificaciones, la campana no apila otra pantalla igual
         onOpenNotifications={notificaciones ? noop : alAbrirNotificaciones}
         notificacionesActivas={notificaciones}
+        onOpenMap={alAbrirMapa}
+        mapaDisponible={mapaDisponible}
+        // Con la barra oculta no hace falta animar su icono
+        mapaActivo={visible && config.visible && permiso === "concedido"}
+        avisarMapa={solicitudPendiente}
         isDark={isDark}
         hasUnreadChats={hayChatsSinLeer}
         unreadNotifications={unreadCount}
       />
-      {mapaDisponible && activeTab === "home" ? (
-        <BotonMapa
-          isDark={isDark}
-          activo={config.visible && permiso === "concedido"}
-          avisar={solicitudPendiente}
-          onPress={() => conBloqueo("mapa", openMap)}
-        />
-      ) : null}
     </Animated.View>
   );
 }

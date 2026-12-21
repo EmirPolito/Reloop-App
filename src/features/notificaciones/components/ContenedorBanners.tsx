@@ -20,9 +20,9 @@ const RUTA_NOTIFICACIONES = "/notificaciones";
 /** Al entrar a la app se anuncian como máximo tantas no leídas, una por una */
 const MAX_AL_ENTRAR = 4;
 /** Espera tras terminar la animación de entrada antes de mostrar la primera */
-const ESPERA_INICIAL_MS = 900;
+const ESPERA_INICIAL_MS = 400;
 /** Espera entre un banner y el siguiente: que no salgan atropellados */
-const PAUSA_ENTRE_MS = 1600;
+const PAUSA_ENTRE_MS = 900;
 
 /**
  * Decide cuándo se muestra el banner. Va en el layout de la app, encima de todas las

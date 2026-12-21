@@ -1,15 +1,11 @@
-import { createContext, useContext, useState } from "react";
+import { createContext, useContext } from "react";
 import {
   useAnimatedProps,
-  useAnimatedReaction,
   useAnimatedScrollHandler,
   useSharedValue,
   type ScrollEvent,
   type SharedValue,
 } from "react-native-reanimated";
-import { scheduleOnRN } from "react-native-worklets";
-
-import { PausaBrilloContext } from "@/components/ui/InsigniaPremium";
 
 /**
  * Mientras un carrusel horizontal se arrastra (1), la lista vertical que lo contiene no se
@@ -60,21 +56,4 @@ export function useBloquearListaAlArrastrar() {
       bloqueo?.set(0);
     },
   });
-}
-
-/**
- * `true` mientras la pantalla se desplaza (ver `PausaBrilloContext`): para detener lo que
- * rota con un intervalo (frases, banners). Solo cambia al empezar y al terminar, nunca por
- * cuadro. Sin pantalla que lo dé, nunca pausa.
- */
-export function useEnPausa(): boolean {
-  const pausa = useContext(PausaBrilloContext);
-  const [enPausa, setEnPausa] = useState(false);
-  useAnimatedReaction(
-    () => (pausa ? pausa.get() : 0),
-    (actual, anterior) => {
-      if (actual !== anterior) scheduleOnRN(setEnPausa, actual === 1);
-    },
-  );
-  return enPausa;
 }

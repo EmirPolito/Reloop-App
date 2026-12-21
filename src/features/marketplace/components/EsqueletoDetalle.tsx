@@ -1,9 +1,9 @@
 import { Skeleton } from "heroui-native";
-import { Pressable, ScrollView, StyleSheet, View } from "react-native";
+import { ScrollView, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { INTER } from "@/features/perfil/editar/editarTema";
-import { AppIcon } from "@/components/ui/IconoApp";
+import { BotonVolver } from "@/components/ui/BotonVolver";
 import { useAppTheme } from "@/components/tema/ProveedorTema";
 import { Text } from "@/components/ui/Texto";
 
@@ -20,29 +20,15 @@ export function EsqueletoDetalle({ onBack }: { onBack: () => void }) {
     >
       <View style={[styles.header, { paddingTop: insets.top + 6 }]}>
         <View style={styles.accionesCabecera}>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="Volver"
+          <BotonVolver
             onPress={onBack}
-            style={[
-              styles.botonCabecera,
-              { backgroundColor: isDark ? "#1C1C1C" : "#FFFFFF" },
-            ]}
-          >
-            <AppIcon
-              name="back"
-              size={21}
-              color={isDark ? "#FFFFFF" : "#23242C"}
-            />
-          </Pressable>
+            color={isDark ? "#FFFFFF" : "#23242C"}
+          />
           <Skeleton className="h-5 w-2 rounded-md" />
         </View>
         <View
           pointerEvents="none"
-          style={[
-            styles.tituloBarra,
-            { top: insets.top + 6, height: 42 },
-          ]}
+          style={[styles.tituloBarra, { top: insets.top + 6, height: 42 }]}
         >
           <Text
             style={[
@@ -139,13 +125,6 @@ const styles = StyleSheet.create({
     paddingBottom: 8,
   },
   accionesCabecera: { flexDirection: "row", alignItems: "center", gap: 4 },
-  botonCabecera: {
-    width: 42,
-    height: 42,
-    borderRadius: 21,
-    alignItems: "center",
-    justifyContent: "center",
-  },
   tituloBarra: {
     position: "absolute",
     left: 0,

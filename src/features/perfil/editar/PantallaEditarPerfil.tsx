@@ -237,7 +237,7 @@ export function PantallaEditarPerfil() {
           style={styles.botonVolver}
         >
           <View style={{ transform: [{ translateX: -1 }] }}>
-            <BackArrowIcon size={27} color="#FFFFFF" />
+            <BackArrowIcon size={26} color="#FFFFFF" />
           </View>
         </PressableScale>
       </Animated.View>
@@ -300,10 +300,11 @@ export function PantallaEditarPerfil() {
 
 const styles = StyleSheet.create({
   barra: { position: "absolute", left: 15 },
+  // Del tamaño del botón de volver de los demás módulos
   botonVolver: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
+    width: 47,
+    height: 47,
+    borderRadius: 23.5,
     alignItems: "center",
     justifyContent: "center",
     backgroundColor: "rgba(0,0,0,0.38)",

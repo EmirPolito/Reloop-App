@@ -36,6 +36,7 @@ export default function AppLayout() {
         <Stack.Screen name="mapa" options={{ animation: "none" }} />
         <Stack.Screen name="buscar-chats" options={{ animation: "none" }} />
         <Stack.Screen name="tarjetas" options={{ animation: "none" }} />
+        <Stack.Screen name="crear-anuncio" options={{ animation: "none" }} />
         <Stack.Screen name="legal/[documento]" />
         <Stack.Screen name="premium" />
         {/* Como los demás módulos: una pantalla normal de la pila (no un modal). Encima de un

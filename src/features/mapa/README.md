@@ -13,7 +13,7 @@ estilo gratuito de OpenFreeMap (datos de OpenStreetMap, sin clave de API). Funci
 | **Consentimiento** y **visibilidad** | `usuarios/{uid}/mapa/config` (privado)     | la persona: la intro del mapa y el interruptor del perfil |
 | **Permiso del sistema**              | iPhone/Android                             | la persona, en el diálogo o en Ajustes                    |
 
-El botón "Mapa" (inicio, sobre el de crear) sale solo a miembros. Sin consentimiento se ve
+El mapa se abre desde el nav; su icono sale solo a miembros. Sin consentimiento se ve
 la intro (`1-intro-ubicacion.tsx`); con consentimiento pero sin permiso, `2-permiso.tsx`; con todo,
 `3-mapa.tsx`. El interruptor "Aparecer en el mapa" del perfil solo existe después de
 haber aceptado una vez; apagarlo borra tu posición y deja de rastrearte.

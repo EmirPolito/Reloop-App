@@ -7,6 +7,7 @@ import Animated, {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { PressableScale } from "@/components/PresionableEscala";
+import { BotonVolver } from "@/components/ui/BotonVolver";
 import { MARGEN_FIJO } from "@/features/home/1-cabecera";
 import { IconoBusqueda } from "@/components/iconos/iconosPublicacion";
 import { CATEGORIES } from "@/features/marketplace/logica/categorias";
@@ -99,16 +100,7 @@ export const CabeceraBusqueda = memo(function CabeceraBusqueda({
       <View
         style={[estilos.filaBuscador, { paddingTop: insets.top + MARGEN_FIJO }]}
       >
-        <PressableScale
-          accessibilityRole="button"
-          accessibilityLabel="Volver"
-          scaleTo={0.96}
-          onPress={onVolver}
-        >
-          <PildoraCristal contentStyle={estilos.circulo}>
-            <AppIcon name="back" size={22} color={colores.texto} />
-          </PildoraCristal>
-        </PressableScale>
+        <BotonVolver onPress={onVolver} color={colores.texto} />
         <PildoraCristal style={estilos.pildora}>
           <IconoBusqueda
             size={22}

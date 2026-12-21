@@ -1,7 +1,6 @@
 import { Image } from "expo-image";
 import { memo, useCallback, useState } from "react";
 import { ScrollView, StyleSheet, View } from "react-native";
-import Svg, { Path } from "react-native-svg";
 
 import { PressableScale } from "@/components/PresionableEscala";
 import { useAppTheme } from "@/components/tema/ProveedorTema";
@@ -11,57 +10,40 @@ import { categoryFor } from "@/features/marketplace/logica/categorias";
 import type { CategoryId } from "@/features/marketplace/logica/tipos";
 import { coloresInicio } from "./estilos";
 
-/** Margen de la lista del inicio a cada lado */
+/** Margen de la lista del inicio a cada lado: la fila llega hasta las orillas */
 const MARGEN_LISTA = 16;
-/** Lo que sube la curva de la zona gris sobre la parte de arriba (un arco bajo y ancho) */
-export const ALTO_CURVA = 34;
-const LADO_CUADRO = 72;
-/** El aro de la elegida: su grosor y el aire entre él y el cuadro */
-const ARO = 2;
-const AIRE_ARO = 3;
-const LADO_ARO = LADO_CUADRO + (ARO + AIRE_ARO) * 2;
-const RADIO_CUADRO = 22;
+/** Separación entre los cuadros */
+const SEPARACION = 22;
+/** El cuadro de cada una: sin fondo; la elegida se marca con un gris claro, sin borde */
+const LADO_CUADRO = 82;
+const RADIO_CUADRO = 24;
 
 const ORDEN: CategoryId[] = [
   "comida",
-  "donacion",
-  "cambio",
   "venta",
   "mascota",
   "servicio",
+  "cambio",
+  "donacion",
 ];
 
 /**
- * El borde de arriba de la zona gris: una curva que sube sobre la parte blanca. Va al pie de
- * la parte blanca, pegada a esta sección: dibujada desde aquí quedaba debajo de la fila de
- * arriba y no se veía.
+ * Lado de cada icono: cada imagen llena distinto su lienzo, así se ven parejas. Las más
+ * grandes casi llenan el cuadro.
  */
-export function CurvaZonaGris() {
-  const { isDark } = useAppTheme();
-  // La capa va de orilla a orilla; el SVG con "100%" tomaba el ancho sin el relleno de la
-  // parte blanca y la curva quedaba corta y chueca a la derecha
-  return (
-    <View pointerEvents="none" style={styles.curva}>
-      <Svg
-        width="100%"
-        height="100%"
-        viewBox="0 0 100 20"
-        preserveAspectRatio="none"
-      >
-        {/* Segmento de un círculo grande: las orillas entran inclinadas (no verticales, que
-            la hacían ver circular) y la cima es ancha (no puntiaguda) */}
-        <Path
-          d="M0 20 C25 -6 75 -6 100 20 Z"
-          fill={coloresInicio(isDark).abajo}
-        />
-      </Svg>
-    </View>
-  );
-}
+const LADO_ICONO: Record<CategoryId, number> = {
+  comida: 66,
+  venta: 70,
+  mascota: 85,
+  servicio: 87,
+  cambio: 53,
+  donacion: 85,
+};
 
 /**
- * Donde empieza la zona gris: "Categorías" y los cuadros redondeados que se deslizan de
- * lado; tocar uno filtra la lista y volver a tocarlo lo quita.
+ * Las categorías: arriba "Categorías" y, a la derecha, "Todas" (quita el filtro); debajo, los
+ * iconos sin fondo que se deslizan de lado. Tocar uno filtra la
+ * lista y volver a tocarlo lo quita.
  */
 export const CategoriasInicio = memo(function CategoriasInicio({
   activeCategory,
@@ -89,14 +71,38 @@ export const CategoriasInicio = memo(function CategoriasInicio({
     [onToggleCategory],
   );
 
+  // "Todas": con una elegida, volver a tocarla la quita (mismo camino que tocar su cuadro)
+  const alTocarTodas = useCallback(() => {
+    if (elegida) alTocar(elegida);
+  }, [elegida, alTocar]);
+
   return (
-    <View style={[styles.zona, { backgroundColor: c.abajo }]}>
-      <Text
-        accessibilityRole="header"
-        style={[styles.titulo, { color: c.texto }]}
-      >
-        Categorías
-      </Text>
+    <View style={styles.zona}>
+      <View style={styles.encabezado}>
+        <Text
+          accessibilityRole="header"
+          style={[styles.titulo, { color: c.texto }]}
+        >
+          Categorías
+        </Text>
+        <PressableScale
+          accessibilityRole="button"
+          accessibilityLabel="Todas las categorías"
+          accessibilityState={{ selected: elegida === null }}
+          onPress={alTocarTodas}
+          scaleTo={0.94}
+          hitSlop={8}
+        >
+          <Text
+            style={[
+              styles.todas,
+              { color: elegida === null ? c.suave : c.acento },
+            ]}
+          >
+            Todas
+          </Text>
+        </PressableScale>
+      </View>
 
       <ScrollView
         horizontal
@@ -118,18 +124,16 @@ export const CategoriasInicio = memo(function CategoriasInicio({
             >
               <View
                 style={[
-                  styles.aro,
-                  { borderColor: activa ? c.acento : "transparent" },
+                  styles.cuadro,
+                  activa && { backgroundColor: c.seleccion },
                 ]}
               >
-                <View style={[styles.cuadro, { backgroundColor: c.tarjeta }]}>
-                  <Image
-                    source={CATEGORY_IMAGES_CRISTAL[id]}
-                    contentFit="contain"
-                    transition={0}
-                    style={styles.icono}
-                  />
-                </View>
+                <Image
+                  source={CATEGORY_IMAGES_CRISTAL[id]}
+                  contentFit="contain"
+                  transition={0}
+                  style={{ width: LADO_ICONO[id], height: LADO_ICONO[id] }}
+                />
               </View>
               <Text
                 numberOfLines={1}
@@ -150,32 +154,25 @@ export const CategoriasInicio = memo(function CategoriasInicio({
 
 const styles = StyleSheet.create({
   // Hasta las orillas de la pantalla
-  zona: { marginHorizontal: -MARGEN_LISTA, paddingBottom: 6 },
-  // Al pie de la parte blanca, un pixel más abajo para que no quede una línea
-  curva: {
-    position: "absolute",
-    bottom: -1,
-    left: 0,
-    right: 0,
-    height: ALTO_CURVA,
+  zona: { marginHorizontal: -MARGEN_LISTA, marginTop: 28, marginBottom: 36 },
+  encabezado: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    paddingHorizontal: MARGEN_LISTA,
+    marginBottom: 12,
   },
   titulo: {
-    textAlign: "center",
     fontFamily: "Inter_600SemiBold",
-    fontSize: 18,
+    fontSize: 16.5,
     letterSpacing: -0.3,
-    marginBottom: 14,
   },
-  fila: { paddingHorizontal: MARGEN_LISTA - AIRE_ARO - ARO, gap: 6 },
-  opcion: { alignItems: "center", gap: 6, width: LADO_ARO },
-  aro: {
-    width: LADO_ARO,
-    height: LADO_ARO,
-    borderRadius: RADIO_CUADRO + ARO + AIRE_ARO,
-    borderWidth: ARO,
-    alignItems: "center",
-    justifyContent: "center",
+  todas: { fontFamily: "Inter_600SemiBold", fontSize: 14 },
+  fila: {
+    paddingHorizontal: MARGEN_LISTA,
+    gap: SEPARACION,
   },
+  opcion: { alignItems: "center", gap: 6, width: LADO_CUADRO },
   cuadro: {
     width: LADO_CUADRO,
     height: LADO_CUADRO,
@@ -183,6 +180,5 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  icono: { width: 46, height: 46 },
   etiqueta: { fontFamily: "Inter_500Medium", fontSize: 12.5 },
 });

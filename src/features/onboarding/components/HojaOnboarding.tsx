@@ -1,4 +1,4 @@
-import { Ionicons } from "@expo/vector-icons";
+import { BackArrowIcon } from "@/features/chats/components/IconosConversacion";
 import { BottomSheet } from "heroui-native";
 import { useState, type ReactNode } from "react";
 import { Pressable, StyleSheet, View, useWindowDimensions } from "react-native";
@@ -106,7 +106,7 @@ export function HojaOnboarding({
                 onPress={onBack}
                 style={[styles.volver, { backgroundColor: c.botonHeader }]}
               >
-                <Ionicons name="chevron-back" size={18} color={c.texto} />
+                <BackArrowIcon size={21} color={c.texto} />
               </Pressable>
             ) : null}
             <BottomSheet.Title

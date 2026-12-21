@@ -9,7 +9,7 @@ Los archivos numerados siguen el orden de la barra, de izquierda a derecha y lue
 | Archivo                 | Qué tiene                                                                                                                        |
 | ----------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
 | `Navegacion.tsx`        | El archivo que junta todo: la píldora, los gestos de la cápsula, abrir y cerrar el menú y a dónde navegar. **Empieza por aquí.** |
-| `1-pestanas.tsx`        | Las pestañas (`PESTANAS`) y el botón de cada una, con su icono de línea y su icono relleno.                                      |
+| `1-pestanas.tsx`        | Los huecos de la cápsula (`PESTANAS`): Inicio, Chats, la campana de notificaciones y el mapa (solo miembros; el mapa y la campana abren su pantalla, no son pestañas). A favoritos y al perfil se entra desde el header del inicio. |
 | `2-crear.tsx`           | El botón redondo de crear.                                                                                                       |
 | `3-menu-crear.tsx`      | El menú que sale sobre el botón de crear: crear anuncio o publicación.                                                           |
 | `SuperficieCristal.tsx` | El fondo de cristal (tinte y desenfoque) de la cápsula, el botón y el menú.                                                      |

@@ -59,7 +59,7 @@ export function BarraPedido({
           style={styles.botonCorazon}
         >
           {favorito ? (
-            <IconoCorazonRelleno size={28} color="#FF2D55" />
+            <IconoCorazonRelleno size={28} color="#FF1744" />
           ) : (
             <IconoCorazon size={28} color={c.texto} />
           )}

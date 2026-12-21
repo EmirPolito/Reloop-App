@@ -12,12 +12,7 @@ import { scheduleOnRN } from "react-native-worklets";
 
 import type { Tab } from "@/features/navigation/logica/rutas";
 import { useLatestRef } from "@/hooks/useUltimoValor";
-import {
-  BotonPestana,
-  PESTANAS,
-  TOTAL_PESTANAS,
-  ULTIMA_PESTANA,
-} from "./1-pestanas";
+import { BotonPestana, PESTANAS, type IdPestana } from "./1-pestanas";
 import { BotonCrear } from "./2-crear";
 import {
   APARECER,
@@ -35,6 +30,13 @@ export interface NavegacionProps {
   isDark?: boolean;
   hasUnreadChats?: boolean;
   onOpenNotifications?: () => void;
+  onOpenMap?: () => void;
+  /** El mapa del campus es solo para miembros: sin él, su hueco no sale */
+  mapaDisponible?: boolean;
+  /** Apareces en el mapa */
+  mapaActivo?: boolean;
+  /** Hay una solicitud de encuentro esperando respuesta */
+  avisarMapa?: boolean;
   notificacionesActivas?: boolean;
   unreadNotifications?: number;
 }
@@ -44,7 +46,7 @@ const RETRASO_NAVEGAR = 45;
 
 /**
  * El nav de abajo (ver `README.md`): la cápsula de cristal con las pestañas y una píldora que
- * marca la activa, y a su derecha el botón de crear, que lleva directo a elegir qué publicar
+ * marca la activa (la última es la campana de notificaciones), y a su derecha el botón de crear, que lleva directo a elegir qué publicar
  * (ya sin menú de anuncio o publicación). La píldora se puede arrastrar
  * entre pestañas; al soltarla, navega a la pestaña donde quedó.
  */
@@ -53,30 +55,50 @@ function NavegacionBase({
   onNavigate,
   isDark = false,
   hasUnreadChats = false,
+  onOpenNotifications,
+  onOpenMap,
+  mapaDisponible = false,
+  mapaActivo = false,
+  avisarMapa = false,
+  notificacionesActivas = false,
+  unreadNotifications = 0,
 }: NavegacionProps) {
   const styles = useMemo(() => crearEstilos(isDark), [isDark]);
   const insets = useSafeAreaInsets();
   const bottomInset = bottomInsetBarra(insets.bottom);
 
-  // La pestaña tocada se marca antes de que la ruta cambie; se olvida al llegar
-  const [pendingTab, setPendingTab] = useState<Tab | null>(null);
+  const pestanas = useMemo(
+    () =>
+      mapaDisponible ? PESTANAS : PESTANAS.filter((tab) => tab.id !== "mapa"),
+    [mapaDisponible],
+  );
+  const ultimaPestana = pestanas.length - 1;
 
-  const [tabPrevia, setTabPrevia] = useState(activeTab);
-  if (tabPrevia !== activeTab) {
-    setTabPrevia(activeTab);
+  // En notificaciones se marca la campana (no es una pestaña de la ruta)
+  const actual: IdPestana | null = notificacionesActivas
+    ? "notificaciones"
+    : activeTab;
+  // La pestaña tocada se marca antes de que la ruta cambie; se olvida al llegar
+  const [pendingTab, setPendingTab] = useState<IdPestana | null>(null);
+
+  const [tabPrevia, setTabPrevia] = useState(actual);
+  if (tabPrevia !== actual) {
+    setTabPrevia(actual);
     setPendingTab(null);
   }
 
-  const tabEfectivo = pendingTab ?? activeTab;
-  const indiceTab = PESTANAS.findIndex((tab) => tab.id === tabEfectivo);
+  const tabEfectivo = pendingTab ?? actual;
+  const indiceTab = pestanas.findIndex((tab) => tab.id === tabEfectivo);
   const crearActivo = tabEfectivo === "create";
   // -1: ninguna pestaña de la cápsula (la píldora se oculta)
   const huecoActivo = crearActivo ? -1 : indiceTab;
 
   const huecoAnterior = useRef(huecoActivo);
   // La navegación pedida: se hace un momento después (ver `navegarDesacoplado`)
-  const [salto, setSalto] = useState<{ tab: Tab } | null>(null);
+  const [salto, setSalto] = useState<{ tab: IdPestana } | null>(null);
   const navegarRef = useLatestRef(onNavigate);
+  const notificacionesRef = useLatestRef(onOpenNotifications);
+  const mapaRef = useLatestRef(onOpenMap);
 
   // La píldora: dónde está, a dónde va, si se ve y si se está arrastrando
   const posicion = useSharedValue(Math.max(huecoActivo, 0));
@@ -85,7 +107,12 @@ function NavegacionBase({
   const arrastrando = useSharedValue(0);
   const inicioArrastre = useSharedValue(0);
   const anchoHueco = useSharedValue(0);
-  const [anchoPildora, setAnchoPildora] = useState(0);
+  const [anchoCapsula, setAnchoCapsula] = useState(0);
+  const anchoPildora =
+    Math.max(anchoCapsula - MARGEN_CAPSULA * 2, 0) / pestanas.length;
+  useEffect(() => {
+    anchoHueco.set(anchoPildora);
+  }, [anchoHueco, anchoPildora]);
   const presionado = useSharedValue(-1);
 
   /** Mueve la píldora de forma continua y sedosa hacia el objetivo */
@@ -116,15 +143,8 @@ function NavegacionBase({
   }, [huecoActivo, moverSuave, indicadorVisible]);
 
   const medirCapsula = useCallback(
-    (e: LayoutChangeEvent) => {
-      const nuevoAncho =
-        (e.nativeEvent.layout.width - MARGEN_CAPSULA * 2) / TOTAL_PESTANAS;
-      if (nuevoAncho > 0 && nuevoAncho !== anchoHueco.get()) {
-        anchoHueco.set(nuevoAncho);
-        setAnchoPildora(nuevoAncho);
-      }
-    },
-    [anchoHueco],
+    (e: LayoutChangeEvent) => setAnchoCapsula(e.nativeEvent.layout.width),
+    [],
   );
 
   /**
@@ -132,37 +152,43 @@ function NavegacionBase({
    * completamente libre de tirones antes de montar la nueva ruta.
    */
   const navegarDesacoplado = useCallback(
-    (tabId: Tab) => setSalto({ tab: tabId }),
+    (tabId: IdPestana) => setSalto({ tab: tabId }),
     [],
   );
   // Un salto nuevo cancela el anterior que aún no se hacía (igual al desmontar)
   useEffect(() => {
     if (!salto) return;
-    const temporizador = setTimeout(
-      () => navegarRef.current(salto.tab),
-      RETRASO_NAVEGAR,
-    );
+    const temporizador = setTimeout(() => {
+      if (salto.tab === "notificaciones") notificacionesRef.current?.();
+      else if (salto.tab === "mapa") mapaRef.current?.();
+      else navegarRef.current(salto.tab);
+    }, RETRASO_NAVEGAR);
     return () => clearTimeout(temporizador);
-  }, [salto, navegarRef]);
+  }, [salto, navegarRef, notificacionesRef, mapaRef]);
 
   /** Tocar una pestaña (o soltar la píldora en ella, o el botón de crear): navega si es otra */
   const irAPestana = useCallback(
-    (tabId: Tab) => {
-      if (tabId !== activeTab) {
+    (tabId: IdPestana) => {
+      if (tabId === "mapa") {
+        // Se abre encima sin marcarse: la píldora (si se arrastró hasta aquí) vuelve a la activa
+        if (huecoActivo >= 0) moverSuave(huecoActivo, true);
+        else indicadorVisible.set(withTiming(0, APARECER));
+        navegarDesacoplado(tabId);
+      } else if (tabId !== actual) {
         setPendingTab(tabId);
         navegarDesacoplado(tabId);
       } else {
         setPendingTab(null);
       }
     },
-    [activeTab, navegarDesacoplado],
+    [actual, huecoActivo, indicadorVisible, moverSuave, navegarDesacoplado],
   );
   const irAHueco = useCallback(
     (hueco: number) => {
-      const tab = PESTANAS[hueco];
+      const tab = pestanas[hueco];
       if (tab) irAPestana(tab.id);
     },
-    [irAPestana],
+    [irAPestana, pestanas],
   );
 
   /** Arrastrar la píldora: la sigue con resistencia en los bordes y al soltar elige un hueco */
@@ -183,7 +209,7 @@ function NavegacionBase({
           if (indicadorVisible.get() < 0.5) {
             const indiceToque = Math.min(
               Math.max(Math.floor((e.x - MARGEN_CAPSULA) / ancho), 0),
-              ULTIMA_PESTANA,
+              ultimaPestana,
             );
             posicion.set(indiceToque);
             destino.set(indiceToque);
@@ -200,8 +226,8 @@ function NavegacionBase({
           let conResistencia = crudo;
           if (crudo < 0) {
             conResistencia = crudo * 0.22;
-          } else if (crudo > ULTIMA_PESTANA) {
-            conResistencia = ULTIMA_PESTANA + (crudo - ULTIMA_PESTANA) * 0.22;
+          } else if (crudo > ultimaPestana) {
+            conResistencia = ultimaPestana + (crudo - ultimaPestana) * 0.22;
           }
 
           posicion.set(conResistencia);
@@ -215,7 +241,7 @@ function NavegacionBase({
           const impulso = Math.max(Math.min(e.velocityX * 0.0001, 0.35), -0.35);
           const objetivo = Math.min(
             Math.max(Math.round(posicion.get() + impulso), 0),
-            ULTIMA_PESTANA,
+            ultimaPestana,
           );
 
           destino.set(objetivo);
@@ -239,6 +265,7 @@ function NavegacionBase({
       indicadorVisible,
       inicioArrastre,
       posicion,
+      ultimaPestana,
     ],
   );
 
@@ -250,7 +277,7 @@ function NavegacionBase({
       if (ancho <= 0) return -1;
       return Math.min(
         Math.max(Math.floor((x - MARGEN_CAPSULA) / ancho), 0),
-        ULTIMA_PESTANA,
+        ultimaPestana,
       );
     };
     const toque = Gesture.Tap()
@@ -266,7 +293,7 @@ function NavegacionBase({
         presionado.set(-1);
       });
     return Gesture.Race(arrastre, toque);
-  }, [arrastre, anchoHueco, presionado, irAHueco]);
+  }, [arrastre, anchoHueco, presionado, irAHueco, ultimaPestana]);
 
   /**
    * Deformación líquida automática y orgánica: se estira suavemente según la distancia
@@ -309,7 +336,7 @@ function NavegacionBase({
                 ]}
               />
 
-              {PESTANAS.map((tab, indice) => (
+              {pestanas.map((tab, indice) => (
                 <BotonPestana
                   key={tab.id}
                   tab={tab}
@@ -317,7 +344,12 @@ function NavegacionBase({
                   selected={tabEfectivo === tab.id}
                   posicion={posicion}
                   indicadorVisible={indicadorVisible}
-                  showBadge={tab.id === "chats" && hasUnreadChats}
+                  showBadge={
+                    (tab.id === "chats" && hasUnreadChats) ||
+                    (tab.id === "mapa" && avisarMapa) ||
+                    (tab.id === "notificaciones" && unreadNotifications > 0)
+                  }
+                  mapaActivo={mapaActivo}
                   isDark={isDark}
                   onPress={irAPestana}
                   presionado={presionado}

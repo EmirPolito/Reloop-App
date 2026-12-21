@@ -30,3 +30,36 @@ export function IconoMapaLinea({ size = 24, color = "#FFFFFF" }: IconProps) {
     </Svg>
   );
 }
+
+/** Un mapa de papel doblado en tres (el del nav), de línea */
+export function IconoMapaPlegadoLinea({
+  size = 24,
+  color = "#FFFFFF",
+}: IconProps) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+      <Path
+        stroke={color}
+        strokeWidth={1.83}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        d="M3 7.2L9 4L15 7L21 4V16.8L15 20L9 17L3 20ZM9 4V17M15 7V20"
+      />
+    </Svg>
+  );
+}
+
+/** El mismo mapa doblado, relleno: cada doblez separado por un hueco */
+export function IconoMapaPlegado({ size = 24, color = "#FFFFFF" }: IconProps) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24">
+      <Path
+        fill={color}
+        stroke={color}
+        strokeWidth={1.6}
+        strokeLinejoin="round"
+        d="M3 7.2L7.4 4.9V17.7L3 20ZM10 4.6L14 6.6V19.4L10 17.4ZM16.6 6.2L21 4V16.8L16.6 19.1Z"
+      />
+    </Svg>
+  );
+}

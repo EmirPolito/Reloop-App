@@ -9,7 +9,7 @@ import { useAppTheme } from "@/components/tema/ProveedorTema";
 import { Text } from "@/components/ui/Texto";
 import type { Resena } from "../logica/formatoResena";
 
-const AMARILLO = "#FFB800";
+const AMARILLO = "#FFC93C";
 const LADO_AVATAR = 40;
 
 /** Cinco estrellas con el icono de la app: amarillas las que alcanza, grises las demás */

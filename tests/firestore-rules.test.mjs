@@ -247,6 +247,22 @@ await expectOk("B ve la membresía de A (para la insignia)", async () => { if ((
 await expectDenied("A extiende su propia membresía", () => updateDoc(doc(A.db, "membresias", A.uid), { venceEn: new Date("2099-01-01") }));
 await expectDenied("B revoca la membresía de A", () => deleteDoc(doc(B.db, "membresias", A.uid)));
 
+// ── ANUNCIOS ────────────────────────────────────────────────────────────────
+const anuncio = (u, over = {}) => ({
+  ownerId: u.uid, titulo: "Clases de inglés", descripcion: "Martes y jueves",
+  link: "https://instagram.com/ana", imagenUrl: "https://res.cloudinary.com/x/image/upload/v1/a.png",
+  creadoEn: serverTimestamp(), ...over,
+});
+await expectOk("A (Premium) crea un anuncio", () => setDoc(doc(A.db, "anuncios", "ad-a"), anuncio(A)));
+await expectOk("B ve los anuncios", async () => { if ((await getDocs(collection(B.db, "anuncios"))).size < 1) throw new Error("no se ven"); });
+await expectDenied("B (sin Premium) crea un anuncio", () => setDoc(doc(B.db, "anuncios", "ad-b"), anuncio(B)));
+await expectDenied("A crea un anuncio a nombre de B", () => setDoc(doc(A.db, "anuncios", "ad-x"), anuncio(A, { ownerId: B.uid })));
+await expectDenied("A crea un anuncio con un link sin https", () => setDoc(doc(A.db, "anuncios", "ad-y"), anuncio(A, { link: "http://x.com" })));
+await expectDenied("A crea un anuncio con un campo extra", () => setDoc(doc(A.db, "anuncios", "ad-z"), anuncio(A, { extra: 1 })));
+await expectDenied("A edita su anuncio", () => updateDoc(doc(A.db, "anuncios", "ad-a"), { titulo: "Otro" }));
+await expectDenied("B borra el anuncio de A", () => deleteDoc(doc(B.db, "anuncios", "ad-a")));
+await expectOk("A borra su anuncio", () => deleteDoc(doc(A.db, "anuncios", "ad-a")));
+
 // ── SEGUIDORES ──────────────────────────────────────────────────────────────
 const follower = (owner, by) => doc(by.db, "usuarios", owner.uid, "seguidores", by.uid);
 await expectOk("B sigue a A", () => setDoc(follower(A, B), { creadoEn: serverTimestamp() }));

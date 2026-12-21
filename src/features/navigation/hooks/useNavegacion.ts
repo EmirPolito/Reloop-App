@@ -37,6 +37,8 @@ export function useNavegacion() {
       openChatSearch: () => router.push("/buscar-chats"),
       /** Las tarjetas para recibir transferencias: verlas y crear una nueva */
       openCards: () => router.push("/tarjetas"),
+      /** Crear un anuncio (solo Premium) */
+      openCreateAd: () => router.push("/crear-anuncio"),
       openThread: (chatId: string) =>
         router.push({ pathname: "/chat/[id]", params: { id: chatId } }),
       /** Vuelve a la pantalla anterior; si no hay (enlace directo), al inicio. */

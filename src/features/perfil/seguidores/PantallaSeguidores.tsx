@@ -3,11 +3,10 @@ import { FlatList, RefreshControl, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { conSalida } from "@/components/salidaModulo";
-import { BotonBarra } from "@/components/ui/BotonBarra";
+import { BotonVolver } from "@/components/ui/BotonVolver";
 import { BuscadorBlanco } from "@/components/ui/BuscadorBlanco";
 import { IllustratedEmptyState } from "@/components/ui/EstadoVacioIlustrado";
 import { BulkSearchIcon } from "@/features/chats/components/IconosChats";
-import { BackArrowIcon } from "@/features/chats/components/IconosConversacion";
 import { useNavegacion } from "@/features/navigation/hooks/useNavegacion";
 import { useAppTheme } from "@/components/tema/ProveedorTema";
 import { Text } from "@/components/ui/Texto";
@@ -94,11 +93,7 @@ export function PantallaSeguidores({ userId }: { userId: string }) {
   return (
     <View style={[styles.pantalla, { paddingTop: insets.top + 8 }]}>
       <View style={styles.barra}>
-        <BotonBarra etiqueta="Volver" onPress={() => conSalida(back)}>
-          <View style={{ transform: [{ translateX: -1.5 }] }}>
-            <BackArrowIcon size={28} color={texto} />
-          </View>
-        </BotonBarra>
+        <BotonVolver onPress={() => conSalida(back)} color={texto} />
         <Text
           accessibilityRole="header"
           pointerEvents="none"

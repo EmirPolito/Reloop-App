@@ -39,7 +39,11 @@ export default function TabsLayout() {
             options={{ sceneStyle: { backgroundColor: "transparent" } }}
           />
           <Tabs.Screen name="favorites" />
-          <Tabs.Screen name="create" />
+          {/* Crear también: su encabezado flota con neblina detrás de la hora */}
+          <Tabs.Screen
+            name="create"
+            options={{ sceneStyle: { backgroundColor: "transparent" } }}
+          />
           <Tabs.Screen name="chats" />
           {/* ...salvo Perfil: su portada llega hasta arriba, detrás de la hora */}
           <Tabs.Screen

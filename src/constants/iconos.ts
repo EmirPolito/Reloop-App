@@ -113,13 +113,12 @@ export const CATEGORY_COVER_IMAGES: Record<CategoryId, number> = {
 
 /** Iconos de cristal de las categorías (tarjetas del inicio y píldoras flotantes) */
 export const CATEGORY_IMAGES_CRISTAL: Record<CategoryId, number> = {
-  venta: require("@/assets/images/home-iconos-opciones2/VENTAS.png"),
-  cambio: require("@/assets/images/home-iconos-opciones2/INTERCAMBIOS.png"),
-  donacion: require("@/assets/images/home-iconos-opciones2/DONACIONES.png"),
-  mascota: require("@/assets/images/home-iconos-opciones2/ADOPCIONES.png"),
-  comida: require("@/assets/images/home-iconos-opciones2/COMIDAS.png"),
-  // Provisional: falta el icono de cristal de servicios
-  servicio: require("@/assets/images/busqueda-categorias/servicios.png"),
+  venta: require("@/assets/images/categorias/ventas.png"),
+  cambio: require("@/assets/images/categorias/intercambios.png"),
+  donacion: require("@/assets/images/categorias/donaciones.png"),
+  mascota: require("@/assets/images/categorias/adopciones.png"),
+  comida: require("@/assets/images/categorias/comida.png"),
+  servicio: require("@/assets/images/categorias/servicios.png"),
 };
 
 /** Fondo general de la app (gris tipo Apple en claro); igual en todos los módulos */

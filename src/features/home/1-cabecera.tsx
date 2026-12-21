@@ -8,16 +8,15 @@ import Animated, {
   type SharedValue,
 } from "react-native-reanimated";
 
+import { IconoFavoritoLinea } from "@/components/iconos/iconosApp";
+import { IconoBusqueda } from "@/components/iconos/iconosPublicacion";
 import { PressableScale } from "@/components/PresionableEscala";
 import { useAppTheme } from "@/components/tema/ProveedorTema";
-import {
-  IconoNotificacion,
-  IconoNotificacionRellena,
-} from "@/components/ui/IconoNotificacion";
-import { Text } from "@/components/ui/Texto";
+import { GROSOR_LUPA } from "@/components/ui/PildoraCristal";
+import { AvatarVendedor } from "@/features/marketplace/components/AvatarVendedor";
 import { useNavegacion } from "@/features/navigation/hooks/useNavegacion";
-import { unreadBadgeLabel } from "@/features/notificaciones/logica/reglasNotificaciones";
-import { useNotifications } from "@/features/notificaciones/logica/ProveedorNotificaciones";
+import { useProfile } from "@/features/perfil/logica/ProveedorPerfil";
+import { useSessionUser } from "@/features/session/logica/ProveedorUsuarioSesion";
 import { coloresInicio } from "./estilos";
 
 /** Separación con el borde de arriba de lo que queda fijo (la usa la búsqueda) */
@@ -25,17 +24,20 @@ export const MARGEN_FIJO = 8;
 /** El logo de siempre (el de Verificar correo): letras blancas que se tiñen según el tema */
 const LOGO = require("@/assets/images/auth/logo.png");
 const LADO_BOTON = 44;
-/** Alto de la fila del logo y la campana (sin la barra de estado) */
+/** Un poco más chico que el lugar de la lupa */
+const LADO_AVATAR = 38;
+/** Alto de la fila del logo, la lupa, el corazón y el avatar (sin la barra de estado) */
 export const ALTO_CABECERA = 56;
 /** Scroll en el que termina la transición del header */
 const TRAMO = 60;
-/** Tamaño del logo y de la campana ya con scroll */
+/** Tamaño del logo y de los botones de la derecha ya con scroll */
 const ESCALA_LOGO = 0.84;
-const ESCALA_CAMPANA = 0.9;
+const ESCALA_DERECHA = 0.9;
 
 /**
- * Arriba del inicio, siempre a la vista: el logo a la izquierda y la campana a la derecha.
- * El contenido pasa por debajo. Al hacer scroll, el logo y la campana se achican un poco;
+ * Arriba del inicio, siempre a la vista: el logo a la izquierda y, a la derecha, la lupa (abre
+ * la búsqueda), el corazón (abre favoritos) y el avatar (abre el perfil). Las notificaciones están en el nav. El contenido
+ * pasa por debajo. Al hacer scroll, el logo y los botones se achican un poco;
  * sigue al dedo (no se dispara con una animación aparte), así no hay saltos ni parpadeos.
  */
 export const CabeceraInicio = memo(function CabeceraInicio({
@@ -55,13 +57,12 @@ export const CabeceraInicio = memo(function CabeceraInicio({
   const estiloLogo = useAnimatedStyle(() => ({
     transform: [{ scale: 1 - (1 - ESCALA_LOGO) * avance(scrollY.get()) }],
   }));
-  const estiloCampana = useAnimatedStyle(() => ({
-    transform: [{ scale: 1 - (1 - ESCALA_CAMPANA) * avance(scrollY.get()) }],
+  const estiloDerecha = useAnimatedStyle(() => ({
+    transform: [{ scale: 1 - (1 - ESCALA_DERECHA) * avance(scrollY.get()) }],
   }));
-  const { openNotifications } = useNavegacion();
-  const { unreadCount } = useNotifications();
-  const Campana =
-    unreadCount > 0 ? IconoNotificacionRellena : IconoNotificacion;
+  const { openSearch, navigate } = useNavegacion();
+  const { uid } = useSessionUser();
+  const { profile } = useProfile();
 
   return (
     <View
@@ -82,27 +83,43 @@ export const CabeceraInicio = memo(function CabeceraInicio({
             style={styles.logo}
           />
         </Animated.View>
-        <Animated.View style={estiloCampana}>
+        <Animated.View style={[styles.derecha, estiloDerecha]}>
           <PressableScale
             accessibilityRole="button"
-            accessibilityLabel={
-              unreadCount > 0
-                ? `Notificaciones, ${unreadCount} sin leer`
-                : "Notificaciones"
-            }
-            onPress={openNotifications}
+            accessibilityLabel="Buscar"
+            onPress={openSearch}
             scaleTo={0.9}
             hitSlop={6}
-            style={[styles.boton, { backgroundColor: c.campo }]}
+            style={styles.boton}
           >
-            <Campana size={24} color={c.texto} />
-            {unreadCount > 0 ? (
-              <View style={[styles.contador, { borderColor: c.arriba }]}>
-                <Text style={styles.contadorTexto}>
-                  {unreadBadgeLabel(unreadCount)}
-                </Text>
-              </View>
-            ) : null}
+            <IconoBusqueda
+              size={26}
+              color={c.texto}
+              grosorExtra={GROSOR_LUPA}
+            />
+          </PressableScale>
+          <PressableScale
+            accessibilityRole="button"
+            accessibilityLabel="Favoritos"
+            onPress={() => navigate("favorites")}
+            scaleTo={0.9}
+            hitSlop={6}
+            style={[styles.boton, styles.favoritos]}
+          >
+            <IconoFavoritoLinea size={26} color={c.texto} />
+          </PressableScale>
+          <PressableScale
+            accessibilityRole="button"
+            accessibilityLabel="Mi perfil"
+            onPress={() => navigate("profile")}
+            scaleTo={0.9}
+            hitSlop={6}
+          >
+            <AvatarVendedor
+              ownerId={uid}
+              fallbackName={profile.name}
+              size={LADO_AVATAR}
+            />
           </PressableScale>
         </Animated.View>
       </View>
@@ -132,29 +149,20 @@ const styles = StyleSheet.create({
   logo: { width: 76, height: 38 },
   // Se achica desde su orilla izquierda, sin despegarse del margen
   logoCaja: { marginLeft: -4, transformOrigin: "left center" },
+  derecha: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 10,
+    // Se achica desde su orilla derecha
+    transformOrigin: "right center",
+  },
+  // Un poco hacia la lupa, sin mover los otros dos
+  favoritos: { left: -4 },
   boton: {
     width: LADO_BOTON,
     height: LADO_BOTON,
     borderRadius: LADO_BOTON / 2,
     alignItems: "center",
     justifyContent: "center",
-  },
-  contador: {
-    position: "absolute",
-    top: -2,
-    right: -2,
-    minWidth: 19,
-    height: 19,
-    paddingHorizontal: 4,
-    borderRadius: 10,
-    borderWidth: 2,
-    backgroundColor: "#FF3366",
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  contadorTexto: {
-    color: "#FFFFFF",
-    fontSize: 10,
-    fontFamily: "Inter_600SemiBold",
   },
 });

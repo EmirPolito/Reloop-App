@@ -41,15 +41,15 @@ const ALTO_ABIERTA = 65; // Alto de la card en mobile
 const MARGEN = 16; // Margen lateral: más margen = card menos ancha
 const BAJAR_CAPA = 6; // Distancia extra bajo la zona segura (sube/baja la card)
 
-const ASOMAR = { duration: 320, easing: EASE_OUT_CUBIC };
+const ASOMAR = { duration: 200, easing: EASE_OUT_CUBIC };
 // Entrada con la misma curva suave que la salida
-const ENTRA = { duration: 520, easing: Easing.bezier(0.32, 0.72, 0, 1) };
-const EXPANDIR = { duration: 620, easing: Easing.bezier(0.32, 0.72, 0, 1) };
+const ENTRA = { duration: 360, easing: Easing.bezier(0.32, 0.72, 0, 1) };
+const EXPANDIR = { duration: 420, easing: Easing.bezier(0.32, 0.72, 0, 1) };
 // Salida suave: arranca con calma y se asienta sin cortes
 const SUAVE = Easing.bezier(0.32, 0.72, 0, 1);
 const RECOGER = { duration: 620, easing: SUAVE };
 const SALIDA_SUBE = { duration: 400, easing: SUAVE };
-const TEXTO_ENTRA = { duration: 360, easing: SUAVE };
+const TEXTO_ENTRA = { duration: 240, easing: SUAVE };
 const TEXTO_SALE = { duration: 240, easing: SUAVE };
 // Con "Reducir movimiento" solo queda un fundido, que sí debe animarse
 const FUNDIDO = {
@@ -190,8 +190,9 @@ export function BannerNotificacion(props: PropsBanner) {
     } else {
       opacidad.set(withTiming(1, ASOMAR));
       asomada.set(withTiming(1, ENTRA));
-      abierta.set(withDelay(280, withTiming(1, EXPANDIR)));
-      contenido.set(withDelay(620, withTiming(1, TEXTO_ENTRA)));
+      // Se expande casi al asomar y el contenido llega antes: que no se sienta retrasada
+      abierta.set(withDelay(100, withTiming(1, EXPANDIR)));
+      contenido.set(withDelay(300, withTiming(1, TEXTO_ENTRA)));
     }
     scheduleOnUI(programar);
     // Solo al montar: cada notificación monta su propio banner (ver `key` en el host)

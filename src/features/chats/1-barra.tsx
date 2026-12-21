@@ -3,10 +3,10 @@ import type { RefObject, ComponentRef } from "react";
 import { StyleSheet, View } from "react-native";
 
 import { BotonBarra } from "@/components/ui/BotonBarra";
+import { BotonVolver } from "@/components/ui/BotonVolver";
 import { IconoBusqueda } from "@/components/iconos/iconosPublicacion";
 import { IconoEliminarLinea } from "@/components/iconos/iconosApp";
 import { Text } from "@/components/ui/Texto";
-import { BackArrowIcon } from "./components/IconosConversacion";
 
 /**
  * La barra de arriba de la lista: volver (o cancelar la selección), el título al centro y, a
@@ -42,11 +42,7 @@ export function BarraChats({
           <Ionicons name="close" size={26} color={texto} />
         </BotonBarra>
       ) : (
-        <BotonBarra etiqueta="Volver" onPress={onVolver}>
-          <View style={{ transform: [{ translateX: -1.5 }] }}>
-            <BackArrowIcon size={28} color={texto} />
-          </View>
-        </BotonBarra>
+        <BotonVolver onPress={onVolver} color={texto} />
       )}
       <Text
         accessibilityRole="header"

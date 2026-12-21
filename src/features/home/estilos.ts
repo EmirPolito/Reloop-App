@@ -1,32 +1,35 @@
 import { useMemo } from "react";
 import { StyleSheet } from "react-native";
 
-import { PRODUCT_GRID_GAP } from "@/constants/medidas";
 import { useAppTheme } from "@/components/tema/ProveedorTema";
+import { PRODUCT_GRID_GAP } from "@/constants/medidas";
 
 /**
- * Colores de las dos zonas del inicio: arriba (header y buscador) y abajo, la zona con la
- * curva (categorías, anuncios y publicaciones)
+ * Colores del inicio: `arriba` (el header) y `abajo` (el resto) son el mismo gris claro.
  */
 export function coloresInicio(isDark: boolean) {
   return isDark
     ? {
-        arriba: "#161616",
+        arriba: "#222225",
         abajo: "#222225",
         texto: "#F5F4FA",
         suave: "#A1A1AA",
-        campo: "#26262A",
+        campo: "#2E2E33",
         tarjeta: "#2E2E33",
         acento: "#4DA3FF",
+        /** Fondo de la categoría elegida */
+        seleccion: "#2E2E33",
       }
     : {
-        arriba: "#FFFFFF",
-        abajo: "#F1F1F4",
+        arriba: "#F7F7F9",
+        abajo: "#F7F7F9",
         texto: "#23242C",
         suave: "#828690",
-        campo: "#F1F1F4",
+        campo: "#FFFFFF",
         tarjeta: "#FFFFFF",
         acento: "#2B8FF7",
+        /** Fondo de la categoría elegida */
+        seleccion: "#EBEBEF",
       };
 }
 
@@ -45,23 +48,12 @@ function crearEstilos(isDark: boolean) {
       gap: PRODUCT_GRID_GAP,
       marginBottom: 14,
     },
-    // "Todas las publicaciones" y, a la derecha, cuántas hay
-    encabezadoSeccion: {
-      flexDirection: "row",
-      alignItems: "center",
-      justifyContent: "space-between",
-      // Separado de las categorías
-      marginTop: 24,
-      // Separado de las publicaciones
-      marginBottom: 26,
-    },
+    // "Publicaciones destacadas"
     tituloSeccion: {
       color: isDark ? "#F5F4FA" : "#23242C",
       fontSize: 15.5,
       letterSpacing: -0.3,
     },
-    // "Todas las" en peso normal; "publicaciones" en negritas
-    tituloSeccionSuave: { fontFamily: "Inter_400Regular", fontWeight: "400" },
   });
 }
 

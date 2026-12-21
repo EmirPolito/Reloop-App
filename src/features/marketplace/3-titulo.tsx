@@ -30,7 +30,7 @@ export function TituloDetalle({
           </Text>
           {conCalificacion ? (
             <View style={styles.calificacion}>
-              <IconoEstrellaDetalle size={16} color="#FFB800" />
+              <IconoEstrellaDetalle size={16} color="#FFC93C" />
               <Text
                 style={[
                   INTER.medium,

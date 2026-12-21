@@ -3,7 +3,7 @@ import { Platform, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { PressableScale } from "@/components/PresionableEscala";
-import { BotonBarra } from "@/components/ui/BotonBarra";
+import { BotonVolver } from "@/components/ui/BotonVolver";
 import { NeblinaDesenfocada } from "@/components/ui/NeblinaDesenfocada";
 import { AvatarVendedor } from "@/features/marketplace/components/AvatarVendedor";
 import {
@@ -16,7 +16,6 @@ import {
   ANCHO_BOTON_BILLETERA,
   BotonBilletera,
 } from "@/features/tarjetas/4-boton-billetera";
-import { BackArrowIcon } from "../components/IconosConversacion";
 
 /** Fuera de iOS, lo que la neblina baja por debajo del encabezado al desvanecerse */
 const COLA_NEBLINA = 56;
@@ -104,15 +103,12 @@ export function CabeceraConversacion({
 
       {/* Del ancho de la billetera, para que el contacto quede centrado */}
       <View style={{ width: ANCHO_BOTON_BILLETERA }}>
-        <BotonBarra
-          etiqueta="Volver a los chats"
+        <BotonVolver
           onPress={onBack}
+          color={iconColor}
+          etiqueta="Volver a los chats"
           fondo={fondoBoton}
-        >
-          <View style={{ transform: [{ translateX: -1.5 }] }}>
-            <BackArrowIcon size={28} color={iconColor} />
-          </View>
-        </BotonBarra>
+        />
       </View>
 
       {/* Centro: avatar (abre el perfil) + nombre del contacto debajo */}

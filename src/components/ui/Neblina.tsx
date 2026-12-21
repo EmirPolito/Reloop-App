@@ -12,6 +12,8 @@ const ES_ANDROID = Platform.OS === "android";
  * tarjeta detrás de la hora
  */
 const RGB_CLARO = ES_ANDROID ? "250,250,250" : "252,252,252";
+/** El fondo exacto de la app en claro (`APP_BACKGROUND`) */
+const RGB_FONDO = "248,248,248";
 const RGB_OSCURO = "22,22,22";
 
 /** Lo que baja la neblina por debajo de las píldoras: apenas un poco, ya casi transparente */
@@ -40,23 +42,27 @@ const CAPAS = 15;
 export function Neblina({
   style,
   corte = 0.6,
+  suave = false,
 }: {
   style: StyleProp<ViewStyle>;
   corte?: number;
+  /** Del mismo color del fondo y sin parte sólida bajo el corte: no se nota dónde termina */
+  suave?: boolean;
 }) {
   const { isDark } = useAppTheme();
-  const rgb = isDark ? RGB_OSCURO : RGB_CLARO;
+  const rgb = isDark ? RGB_OSCURO : suave ? RGB_FONDO : RGB_CLARO;
 
   const { colors, locations } = useMemo(() => {
     const inicio = Math.min(Math.max(corte, 0.05), 0.95);
+    const opacidadCorte = suave ? 1 : OPACIDAD_BUSCADOR;
     const colores = [
-      `rgba(${rgb},${OPACIDAD_ARRIBA})`,
-      `rgba(${rgb},${OPACIDAD_BUSCADOR})`,
+      `rgba(${rgb},${suave ? 1 : OPACIDAD_ARRIBA})`,
+      `rgba(${rgb},${opacidadCorte})`,
     ];
     const posiciones = [0, inicio];
     for (let i = 1; i <= CAPAS; i++) {
       const t = i / CAPAS;
-      const restante = OPACIDAD_BUSCADOR * (1 - t * t * (3 - 2 * t));
+      const restante = opacidadCorte * (1 - t * t * (3 - 2 * t));
       colores.push(`rgba(${rgb},${restante.toFixed(3)})`);
       posiciones.push(inicio + (1 - inicio) * t);
     }
@@ -68,7 +74,7 @@ export function Neblina({
         ...number[],
       ],
     };
-  }, [rgb, corte]);
+  }, [rgb, corte, suave]);
 
   return (
     <LinearGradient

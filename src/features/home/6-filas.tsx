@@ -13,16 +13,19 @@ import { PrimaryButton } from "@/components/ui/Botones";
 import { EmptyState } from "@/components/ui/EstadoVacio";
 import { IllustratedEmptyState } from "@/components/ui/EstadoVacioIlustrado";
 import { BulkSearchIcon } from "@/features/chats/components/IconosChats";
+import { categoryFor } from "@/features/marketplace/logica/categorias";
 import type { CategoryId, Product } from "@/features/marketplace/logica/tipos";
 import { universidadPorId } from "@/features/marketplace/logica/universidades";
-import { TarjetaGratis } from "./components/TarjetaGratis";
+import { TarjetaDestacada } from "@/features/busqueda/components/TarjetaDestacada";
 import { TarjetaPublicacion } from "./components/TarjetaPublicacion";
 import { useEstilosInicio } from "./estilos";
 
 /** Margen de la lista a los lados: la fila de destacadas llega hasta las orillas */
 const MARGEN_LISTA = 16;
 /** Ancho de una destacada respecto al de la pantalla: asoma la siguiente */
-const ANCHO_DESTACADA = 0.6;
+const ANCHO_DESTACADA = 0.7;
+/** Su foto mide de alto lo mismo que cuando la tarjeta ocupaba el 60 %: más ancha, no más alta */
+const ALTO_DESTACADA = 0.6 * 1.3;
 const ESPACIO_DESTACADAS = 12;
 
 /**
@@ -66,28 +69,26 @@ export const FilaPublicaciones = memo(
     cardWidth,
     favoritos,
     onOpen,
-    onOpenSeller,
     onToggleFavorite,
   }: {
     products: Product[];
     cardWidth: number;
     favoritos: ReadonlySet<string>;
     onOpen: (productId: string) => void;
-    onOpenSeller: (ownerId: string) => void;
     onToggleFavorite: (productId: string) => void;
   }) {
     const estilos = useEstilosInicio();
     return (
       <ConTransicionFiltro>
         <View style={estilos.filaPublicaciones}>
+          {/* La misma tarjeta que "Lo más destacado" de la búsqueda */}
           {products.map((product) => (
-            <TarjetaGratis
+            <TarjetaDestacada
               key={product.id}
               item={product}
-              cardWidth={cardWidth}
-              favorite={favoritos.has(product.id)}
+              ancho={cardWidth}
+              favorito={favoritos.has(product.id)}
               onOpen={onOpen}
-              onOpenSeller={onOpenSeller}
               onToggleFavorite={onToggleFavorite}
             />
           ))}
@@ -100,13 +101,44 @@ export const FilaPublicaciones = memo(
   (antes, ahora) =>
     antes.cardWidth === ahora.cardWidth &&
     antes.onOpen === ahora.onOpen &&
-    antes.onOpenSeller === ahora.onOpenSeller &&
     antes.onToggleFavorite === ahora.onToggleFavorite &&
     mismasPublicaciones(antes.products, ahora.products) &&
     ahora.products.every(
       (p) => antes.favoritos.has(p.id) === ahora.favoritos.has(p.id),
     ),
 );
+
+/**
+ * Título de las publicaciones normales: "Todas las publicaciones" o, con una categoría elegida,
+ * su nombre (el de las destacadas no cambia).
+ */
+export const TituloPublicaciones = memo(function TituloPublicaciones({
+  activeCategory,
+}: {
+  activeCategory: CategoryId | null;
+}) {
+  const estilos = useEstilosInicio();
+  return (
+    <ConTransicionFiltro>
+      <Text
+        accessibilityRole="header"
+        numberOfLines={1}
+        style={[estilos.tituloSeccion, estilosDestacadas.titulo]}
+      >
+        {activeCategory ? (
+          <Text style={estilosDestacadas.negrita}>
+            {categoryFor(activeCategory).label}
+          </Text>
+        ) : (
+          <>
+            Todas las{" "}
+            <Text style={estilosDestacadas.negrita}>publicaciones</Text>
+          </>
+        )}
+      </Text>
+    </ConTransicionFiltro>
+  );
+});
 
 /**
  * Las destacadas: las publicaciones de quienes tienen Premium, con la foto en toda la tarjeta
@@ -128,9 +160,9 @@ export const FilaDestacadas = memo(
   }) {
     const estilos = useEstilosInicio();
     const { width } = useWindowDimensions();
-    const ancho = Math.round(
-      Math.min(width, MAX_CONTENT_WIDTH) * ANCHO_DESTACADA,
-    );
+    const anchoPantalla = Math.min(width, MAX_CONTENT_WIDTH);
+    const ancho = Math.round(anchoPantalla * ANCHO_DESTACADA);
+    const alto = Math.round(anchoPantalla * ALTO_DESTACADA);
     // Mientras se arrastra la fila, la lista del inicio no se mueve
     const alArrastrar = useBloquearListaAlArrastrar();
     return (
@@ -139,7 +171,8 @@ export const FilaDestacadas = memo(
           accessibilityRole="header"
           style={[estilos.tituloSeccion, estilosDestacadas.titulo]}
         >
-          Destacadas
+          Publicaciones{" "}
+          <Text style={estilosDestacadas.negrita}>destacadas</Text>
         </Text>
         <Animated.ScrollView
           horizontal
@@ -157,10 +190,14 @@ export const FilaDestacadas = memo(
               key={product.id}
               item={product}
               cardWidth={ancho}
+              alto={alto}
               favorite={favoritos.has(product.id)}
               onOpen={onOpen}
               onOpenSeller={onOpenSeller}
               onToggleFavorite={onToggleFavorite}
+              // Sin negritas, y la píldora de quien vende más grande
+              semibold
+              encabezadoGrande
             />
           ))}
         </Animated.ScrollView>
@@ -178,14 +215,19 @@ export const FilaDestacadas = memo(
 );
 
 const estilosDestacadas = StyleSheet.create({
+  // "Publicaciones" en peso normal y "destacadas" en negritas
   titulo: {
-    fontFamily: "Inter_700Bold",
-    fontWeight: "700",
-    marginTop: 24,
+    fontFamily: "Inter_400Regular",
+    fontWeight: "400",
     marginBottom: 14,
   },
+  negrita: { fontFamily: "Inter_700Bold", fontWeight: "700" },
   // Hasta las orillas; la sombra de las tarjetas no se recorta
-  fila: { marginHorizontal: -MARGEN_LISTA, overflow: "visible" },
+  fila: {
+    marginHorizontal: -MARGEN_LISTA,
+    marginBottom: 28,
+    overflow: "visible",
+  },
   contenido: {
     paddingHorizontal: MARGEN_LISTA,
     paddingBottom: 8,

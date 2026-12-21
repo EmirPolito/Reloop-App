@@ -6,20 +6,19 @@ import Animated, {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useAppTheme } from "@/components/tema/ProveedorTema";
-import { BotonBarra } from "@/components/ui/BotonBarra";
+import { BotonVolver } from "@/components/ui/BotonVolver";
 import { COLA_NEBLINA, Neblina } from "@/components/ui/Neblina";
 import { Text } from "@/components/ui/Texto";
-import { BackArrowIcon } from "@/features/chats/components/IconosConversacion";
 import { coloresLegal } from "./estilos";
 
-/** Icono del botón de volver (el mismo de los demás módulos) */
-const ICONO_ATRAS = 28;
 /** Scroll en el que la neblina termina de aparecer */
 const TRAMO_NEBLINA = 24;
 /** Lo que la neblina baja de más bajo la barra, además de su cola normal */
 const EXTRA_NEBLINA = 16;
 /** Cuánto baja, desde la hora, la parte que tapa casi por completo */
 const BAJO_CORTE = 22;
+/** Con difuminado suave: lo que baja la neblina bajo la barra */
+const DESVANECE = 56;
 
 /**
  * Encabezado flotante, sin tarjeta de fondo: botón de volver de cristal y título al centro. El
@@ -29,6 +28,7 @@ export function CabeceraLegal({
   titulo,
   alto,
   desplazado,
+  suave = false,
   onLayout,
   onVolver,
 }: {
@@ -37,6 +37,8 @@ export function CabeceraLegal({
   alto: number;
   /** Cuánto se ha desplazado el texto */
   desplazado: SharedValue<number>;
+  /** Neblina más larga y pareja, para contenido de color (sobre él se nota dónde termina) */
+  suave?: boolean;
   onLayout: (e: LayoutChangeEvent) => void;
   onVolver: () => void;
 }) {
@@ -50,7 +52,7 @@ export function CabeceraLegal({
 
   // Tapa por completo la hora y de ahí se desvanece a lo largo de la barra, hasta un poco debajo
   const paddingTop = insets.top + 8;
-  const altoNeblina = alto + COLA_NEBLINA + EXTRA_NEBLINA;
+  const altoNeblina = alto + (suave ? DESVANECE : COLA_NEBLINA + EXTRA_NEBLINA);
   // La parte que tapa casi por completo baja hasta media altura del botón de volver
   const corteNeblina =
     alto > 0 ? (paddingTop + BAJO_CORTE) / altoNeblina : undefined;
@@ -65,15 +67,15 @@ export function CabeceraLegal({
         pointerEvents="none"
         style={[styles.neblina, { height: altoNeblina }, estiloNeblina]}
       >
-        <Neblina style={StyleSheet.absoluteFill} corte={corteNeblina} />
+        <Neblina
+          style={StyleSheet.absoluteFill}
+          corte={corteNeblina}
+          suave={suave}
+        />
       </Animated.View>
 
       <View pointerEvents="box-none" style={styles.barra}>
-        <BotonBarra etiqueta="Volver" onPress={onVolver}>
-          <View style={{ transform: [{ translateX: -1.5 }] }}>
-            <BackArrowIcon size={ICONO_ATRAS} color={texto} />
-          </View>
-        </BotonBarra>
+        <BotonVolver onPress={onVolver} color={texto} />
         <Text
           accessibilityRole="header"
           numberOfLines={1}

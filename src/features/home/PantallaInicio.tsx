@@ -30,18 +30,18 @@ import {
 import { UNIVERSIDAD_PROPIA } from "@/features/marketplace/logica/universidades";
 import { useNavegacion } from "@/features/navigation/hooks/useNavegacion";
 import { useDuenosPremium } from "@/features/premium/hooks/useMembresia";
+import { useAnuncios } from "@/features/anuncios/hooks/useAnuncios";
 import { useAppTheme } from "@/components/tema/ProveedorTema";
 import { useProductCardWidth } from "@/hooks/useAnchoTarjetaPublicacion";
 import { ALTO_CABECERA, CabeceraInicio } from "./1-cabecera";
-import { BuscadorInicio } from "./2-buscador";
-import { ALTO_CURVA, CategoriasInicio, CurvaZonaGris } from "./3-categorias";
+import { CategoriasInicio } from "./3-categorias";
 import { AnunciosInicio } from "./4-anuncios";
-import { TituloSeccion } from "./5-titulo";
 import {
   AvisoError,
   AvisoSinPublicaciones,
   FilaDestacadas,
   FilaPublicaciones,
+  TituloPublicaciones,
   TransicionFiltroContext,
 } from "./6-filas";
 import { EsqueletoInicio } from "./7-esqueleto";
@@ -53,8 +53,10 @@ import {
   type HomeFeedRow,
 } from "./logica/filasInicio";
 
-/** Aire arriba de los resultados de personas (modo "@"), que no llevan la parte de arriba */
+/** Aire arriba de los resultados de personas (modo "@") */
 const ESPACIO_ARRIBA_PERSONAS = 12;
+/** Aire entre el header y lo primero del inicio */
+const ESPACIO_ARRIBA = 6;
 
 /**
  * Pantalla de inicio: el header fijo (logo y campana) y, debajo, una sola lista: el buscador
@@ -75,7 +77,8 @@ export const PantallaInicio = memo(function PantallaInicio() {
   } = useMarketplaceState();
   const { toggleCategory, reload } = useMarketplaceActions();
   const toggleFavorite = useToggleFavorite();
-  const { openProduct, openUserProfile, openSearch } = useNavegacion();
+  const { openProduct, openUserProfile } = useNavegacion();
+  const anuncios = useAnuncios();
   const cardWidth = useProductCardWidth(2);
   // La pestaña llega hasta arriba del todo: la lista deja libre la barra de estado
   const { top: arriba } = useSafeAreaInsets();
@@ -102,7 +105,8 @@ export const PantallaInicio = memo(function PantallaInicio() {
     [products],
   );
   const premium = useDuenosPremium(duenos);
-  // Con una categoría elegida se esconden los anuncios; al quitarla vuelven
+  // Los anuncios se quedan aunque haya una categoría elegida
+  const conAnuncios = anuncios.length > 0;
   const rows = useMemo(
     () =>
       buscaUsuarios
@@ -111,9 +115,17 @@ export const PantallaInicio = memo(function PantallaInicio() {
             filterProducts(products, filters),
             status,
             premium,
-            filters.category === null,
+            conAnuncios,
           ),
-    [buscaUsuarios, busqueda.termino, products, filters, status, premium],
+    [
+      buscaUsuarios,
+      busqueda.termino,
+      products,
+      filters,
+      status,
+      premium,
+      conAnuncios,
+    ],
   );
   const { query, category: activeCategory } = filters;
   // Buscar en un Set es directo (en el arreglo había que recorrerlo por cada tarjeta)
@@ -187,14 +199,6 @@ export const PantallaInicio = memo(function PantallaInicio() {
   const renderItem = useCallback(
     ({ item }: { item: HomeFeedRow }) => {
       switch (item.type) {
-        case "intro":
-          // La parte blanca: el buscador y, al pie, la curva donde empieza la zona gris
-          return (
-            <View style={[styles.arriba, { backgroundColor: c.arriba }]}>
-              <BuscadorInicio onBuscar={openSearch} />
-              <CurvaZonaGris />
-            </View>
-          );
         case "categories":
           return (
             <CategoriasInicio
@@ -202,12 +206,10 @@ export const PantallaInicio = memo(function PantallaInicio() {
               onToggleCategory={elegirCategoria}
             />
           );
-        case "banner":
-          return <AnunciosInicio />;
         case "sectionTitle":
-          return (
-            <TituloSeccion activeCategory={activeCategory} count={item.count} />
-          );
+          return <TituloPublicaciones activeCategory={activeCategory} />;
+        case "ads":
+          return <AnunciosInicio anuncios={anuncios} />;
         case "users":
           return (
             <ResultadosUsuarios
@@ -246,7 +248,6 @@ export const PantallaInicio = memo(function PantallaInicio() {
               cardWidth={cardWidth}
               favoritos={favoritos}
               onOpen={openProduct}
-              onOpenSeller={openUserProfile}
               onToggleFavorite={toggleFavorite}
             />
           );
@@ -254,8 +255,7 @@ export const PantallaInicio = memo(function PantallaInicio() {
     },
     [
       isDark,
-      c.arriba,
-      openSearch,
+      anuncios,
       activeCategory,
       query,
       sinComunidad,
@@ -293,10 +293,10 @@ export const PantallaInicio = memo(function PantallaInicio() {
                 styles.contenido,
                 {
                   backgroundColor: c.abajo,
-                  // Sin la parte de arriba (modo "@"), lo primero queda debajo del header
-                  paddingTop: buscaUsuarios
-                    ? ALTO_CABECERA + ESPACIO_ARRIBA_PERSONAS
-                    : 0,
+                  // Lo primero queda debajo del header fijo
+                  paddingTop:
+                    ALTO_CABECERA +
+                    (buscaUsuarios ? ESPACIO_ARRIBA_PERSONAS : ESPACIO_ARRIBA),
                 },
               ]}
               onScroll={alHacerScroll}
@@ -328,12 +328,4 @@ const styles = StyleSheet.create({
   },
   // Lo corto (cargando, sin publicaciones) también llena de gris hasta abajo
   contenido: { flexGrow: 1 },
-  // Hasta las orillas, con el margen de la lista por dentro. Arriba deja el lugar del header
-  // fijo (en blanco: al estirar la lista hacia abajo no se ve una franja gris)
-  arriba: {
-    marginHorizontal: -16,
-    paddingHorizontal: 16,
-    paddingTop: ALTO_CABECERA,
-    paddingBottom: ALTO_CURVA + 22,
-  },
 });

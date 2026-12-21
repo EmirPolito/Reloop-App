@@ -1,29 +1,27 @@
 import { Ionicons } from "@expo/vector-icons";
-import { Image } from "expo-image";
 import { useState } from "react";
 import {
   KeyboardAvoidingView,
   Platform,
   Pressable,
-  ScrollView,
   StyleSheet,
   View,
 } from "react-native";
-import Animated, { FadeIn } from "react-native-reanimated";
+import Animated, {
+  FadeIn,
+  useAnimatedScrollHandler,
+  useSharedValue,
+} from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { useAvisos } from "@/features/avisos/logica/ProveedorAvisos";
 import { categoryPriceMode } from "@/features/marketplace/logica/reglasPublicacion";
-import type { CategoryId } from "@/features/marketplace/logica/tipos";
 import { useNavegacion } from "@/features/navigation/hooks/useNavegacion";
-import { AppIcon } from "@/components/ui/IconoApp";
+import { CabeceraLegal } from "@/features/legal/1-cabecera";
 import { useAppTheme } from "@/components/tema/ProveedorTema";
-import { CATEGORY_COVER_IMAGES } from "@/constants/iconos";
 import { FuenteTexto, Text, TextInput } from "@/components/ui/Texto";
 import { useImagePicker } from "@/hooks/useSelectorImagen";
 import {
   EMPTY_DRAFT,
-  FORM_CATEGORY_LABELS,
   LARGO_UBICACION,
   MAX_FOTOS,
   MAX_OPCIONES,
@@ -33,33 +31,15 @@ import {
   type DraftOption,
   type ProductDraft,
 } from "./logica/reglasBorrador";
+import { ElegirQueCrear } from "./0-elegir";
 import { FotosPublicacion, type OrigenFoto } from "./1-fotos";
 import { usePublishProduct } from "./hooks/usePublicarPublicacion";
 import { ProductosPublicacion } from "./2-productos";
 
-const CATEGORY_DESCRIPTIONS = {
-  venta: "Emprende con tus productos",
-  cambio: "Cámbialo por algo que necesites",
-  donacion: "Regálalo a alguien de tu comunidad",
-  mascota: "Encuentra un hogar",
-  comida: "Ofrece y emprende tus alimentos",
-  servicio: "Ofrece tus servicios de streaming",
-} as const;
-
-/** Anuncios aún no se pueden crear: la opción sale apagada y avisa que viene pronto */
-const IMAGEN_ANUNCIOS = require("@/assets/images/home-banners/anuncio2.png");
-
-const CREATE_CATEGORY_ROWS: readonly (readonly CategoryId[])[] = [
-  ["mascota", "cambio"],
-  ["donacion", "servicio"],
-  ["comida", "venta"],
-];
-
 export function PantallaCrearPublicacion() {
   const { styles, isDark } = useAppTheme();
   const insets = useSafeAreaInsets();
-  const { navigate } = useNavegacion();
-  const { mostrar } = useAvisos();
+  const { navigate, openCreateAd } = useNavegacion();
   const { isPicking, pickSquareImage, pickPostImages, takeSquarePhoto } =
     useImagePicker();
   const { publish, publishing } = usePublishProduct();
@@ -67,6 +47,18 @@ export function PantallaCrearPublicacion() {
   const [step, setStep] = useState<"category" | "details">("category");
   // Productos: un acordeón cerrado al principio
   const [productosAbiertos, setProductosAbiertos] = useState(false);
+
+  // El encabezado flota sobre el contenido; al hacer scroll aparece su neblina
+  const [altoCabecera, setAltoCabecera] = useState(0);
+  const desplazado = useSharedValue(0);
+  const alHacerScroll = useAnimatedScrollHandler({
+    onScroll: (event) => desplazado.set(event.contentOffset.y),
+  });
+
+  function cambiarPaso(paso: "category" | "details") {
+    desplazado.set(0);
+    setStep(paso);
+  }
 
   const placeholderColor = isDark ? "#B3AEC0" : "#828690";
 
@@ -125,7 +117,7 @@ export function PantallaCrearPublicacion() {
     if (publishing) return;
     if (await publish(draft)) {
       setDraft(EMPTY_DRAFT);
-      setStep("category");
+      cambiarPaso("category");
       setProductosAbiertos(false);
     }
   }
@@ -137,126 +129,27 @@ export function PantallaCrearPublicacion() {
         style={styles.fill}
         behavior={Platform.OS === "ios" ? "padding" : undefined}
       >
-        <ScrollView
+        <Animated.ScrollView
+          // Cada paso empieza desde arriba
+          key={step}
+          onScroll={alHacerScroll}
+          scrollEventThrottle={16}
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
           contentContainerStyle={[
             styles.createContent,
             // Sin barra de navegación en esta pantalla: abajo solo la zona segura y un margen
-            { paddingBottom: insets.bottom + 24 },
+            { paddingTop: altoCabecera, paddingBottom: insets.bottom + 24 },
           ]}
         >
-          <View style={styles.createHeader}>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={step === "category" ? "Cerrar" : "Volver"}
-              onPress={() =>
-                step === "category" ? navigate("home") : setStep("category")
-              }
-              style={styles.closeButton}
-            >
-              <AppIcon
-                name={step === "category" ? "close" : "back"}
-                size={19}
-                color={isDark ? "#FFFFFF" : "#23242C"}
-              />
-            </Pressable>
-
-            <View style={styles.createStepHeading}>
-              {step === "category" ? (
-                <Text style={styles.createStepSubtitle}>Paso 1 de 2</Text>
-              ) : (
-                <>
-                  <Text style={styles.createTitle}>Fotos y datos</Text>
-                  <Text style={styles.createStepSubtitle}>Paso 2 de 2</Text>
-                </>
-              )}
-            </View>
-            <View style={styles.closeButtonSpacer} />
-          </View>
-
           {step === "category" ? (
-            <>
-              <Text style={styles.createStepTitle}>¿Qué quieres publicar?</Text>
-              <Text style={styles.createStepDescription}>
-                Elige el tipo; luego agregas fotos y datos.
-              </Text>
-
-              <View style={estilosLocales.categorias}>
-                {CREATE_CATEGORY_ROWS.map((row) => (
-                  <View
-                    key={row.join("-")}
-                    style={estilosLocales.filaCategorias}
-                  >
-                    {row.map((id) => (
-                      <Pressable
-                        key={id}
-                        accessibilityRole="button"
-                        accessibilityLabel={`${FORM_CATEGORY_LABELS[id]}. ${CATEGORY_DESCRIPTIONS[id]}`}
-                        onPress={() => {
-                          updateDraft({ category: id });
-                          setStep("details");
-                        }}
-                        style={({ pressed }) => [
-                          estilosLocales.tarjetaCategoria,
-                          pressed && estilosLocales.tarjetaCategoriaPresionada,
-                        ]}
-                      >
-                        <Image
-                          source={CATEGORY_COVER_IMAGES[id]}
-                          contentFit="cover"
-                          style={estilosLocales.imagenCategoria}
-                        />
-                        <Text
-                          numberOfLines={1}
-                          style={[
-                            estilosLocales.descripcionCategoria,
-                            { color: isDark ? "#C6C4CD" : "#747780" },
-                          ]}
-                        >
-                          {CATEGORY_DESCRIPTIONS[id]}
-                        </Text>
-                      </Pressable>
-                    ))}
-                  </View>
-                ))}
-                <View style={estilosLocales.filaCategorias}>
-                  <Pressable
-                    accessibilityRole="button"
-                    accessibilityLabel="Anuncios. Próximamente"
-                    accessibilityState={{ disabled: true }}
-                    onPress={() =>
-                      mostrar({
-                        tipo: "proximamente",
-                        titulo: "Próximamente",
-                        descripcion: "Muy pronto podrás crear anuncios.",
-                      })
-                    }
-                    style={[
-                      estilosLocales.tarjetaCategoria,
-                      estilosLocales.tarjetaApagada,
-                    ]}
-                  >
-                    <Image
-                      source={IMAGEN_ANUNCIOS}
-                      contentFit="cover"
-                      style={estilosLocales.imagenCategoria}
-                    />
-                    <Text
-                      numberOfLines={1}
-                      style={[
-                        estilosLocales.descripcionCategoria,
-                        { color: isDark ? "#C6C4CD" : "#747780" },
-                      ]}
-                    >
-                      Anuncios · Próximamente
-                    </Text>
-                  </Pressable>
-                  {/* Mitad vacía: la tarjeta queda del mismo ancho que las demás */}
-                  <View style={estilosLocales.tarjetaCategoria} />
-                </View>
-              </View>
-            </>
+            <ElegirQueCrear
+              onElegir={(id) => {
+                updateDraft({ category: id });
+                cambiarPaso("details");
+              }}
+              onAnuncio={openCreateAd}
+            />
           ) : (
             <>
               <View style={[styles.createSectionRow, estilosLocales.primero]}>
@@ -318,11 +211,16 @@ export function PantallaCrearPublicacion() {
 
               {/* Con productos, cada uno lleva su precio y cuántos hay: la fila sobra */}
               {conOpciones ? null : (
-                <View style={[styles.createBottomRow, estilosLocales.filaAbajo]}>
+                <View
+                  style={[styles.createBottomRow, estilosLocales.filaAbajo]}
+                >
                   {categoryPriceMode(draft.category) !== "none" ? (
                     <View style={styles.createPriceColumn}>
                       <Text
-                        style={[styles.createFieldLabel, estilosLocales.etiqueta]}
+                        style={[
+                          styles.createFieldLabel,
+                          estilosLocales.etiqueta,
+                        ]}
                       >
                         Precio
                       </Text>
@@ -440,30 +338,23 @@ export function PantallaCrearPublicacion() {
               </Pressable>
             </>
           )}
-        </ScrollView>
+        </Animated.ScrollView>
+        <CabeceraLegal
+          titulo={step === "category" ? "Crear publicación" : "Fotos y datos"}
+          alto={altoCabecera}
+          desplazado={desplazado}
+          suave
+          onLayout={(e) => setAltoCabecera(e.nativeEvent.layout.height)}
+          onVolver={() =>
+            step === "category" ? navigate("home") : cambiarPaso("category")
+          }
+        />
       </KeyboardAvoidingView>
     </FuenteTexto.Provider>
   );
 }
 
 const estilosLocales = StyleSheet.create({
-  categorias: { gap: 30 },
-  filaCategorias: { flexDirection: "row", gap: 12 },
-  tarjetaCategoria: { flex: 1, minWidth: 0, alignItems: "stretch" },
-  tarjetaCategoriaPresionada: { opacity: 0.82 },
-  // Desactivada: opaca, como algo que todavía no se puede usar
-  tarjetaApagada: { opacity: 0.4 },
-  imagenCategoria: {
-    width: "100%",
-    aspectRatio: 321 / 199,
-    borderRadius: 18,
-  },
-  descripcionCategoria: {
-    fontSize: 10,
-    lineHeight: 13,
-    textAlign: "center",
-    marginTop: 7,
-  },
   // Redondo del todo y con el mismo azul del botón "Siguiente" del pedido
   botonPublicar: { borderRadius: 999, backgroundColor: "#1673E8" },
   // Sin tanto bold, y un poco más grande

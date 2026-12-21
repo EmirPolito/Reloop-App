@@ -95,7 +95,7 @@ function CorazonFoto({
     </Pressable>
   );
 }
-const COLOR_FAVORITO = "#F2143C";
+const COLOR_FAVORITO = "#FF1744";
 const ALTO_PILDORA_FRANJA = 22;
 
 /** Mensaje predeterminado de la franja */

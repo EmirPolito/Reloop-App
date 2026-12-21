@@ -32,10 +32,13 @@ import {
   IconoEstrella,
 } from "@/components/iconos/iconosPublicacion";
 
-const COLOR_FAVORITO = "#FF2D55";
-const COLOR_ESTRELLA = "#FFC93C";
+const COLOR_FAVORITO = "#FF1744";
+/** Dorado de la estrella y del precio de las destacadas */
+const COLOR_DORADO = "#FFC93C";
 /** Esquinas de la tarjeta (también las usa la capa de selección de favoritos) */
 export const RADIO_TARJETA = 24;
+/** Las destacadas del inicio, un poco menos redondas */
+const RADIO_DESTACADA = 21;
 /** Alto de la tarjeta respecto a su ancho: vertical, la foto ocupa toda la tarjeta */
 const PROPORCION = 1.3;
 
@@ -81,6 +84,7 @@ export const TarjetaPublicacion = memo(function TarjetaPublicacion({
   sinEncabezado = false,
   alto,
   semibold = false,
+  encabezadoGrande = false,
 }: {
   item: Product;
   cardWidth: number;
@@ -98,6 +102,8 @@ export const TarjetaPublicacion = memo(function TarjetaPublicacion({
   alto?: number;
   /** Nombre, precio y vendedor en semibold en vez de bold (la búsqueda no usa negritas) */
   semibold?: boolean;
+  /** La píldora de quien vende más alta y con su contenido más grande (las destacadas) */
+  encabezadoGrande?: boolean;
 }) {
   const { isDark } = useAppTheme();
   // Cada minuto: así "Hace 5 min" se mantiene al día
@@ -112,14 +118,26 @@ export const TarjetaPublicacion = memo(function TarjetaPublicacion({
     item.category !== "mascota";
   const precio = formatProductPrice(item);
   const nombreUsuario = perfil?.name ?? item.seller;
-  const compacta = cardWidth < 260;
+  // Las destacadas son anchas pero conservan el contenido de una tarjeta compacta
+  const compacta = encabezadoGrande || cardWidth < 260;
 
   // Las acciones del perfil propio van dentro de la foto, abajo: no suman alto
   const altoFoto = alto ?? Math.round(cardWidth * PROPORCION);
   const margen = compacta ? 6 : 8;
-  const altoPildora = compacta ? 42 : 50;
-  const ladoAvatar = altoPildora - 10;
-  const ladoCorazon = compacta ? 17 : 20;
+  // La píldora grande lleva el avatar, el nombre y la hora como en una tarjeta ancha
+  const pildoraCompacta = compacta && !encabezadoGrande;
+  const altoPildora = encabezadoGrande
+    ? compacta
+      ? 48
+      : 54
+    : compacta
+      ? 42
+      : 50;
+  // En la píldora grande el avatar deja un poco más de aire arriba y abajo
+  const radio = encabezadoGrande ? RADIO_DESTACADA : RADIO_TARJETA;
+  const ladoAvatar = altoPildora - (encabezadoGrande ? 12 : 10);
+  // En la píldora grande, el corazón un poco más grande
+  const ladoCorazon = (compacta ? 17 : 20) + (encabezadoGrande ? 7 : 0);
 
   // El corazón da un brinco rápido: crece y vuelve, sin rebotar
   const escala = useSharedValue(1);
@@ -160,17 +178,62 @@ export const TarjetaPublicacion = memo(function TarjetaPublicacion({
     </Pressable>
   );
 
+  const abrirPerfil = {
+    accessibilityRole: "button",
+    accessibilityLabel: `Ver perfil de ${nombreUsuario}`,
+    onPress: () => onOpenSeller(item.ownerId),
+  } as const;
+  const avatar = (
+    <AvatarVendedor
+      ownerId={item.ownerId}
+      fallbackName={nombreUsuario}
+      size={ladoAvatar}
+    />
+  );
+  const textosVendedor = (
+    <View pointerEvents="none" style={estilos.usuario}>
+      <Text
+        numberOfLines={1}
+        style={[
+          pildoraCompacta
+            ? estilos.nombreUsuarioCompacto
+            : estilos.nombreUsuario,
+          semibold && estilos.semibold,
+          encabezadoGrande && estilos.nombreGrande,
+        ]}
+      >
+        {nombreUsuario}
+      </Text>
+      <Text
+        numberOfLines={1}
+        style={[
+          pildoraCompacta ? estilos.tiempoCompacto : estilos.tiempo,
+          semibold && estilos.medium,
+          encabezadoGrande && estilos.tiempoGrande,
+        ]}
+      >
+        {formatPublicationTime(item.createdAt, ahora)}
+        {item.ubicacion ? ` · ${item.ubicacion}` : ""}
+      </Text>
+    </View>
+  );
+
+  const estiloPrecio = [
+    compacta ? estilos.precioCompacto : estilos.precio,
+    semibold && estilos.semibold,
+  ];
   const precioYCalificacion =
     mostrarPrecioYRanking && (precio || conEstrella) ? (
       <>
-        <Text
-          numberOfLines={1}
-          style={[
-            compacta ? estilos.precioCompacto : estilos.precio,
-            semibold && estilos.semibold,
-          ]}
-        >
-          {precio ?? ""}
+        <Text numberOfLines={1} style={estiloPrecio}>
+          {precio && encabezadoGrande ? (
+            <>
+              Desde{" "}
+              <Text style={[estiloPrecio, estilos.precioDorado]}>{precio}</Text>
+            </>
+          ) : (
+            (precio ?? "")
+          )}
         </Text>
         {conEstrella ? (
           <View
@@ -178,7 +241,7 @@ export const TarjetaPublicacion = memo(function TarjetaPublicacion({
             accessibilityLabel={`Calificación ${calificacion}`}
             style={estilos.calificacion}
           >
-            <IconoEstrella size={compacta ? 14 : 17} color={COLOR_ESTRELLA} />
+            <IconoEstrella size={compacta ? 14 : 17} color={COLOR_DORADO} />
             <Text style={compacta ? estilos.notaCompacta : estilos.nota}>
               {calificacion}
             </Text>
@@ -193,6 +256,7 @@ export const TarjetaPublicacion = memo(function TarjetaPublicacion({
       style={[
         estilos.sombra,
         {
+          borderRadius: radio,
           width: cardWidth,
           height: altoFoto,
           backgroundColor: isDark
@@ -201,7 +265,7 @@ export const TarjetaPublicacion = memo(function TarjetaPublicacion({
         },
       ]}
     >
-      <View style={estilos.tarjeta}>
+      <View style={[estilos.tarjeta, { borderRadius: radio }]}>
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={`Abrir ${item.name}`}
@@ -280,7 +344,10 @@ export const TarjetaPublicacion = memo(function TarjetaPublicacion({
             <View
               style={[
                 estilos.pie,
-                { paddingHorizontal: margen + 4, paddingBottom: margen + 4 },
+                {
+                  paddingHorizontal: margen + 4,
+                  paddingBottom: margen + 4,
+                },
               ]}
             >
               <Text
@@ -313,6 +380,9 @@ export const TarjetaPublicacion = memo(function TarjetaPublicacion({
           )
         ) : (
           <View
+            // En las destacadas solo responden el avatar (abre el perfil) y el corazón: lo demás
+            // del encabezado deja pasar el toque a la foto y abre la publicación
+            pointerEvents={encabezadoGrande ? "box-none" : "auto"}
             style={[
               estilos.pildora,
               {
@@ -327,44 +397,25 @@ export const TarjetaPublicacion = memo(function TarjetaPublicacion({
             {/* Cristal borroso; en Android (donde el desenfoque sale caro) solo el tinte */}
             {CON_DESENFOQUE ? (
               <BlurView
+                pointerEvents="none"
                 intensity={28}
                 tint="dark"
                 style={StyleSheet.absoluteFill}
               />
             ) : null}
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={`Ver perfil de ${nombreUsuario}`}
-              onPress={() => onOpenSeller(item.ownerId)}
-              hitSlop={4}
-              style={estilos.vendedor}
-            >
-              <AvatarVendedor
-                ownerId={item.ownerId}
-                fallbackName={nombreUsuario}
-                size={ladoAvatar}
-              />
-              <View style={estilos.usuario}>
-                <Text
-                  numberOfLines={1}
-                  style={[
-                    compacta
-                      ? estilos.nombreUsuarioCompacto
-                      : estilos.nombreUsuario,
-                    semibold && estilos.semibold,
-                  ]}
-                >
-                  {nombreUsuario}
-                </Text>
-                <Text
-                  numberOfLines={1}
-                  style={compacta ? estilos.tiempoCompacto : estilos.tiempo}
-                >
-                  {formatPublicationTime(item.createdAt, ahora)}
-                  {item.ubicacion ? ` · ${item.ubicacion}` : ""}
-                </Text>
+            {encabezadoGrande ? (
+              <View pointerEvents="box-none" style={estilos.vendedor}>
+                <Pressable {...abrirPerfil} hitSlop={6}>
+                  {avatar}
+                </Pressable>
+                {textosVendedor}
               </View>
-            </Pressable>
+            ) : (
+              <Pressable {...abrirPerfil} hitSlop={4} style={estilos.vendedor}>
+                {avatar}
+                {textosVendedor}
+              </Pressable>
+            )}
             {acciones ? null : corazon}
           </View>
         )}
@@ -387,14 +438,13 @@ export const TarjetaPublicacion = memo(function TarjetaPublicacion({
 
 const estilos = StyleSheet.create({
   sombra: {
-    borderRadius: RADIO_TARJETA,
     shadowColor: "#000000",
     shadowOpacity: 0.12,
     shadowRadius: 14,
     shadowOffset: { width: 0, height: 6 },
     elevation: 3,
   },
-  tarjeta: { flex: 1, borderRadius: RADIO_TARJETA, overflow: "hidden" },
+  tarjeta: { flex: 1, overflow: "hidden" },
   centro: { alignItems: "center", justifyContent: "center" },
   oscurecer: {
     ...StyleSheet.absoluteFill,
@@ -496,7 +546,12 @@ const estilos = StyleSheet.create({
     color: "#FFFFFF",
     ...SOMBRA_TEXTO,
   },
+  precioDorado: { color: COLOR_DORADO },
   semibold: { fontFamily: "Inter_600SemiBold" },
+  medium: { fontFamily: "Inter_500Medium" },
+  // Píldora grande (las destacadas): nombre y hora un poco más chicos, la hora algo más abajo
+  nombreGrande: { fontSize: 12.5 },
+  tiempoGrande: { fontSize: 10.5, marginTop: 2 },
   calificacion: { flexDirection: "row", alignItems: "center", gap: 3 },
   nota: {
     fontFamily: "Inter_600SemiBold",

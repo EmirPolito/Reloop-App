@@ -4,10 +4,10 @@ import { StyleSheet, View } from "react-native";
 import type { SharedValue } from "react-native-reanimated";
 
 import { BotonBarra } from "@/components/ui/BotonBarra";
+import { BotonVolver } from "@/components/ui/BotonVolver";
 import { BuscadorBlanco } from "@/components/ui/BuscadorBlanco";
 import { CabeceraFlotante } from "@/components/ui/CabeceraFlotante";
 import { FiltrosPildoras } from "@/components/ui/FiltrosPildoras";
-import { BackArrowIcon } from "@/features/chats/components/IconosConversacion";
 import { CATEGORIES } from "@/features/marketplace/logica/categorias";
 import type { CategoryId } from "@/features/marketplace/logica/tipos";
 import { IconoEliminarLinea } from "@/components/iconos/iconosApp";
@@ -74,11 +74,7 @@ export function CabeceraFavoritos({
             <Ionicons name="close" size={26} color={texto} />
           </BotonBarra>
         ) : (
-          <BotonBarra etiqueta="Volver" onPress={onVolver}>
-            <View style={estilos.flecha}>
-              <BackArrowIcon size={28} color={texto} />
-            </View>
-          </BotonBarra>
+          <BotonVolver onPress={onVolver} color={texto} />
         )}
         <Text
           accessibilityRole="header"
@@ -141,7 +137,6 @@ const estilos = StyleSheet.create({
     alignItems: "center",
     justifyContent: "space-between",
   },
-  flecha: { transform: [{ translateX: -1.5 }] },
   titulo: {
     position: "absolute",
     left: 0,

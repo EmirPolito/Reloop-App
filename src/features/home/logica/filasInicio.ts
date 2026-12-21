@@ -1,14 +1,16 @@
 import type { FeedStatus } from "@/features/marketplace/hooks/useDatosPublicaciones";
 import type { Product } from "@/features/marketplace/logica/tipos";
 
-/** Filas del inicio: arriba, categorías, anuncios, las destacadas (Premium), el título de sección y las gratis de dos en dos. */
+/**
+ * Filas del inicio: los anuncios, las categorías, las destacadas
+ * (Premium) y, con su título, las gratis de dos en dos.
+ */
 export type HomeFeedRow =
-  /** El buscador (el header va fijo, fuera de la lista) */
-  | { type: "intro" }
-  | { type: "banner" }
+  /** Los anuncios (si hay alguno; se quedan aunque haya una categoría elegida) */
+  | { type: "ads" }
   | { type: "categories" }
-  /** `count`: publicaciones mostradas (`null` mientras cargan) */
-  | { type: "sectionTitle"; count: number | null }
+  /** "Todas las publicaciones" (o el nombre de la categoría elegida), sobre las normales */
+  | { type: "sectionTitle" }
   /** Publicaciones de cuenta gratis, de dos en dos */
   | { type: "products"; products: Product[] }
   /** Destacadas: las de quienes tienen Premium, en una fila con desplazamiento lateral */
@@ -27,32 +29,26 @@ export function buildHomeFeedRows(
   status: FeedStatus,
   /** Quienes tienen insignia (Premium): sus publicaciones van en las destacadas */
   conInsignia: ReadonlySet<string>,
-  /** Los anuncios se esconden mientras hay una categoría elegida */
+  /** Los anuncios: si hay alguno */
   conAnuncios = true,
 ): HomeFeedRow[] {
   const rows: HomeFeedRow[] = [
-    { type: "intro" },
+    ...(conAnuncios ? [{ type: "ads" } as const] : []),
     { type: "categories" },
-    ...(conAnuncios ? [{ type: "banner" } as const] : []),
   ];
   if (status === "loading") {
-    rows.push({ type: "sectionTitle", count: null }, { type: "loading" });
+    rows.push({ type: "loading" });
     return rows;
   }
   if (products.length === 0) {
-    rows.push(
-      { type: "sectionTitle", count: 0 },
-      { type: status === "error" ? "error" : "empty" },
-    );
+    rows.push({ type: status === "error" ? "error" : "empty" });
     return rows;
   }
   const destacadas = products.filter((p) => conInsignia.has(p.ownerId));
   const gratis = products.filter((p) => !conInsignia.has(p.ownerId));
   if (destacadas.length > 0)
     rows.push({ type: "featured", products: destacadas });
-  // Con solo destacadas, no va el título de una lista vacía
-  if (gratis.length > 0)
-    rows.push({ type: "sectionTitle", count: gratis.length });
+  if (gratis.length > 0) rows.push({ type: "sectionTitle" });
   for (let i = 0; i < gratis.length; i += POR_FILA) {
     rows.push({ type: "products", products: gratis.slice(i, i + POR_FILA) });
   }

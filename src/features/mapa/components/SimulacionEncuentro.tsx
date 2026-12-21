@@ -41,10 +41,10 @@ const VENDEDORES = [
 // En la app publicada no se incluyen: la simulación solo existe en desarrollo
 const FOTOS: number[] = __DEV__
   ? [
-      require("@/assets/images/categorias/ventas.jpeg"),
-      require("@/assets/images/categorias/comidas.jpeg"),
-      require("@/assets/images/categorias/donaciones.jpeg"),
-      require("@/assets/images/categorias/intercambios.jpeg"),
+      require("@/assets/images/categorias/ventas.png"),
+      require("@/assets/images/categorias/comida.png"),
+      require("@/assets/images/categorias/donaciones.png"),
+      require("@/assets/images/categorias/intercambios.png"),
     ]
   : [];
 

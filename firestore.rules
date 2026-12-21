@@ -576,6 +576,33 @@ service cloud.firestore {
             && reportId == request.auth.uid + '_u_' + request.resource.data.usuarioId));
     }
 
+    // ─── Anuncios ───────────────────────────────────────────────────────────
+    // Los crea quien tiene Premium vigente (su `membresias/{uid}` no se puede escribir desde la
+    // app); los ve cualquiera con sesión y solo quien lo creó lo borra. No se editan.
+    function hasActivePremium() {
+      let m = /databases/$(database)/documents/membresias/$(request.auth.uid);
+      // `venceEn` es una fecha; si se guardó como número (ms), también cuenta
+      return exists(m) && get(m).data.plan == 'premium'
+        && ((get(m).data.venceEn is timestamp && get(m).data.venceEn > request.time)
+            || (get(m).data.venceEn is number && get(m).data.venceEn > request.time.toMillis()));
+    }
+
+    function validNewAd(d) {
+      return d.keys().hasOnly(['ownerId', 'titulo', 'descripcion', 'link', 'imagenUrl', 'creadoEn'])
+        && d.ownerId == request.auth.uid
+        && d.titulo is string && d.titulo.size() > 0 && d.titulo.size() <= 40
+        && d.descripcion is string && d.descripcion.size() <= 120
+        && d.link is string && d.link.size() <= 300 && d.link.matches('https://.+')
+        && d.imagenUrl is string && d.imagenUrl.matches('https://.+')
+        && d.creadoEn == request.time;
+    }
+
+    match /anuncios/{adId} {
+      allow read: if signedIn();
+      allow create: if signedIn() && hasActivePremium() && validNewAd(request.resource.data);
+      allow delete: if signedIn() && resource.data.ownerId == request.auth.uid;
+    }
+
     // ─── Chats ───────────────────────────────────────────────────────────────
     // Un chat por pareja de personas: su id es `uidA_uidB` con los uid ordenados.
     function validNewChat(chatId, d) {

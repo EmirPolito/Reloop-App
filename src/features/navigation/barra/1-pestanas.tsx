@@ -10,38 +10,42 @@ import { NavigationIcon } from "@/components/iconos/iconosBarraPerfil";
 import type { Tab } from "@/features/navigation/logica/rutas";
 import {
   IconoChatLinea,
-  IconoFavoritoLinea,
   IconoInicioLinea,
-  IconoPerfil,
-  IconoPerfilLinea,
 } from "@/components/iconos/iconosApp";
+import {
+  IconoNotificacion,
+  IconoNotificacionRellena,
+} from "@/components/ui/IconoNotificacion";
 import type { IconName } from "@/constants/iconos";
+import { IconoMapaPlegado } from "@/features/mapa/components/IconoMapa";
+import { IconoMapaNav } from "@/features/mapa/components/IconoMapaNav";
 import { TAMANO_ICONO, type Estilos } from "./estilos";
 
+/** Un hueco de la cápsula: una pestaña, el mapa o la campana (abren su pantalla, no son pestañas) */
+export type IdPestana = Tab | "mapa" | "notificaciones";
+
 interface Pestana {
-  id: Tab;
+  id: IdPestana;
   label: string;
   icon: IconName;
 }
 
-/** Las pestañas de la cápsula, en orden */
+/** Los huecos de la cápsula, en orden (el mapa solo sale a quien lo tiene disponible) */
 export const PESTANAS: Pestana[] = [
   { id: "home", label: "Inicio", icon: "home" },
-  { id: "favorites", label: "Favoritos", icon: "favorite" },
   { id: "chats", label: "Chats", icon: "chat" },
-  { id: "profile", label: "Perfil", icon: "person" },
+  // A favoritos y al perfil se entra desde el header del inicio
+  { id: "notificaciones", label: "Notificaciones", icon: "notifications" },
+  { id: "mapa", label: "Mapa del campus", icon: "location" },
 ];
-export const TOTAL_PESTANAS = PESTANAS.length;
-export const ULTIMA_PESTANA = TOTAL_PESTANAS - 1;
 
 /** Icono de línea de cada pestaña cuando no está activa */
 const ICONOS_LINEA: Partial<
-  Record<Tab, ComponentType<{ size?: number; color?: string }>>
+  Record<IdPestana, ComponentType<{ size?: number; color?: string }>>
 > = {
   home: IconoInicioLinea,
-  favorites: IconoFavoritoLinea,
   chats: IconoChatLinea,
-  profile: IconoPerfilLinea,
+  notificaciones: IconoNotificacion,
 };
 
 const ACCION_ACTIVAR = [{ name: "activate" as const }];
@@ -57,6 +61,7 @@ export const BotonPestana = memo(function BotonPestana({
   posicion,
   indicadorVisible,
   showBadge,
+  mapaActivo,
   isDark,
   onPress,
   presionado,
@@ -69,9 +74,11 @@ export const BotonPestana = memo(function BotonPestana({
   posicion: SharedValue<number>;
   indicadorVisible: SharedValue<number>;
   showBadge: boolean;
+  /** Apareces en el mapa: su icono parpadea en naranja */
+  mapaActivo: boolean;
   isDark: boolean;
   /** Solo para lectores de pantalla */
-  onPress: (tab: Tab) => void;
+  onPress: (tab: IdPestana) => void;
   /** El hueco que se está presionando (-1 si ninguno) */
   presionado: SharedValue<number>;
   styles: Estilos;
@@ -99,14 +106,20 @@ export const BotonPestana = memo(function BotonPestana({
       accessible
       accessibilityRole="tab"
       accessibilityState={{ selected }}
-      accessibilityLabel={tab.label}
+      accessibilityLabel={
+        tab.id === "mapa"
+          ? `${tab.label}, ubicación ${mapaActivo ? "encendida" : "apagada"}${showBadge ? ", tienes una solicitud de encuentro" : ""}`
+          : tab.label
+      }
       accessibilityActions={ACCION_ACTIVAR}
       onAccessibilityAction={() => onPress(tab.id)}
       style={[styles.hueco, escalaStyle]}
     >
       <View style={styles.icono}>
         <Animated.View style={[styles.iconoCapa, inactiveStyle]}>
-          {IconoLinea ? (
+          {tab.id === "mapa" ? (
+            <IconoMapaNav size={TAMANO_ICONO} activo={mapaActivo} />
+          ) : IconoLinea ? (
             <IconoLinea size={TAMANO_ICONO} color={colorInactivo} />
           ) : (
             <NavigationIcon
@@ -118,8 +131,10 @@ export const BotonPestana = memo(function BotonPestana({
           )}
         </Animated.View>
         <Animated.View style={[styles.iconoCapa, activeStyle]}>
-          {tab.id === "profile" ? (
-            <IconoPerfil size={TAMANO_ICONO} color={colorActivo} />
+          {tab.id === "notificaciones" ? (
+            <IconoNotificacionRellena size={TAMANO_ICONO} color={colorActivo} />
+          ) : tab.id === "mapa" ? (
+            <IconoMapaPlegado size={TAMANO_ICONO} color={colorActivo} />
           ) : (
             <NavigationIcon
               name={tab.icon}

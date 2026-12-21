@@ -1,8 +1,8 @@
 import { StyleSheet, View } from "react-native";
 
 import { BotonBarra, LADO_BOTON_BARRA } from "@/components/ui/BotonBarra";
+import { BotonVolver } from "@/components/ui/BotonVolver";
 import { useAppTheme } from "@/components/tema/ProveedorTema";
-import { BackArrowIcon } from "@/features/chats/components/IconosConversacion";
 import { coloresPedido } from "@/features/pedidos/logica/colores";
 import { AvatarVendedor } from "./components/AvatarVendedor";
 import { IconoReportarDetalle } from "./components/IconosDetalle";
@@ -29,11 +29,7 @@ export function CabeceraDetalle({
     <View style={styles.barra}>
       <View style={styles.acciones}>
         {/* El mismo botón de volver que Chats */}
-        <BotonBarra etiqueta="Volver" onPress={onVolver}>
-          <View style={styles.flechaVolver}>
-            <BackArrowIcon size={28} color={c.texto} />
-          </View>
-        </BotonBarra>
+        <BotonVolver onPress={onVolver} color={c.texto} />
       </View>
       <View pointerEvents="none" style={styles.centro}>
         <AvatarVendedor
@@ -76,6 +72,4 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  // Como en Chats: la flecha, un poco a la izquierda para verse centrada
-  flechaVolver: { transform: [{ translateX: -1.5 }] },
 });

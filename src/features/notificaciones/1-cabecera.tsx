@@ -4,10 +4,10 @@ import { StyleSheet, View } from "react-native";
 import type { SharedValue } from "react-native-reanimated";
 
 import { BotonBarra } from "@/components/ui/BotonBarra";
+import { BotonVolver } from "@/components/ui/BotonVolver";
 import { BuscadorBlanco } from "@/components/ui/BuscadorBlanco";
 import { CabeceraFlotante } from "@/components/ui/CabeceraFlotante";
 import { FiltrosPildoras } from "@/components/ui/FiltrosPildoras";
-import { BackArrowIcon } from "@/features/chats/components/IconosConversacion";
 import type { CategoryId } from "@/features/marketplace/logica/tipos";
 import { IconoEliminarLinea } from "@/components/iconos/iconosApp";
 import { Text } from "@/components/ui/Texto";
@@ -16,7 +16,6 @@ import { Text } from "@/components/ui/Texto";
 export type Filtro = "todas" | "sinLeer" | CategoryId;
 
 /** Iconos de los botones redondos del encabezado */
-const ICONO_ATRAS = 28;
 
 /**
  * El encabezado flotante, sin tarjeta de fondo (la lista pasa por detrás): volver (o cancelar
@@ -77,11 +76,7 @@ export function CabeceraNotificaciones({
             <Ionicons name="close" size={26} color={texto} />
           </BotonBarra>
         ) : (
-          <BotonBarra etiqueta="Volver" onPress={onVolver}>
-            <View style={estilos.flecha}>
-              <BackArrowIcon size={ICONO_ATRAS} color={texto} />
-            </View>
-          </BotonBarra>
+          <BotonVolver onPress={onVolver} color={texto} />
         )}
 
         <Text
@@ -144,7 +139,6 @@ const estilos = StyleSheet.create({
     alignItems: "center",
     justifyContent: "space-between",
   },
-  flecha: { transform: [{ translateX: -1.5 }] },
   acciones: { flexDirection: "row", alignItems: "center", gap: 8 },
   // Centrado en la barra, sin importar el ancho de los botones
   titulo: {

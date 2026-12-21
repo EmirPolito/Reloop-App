@@ -2,13 +2,13 @@ import type { ReactNode } from "react";
 import { StyleSheet } from "react-native";
 
 import { PressableScale } from "@/components/PresionableEscala";
-import {
-  ALTO_PILDORA,
-  PildoraCristal,
-} from "@/components/ui/PildoraCristal";
+import { PildoraCristal } from "@/components/ui/PildoraCristal";
 
-/** Lado de los botones redondos del encabezado: el alto de los buscadores */
-export const LADO_BOTON_BARRA = ALTO_PILDORA;
+/**
+ * Lado de todos los botones redondos del encabezado (volver, compartir, eliminar...): el mismo
+ * en todos los módulos, para que ninguno se vea más grande que el de volver
+ */
+export const LADO_BOTON_BARRA = 47;
 
 /**
  * Botón redondo de cristal del encabezado (volver, eliminar...), igual al botón de volver

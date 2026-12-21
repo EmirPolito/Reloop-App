@@ -20,6 +20,7 @@ import {
 } from "@/features/tarjetas/logica/formatoTarjeta";
 import { buildNewProduct, validateDraft, EMPTY_DRAFT } from "@/features/crear-publicacion/logica/reglasBorrador";
 import { buildHomeFeedRows, homeRowKey } from "@/features/home/logica/filasInicio";
+import { normalizarLink, validarAnuncio } from "@/features/anuncios/logica/reglasAnuncio";
 import { destacadas, filterProducts, filtersReducer, NO_FILTERS } from "@/features/marketplace/logica/filtrosInicio";
 import { modoDeBusqueda } from "@/features/busqueda/logica/modoBusqueda";
 import { estadoBarraParaRuta } from "@/features/navigation/logica/rutas";
@@ -361,39 +362,61 @@ describe("hora de las publicaciones", () => {
 describe("filas del inicio", () => {
   const two = [product({ id: "a", ownerId: "u1" }), product({ id: "b", ownerId: "u2" }), product({ id: "c", ownerId: "u3" })];
   const sinInsignia = new Set<string>();
-  it("las de Premium van en una sola fila de destacadas, antes del título y de las gratis", () => {
+  const tipos = (rows: ReturnType<typeof buildHomeFeedRows>) => rows.map((r) => r.type);
+  it("orden: anuncios, categorías, destacadas y las normales con su título", () => {
     const lista = [product({ id: "x", ownerId: "u2" }), product({ id: "a", ownerId: "u1" }), product({ id: "y", ownerId: "u3" }), product({ id: "b", ownerId: "u1" })];
     const rows = buildHomeFeedRows(lista, "ready", new Set(["u1"]));
-    assert.deepEqual(rows.slice(3).map((r) => r.type), ["featured", "sectionTitle", "products"]);
-    assert.deepEqual(rows[3].type === "featured" && rows[3].products.map((p) => p.id), ["a", "b"]);
-    assert.equal(homeRowKey(rows[3], 3), "featured");
-    assert.equal(rows[4].type === "sectionTitle" && rows[4].count, 2);
-    assert.deepEqual(rows[5].type === "products" && rows[5].products.map((p) => p.id), ["x", "y"]);
+    assert.deepEqual(tipos(rows), ["ads", "categories", "featured", "sectionTitle", "products"]);
+    assert.deepEqual(rows[2].type === "featured" && rows[2].products.map((p) => p.id), ["a", "b"]);
+    assert.equal(homeRowKey(rows[2], 2), "featured");
+    assert.deepEqual(rows[4].type === "products" && rows[4].products.map((p) => p.id), ["x", "y"]);
   });
   it("sin Premium no hay destacadas, aunque alguien tenga más de 3", () => {
     const lista = ["a", "b", "c", "d"].map((id) => product({ id, ownerId: "u1" }));
-    const rows = buildHomeFeedRows(lista, "ready", sinInsignia);
-    assert.deepEqual(rows.slice(3).map((r) => r.type), ["sectionTitle", "products", "products"]);
+    assert.deepEqual(tipos(buildHomeFeedRows(lista, "ready", sinInsignia)).slice(2), ["sectionTitle", "products", "products"]);
   });
-  it("con solo destacadas no va el título de las gratis", () => {
-    const rows = buildHomeFeedRows([product({ id: "a", ownerId: "u1" })], "ready", new Set(["u1"]));
-    assert.deepEqual(rows.slice(3).map((r) => r.type), ["featured"]);
+  it("sin anuncios no va su fila", () => {
+    assert.deepEqual(tipos(buildHomeFeedRows(two, "ready", sinInsignia, false)).slice(0, 2), ["categories", "sectionTitle"]);
   });
-  it("cargando: banner, categorías, título y espera", () => {
-    assert.deepEqual(buildHomeFeedRows([], "loading", sinInsignia).map((r) => r.type), ["intro", "categories", "banner", "sectionTitle", "loading"]);
+  it("con solo destacadas no va el título de las normales", () => {
+    assert.deepEqual(tipos(buildHomeFeedRows([product({ id: "a", ownerId: "u1" })], "ready", new Set(["u1"]))).slice(2), ["featured"]);
+  });
+  it("cargando: arriba lo de siempre y la espera", () => {
+    assert.deepEqual(tipos(buildHomeFeedRows([], "loading", sinInsignia)), ["ads", "categories", "loading"]);
   });
   it("sin publicaciones: vacío; con error: error", () => {
-    assert.deepEqual(buildHomeFeedRows([], "ready", sinInsignia).map((r) => r.type), ["intro", "categories", "banner", "sectionTitle", "empty"]);
-    assert.deepEqual(buildHomeFeedRows([], "error", sinInsignia).map((r) => r.type), ["intro", "categories", "banner", "sectionTitle", "error"]);
+    assert.deepEqual(tipos(buildHomeFeedRows([], "ready", sinInsignia)), ["ads", "categories", "empty"]);
+    assert.deepEqual(tipos(buildHomeFeedRows([], "error", sinInsignia)), ["ads", "categories", "error"]);
   });
   it("con publicaciones: de dos en dos, aunque haya habido un error después", () => {
     const rows = buildHomeFeedRows(two, "error", sinInsignia);
-    assert.deepEqual(rows.map((r) => r.type), ["intro", "categories", "banner", "sectionTitle", "products", "products"]);
-    assert.deepEqual(homeRowKey(rows[4], 4), "products-a");
+    assert.deepEqual(tipos(rows), ["ads", "categories", "sectionTitle", "products", "products"]);
+    assert.deepEqual(homeRowKey(rows[3], 3), "products-a");
     assert.equal(homeRowKey(rows[1], 1), "categories");
   });
-  it("con una categoría elegida no van los anuncios", () => {
-    assert.deepEqual(buildHomeFeedRows([], "loading", sinInsignia, false).map((r) => r.type), ["intro", "categories", "sectionTitle", "loading"]);
+});
+
+describe("anuncios", () => {
+  const listo = { foto: "file://a.jpg", titulo: " Clases ", descripcion: "", link: "instagram.com/ana" };
+  it("el link se guarda siempre con https", () => {
+    assert.equal(normalizarLink("instagram.com/ana"), "https://instagram.com/ana");
+    assert.equal(normalizarLink("http://x.com"), "https://x.com");
+    assert.equal(normalizarLink("https://wa.me/521"), "https://wa.me/521");
+  });
+  it("un texto que no es link no pasa", () => {
+    assert.equal(normalizarLink(""), null);
+    assert.equal(normalizarLink("hola"), null);
+    assert.equal(normalizarLink("mi pagina.com"), null);
+  });
+  it("válido: devuelve los textos limpios", () => {
+    const r = validarAnuncio(listo);
+    assert.ok(r.valido);
+    assert.deepEqual(r.valido && r.datos, { titulo: "Clases", descripcion: "", link: "https://instagram.com/ana" });
+  });
+  it("faltan imagen, título o link", () => {
+    assert.equal(validarAnuncio({ ...listo, foto: null }).valido, false);
+    assert.equal(validarAnuncio({ ...listo, titulo: "  " }).valido, false);
+    assert.equal(validarAnuncio({ ...listo, link: "hola" }).valido, false);
   });
 });
 

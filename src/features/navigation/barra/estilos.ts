@@ -17,7 +17,7 @@ export const TAMANO_ICONO_CREAR = 34;
 /** Espacio entre la cápsula y el botón de crear */
 const SEPARACION_CREAR = 10;
 
-/** Distancia de la barra al borde de abajo de la pantalla (la usa también el botón del mapa) */
+/** Distancia de la barra al borde de abajo de la pantalla */
 export function bottomInsetBarra(insetInferior: number): number {
   return Platform.OS === "web" ? 16 : Math.max(insetInferior - 12, 8);
 }

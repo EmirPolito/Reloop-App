@@ -1,3 +1,4 @@
+import { BlurView } from "expo-blur";
 import { Image } from "expo-image";
 import { memo } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
@@ -15,13 +16,14 @@ import {
 import type { Product } from "@/features/marketplace/logica/tipos";
 import { INTER } from "@/features/perfil/editar/editarTema";
 import { AppIcon } from "@/components/ui/IconoApp";
+import { CON_DESENFOQUE } from "@/components/ui/PildoraCristal";
 import { useAppTheme } from "@/components/tema/ProveedorTema";
 import { PRODUCT_ICONS } from "@/constants/iconos";
 import { Text } from "@/components/ui/Texto";
 import { optimizedImageUrl } from "@/lib/urlImagen";
 
-const AMARILLO = "#FFB800";
-const COLOR_FAVORITO = "#F2143C";
+const AMARILLO = "#FFC93C";
+const COLOR_FAVORITO = "#FF1744";
 
 /** Cinco estrellas amarillas (las que no alcanza, en gris) y, al lado, cuántas reseñas */
 export function EstrellasCompactas({
@@ -127,10 +129,18 @@ export const TarjetaDestacada = memo(function TarjetaDestacada({
           hitSlop={8}
           style={styles.corazon}
         >
+          {/* El mismo cristal que la píldora de quien vende en las destacadas */}
+          {CON_DESENFOQUE ? (
+            <BlurView
+              intensity={28}
+              tint="dark"
+              style={StyleSheet.absoluteFill}
+            />
+          ) : null}
           {favorito ? (
-            <IconoCorazonRelleno size={18} color={COLOR_FAVORITO} />
+            <IconoCorazonRelleno size={21} color={COLOR_FAVORITO} />
           ) : (
-            <IconoCorazon size={18} color="#FFFFFF" />
+            <IconoCorazon size={21} color="#FFFFFF" />
           )}
         </Pressable>
       </View>
@@ -173,10 +183,13 @@ const styles = StyleSheet.create({
     position: "absolute",
     right: 8,
     bottom: 8,
-    width: 32,
-    height: 32,
-    borderRadius: 16,
-    backgroundColor: "rgba(0,0,0,0.28)",
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    overflow: "hidden",
+    backgroundColor: CON_DESENFOQUE
+      ? "rgba(255,255,255,0.14)"
+      : "rgba(30,30,32,0.45)",
     alignItems: "center",
     justifyContent: "center",
   },

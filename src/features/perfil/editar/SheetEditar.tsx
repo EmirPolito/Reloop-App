@@ -1,4 +1,5 @@
 import { Ionicons } from "@expo/vector-icons";
+import { BackArrowIcon } from "@/features/chats/components/IconosConversacion";
 import { useBottomSheet } from "@gorhom/bottom-sheet";
 import { BottomSheet, useBottomSheetAnimation } from "heroui-native";
 import { useEffect, type ReactNode } from "react";
@@ -124,7 +125,7 @@ export function SheetEditar({
                   { backgroundColor: p.cerrarFondo },
                 ]}
               >
-                <Ionicons name="chevron-back" size={18} color={p.texto} />
+                <BackArrowIcon size={21} color={p.texto} />
               </Pressable>
             ) : null}
 

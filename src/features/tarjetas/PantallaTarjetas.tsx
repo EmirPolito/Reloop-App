@@ -10,13 +10,12 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { PressableScale } from "@/components/PresionableEscala";
 import { conSalida } from "@/components/salidaModulo";
-import { BotonBarra, LADO_BOTON_BARRA } from "@/components/ui/BotonBarra";
+import { BotonVolver, LADO_VOLVER } from "@/components/ui/BotonVolver";
 import {
   CabeceraFlotante,
   useScrollCabecera,
 } from "@/components/ui/CabeceraFlotante";
 import { useAvisos } from "@/features/avisos/logica/ProveedorAvisos";
-import { BackArrowIcon } from "@/features/chats/components/IconosConversacion";
 import { useNavegacion } from "@/features/navigation/hooks/useNavegacion";
 import { useSessionUser } from "@/features/session/logica/ProveedorUsuarioSesion";
 import { useAppTheme } from "@/components/tema/ProveedorTema";
@@ -400,11 +399,7 @@ export function PantallaTarjetas() {
         onAlto={setAltoCabecera}
       >
         <View className="flex-row items-center justify-between px-[15px] pb-1">
-          <BotonBarra etiqueta="Volver" onPress={volver}>
-            <View className="-translate-x-[1.5px]">
-              <BackArrowIcon size={28} color={tinta} />
-            </View>
-          </BotonBarra>
+          <BotonVolver onPress={volver} color={tinta} />
           <Text
             accessibilityRole="header"
             pointerEvents="none"
@@ -420,7 +415,7 @@ export function PantallaTarjetas() {
             className={`text-right text-[15.5px] ${
               isDark ? "text-[#C4C7CC]" : "text-[#6B6B70]"
             }`}
-            style={{ width: LADO_BOTON_BARRA, fontFamily: "Inter_400Regular" }}
+            style={{ width: LADO_VOLVER, fontFamily: "Inter_400Regular" }}
           >
             {tarjetas.length}/{MAX_TARJETAS}
           </Text>

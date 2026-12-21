@@ -1,8 +1,7 @@
 import { StyleSheet, View } from "react-native";
 
-import { BotonBarra } from "@/components/ui/BotonBarra";
+import { BotonVolver } from "@/components/ui/BotonVolver";
 import { Text } from "@/components/ui/Texto";
-import { BackArrowIcon } from "../components/IconosConversacion";
 
 /** Volver y el título "Buscar" al centro */
 export function BarraBuscar({
@@ -14,11 +13,7 @@ export function BarraBuscar({
 }) {
   return (
     <View style={styles.barra}>
-      <BotonBarra etiqueta="Volver" onPress={onVolver}>
-        <View style={{ transform: [{ translateX: -1.5 }] }}>
-          <BackArrowIcon size={28} color={texto} />
-        </View>
-      </BotonBarra>
+      <BotonVolver onPress={onVolver} color={texto} />
       <Text
         accessibilityRole="header"
         pointerEvents="none"
