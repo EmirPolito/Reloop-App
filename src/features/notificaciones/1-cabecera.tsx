@@ -66,6 +66,7 @@ export function CabeceraNotificaciones({
       paddingTop={paddingTop}
       desplazado={desplazado}
       onAlto={onAlto}
+      suave
     >
       <View style={estilos.barra}>
         {seleccionando ? (

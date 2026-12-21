@@ -17,6 +17,10 @@ import { COLA_NEBLINA, Neblina } from "@/components/ui/Neblina";
 const BAJO_PILDORAS = 16;
 /** Scroll en el que la neblina termina de aparecer */
 const TRAMO_NEBLINA = 24;
+/** Con difuminado suave: tapa hasta esta distancia del final de las píldoras y de ahí se desvanece */
+const INICIO_SUAVE = 30;
+/** Con difuminado suave: lo que baja la neblina bajo las píldoras */
+const COLA_SUAVE = 22;
 
 /**
  * Scroll de la lista que pasa por detrás de la cabecera, para mostrar la neblina. Sirve con
@@ -44,13 +48,17 @@ export function CabeceraFlotante({
   paddingTop,
   desplazado,
   onAlto,
+  suave = false,
   children,
 }: PropsWithChildren<{
   paddingTop: number;
   desplazado: SharedValue<number>;
   onAlto: (alto: number) => void;
+  /** Neblina del color exacto del fondo (al aparecer no cambia el tono) que cubre las píldoras y termina apenas debajo de ellas */
+  suave?: boolean;
 }>) {
   const [alto, setAlto] = useState(0);
+  const cola = suave ? COLA_SUAVE : COLA_NEBLINA;
   const estiloNeblina = useAnimatedStyle(() => ({
     opacity: Math.min(Math.max(desplazado.get() / TRAMO_NEBLINA, 0), 1),
   }));
@@ -66,17 +74,22 @@ export function CabeceraFlotante({
     >
       <Animated.View
         pointerEvents="none"
-        style={[styles.neblina, estiloNeblina]}
+        style={[
+          styles.neblina,
+          { bottom: BAJO_PILDORAS - cola },
+          estiloNeblina,
+        ]}
       >
         <Neblina
           style={StyleSheet.absoluteFill}
           corte={
             // El buscador termina 8 + 40 (píldoras) + el espacio de abajo antes del final
             alto > 0
-              ? (alto - BAJO_PILDORAS - 48) /
-                (alto - BAJO_PILDORAS + COLA_NEBLINA)
+              ? (alto - BAJO_PILDORAS - (suave ? INICIO_SUAVE : 48)) /
+                (alto - BAJO_PILDORAS + cola)
               : undefined
           }
+          suave={suave}
         />
       </Animated.View>
       <View pointerEvents="box-none" style={{ paddingTop }}>
@@ -94,6 +107,5 @@ const styles = StyleSheet.create({
     top: 0,
     left: 0,
     right: 0,
-    bottom: BAJO_PILDORAS - COLA_NEBLINA,
   },
 });

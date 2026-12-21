@@ -2,6 +2,7 @@ import { Ionicons } from "@expo/vector-icons";
 import type { ComponentRef, RefObject } from "react";
 import { StyleSheet, View } from "react-native";
 import type { SharedValue } from "react-native-reanimated";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { BotonBarra } from "@/components/ui/BotonBarra";
 import { BotonVolver } from "@/components/ui/BotonVolver";
@@ -63,8 +64,14 @@ export function CabeceraFavoritos({
   filtro: Filtro;
   onFiltrar: (filtro: Filtro) => void;
 }) {
+  const insets = useSafeAreaInsets();
   return (
-    <CabeceraFlotante paddingTop={8} desplazado={desplazado} onAlto={onAlto}>
+    <CabeceraFlotante
+      paddingTop={insets.top + 8}
+      desplazado={desplazado}
+      onAlto={onAlto}
+      suave
+    >
       <View style={estilos.barra}>
         {seleccionando ? (
           <BotonBarra

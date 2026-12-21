@@ -294,7 +294,7 @@ export function PantallaFavoritos() {
 
       <MenuOpciones
         visible={menu}
-        // La pestaña empieza bajo la barra de estado; el menú se mide desde arriba de la ventana
+        // Bajo la barra del título
         top={insets.top + 8 + 56}
         onClose={() => setMenu(false)}
         opciones={[
