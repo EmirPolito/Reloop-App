@@ -1,48 +1,50 @@
-import { StyleSheet, View } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { StyleSheet } from "react-native";
 
 import { PressableScale } from "@/components/PresionableEscala";
 import { CloseXIcon } from "@/features/chats/components/IconosConversacion";
-import type { TemaPremium } from "./estilos";
+import { ALTO_CABECERA } from "@/features/home/1-cabecera";
+import { ALTO_OLA } from "@/features/home/components/OlaHoja";
 
-/** El botón de cerrar arriba a la derecha */
+const LADO = 42;
+/** Lo que sube sobre el centro del azul */
+const SUBE = 5;
+
+/** El botón de cerrar arriba a la izquierda, sobre el azul del header (igual en claro y oscuro) */
 export function CerrarPremium({
-  tema,
+  arriba,
   onCerrar,
 }: {
-  tema: TemaPremium;
+  /** Alto de la barra de estado */
+  arriba: number;
   onCerrar: () => void;
 }) {
-  const insets = useSafeAreaInsets();
   return (
-    <View style={[styles.barra, { marginTop: insets.top + 4 }]}>
-      <PressableScale
-        accessibilityRole="button"
-        accessibilityLabel="Cerrar"
-        onPress={onCerrar}
-        scaleTo={0.92}
-        style={[styles.botonCerrar, { backgroundColor: tema.cerrarFondo }]}
-      >
-        <CloseXIcon size={18} color={tema.cerrarIcono} />
-      </PressableScale>
-    </View>
+    <PressableScale
+      accessibilityRole="button"
+      accessibilityLabel="Cerrar"
+      onPress={onCerrar}
+      scaleTo={0.92}
+      hitSlop={6}
+      style={[
+        styles.botonCerrar,
+        // En el azul, entre la barra de estado y las olas, un poco arriba del centro
+        { top: arriba + (ALTO_CABECERA - ALTO_OLA - LADO) / 2 - SUBE },
+      ]}
+    >
+      <CloseXIcon size={20} color="#FFFFFF" />
+    </PressableScale>
   );
 }
 
 const styles = StyleSheet.create({
-  // Fila del botón de cerrar
-  barra: {
-    height: 40,
-    paddingHorizontal: 16,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "flex-end",
-  },
   botonCerrar: {
-    width: 38,
-    height: 38,
-    borderRadius: 9999,
+    position: "absolute",
+    left: 16,
+    width: LADO,
+    height: LADO,
+    borderRadius: LADO / 2,
     alignItems: "center",
     justifyContent: "center",
+    backgroundColor: "rgba(255,255,255,0.2)",
   },
 });

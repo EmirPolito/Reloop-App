@@ -1,41 +1,46 @@
 /** Colores de la pantalla Premium, compartidos por sus secciones */
+import { useWindowDimensions } from "react-native";
+
+/** Debajo de este alto (p. ej. iPhone SE) todo va más junto para que quepa sin scroll */
+const ALTO_PANTALLA_COMPACTA = 740;
+
+export function usePantallaCompacta() {
+  return useWindowDimensions().height < ALTO_PANTALLA_COMPACTA;
+}
 
 export const FONDO_OSCURO = "#050505";
-/** Azul pálido de base del fondo claro (cielo) */
-export const FONDO_CIELO = "#DCEEFF";
 export const BLANCO = "#FFFFFF";
 export const TEXTO_HOJA = "#101010";
 export const SUAVE_HOJA = "#6B6B6B";
 
-/** Colores del contenido sobre el fondo: blancos en oscuro, azul marino sobre el cielo claro */
+/** El azul del botón principal: un poco más suave que el de la marca */
+const AZUL_SUAVE = "#3A8EF2";
+
+/** Colores del contenido: blancos sobre el negro en oscuro, oscuros sobre el blanco en claro */
 export function temaPremium(isDark: boolean) {
   return isDark
     ? {
+        fondo: FONDO_OSCURO,
         titulo: BLANCO,
         texto: "#E6ECF5",
-        descripcion: "#DCE4F0",
-        palomita: "#4D9DFF",
-        cerrarFondo: "rgba(255,255,255,0.1)",
-        cerrarIcono: BLANCO,
+        descripcion: "#A1A6AE",
         ejemplosFondo: "rgba(255,255,255,0.12)",
-        ejemplosBorde: "transparent",
         ejemplosTexto: BLANCO,
         hoja: "transparent",
-        cta: "#1673E8",
+        cta: AZUL_SUAVE,
+        ctaTexto: BLANCO,
         enlace: "rgba(255,255,255,0.75)",
       }
     : {
-        titulo: "#0A1F44",
-        texto: "#1E3A5F",
-        descripcion: "#3D5A80",
-        palomita: "#1673E8",
-        cerrarFondo: "rgba(255,255,255,0.6)",
-        cerrarIcono: "#0A1F44",
-        ejemplosFondo: "rgba(255,255,255,0.55)",
-        ejemplosBorde: "rgba(255,255,255,0.9)",
-        ejemplosTexto: "#0A1F44",
+        fondo: BLANCO,
+        titulo: TEXTO_HOJA,
+        texto: "#2A2D33",
+        descripcion: SUAVE_HOJA,
+        ejemplosFondo: "#EEF0F3",
+        ejemplosTexto: TEXTO_HOJA,
         hoja: BLANCO,
-        cta: TEXTO_HOJA,
+        cta: AZUL_SUAVE,
+        ctaTexto: BLANCO,
         enlace: SUAVE_HOJA,
       };
 }

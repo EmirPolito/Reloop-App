@@ -218,7 +218,7 @@ function TarjetaAnuncio({
   // Solo para leerlo hoy: el mes de la renovación no cambia mientras está abierta
   const [hoy] = useState(() => Date.now());
 
-  let detalle = "Destaca en el inicio 24 h";
+  let detalle = "Destaca en el inicio 48 h";
   if (!premium) detalle = "Exclusivo de Premium";
   else if (agotados) detalle = `Se renuevan el ${renovacionAnuncios(hoy)}`;
 

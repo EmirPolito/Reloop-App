@@ -15,6 +15,31 @@ export interface Anuncio {
 /** Los que da Premium en cada mes del calendario (se renuevan el día 1) */
 export const ANUNCIOS_POR_MES = 8;
 
+/** Cuánto sale cada anuncio en el inicio desde que se crea: 48 horas */
+export const VIDA_ANUNCIO_MS = 48 * 60 * 60 * 1000;
+
+/**
+ * Si todavía sale en el inicio. Uno recién creado aún no trae la hora del servidor
+ * (`creadoEn` 0) y también sale.
+ */
+export function anuncioVigente(anuncio: Anuncio, ahora: number): boolean {
+  return anuncio.creadoEn === 0 || ahora - anuncio.creadoEn < VIDA_ANUNCIO_MS;
+}
+
+/** Cuándo deja de salir el próximo de los que siguen saliendo (ms); `null` si ninguno vence */
+export function proximoVencimientoAnuncio(
+  anuncios: readonly Anuncio[],
+  ahora: number,
+): number | null {
+  let proximo: number | null = null;
+  for (const anuncio of anuncios) {
+    if (anuncio.creadoEn === 0 || !anuncioVigente(anuncio, ahora)) continue;
+    const vence = anuncio.creadoEn + VIDA_ANUNCIO_MS;
+    if (proximo === null || vence < proximo) proximo = vence;
+  }
+  return proximo;
+}
+
 const MESES = [
   "enero",
   "febrero",

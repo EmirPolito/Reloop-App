@@ -140,7 +140,7 @@ export function PantallaCrearAnuncio() {
               Los anuncios son de Premium
             </Text>
             <Text style={[estilos.textoPremium, { color: colorSuave }]}>
-              Con ReLoop Premium puedes anunciarte en el inicio, con tu imagen y
+              Con Reloop Premium puedes anunciarte en el inicio, con tu imagen y
               un link a tu página.
             </Text>
             <PrimaryButton label="Ver Premium" onPress={openPremium} />

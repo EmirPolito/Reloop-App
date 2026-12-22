@@ -20,7 +20,7 @@ import {
 } from "@/features/tarjetas/logica/formatoTarjeta";
 import { buildNewProduct, validateDraft, EMPTY_DRAFT } from "@/features/crear-publicacion/logica/reglasBorrador";
 import { buildHomeFeedRows, homeRowKey } from "@/features/home/logica/filasInicio";
-import { anunciosRestantes, normalizarLink, renovacionAnuncios, validarAnuncio } from "@/features/anuncios/logica/reglasAnuncio";
+import { anuncioVigente, anunciosRestantes, normalizarLink, proximoVencimientoAnuncio, renovacionAnuncios, validarAnuncio, VIDA_ANUNCIO_MS } from "@/features/anuncios/logica/reglasAnuncio";
 import { destacadas, filterProducts, filtersReducer, NO_FILTERS } from "@/features/marketplace/logica/filtrosInicio";
 import { modoDeBusqueda } from "@/features/busqueda/logica/modoBusqueda";
 import { estadoBarraParaRuta } from "@/features/navigation/logica/rutas";
@@ -422,6 +422,19 @@ describe("anuncios", () => {
     assert.equal(anunciosRestantes(Array.from({ length: 10 }, () => anuncio("yo", 0)), "yo", ahora), 0);
     assert.equal(renovacionAnuncios(ahora), "1 de enero");
     assert.equal(renovacionAnuncios(new Date(2026, 4, 3).getTime()), "1 de junio");
+  });
+
+  it("cada anuncio sale 48 horas desde que se crea", () => {
+    const ahora = new Date(2026, 11, 21, 12, 0).getTime();
+    const hora = 60 * 60 * 1000;
+    const anuncio = (creadoEn: number) => ({ id: String(creadoEn), ownerId: "a", titulo: "t", descripcion: "", link: "https://a.com", imagenUrl: "x", creadoEn });
+    assert.equal(VIDA_ANUNCIO_MS, 48 * hora);
+    assert.equal(anuncioVigente(anuncio(ahora - 47 * hora), ahora), true);
+    assert.equal(anuncioVigente(anuncio(ahora - 48 * hora), ahora), false);
+    assert.equal(anuncioVigente(anuncio(0), ahora), true);
+    const lista = [anuncio(ahora - 10 * hora), anuncio(ahora - 40 * hora), anuncio(ahora - 50 * hora), anuncio(0)];
+    assert.equal(proximoVencimientoAnuncio(lista, ahora), ahora + 8 * hora);
+    assert.equal(proximoVencimientoAnuncio([anuncio(0)], ahora), null);
   });
 
   const listo = { foto: "file://a.jpg", titulo: " Clases ", descripcion: "", link: "instagram.com/ana" };

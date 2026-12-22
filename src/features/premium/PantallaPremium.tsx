@@ -2,51 +2,56 @@ import { useFocusEffect } from "expo-router";
 import { setStatusBarStyle } from "expo-status-bar";
 import { useCallback } from "react";
 import { StyleSheet, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useAppTheme } from "@/components/tema/ProveedorTema";
+import { ALTO_CABECERA } from "@/features/home/1-cabecera";
 import { useNavegacion } from "@/features/navigation/hooks/useNavegacion";
 import { useSessionUser } from "@/features/session/logica/ProveedorUsuarioSesion";
-import { FondoPremium } from "./1-fondo";
+import { CabeceraPremium } from "./1-fondo";
 import { CerrarPremium } from "./2-cerrar";
 import { InsigniaPremiumGrande } from "./3-insignia";
 import { BeneficiosPremium } from "./4-beneficios";
 import { PiePremium } from "./5-pie";
-import { FONDO_CIELO, FONDO_OSCURO, temaPremium } from "./estilos";
+import { temaPremium } from "./estilos";
 import { useIsPremium, useVencimientoPremium } from "./hooks/useMembresia";
 
+/** Aire entre las olas del header y la insignia */
+const AIRE_INSIGNIA = 10;
+
 /**
-- ReLoop Premium: pantalla sin scroll. En claro, un cielo con manchas azules y nubes, y
-- abajo una hoja blanca con los botones; en oscuro, fondo negro con un brillo azul abajo
-- y los botones sobre él (sin hoja). Junta las secciones numeradas en el orden en que se ven.
+ * ReLoop Premium: pantalla sin scroll, sobre blanco (negro en oscuro). Arriba, el header azul
+ * del inicio con insignias opacas y la X a la izquierda; debajo, la insignia grande, el título,
+ * el precio y los beneficios; abajo, "Ver ejemplos" y el botón principal. Junta las secciones
+ * numeradas en el orden en que se ven.
  */
 export function PantallaPremium() {
   const { isDark } = useAppTheme();
   const { back } = useNavegacion();
   const { uid } = useSessionUser();
+  const { top: arriba } = useSafeAreaInsets();
   const yaEsPremium = useIsPremium(uid);
   const venceEn = useVencimientoPremium(uid);
   const tema = temaPremium(isDark);
 
-  // Barra de estado clara sobre el fondo oscuro y oscura sobre el cielo, mientras está enfocada
+  // La hora va en blanco, sobre el azul, mientras está enfocada
   useFocusEffect(
     useCallback(() => {
-      setStatusBarStyle(isDark ? "light" : "dark");
+      setStatusBarStyle("light");
       return () => setStatusBarStyle(isDark ? "light" : "dark");
     }, [isDark]),
   );
 
   return (
-    <View
-      style={[
-        styles.pantalla,
-        { backgroundColor: isDark ? FONDO_OSCURO : FONDO_CIELO },
-      ]}
-    >
-      <FondoPremium isDark={isDark} />
-      <CerrarPremium tema={tema} onCerrar={back} />
+    <View style={[styles.pantalla, { backgroundColor: tema.fondo }]}>
+      <CabeceraPremium arriba={arriba} />
 
-      {/* Contenido arriba, cerca de la barra */}
-      <View style={styles.zonaSuperior}>
+      <View
+        style={[
+          styles.zonaSuperior,
+          { paddingTop: arriba + ALTO_CABECERA + AIRE_INSIGNIA },
+        ]}
+      >
         <InsigniaPremiumGrande />
         <BeneficiosPremium tema={tema} />
       </View>
@@ -57,6 +62,9 @@ export function PantallaPremium() {
         yaEsPremium={yaEsPremium}
         venceEn={venceEn}
       />
+
+      {/* Al final: encima del header */}
+      <CerrarPremium arriba={arriba} onCerrar={back} />
     </View>
   );
 }
@@ -64,13 +72,10 @@ export function PantallaPremium() {
 const styles = StyleSheet.create({
   // Pantalla completa sin scroll (el color de base va según el tema)
   pantalla: { flex: 1 },
-  // Contenido que ocupa el espacio sobrante
+  // Lo de arriba, desde debajo del header; el pie se queda abajo
   zonaSuperior: {
     flex: 1,
     alignItems: "center",
-    // Arriba, cerca de la barra, en vez de centrado en el espacio libre
-    justifyContent: "flex-start",
-    paddingHorizontal: 24,
-    paddingTop: 0,
+    paddingHorizontal: 20,
   },
 });

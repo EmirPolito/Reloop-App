@@ -1,12 +1,11 @@
 import { StyleSheet, View } from "react-native";
 import Animated, { FadeInDown } from "react-native-reanimated";
-import Svg, { Path } from "react-native-svg";
+import Svg, { G, Path, Polyline } from "react-native-svg";
 
-import { PressableScale } from "@/components/PresionableEscala";
+import { FORMA } from "@/components/ui/InsigniaPremium";
 import { Text } from "@/components/ui/Texto";
 import { ENTRADA_MODULO } from "@/constants/animaciones";
-import { showComingSoonAlert } from "@/utils/alertas";
-import { BLANCO, TEXTO_HOJA, type TemaPremium } from "./estilos";
+import { usePantallaCompacta, type TemaPremium } from "./estilos";
 import { PREMIUM } from "./logica/contenidoPremium";
 
 const ENTRADA = FadeInDown.duration(ENTRADA_MODULO.timing.duration)
@@ -15,189 +14,160 @@ const ENTRADA = FadeInDown.duration(ENTRADA_MODULO.timing.duration)
     transform: [{ translateY: ENTRADA_MODULO.desplazamiento }],
   });
 
-const AMARILLO_PALOMITA = "#ffffffff";
-
-function IconoPalomita({
-  size = 18,
-  color = AMARILLO_PALOMITA,
-}: {
-  size?: number;
-  color?: string;
-}) {
+/** La insignia de Premium, plana: rellena del color del texto, con la palomita calada */
+function IconoInsignia({ color, fondo }: { color: string; fondo: string }) {
   return (
-    <Svg width={size} height={size} viewBox="0 0 24 24">
+    <Svg width={20} height={20} viewBox="0 0 22 22">
+      <Path d={FORMA} fill={color} />
+      <G transform="translate(5.5 5.5) scale(0.4583)">
+        <Polyline
+          points="5 12.5 10 17.5 19 7.5"
+          fill="none"
+          stroke={fondo}
+          strokeWidth={3}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      </G>
+    </Svg>
+  );
+}
+
+/** Chincheta rellena: "de primero en el feed" */
+function IconoAnclado({ color }: { color: string }) {
+  return (
+    <Svg width={19.5} height={20} viewBox="0 0 24 24">
       <Path
-        fillRule="evenodd"
-        clipRule="evenodd"
         fill={color}
-        d="M12.7193 15.8427L12.5043 16.2237H11.6643L11.4113 15.8877C11.3963 15.8647 9.9093 13.6427 7.9873 12.4267L7.3523 12.0267L8.1543 10.7587L8.7873 11.1587C10.1723 12.0337 11.3223 13.3117 12.0003 14.1647C13.0653 12.5597 15.5593 9.21667 19.3843 6.50567C17.5973 4.24367 14.8363 2.78467 11.7373 2.78467C6.3613 2.78467 1.9873 7.15867 1.9873 12.5347C1.9873 17.9107 6.3613 22.2847 11.7373 22.2847C17.1133 22.2847 21.4873 17.9107 21.4873 12.5347C21.4873 10.7977 21.0253 9.16967 20.2263 7.75567C15.3933 11.2017 12.7483 15.7917 12.7193 15.8427Z"
+        d="M8 2h8a1.25 1.25 0 0 1 0 2.5h-.75v6.1l2.9 2.6c.5.45.18 1.3-.5 1.3h-4.9v6.75a.75.75 0 0 1-1.5 0V14.5H6.35c-.68 0-1-.85-.5-1.3l2.9-2.6V4.5H8A1.25 1.25 0 0 1 8 2Z"
       />
     </Svg>
   );
 }
 
+/** Boleto relleno (Iconly Bold "Ticket"): los banners de anuncios */
+function IconoBoleto({ color }: { color: string }) {
+  return (
+    <Svg width={19.5} height={20} viewBox="0 0 24 24">
+      <Path
+        fill={color}
+        transform="translate(2 4)"
+        d="M10.4361702,0 C10.7611219,0 11.0251451,0.25648855 11.0251451,0.573106283 L11.0251451,2.97827363 C11.0251451,3.36347622 11.3539652,3.68291251 11.7504836,3.68291251 C12.1566731,3.68291251 12.4758221,3.36347622 12.4758221,2.97827363 L12.4758221,0.573106283 C12.4758221,0.25648855 12.7398453,0 13.065764,0 L16.2185687,0 C18.3075435,0 20,1.64415737 20,3.67351732 L20,6.04110393 C20,6.22900763 19.9226306,6.40751615 19.787234,6.53904874 C19.6518375,6.67058133 19.4680851,6.74574281 19.2746615,6.74574281 C18.5589942,6.74574281 17.9787234,7.3094539 17.9787234,7.99530241 C17.9787234,8.6858485 18.5522244,9.24674105 19.2611219,9.25425719 C19.6605416,9.25801527 20,9.52859659 20,9.91661773 L20,12.3264827 C20,14.3549031 18.3075435,16 16.2185687,16 L13.065764,16 C12.7398453,16 12.4758221,15.7435115 12.4758221,15.4268937 L12.4758221,13.3975338 C12.4758221,13.002936 12.1566731,12.6928949 11.7504836,12.6928949 C11.3539652,12.6928949 11.0251451,13.002936 11.0251451,13.3975338 L11.0251451,15.4268937 C11.0251451,15.7435115 10.7611219,16 10.4361702,16 L3.78143133,16 C1.70212766,16 0,14.3558426 0,12.3264827 L0,9.91661773 C0,9.52859659 0.339458414,9.25801527 0.738878143,9.25425719 C1.44874275,9.24674105 2.0212766,8.6858485 2.0212766,7.99530241 C2.0212766,7.32824427 1.46034816,6.82090429 0.725338491,6.82090429 C0.531914894,6.82090429 0.348162476,6.74574281 0.212765957,6.61421022 C0.0773694391,6.48267763 0,6.30416911 0,6.11626541 L0,3.68291251 C0,1.65731063 1.70599613,0 3.79110251,0 Z M11.7504836,5.70287728 C11.3539652,5.70287728 11.0251451,6.02231356 11.0251451,6.40751615 L11.0251451,10.1655901 C11.0251451,10.5507927 11.3539652,10.870229 11.7504836,10.870229 C12.1566731,10.870229 12.4758221,10.5507927 12.4758221,10.1655901 L12.4758221,6.40751615 C12.4758221,6.02231356 12.1566731,5.70287728 11.7504836,5.70287728 Z"
+      />
+    </Svg>
+  );
+}
+
+/** El ícono de cada beneficio, en el orden de `PREMIUM.puntos` */
+function IconoBeneficio({
+  indice,
+  tema,
+}: {
+  indice: number;
+  tema: TemaPremium;
+}) {
+  if (indice < 2)
+    return <IconoInsignia color={tema.titulo} fondo={tema.fondo} />;
+  if (indice === 2) return <IconoAnclado color={tema.titulo} />;
+  return <IconoBoleto color={tema.titulo} />;
+}
+
 /**
- * Precio, título, los beneficios con su palomita, la descripción y "Ver ejemplos", con la
- * animación de entrada.
+ * El título, debajo el precio en una línea y los beneficios con su ícono, sueltos (sin
+ * cuadro), con la animación de entrada.
  */
 export function BeneficiosPremium({ tema }: { tema: TemaPremium }) {
+  const compacta = usePantallaCompacta();
   return (
     <Animated.View entering={ENTRADA} style={styles.textos}>
-      <View style={styles.precioFila}>
-        <Text style={[styles.precio, { color: tema.titulo }]}>
-          {PREMIUM.precio}
-        </Text>
-        <Text style={[styles.periodo, { color: tema.titulo }]}>
-          {PREMIUM.periodo}
-        </Text>
-      </View>
-
       <Text
         accessibilityRole="header"
-        style={[styles.titulo, { color: tema.titulo }]}
+        style={[
+          styles.titulo,
+          compacta && styles.tituloCompacto,
+          { color: tema.titulo },
+        ]}
       >
         {PREMIUM.titulo}
       </Text>
+      <Text
+        style={[
+          styles.descripcion,
+          compacta && styles.descripcionCompacta,
+          { color: tema.descripcion },
+        ]}
+      >
+        Suscríbete por solo{" "}
+        <Text style={[styles.precio, { color: tema.titulo }]}>
+          {PREMIUM.precio}
+        </Text>
+        /mes
+      </Text>
 
-      <View style={styles.puntos}>
-        {PREMIUM.puntos.map((punto) => (
+      <View style={[styles.puntos, compacta && styles.puntosCompactos]}>
+        {PREMIUM.puntos.map((punto, i) => (
           <View key={punto} style={styles.punto}>
-            <IconoPalomita color={tema.palomita} />
-            <Text style={[styles.puntoTexto, { color: tema.texto }]}>
+            <IconoBeneficio indice={i} tema={tema} />
+            {/* Cada uno en una sola línea: si no cabe, la letra se achica un poco */}
+            <Text
+              numberOfLines={1}
+              adjustsFontSizeToFit
+              minimumFontScale={0.8}
+              style={[
+                styles.puntoTexto,
+                compacta && styles.puntoTextoCompacto,
+                { color: tema.texto },
+              ]}
+            >
               {punto}
             </Text>
           </View>
         ))}
       </View>
-
-      <Text style={[styles.descripcion, { color: tema.descripcion }]}>
-        {PREMIUM.descripcion}
-      </Text>
-
-      <PressableScale
-        accessibilityRole="button"
-        accessibilityLabel={PREMIUM.accionSecundaria}
-        onPress={() => showComingSoonAlert(PREMIUM.accionSecundaria)}
-        scaleTo={0.97}
-        style={[
-          styles.botonEjemplos,
-          {
-            backgroundColor: tema.ejemplosFondo,
-            borderColor: tema.ejemplosBorde,
-          },
-        ]}
-      >
-        <Text
-          style={[styles.botonEjemplosTexto, { color: tema.ejemplosTexto }]}
-        >
-          {PREMIUM.accionSecundaria}
-        </Text>
-      </PressableScale>
     </Animated.View>
   );
 }
 
 const styles = StyleSheet.create({
-  // Título, descripción y puntos (con la animación de entrada)
+  // Título, precio y puntos (con la animación de entrada)
   textos: { alignSelf: "stretch", alignItems: "center" },
-  // Pastilla blanca "Reloop Premium"
-  etiqueta: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 5,
-    paddingLeft: 9,
-    paddingRight: 3,
-    paddingVertical: 3,
-    borderRadius: 9999,
-    backgroundColor: BLANCO,
-  },
-  etiquetaMarca: {
-    fontFamily: "Inter_600SemiBold",
-    fontSize: 11.5,
-    color: TEXTO_HOJA,
-  },
-  etiquetaChip: {
-    paddingHorizontal: 6,
-    paddingVertical: 1,
-    borderRadius: 9999,
-    borderWidth: 1,
-    borderColor: "#00aafe",
-  },
-  etiquetaChipTexto: {
-    fontFamily: "Inter_500Medium",
-    fontSize: 10.5,
-    color: "#0785FF",
-  },
-  // Título grande en dos líneas
   titulo: {
-    marginTop: 2,
-    maxWidth: 260,
+    // Pegado a la insignia: su dibujo deja aire transparente abajo
+    marginTop: -8,
     textAlign: "center",
     fontFamily: "Inter_500Medium",
-    fontSize: 31,
-    lineHeight: 36,
+    fontSize: 28,
+    lineHeight: 34,
     letterSpacing: -0.6,
-    color: BLANCO,
   },
-  // Descripción debajo de los puntos
   descripcion: {
-    marginTop: 52,
-    maxWidth: 290,
+    marginTop: 6,
     textAlign: "center",
     fontFamily: "Inter_400Regular",
-    fontSize: 13.5,
-    lineHeight: 19,
-    color: "#DCE4F0",
+    fontSize: 14.5,
+    lineHeight: 20,
   },
-  // Puntos alineados a la izquierda en un bloque centrado, misma distancia entre ellos
+  precio: { fontFamily: "Inter_500Medium" },
+  // En pantallas bajas todo más junto
+  tituloCompacto: { marginTop: -4, fontSize: 25, lineHeight: 30 },
+  descripcionCompacta: { fontSize: 13 },
+  puntoTextoCompacto: { fontSize: 13 },
+  puntosCompactos: { marginTop: 12, gap: 10 },
+  // Los beneficios alineados a la izquierda, sin cuadro
   puntos: {
-    marginTop: 22,
-    alignSelf: "center",
-    alignItems: "flex-start",
-    gap: 10,
+    marginTop: 18,
+    alignSelf: "stretch",
+    gap: 14,
+    paddingHorizontal: 8,
   },
   punto: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 6,
+    gap: 7,
   },
   puntoTexto: {
-    fontFamily: "Inter_400Regular",
+    flex: 1,
+    fontFamily: "Inter_500Medium",
     fontSize: 14,
-    color: "#E6ECF5",
-  },
-  // Precio arriba del título, en blanco sobre el fondo oscuro
-  precioFila: {
-    marginTop: 0,
-    flexDirection: "row",
-    alignItems: "baseline",
-    justifyContent: "center",
-    gap: 6,
-  },
-  precio: {
-    fontFamily: "Inter_600SemiBold",
-    fontSize: 20,
-    letterSpacing: -0.4,
-    color: BLANCO,
-  },
-  periodo: {
-    fontFamily: "Inter_400Regular",
-    fontSize: 13,
-    color: BLANCO,
-  },
-  // Botón translúcido de ejemplos debajo de la descripción
-  botonEjemplos: {
-    marginTop: 16,
-    alignSelf: "stretch",
-    height: 56,
-    borderRadius: 9999,
-    alignItems: "center",
-    justifyContent: "center",
-    borderWidth: 1,
-  },
-  botonEjemplosTexto: {
-    fontFamily: "Inter_600SemiBold",
-    fontSize: 15,
-    color: BLANCO,
   },
 });

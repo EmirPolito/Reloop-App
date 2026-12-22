@@ -21,7 +21,7 @@ const MaskedView =
 
 export const RADIO_ANUNCIO = 26;
 /** Alto del anuncio respecto a su ancho */
-export const PROPORCION_ANUNCIO = 0.72;
+export const PROPORCION_ANUNCIO = 0.68;
 /** Qué tanto del alto ocupa el degradado borroso de abajo */
 const ALTO_DEGRADADO = 0.36;
 /** El botón redondo de la flecha: del alto de la píldora de quien anuncia */
@@ -258,13 +258,13 @@ const estilos = StyleSheet.create({
   giroFlecha: { transform: [{ rotate: "45deg" }] },
   titulo: {
     fontFamily: "Inter_700Bold",
-    fontSize: 20,
+    fontSize: 19,
     letterSpacing: -0.4,
     color: "#FFFFFF",
     ...SOMBRA_TEXTO,
   },
   descripcion: {
-    marginTop: 0,
+    marginTop: 4,
     fontFamily: "Inter_500Medium",
     fontSize: 13,
     lineHeight: 17,

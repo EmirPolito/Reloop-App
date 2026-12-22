@@ -1,4 +1,3 @@
-import { LinearGradient } from "expo-linear-gradient";
 import { StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -6,19 +5,18 @@ import { PressableScale } from "@/components/PresionableEscala";
 import { Text } from "@/components/ui/Texto";
 import { showComingSoonAlert } from "@/utils/alertas";
 import { ContadorVencimiento } from "./components/ContadorVencimiento";
-import { BLANCO, SUAVE_HOJA, TEXTO_HOJA, type TemaPremium } from "./estilos";
+import {
+  BLANCO,
+  SUAVE_HOJA,
+  TEXTO_HOJA,
+  usePantallaCompacta,
+  type TemaPremium,
+} from "./estilos";
 import { PREMIUM } from "./logica/contenidoPremium";
 
-/** Transición del fondo oscuro a la hoja blanca del pie */
-const FUNDIDO_HOJA: [string, string, string] = [
-  "rgba(255,255,255,0)",
-  "rgba(205,236,255,0.6)",
-  BLANCO,
-];
-
 /**
- * El pie con el botón principal y los enlaces: en claro, sobre una hoja blanca con un fundido
- * arriba; en oscuro, directo sobre el fondo.
+ * El pie: cuándo vence (en ceros si no tiene Premium), "Ver ejemplos", el botón principal y los enlaces, sobre
+ * el fondo de la pantalla.
  */
 export function PiePremium({
   tema,
@@ -33,39 +31,57 @@ export function PiePremium({
   venceEn: number | null;
 }) {
   const insets = useSafeAreaInsets();
+  // En pantallas bajas los botones son un poco más bajos
+  const compacta = usePantallaCompacta();
+  const altoBoton = compacta ? 48 : 56;
   const accionPrincipal = yaEsPremium ? "Reactivar membresía" : PREMIUM.accion;
   return (
     <View>
-      {/* En oscuro no hay hoja: todo va sobre el fondo negro */}
-      {isDark ? null : (
-        <LinearGradient
-          colors={FUNDIDO_HOJA}
-          locations={[0, 0.6, 1]}
-          style={styles.fundido}
-        />
-      )}
-
       <View
         style={[
           styles.hoja,
           {
-            paddingBottom: Math.max(insets.bottom, 12),
+            // Los enlaces bajan un poco, dentro de la zona del indicador de inicio
+            paddingBottom: Math.max(insets.bottom - 12, 8),
+            gap: compacta ? 9 : 12,
             backgroundColor: tema.hoja,
           },
         ]}
       >
-        {venceEn !== null ? (
+        {/* Con aire debajo: el contador queda un poco más arriba de los botones. Sin Premium
+            sale en ceros */}
+        <View style={{ marginBottom: compacta ? 10 : 18 }}>
           <ContadorVencimiento venceEn={venceEn} isDark={isDark} />
-        ) : null}
+        </View>
+
+        <PressableScale
+          accessibilityRole="button"
+          accessibilityLabel={PREMIUM.accionSecundaria}
+          onPress={() => showComingSoonAlert(PREMIUM.accionSecundaria)}
+          scaleTo={0.97}
+          style={[
+            styles.boton,
+            { height: altoBoton, backgroundColor: tema.ejemplosFondo },
+          ]}
+        >
+          <Text style={[styles.ejemplosTexto, { color: tema.ejemplosTexto }]}>
+            {PREMIUM.accionSecundaria}
+          </Text>
+        </PressableScale>
 
         <PressableScale
           accessibilityRole="button"
           accessibilityLabel={accionPrincipal}
           onPress={() => showComingSoonAlert(accionPrincipal)}
           scaleTo={0.97}
-          style={[styles.cta, { backgroundColor: tema.cta }]}
+          style={[
+            styles.boton,
+            { height: altoBoton, backgroundColor: tema.cta },
+          ]}
         >
-          <Text style={styles.ctaTexto}>{accionPrincipal}</Text>
+          <Text style={[styles.ctaTexto, { color: tema.ctaTexto }]}>
+            {accionPrincipal}
+          </Text>
         </PressableScale>
 
         <View style={styles.enlaces}>
@@ -96,37 +112,32 @@ export function PiePremium({
 }
 
 const styles = StyleSheet.create({
-  // Fundido del fondo oscuro a la hoja blanca
-  fundido: {
-    position: "absolute",
-    left: 0,
-    right: 0,
-    // Termina justo donde empieza la hoja para que no se vea un corte
-    top: -150,
-    height: 150,
-  },
   // Pie con los botones (el fondo blanco solo en claro)
   hoja: {
     backgroundColor: BLANCO,
     paddingTop: 14,
     paddingHorizontal: 18,
-    gap: 12,
   },
-  // Botón principal negro con texto blanco
-  cta: {
-    height: 56,
+  // "Ver ejemplos" y el botón principal: el mismo alto, a todo lo ancho
+  boton: {
     borderRadius: 9999,
     alignItems: "center",
     justifyContent: "center",
     backgroundColor: TEXTO_HOJA,
   },
   ctaTexto: {
-    fontFamily: "Inter_600SemiBold",
+    fontFamily: "Inter_500Medium",
     fontSize: 15,
     color: BLANCO,
   },
+  ejemplosTexto: {
+    fontFamily: "Inter_500Medium",
+    fontSize: 15,
+  },
   // Enlaces de texto simples
   enlaces: {
+    // Un poco de aire arriba: los dos botones quedan apenas más arriba
+    marginTop: 4,
     flexDirection: "row",
     flexWrap: "wrap",
     justifyContent: "center",
@@ -135,7 +146,7 @@ const styles = StyleSheet.create({
   },
   enlaceTexto: {
     fontFamily: "Inter_400Regular",
-    fontSize: 12.5,
+    fontSize: 13.5,
     color: SUAVE_HOJA,
   },
 });

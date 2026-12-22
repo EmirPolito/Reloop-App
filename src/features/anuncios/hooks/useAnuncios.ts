@@ -6,21 +6,30 @@ import {
 } from "@/features/premium/hooks/useMembresia";
 import { useSessionUser } from "@/features/session/logica/ProveedorUsuarioSesion";
 import { describeFirestoreError } from "@/lib/valoresFirestore";
-import { anunciosRestantes, type Anuncio } from "../logica/reglasAnuncio";
+import {
+  anuncioVigente,
+  anunciosRestantes,
+  proximoVencimientoAnuncio,
+  type Anuncio,
+} from "../logica/reglasAnuncio";
 import { subscribeAnuncios } from "../logica/repositorioAnuncios";
 
 const SIN_ANUNCIOS: Anuncio[] = [];
 /** Si alguna membresía no llega (falló su lectura), no se espera más que esto */
 const ESPERA_MAXIMA_MS = 4000;
+/** Margen para que el anuncio ya haya vencido cuando se vuelve a revisar */
+const MARGEN_VENCIMIENTO_MS = 50;
 
 /**
  * Los anuncios que se ven en el inicio: solo los de quienes tienen Premium vigente (si se le
- * vence, sus anuncios dejan de salir), del más reciente al más antiguo. `null` mientras cargan.
+ * vence, sus anuncios dejan de salir) y de menos de 48 horas, del más reciente al más antiguo.
+ * `null` mientras cargan.
  */
 export function useAnuncios(): Anuncio[] | null {
   const { uid } = useSessionUser();
   const [todos, setTodos] = useState<Anuncio[] | null>(null);
   const [sinEsperar, setSinEsperar] = useState(false);
+  const [ahora, setAhora] = useState(() => Date.now());
   useEffect(() => {
     const temporizador = setTimeout(
       () => setSinEsperar(true),
@@ -40,18 +49,33 @@ export function useAnuncios(): Anuncio[] | null {
     });
   }, [uid]);
 
+  // Con la pantalla abierta, el anuncio se quita justo al cumplir sus 48 horas
+  useEffect(() => {
+    const vence = proximoVencimientoAnuncio(todos ?? SIN_ANUNCIOS, ahora);
+    if (vence === null) return;
+    const temporizador = setTimeout(
+      () => setAhora(Date.now()),
+      Math.max(vence - Date.now(), 0) + MARGEN_VENCIMIENTO_MS,
+    );
+    return () => clearTimeout(temporizador);
+  }, [todos, ahora]);
+
+  const vigentes = useMemo(
+    () =>
+      (todos ?? SIN_ANUNCIOS).filter((anuncio) =>
+        anuncioVigente(anuncio, ahora),
+      ),
+    [todos, ahora],
+  );
   const duenos = useMemo(
-    () => [
-      ...new Set((todos ?? SIN_ANUNCIOS).map((anuncio) => anuncio.ownerId)),
-    ],
-    [todos],
+    () => [...new Set(vigentes.map((anuncio) => anuncio.ownerId))],
+    [vigentes],
   );
   const premium = useDuenosPremium(duenos);
   const listas = useMembresiasListas(duenos);
   const visibles = useMemo(
-    () =>
-      (todos ?? SIN_ANUNCIOS).filter((anuncio) => premium.has(anuncio.ownerId)),
-    [todos, premium],
+    () => vigentes.filter((anuncio) => premium.has(anuncio.ownerId)),
+    [vigentes, premium],
   );
   // Cargando hasta que llegan los anuncios y se sabe quién de sus dueños tiene Premium
   return todos === null || (!listas && !sinEsperar) ? null : visibles;

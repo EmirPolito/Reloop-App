@@ -242,7 +242,7 @@ export function TarjetaPremium({
   isDark: boolean;
   onPress: () => void;
 }) {
-  const titulo = activa ? "Premium activo" : "ReLoop Premium";
+  const titulo = activa ? "Premium activo" : "Reloop Premium";
   const detalle = activa
     ? "Eres miembro de Reloop Premium."
     : "Destaca con beneficios exclusivos.";
