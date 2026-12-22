@@ -70,7 +70,7 @@ export function TarjetaChat({
           // fondo oscuro con un borde marcado abajo
           style={[
             styles.copiar,
-            { backgroundColor: isDark ? "#2A2B32" : "#FFFFFF" },
+            { backgroundColor: isDark ? "#2A2B32" : "#F0F0F2" },
           ]}
         >
           <CopiarIcon size={15} color={tinta} />

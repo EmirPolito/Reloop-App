@@ -210,7 +210,7 @@ function NavegacionCirculosBase({
   const velo = useMemo(
     () =>
       veloAlReves(
-        isDark ? "22,22,22" : "252,252,252",
+        isDark ? "22,22,22" : "255,255,255",
         SOBRE_CIRCULOS / altoNeblina,
       ),
     [isDark, altoNeblina],

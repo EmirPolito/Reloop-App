@@ -10,7 +10,7 @@ import { Text } from "@/components/ui/Texto";
 export function EsqueletoDetalle({ onBack }: { onBack: () => void }) {
   const { isDark } = useAppTheme();
   const insets = useSafeAreaInsets();
-  const fondo = isDark ? "#111111" : "#FAFAFA";
+  const fondo = isDark ? "#111111" : "#FFFFFF";
 
   return (
     <View

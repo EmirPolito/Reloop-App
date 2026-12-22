@@ -113,4 +113,4 @@ export const CATEGORY_IMAGES_CRISTAL: Record<CategoryId, number> = {
 };
 
 /** Fondo general de la app (gris tipo Apple en claro); igual en todos los módulos */
-export const APP_BACKGROUND = { light: "#f8f8f8ff", dark: "#161616" } as const;
+export const APP_BACKGROUND = { light: "#ffffffff", dark: "#161616" } as const;

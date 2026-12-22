@@ -22,10 +22,8 @@ import {
   ScrollView,
   StyleSheet,
   View,
-  type StyleProp,
   type TextInputInstance,
   type TextInputProps,
-  type ViewStyle,
 } from "react-native";
 import Animated, {
   Easing,
@@ -171,8 +169,8 @@ export function useFondoOscuro(): boolean {
 /** Degradado sobre el carrusel: transparente arriba y sólido donde va el formulario. */
 const DEGRADADO_CLARO = [
   "rgba(255, 255, 255, 0)",
-  "rgba(244, 244, 244, 0.63)",
-  "rgba(242, 242, 242, 0.98)",
+  "rgba(255, 255, 255, 0.63)",
+  "#FFFFFF",
 ] as const;
 const DEGRADADO_OSCURO = [
   "rgba(0, 0, 0, 0)",
@@ -581,15 +579,12 @@ export function CampoCristal({
   icon,
   accion,
   error,
-  estiloCampo,
   onQuitarError,
   ...inputProps
 }: TextInputProps & {
   icon: ReactNode;
   accion?: ReactNode;
   error?: string;
-  /** Ajustes del contenedor del campo (p. ej. otro fondo sobre una card blanca). */
-  estiloCampo?: StyleProp<ViewStyle>;
   /** Quita el error; se llama al tocar el campo mientras se muestra */
   onQuitarError?: () => void;
 }) {
@@ -620,7 +615,7 @@ export function CampoCristal({
     <Pressable
       accessible={false}
       onPress={() => inputRef.current?.focus()}
-      style={[styles.campo, !oscuro && styles.campoBordeClaro, estiloCampo]}
+      style={[styles.campo, !oscuro && styles.campoGris]}
     >
       <View style={styles.campoFila}>
         {icon}
@@ -706,8 +701,6 @@ export const estilosCristal = StyleSheet.create({
   botonCerca: { marginTop: 15 },
   // Primer botón de la card blanca cuando no hay campo arriba
   botonPrimero: { marginTop: 0 },
-  // Campo gris para que se distinga sobre la card blanca
-  campoClaro: { backgroundColor: "#ffffffff", borderColor: "#ffffffff" },
   // Avisos bajo los botones en la card blanca
   aviso: {
     marginTop: 14,
@@ -821,8 +814,12 @@ const styles = StyleSheet.create({
     backgroundColor: "#ffffffff",
     ...BORDE_LUZ,
   },
-  // Sobre el degradado blanco el campo blanco necesita un borde para distinguirse
-  campoBordeClaro: { borderColor: "#ffffffff", borderTopColor: "#ffffffff" },
+  // En claro, gris para que se distinga sobre el fondo blanco
+  campoGris: {
+    backgroundColor: "#F4F4F6",
+    borderColor: "#F4F4F6",
+    borderTopColor: "#F4F4F6",
+  },
   campoFila: {
     flexDirection: "row",
     alignItems: "center",

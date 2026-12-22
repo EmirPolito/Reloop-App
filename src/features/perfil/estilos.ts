@@ -5,7 +5,7 @@ import { APP_BACKGROUND } from "@/constants/iconos";
 /** Lado del avatar redondo */
 export const LADO_AVATAR = 90;
 
-/** Fondo de la pantalla del perfil (gris tipo Apple en claro) */
+/** Fondo de la pantalla del perfil (el de la app) */
 export function fondoPerfil(isDark: boolean) {
   return isDark ? APP_BACKGROUND.dark : APP_BACKGROUND.light;
 }

@@ -12,6 +12,53 @@ export interface Anuncio {
   creadoEn: number;
 }
 
+/** Los que da Premium en cada mes del calendario (se renuevan el día 1) */
+export const ANUNCIOS_POR_MES = 8;
+
+const MESES = [
+  "enero",
+  "febrero",
+  "marzo",
+  "abril",
+  "mayo",
+  "junio",
+  "julio",
+  "agosto",
+  "septiembre",
+  "octubre",
+  "noviembre",
+  "diciembre",
+];
+
+/**
+ * Los que le quedan a `uid` este mes. Cuentan los suyos desde el día 1 (hora local); uno recién
+ * creado aún no trae la hora del servidor (`creadoEn` 0) y también cuenta.
+ */
+export function anunciosRestantes(
+  anuncios: readonly Anuncio[],
+  uid: string,
+  ahora: number,
+): number {
+  const fecha = new Date(ahora);
+  const inicioMes = new Date(
+    fecha.getFullYear(),
+    fecha.getMonth(),
+    1,
+  ).getTime();
+  const usados = anuncios.filter(
+    (anuncio) =>
+      anuncio.ownerId === uid &&
+      (anuncio.creadoEn === 0 || anuncio.creadoEn >= inicioMes),
+  ).length;
+  return Math.max(ANUNCIOS_POR_MES - usados, 0);
+}
+
+/** "1 de enero": cuándo se renuevan */
+export function renovacionAnuncios(ahora: number): string {
+  const fecha = new Date(ahora);
+  return `1 de ${MESES[(fecha.getMonth() + 1) % 12]}`;
+}
+
 export const LARGO_TITULO = 40;
 export const LARGO_DESCRIPCION = 120;
 export const LARGO_LINK = 300;

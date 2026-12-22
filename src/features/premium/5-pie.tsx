@@ -5,6 +5,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { PressableScale } from "@/components/PresionableEscala";
 import { Text } from "@/components/ui/Texto";
 import { showComingSoonAlert } from "@/utils/alertas";
+import { ContadorVencimiento } from "./components/ContadorVencimiento";
 import { BLANCO, SUAVE_HOJA, TEXTO_HOJA, type TemaPremium } from "./estilos";
 import { PREMIUM } from "./logica/contenidoPremium";
 
@@ -23,10 +24,13 @@ export function PiePremium({
   tema,
   isDark,
   yaEsPremium,
+  venceEn,
 }: {
   tema: TemaPremium;
   isDark: boolean;
   yaEsPremium: boolean;
+  /** Cuándo vence su Premium (ms), si lo tiene */
+  venceEn: number | null;
 }) {
   const insets = useSafeAreaInsets();
   const accionPrincipal = yaEsPremium ? "Reactivar membresía" : PREMIUM.accion;
@@ -50,6 +54,10 @@ export function PiePremium({
           },
         ]}
       >
+        {venceEn !== null ? (
+          <ContadorVencimiento venceEn={venceEn} isDark={isDark} />
+        ) : null}
+
         <PressableScale
           accessibilityRole="button"
           accessibilityLabel={accionPrincipal}

@@ -16,6 +16,9 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { categoryPriceMode } from "@/features/marketplace/logica/reglasPublicacion";
 import { useNavegacion } from "@/features/navigation/hooks/useNavegacion";
+import { useAnunciosRestantes } from "@/features/anuncios/hooks/useAnuncios";
+import { useIsPremium } from "@/features/premium/hooks/useMembresia";
+import { useSessionUser } from "@/features/session/logica/ProveedorUsuarioSesion";
 import { CabeceraLegal } from "@/features/legal/1-cabecera";
 import { useAppTheme } from "@/components/tema/ProveedorTema";
 import { FuenteTexto, Text, TextInput } from "@/components/ui/Texto";
@@ -39,7 +42,11 @@ import { ProductosPublicacion } from "./2-productos";
 export function PantallaCrearPublicacion() {
   const { styles, isDark } = useAppTheme();
   const insets = useSafeAreaInsets();
-  const { navigate, openCreateAd } = useNavegacion();
+  const { navigate, openCreateAd, openPremium } = useNavegacion();
+  // La opción de anuncio: bloqueada sin Premium; con Premium, los que le quedan este mes
+  const { uid } = useSessionUser();
+  const premium = useIsPremium(uid);
+  const restantes = useAnunciosRestantes(uid);
   const { isPicking, pickSquareImage, pickPostImages, takeSquarePhoto } =
     useImagePicker();
   const { publish, publishing } = usePublishProduct();
@@ -156,6 +163,9 @@ export function PantallaCrearPublicacion() {
                 cambiarPaso("details");
               }}
               onAnuncio={openCreateAd}
+              onPremium={openPremium}
+              premium={premium}
+              restantes={restantes}
             />
           ) : (
             <>

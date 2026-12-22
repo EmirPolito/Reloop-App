@@ -38,7 +38,7 @@ const COLOR_DORADO = "#FFC93C";
 /** Esquinas de la tarjeta (también las usa la capa de selección de favoritos) */
 export const RADIO_TARJETA = 24;
 /** Las destacadas del inicio, un poco menos redondas */
-const RADIO_DESTACADA = 21;
+export const RADIO_DESTACADA = 21;
 /** Alto de la tarjeta respecto a su ancho: vertical, la foto ocupa toda la tarjeta */
 const PROPORCION = 1.3;
 

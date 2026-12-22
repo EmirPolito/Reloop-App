@@ -21,7 +21,7 @@ export const TARJETAS_CATEGORIA: Record<CategoryId, TarjetaCategoria> = {
     medida: { width: 94, height: 141, marginTop: -7 },
   },
   cambio: {
-    colores: ["#23262F", "#565E72"],
+    colores: ["#373B47", "#6E778C"],
     imagen: require("@/assets/images/crear-publicacion/intercambios.png"),
     medida: { width: 184, height: 110.5 },
   },

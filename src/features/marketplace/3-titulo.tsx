@@ -22,7 +22,13 @@ export function TituloDetalle({
   const { isDark } = useAppTheme();
   const c = coloresPedido(isDark);
   return (
-    <View style={[styles.tarjeta, { backgroundColor: c.tarjeta }]}>
+    <View
+      style={[
+        styles.tarjeta,
+        { backgroundColor: c.tarjeta, borderColor: c.borde },
+        !isDark && styles.contorno,
+      ]}
+    >
       <View style={styles.tituloDescripcion}>
         <View style={styles.filaTitulo}>
           <Text style={[INTER.semibold, styles.titulo, { color: c.texto }]}>
@@ -54,6 +60,7 @@ export function TituloDetalle({
 }
 
 const styles = StyleSheet.create({
+  contorno: { borderWidth: 1 },
   tarjeta: { borderRadius: RADIO_TARJETA_DETALLE, padding: 16, marginTop: 10 },
   tituloDescripcion: { gap: 4 },
   // Escala de todo el detalle: títulos 16, descripciones y etiquetas 14

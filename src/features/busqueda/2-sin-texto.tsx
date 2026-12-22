@@ -1,4 +1,5 @@
 import { useDissolveSuave as useDissolve } from "@/components/ui/disolverSuave";
+import { Image } from "expo-image";
 import {
   memo,
   useCallback,
@@ -15,13 +16,15 @@ import Animated, {
   type useAnimatedScrollHandler,
 } from "react-native-reanimated";
 
-import { TRANSICION_MODULO } from "@/constants/animaciones";
+import { IconoPerfil } from "@/components/iconos/iconosApp";
 import { IconoBusqueda } from "@/components/iconos/iconosPublicacion";
-import type { CategoryId, Product } from "@/features/marketplace/logica/tipos";
 import { AppIcon } from "@/components/ui/IconoApp";
-import { Text } from "@/components/ui/Texto";
-import { CategoriasBusqueda } from "./components/CategoriasBusqueda";
 import { GROSOR_LUPA } from "@/components/ui/PildoraCristal";
+import { Text } from "@/components/ui/Texto";
+import { TRANSICION_MODULO } from "@/constants/animaciones";
+import { AZUL_BANNER } from "@/constants/azulBanner";
+import type { CategoryId, Product } from "@/features/marketplace/logica/tipos";
+import { CategoriasBusqueda } from "./components/CategoriasBusqueda";
 import { TarjetaDestacada } from "./components/TarjetaDestacada";
 import { estilos, type ColoresBusqueda } from "./estilos";
 import { IDEAS_BUSQUEDA } from "./logica/frasesBusqueda";
@@ -35,6 +38,23 @@ const ACOMODO = LinearTransition.duration(DURACION_ACOMODO).easing(
 const SALIDA_RECIENTES = FadeOut.duration(240);
 /** Duración del polvo al quitar una búsqueda reciente */
 const DURACION_POLVO = 1500;
+
+/** La foto de cada idea (por lo que escribe); la de buscar personas lleva el icono de usuario */
+const FOTOS_IDEAS: Partial<Record<string, number>> = {
+  comida: require("@/assets/images/busqueda/brownies.png"),
+  gomitas: require("@/assets/images/busqueda/gomitas.png"),
+  refresco: require("@/assets/images/busqueda/refrescos.png"),
+  gato: require("@/assets/images/busqueda/gatito.png"),
+};
+/** Lado de la foto dentro de su cuadro */
+const LADO_FOTO_IDEA = 38;
+/** El gato está a la derecha en su imagen y con mucho aire: más grande y hacia la izquierda */
+const AJUSTE_FOTO_IDEA: Partial<
+  Record<string, { escala: number; izquierda: number }>
+> = {
+  gato: { escala: 1.2, izquierda: 2 },
+  gomitas: { escala: 1.2, izquierda: 0 },
+};
 
 /**
  * Vista del módulo sin texto: las búsquedas recientes, debajo ideas de qué buscar y, al final,
@@ -180,7 +200,10 @@ export const VistaSinTexto = memo(function VistaSinTexto({
   );
 });
 
-/** Idea de búsqueda con una línea de descripción; tocarla la escribe en el buscador */
+/**
+ * Idea de búsqueda con una línea de descripción; tocarla la escribe en el buscador. A la
+ * izquierda lleva su foto o, en buscar personas, el icono azul de usuario.
+ */
 const FilaIdea = memo(function FilaIdea({
   busqueda,
   titulo,
@@ -194,6 +217,8 @@ const FilaIdea = memo(function FilaIdea({
   colores: ColoresBusqueda;
   onElegir: (texto: string) => void;
 }) {
+  const foto = FOTOS_IDEAS[busqueda];
+  const ajuste = AJUSTE_FOTO_IDEA[busqueda];
   return (
     <Pressable
       accessibilityRole="button"
@@ -202,11 +227,23 @@ const FilaIdea = memo(function FilaIdea({
       style={estilos.filaReciente}
     >
       <View style={[estilos.recienteIcono, { backgroundColor: colores.caja }]}>
-        <IconoBusqueda
-          size={20}
-          color={colores.texto}
-          grosorExtra={GROSOR_LUPA}
-        />
+        {foto ? (
+          <Image
+            source={foto}
+            contentFit="contain"
+            style={[
+              { width: LADO_FOTO_IDEA, height: LADO_FOTO_IDEA },
+              ajuste && {
+                transform: [
+                  { scale: ajuste.escala },
+                  { translateX: -ajuste.izquierda },
+                ],
+              },
+            ]}
+          />
+        ) : (
+          <IconoPerfil size={22} color={AZUL_BANNER} />
+        )}
       </View>
       <View style={estilos.ideaTextos}>
         <Text

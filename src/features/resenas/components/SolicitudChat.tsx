@@ -57,11 +57,12 @@ function colores(isDark: boolean) {
         botonTexto: "#111827",
       }
     : {
-        tarjeta: "#FFFFFF",
+        // Como los mensajes recibidos (`BurbujaMensaje`)
+        tarjeta: "#F0F0F2",
         texto: "#111827",
         suave: "#6B7280",
         apagada: "#D1D5DB",
-        linea: "#F3F4F6",
+        linea: "#E2E3E8",
         placeholder: "#9CA3AF",
         boton: "#111827",
         botonTexto: "#FFFFFF",

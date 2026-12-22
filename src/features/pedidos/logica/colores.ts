@@ -18,7 +18,8 @@ export function coloresPedido(isDark: boolean) {
         suave: "#8A8A8A",
         neutro: "#F5F5F5",
         tarjeta: "#FFFFFF",
-        borde: "#ffffffff",
+        /** Contorno fino: separa las tarjetas blancas del fondo blanco */
+        borde: "#E9EBEF",
         linea: "#D4D4D4",
       };
 }

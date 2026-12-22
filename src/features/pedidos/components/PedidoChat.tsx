@@ -106,22 +106,31 @@ function LineaPunteada({ color }: { color: string }) {
 }
 
 /** Borde inferior ondulado tipo ticket recortado */
-function BordeOndulado({ ancho, fill }: { ancho: number; fill: string }) {
+function BordeOndulado({
+  ancho,
+  fill,
+  borde,
+}: {
+  ancho: number;
+  fill: string;
+  borde: string;
+}) {
   const ondas = 11;
   const paso = ancho / ondas;
   const alto = 10;
 
-  let d = `M 0 0 L ${ancho} 0 L ${ancho} 2.5 `;
+  let d = `M ${ancho} 0 L ${ancho} 2.5 `;
   for (let i = ondas; i > 0; i--) {
     const x2 = (i - 1) * paso;
     const xm = x2 + paso / 2;
     d += `Q ${xm} ${alto}, ${x2} 2.5 `;
   }
-  d += "Z";
+  // Sin cerrar: la orilla de arriba, pegada al papel, no lleva contorno
+  d += "L 0 0";
 
   return (
     <Svg width={ancho} height={alto} style={styles.onduladoSvg}>
-      <Path d={d} fill={fill} />
+      <Path d={d} fill={fill} stroke={borde} strokeWidth={1} />
     </Svg>
   );
 }
@@ -168,7 +177,7 @@ export function PedidoChat({
   const conFotos = fotos.length > 0;
 
   const colorPapel = isDark ? "#1E1E22" : "#FFFFFF";
-  const colorMuesca = isDark ? "#0D0D0F" : "#f4f4f4ff";
+  const colorMuesca = isDark ? "#0D0D0F" : "#FFFFFF";
   // Cabezal: negro en claro, blanco en oscuro
   const cabezal = isDark
     ? { fondo: "#FFFFFF", borde: "#E5E7EB", texto: "#111827", suave: "#6B7280" }
@@ -549,7 +558,7 @@ export function PedidoChat({
       </View>
 
       {/* 3. BORDE INFERIOR ONDULADO DEL TICKET */}
-      <BordeOndulado ancho={anchoPapel} fill={colorPapel} />
+      <BordeOndulado ancho={anchoPapel} fill={colorPapel} borde={c.borde} />
     </View>
   );
 }
@@ -651,16 +660,22 @@ const styles = StyleSheet.create({
     position: "absolute",
     top: "50%",
     marginTop: -7,
-    width: 14,
+    width: 8,
     height: 14,
-    borderRadius: 7,
     borderWidth: 1,
   },
+  // Medio círculo hacia adentro, sobre la orilla del papel: afuera no asoma nada
   muescaIzq: {
-    left: -21,
+    left: -15,
+    borderLeftWidth: 0,
+    borderTopRightRadius: 7,
+    borderBottomRightRadius: 7,
   },
   muescaDer: {
-    right: -21,
+    right: -15,
+    borderRightWidth: 0,
+    borderTopLeftRadius: 7,
+    borderBottomLeftRadius: 7,
   },
   fila: {
     flexDirection: "row",

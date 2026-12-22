@@ -110,7 +110,6 @@ export function BarraSuperior({
               {premium ? (
                 <PremiumBadge
                   size={18}
-                  variant="static"
                   style={{ marginTop: 2, marginLeft: -2 }}
                 />
               ) : null}

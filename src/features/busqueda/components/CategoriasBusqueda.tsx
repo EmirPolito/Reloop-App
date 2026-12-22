@@ -21,7 +21,14 @@ import { portadaCategoria } from "../logica/precargaPortadas";
 const SEPARACION = 11;
 /** Lo que se salen del margen de la pantalla a cada lado: así son más anchas */
 const FUERA_DEL_MARGEN = 6;
-const ALTO_TARJETA = 78;
+const ALTO_TARJETA = 82;
+const ALTO_IMAGEN = 62;
+/**
+ * La imagen va centrada a lo alto de la tarjeta y apenas más abajo (esto): así se ve igual de
+ * acomodada aunque la tarjeta cambie de alto
+ */
+const BAJO_DEL_CENTRO = 2;
+const ABAJO_IMAGEN = (ALTO_TARJETA - ALTO_IMAGEN) / 2 - BAJO_DEL_CENTRO;
 /** Las imágenes, respecto a las de crear publicación (ahí la tarjeta ocupa todo el ancho) */
 const ESCALA_IMAGEN = 0.63;
 /** La de intercambios es más ancha: más grande tocaría el nombre */
@@ -119,12 +126,12 @@ const styles = StyleSheet.create({
   imagen: {
     position: "absolute",
     right: 2,
-    bottom: 4,
+    bottom: ABAJO_IMAGEN,
     width: 78,
-    height: 62,
+    height: ALTO_IMAGEN,
     alignItems: "center",
     justifyContent: "center",
   },
   // Un poco más arriba y a la izquierda que las demás
-  imagenServicio: { right: 7, bottom: 9 },
+  imagenServicio: { right: 7, bottom: ABAJO_IMAGEN + 5 },
 });

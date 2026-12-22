@@ -23,6 +23,7 @@ import { useAvisos } from "@/features/avisos/logica/ProveedorAvisos";
 import { CabeceraLegal } from "@/features/legal/1-cabecera";
 import { useNavegacion } from "@/features/navigation/hooks/useNavegacion";
 import { useIsPremium } from "@/features/premium/hooks/useMembresia";
+import { useAnunciosRestantes } from "./hooks/useAnuncios";
 import { useSessionUser } from "@/features/session/logica/ProveedorUsuarioSesion";
 import { useImagePicker } from "@/hooks/useSelectorImagen";
 import { uploadImage } from "@/lib/cloudinary";
@@ -33,6 +34,8 @@ import {
   LARGO_DESCRIPCION,
   LARGO_LINK,
   LARGO_TITULO,
+  ANUNCIOS_POR_MES,
+  renovacionAnuncios,
   validarAnuncio,
   type BorradorAnuncio,
 } from "./logica/reglasAnuncio";
@@ -50,6 +53,7 @@ export function PantallaCrearAnuncio() {
   const { width } = useWindowDimensions();
   const { uid } = useSessionUser();
   const premium = useIsPremium(uid);
+  const restantes = useAnunciosRestantes(uid);
   const { back, navigate, openPremium, openUserProfile } = useNavegacion();
   const { mostrar } = useAvisos();
   const { isPicking, pickCoverImage } = useImagePicker();
@@ -86,6 +90,14 @@ export function PantallaCrearAnuncio() {
   }
 
   async function publicar() {
+    // Ya usó los de este mes (también se avisa al elegir qué crear)
+    if (restantes === 0) {
+      showAlert(
+        `Ya usaste tus ${ANUNCIOS_POR_MES} anuncios de este mes`,
+        `Se renuevan el ${renovacionAnuncios(Date.now())}.`,
+      );
+      return;
+    }
     const resultado = validarAnuncio(borrador);
     if (!resultado.valido) {
       showAlert(resultado.titulo, resultado.mensaje);

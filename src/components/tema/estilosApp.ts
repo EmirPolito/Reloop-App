@@ -351,9 +351,10 @@ export function createStyles(isDark: boolean) {
     },
     input: {
       minHeight: 50,
-      backgroundColor: colors.glassStrong,
+      // En claro, gris: blanco se perdía sobre el fondo blanco de la app
+      backgroundColor: isDark ? colors.glassStrong : "#F4F4F6",
       borderWidth: 1,
-      borderColor: colors.outline,
+      borderColor: isDark ? colors.outline : "#F4F4F6",
       borderRadius: 20,
       paddingHorizontal: 16,
       color: colors.ink,

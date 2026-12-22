@@ -43,7 +43,7 @@ export function DetailScreen({ productId }: { productId: string }) {
       return () => setStatusBarStyle(isDark ? "light" : "dark");
     }, [isDark]),
   );
-  const fondo = isDark ? "#111111" : "#F2F2F4";
+  const fondo = isDark ? "#111111" : "#FFFFFF";
   const { favorites, reported } = useMarketplaceState();
   const toggleFavorite = useToggleFavorite();
   const { back, openThread } = useNavegacion();

@@ -20,12 +20,12 @@ import {
 } from "@/features/tarjetas/logica/formatoTarjeta";
 import { buildNewProduct, validateDraft, EMPTY_DRAFT } from "@/features/crear-publicacion/logica/reglasBorrador";
 import { buildHomeFeedRows, homeRowKey } from "@/features/home/logica/filasInicio";
-import { normalizarLink, validarAnuncio } from "@/features/anuncios/logica/reglasAnuncio";
+import { anunciosRestantes, normalizarLink, renovacionAnuncios, validarAnuncio } from "@/features/anuncios/logica/reglasAnuncio";
 import { destacadas, filterProducts, filtersReducer, NO_FILTERS } from "@/features/marketplace/logica/filtrosInicio";
 import { modoDeBusqueda } from "@/features/busqueda/logica/modoBusqueda";
 import { estadoBarraParaRuta } from "@/features/navigation/logica/rutas";
 import { pasoDesdeIndice, PASOS_ONBOARDING, puedeFinalizar } from "@/features/onboarding/logica/reglasOnboarding";
-import { isMembershipActive, mapMembership } from "@/features/premium/logica/reglasMembresia";
+import { isMembershipActive, mapMembership, tiempoRestante } from "@/features/premium/logica/reglasMembresia";
 import {
   normalizarNombre,
   normalizarUsername,
@@ -399,6 +399,31 @@ describe("filas del inicio", () => {
 });
 
 describe("anuncios", () => {
+  it("quedan 8 al mes: cuentan los propios desde el día 1, también uno sin hora aún", () => {
+    const ahora = new Date(2026, 11, 21, 12).getTime();
+    const anuncio = (ownerId: string, creadoEn: number) => ({
+      id: String(creadoEn) + ownerId,
+      ownerId,
+      titulo: "t",
+      descripcion: "",
+      link: "https://a.com",
+      imagenUrl: "x",
+      creadoEn,
+    });
+    const lista = [
+      anuncio("yo", new Date(2026, 11, 1, 0, 0).getTime()),
+      anuncio("yo", new Date(2026, 11, 20).getTime()),
+      anuncio("yo", 0),
+      anuncio("yo", new Date(2026, 10, 30, 23, 59).getTime()),
+      anuncio("otro", new Date(2026, 11, 5).getTime()),
+    ];
+    assert.equal(anunciosRestantes(lista, "yo", ahora), 5);
+    assert.equal(anunciosRestantes([], "yo", ahora), 8);
+    assert.equal(anunciosRestantes(Array.from({ length: 10 }, () => anuncio("yo", 0)), "yo", ahora), 0);
+    assert.equal(renovacionAnuncios(ahora), "1 de enero");
+    assert.equal(renovacionAnuncios(new Date(2026, 4, 3).getTime()), "1 de junio");
+  });
+
   const listo = { foto: "file://a.jpg", titulo: " Clases ", descripcion: "", link: "instagram.com/ana" };
   it("el link se guarda siempre con https", () => {
     assert.equal(normalizarLink("instagram.com/ana"), "https://instagram.com/ana");
@@ -1235,5 +1260,16 @@ describe("notificaciones sin repetir", () => {
     assert.deepEqual(notificationTarget(n), { screen: "product", id: "p1" });
     assert.equal(notificacionDesdePush({ tipo: "oferta", id: "x", actorId: "b" }), null);
     assert.equal(notificacionDesdePush(undefined), null);
+  });
+});
+
+describe("vencimiento de Premium", () => {
+  it("días, horas y minutos; los minutos redondean hacia arriba y nunca baja de 0", () => {
+    const ahora = 1_000_000;
+    const min = 60_000;
+    assert.deepEqual(tiempoRestante(ahora + (2 * 1440 + 3 * 60 + 15) * min, ahora), { dias: 2, horas: 3, minutos: 15 });
+    assert.deepEqual(tiempoRestante(ahora + 30_000, ahora), { dias: 0, horas: 0, minutos: 1 });
+    assert.deepEqual(tiempoRestante(ahora + 1440 * min, ahora), { dias: 1, horas: 0, minutos: 0 });
+    assert.deepEqual(tiempoRestante(ahora - min, ahora), { dias: 0, horas: 0, minutos: 0 });
   });
 });

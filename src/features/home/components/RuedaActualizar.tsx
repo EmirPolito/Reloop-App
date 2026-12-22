@@ -2,6 +2,7 @@ import { StyleSheet, View } from "react-native";
 import Animated, {
   interpolate,
   useAnimatedStyle,
+  type DerivedValue,
   type SharedValue,
 } from "react-native-reanimated";
 import Svg, { Circle } from "react-native-svg";
@@ -35,7 +36,7 @@ export function RuedaActualizar({
   /** Cuánto se ha jalado la lista hacia abajo */
   jalon: SharedValue<number>;
   /** Lo que la lista se queda abajo mientras se actualiza (0 si no) */
-  hueco: SharedValue<number>;
+  hueco: DerivedValue<number>;
   /** El del polvo del header: giran a la par */
   reloj: SharedValue<number>;
   /** Lo que marcaba el reloj al soltar: la rueda empieza a girar desde arriba */
@@ -83,7 +84,7 @@ function PedazoLleno({
 }: {
   indice: number;
   jalon: SharedValue<number>;
-  hueco: SharedValue<number>;
+  hueco: DerivedValue<number>;
 }) {
   const estilo = useAnimatedStyle(() => {
     const llenos =

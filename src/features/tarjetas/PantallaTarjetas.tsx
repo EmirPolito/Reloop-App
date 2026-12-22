@@ -110,7 +110,7 @@ function Campo({ etiqueta, ...props }: TextInputProps & { etiqueta: string }) {
         cursorColor={texto}
         underlineColorAndroid="transparent"
         className={`h-12 rounded-[14px] px-3.5 text-[15px] tracking-[0.4px] ${
-          isDark ? "bg-[#1F2026] text-[#F1F5F9]" : "bg-white text-[#101010]"
+          isDark ? "bg-[#1F2026] text-[#F1F5F9]" : "bg-[#F4F4F6] text-[#101010]"
         }`}
       />
     </View>

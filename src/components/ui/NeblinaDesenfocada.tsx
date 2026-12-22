@@ -89,7 +89,7 @@ export function NeblinaDesenfocada({
   const velo = useMemo(
     () =>
       veloPorCapas(
-        isDark ? "22,22,22" : "252,252,252",
+        isDark ? "22,22,22" : "255,255,255",
         Math.min(Math.max(inicioVelo / alto, 0.01), 0.99),
         opacidadVelo,
       ),

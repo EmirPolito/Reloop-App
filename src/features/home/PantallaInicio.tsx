@@ -12,6 +12,7 @@ import Animated, {
   useDerivedValue,
   useReducedMotion,
   useSharedValue,
+  withSpring,
   withTiming,
 } from "react-native-reanimated";
 import { scheduleOnRN } from "react-native-worklets";
@@ -52,7 +53,8 @@ import {
   TituloPublicaciones,
   TransicionFiltroContext,
 } from "./6-filas";
-import { EsqueletoInicio } from "./7-esqueleto";
+import { EsqueletoAnuncios, EsqueletoInicio } from "./7-esqueleto";
+import { BotonArriba } from "./components/BotonArriba";
 import { JALON_COMPLETO, useRelojHeader } from "./components/FondoInicio";
 import { RuedaActualizar } from "./components/RuedaActualizar";
 import { coloresInicio, useEstilosInicio } from "./estilos";
@@ -74,6 +76,13 @@ const CON_RUEDA_PROPIA = Platform.OS === "ios";
 /** Lo que la lista se queda abajo mientras se actualiza, para que se vea la rueda */
 const HUECO_RUEDA = 52;
 const MOVER_HUECO = { duration: 260, easing: EASE_OUT };
+/** La flecha de volver arriba sale tras bajar esto y se esconde al regresar (en pantallas) */
+const LEJOS_DESDE = 1.5;
+const LEJOS_HASTA = 0.8;
+/** Volver arriba: la lista se va hacia abajo, aparece arriba y aterriza suave */
+const IRSE = { duration: 170, easing: EASE_OUT };
+const ATERRIZAR = { duration: 620, dampingRatio: 0.85 };
+const CAIDA_SALTO = 40;
 
 /**
  * Pantalla de inicio: el header fijo, sobre azul, y debajo una hoja blanca (negra en oscuro)
@@ -121,8 +130,9 @@ export const PantallaInicio = memo(function PantallaInicio() {
     [products],
   );
   const premium = useDuenosPremium(duenos);
-  // Con una categoría elegida siguen en la lista, pero plegados (`visible`)
-  const conAnuncios = anuncios.length > 0;
+  // Con una categoría elegida siguen en la lista, pero plegados (`visible`); mientras cargan
+  // ocupan su lugar con el esqueleto
+  const conAnuncios = anuncios === null || anuncios.length > 0;
   const rows = useMemo(
     () =>
       buscaUsuarios
@@ -155,10 +165,24 @@ export const PantallaInicio = memo(function PantallaInicio() {
   const jalon = useSharedValue(0);
   const actualizando = useSharedValue(0);
   const { reloj, rapidez } = useRelojHeader(jalon, actualizando);
-  const hueco = useSharedValue(0);
+  // Lo que la lista se queda abajo al actualizar. Va ligado a su propio regreso (`jalon` baja de
+  // `soltado` a 0): con una animación aparte los dos movimientos se sumaban y brincaba
+  const retenida = useSharedValue(0);
+  const soltado = useSharedValue(1);
+  const hueco = useDerivedValue(
+    () =>
+      retenida.get() *
+      HUECO_RUEDA *
+      (1 - Math.min(jalon.get() / soltado.get(), 0.99)),
+  );
   const inicioGiro = useSharedValue(0);
+  // El salto de volver arriba, y si ya se bajó bastante (1)
+  const salto = useSharedValue(0);
+  const opacidadSalto = useSharedValue(1);
+  const lejos = useSharedValue(0);
   const estiloHueco = useAnimatedStyle(() => ({
-    transform: [{ translateY: hueco.get() }],
+    opacity: opacidadSalto.get(),
+    transform: [{ translateY: hueco.get() + salto.get() }],
   }));
   const [refrescando, setRefrescando] = useState(false);
   const alActualizar = useCallback(async () => {
@@ -175,15 +199,19 @@ export const PantallaInicio = memo(function PantallaInicio() {
     } finally {
       setRefrescando(false);
       actualizando.set(0);
-      hueco.set(withTiming(0, MOVER_HUECO));
+      retenida.set(withTiming(0, MOVER_HUECO));
     }
-  }, [status, reload, refresh, actualizando, hueco]);
+  }, [status, reload, refresh, actualizando, retenida]);
   // Los eventos de las filas horizontales (categorías, carruseles) también llegan aquí: se
   // ignoran en todos, o arrastrar una fila pausaba y redibujaba lo de la lista a medio gesto
   const alHacerScroll = useAnimatedScrollHandler({
     onScroll: (event) => {
       if (esScrollAnidado(event)) return;
-      jalon.set(Math.max(-event.contentOffset.y, 0));
+      const y = event.contentOffset.y;
+      jalon.set(Math.max(-y, 0));
+      const alto = event.layoutMeasurement.height;
+      if (y > alto * LEJOS_DESDE) lejos.set(1);
+      else if (y < alto * LEJOS_HASTA) lejos.set(0);
     },
     onBeginDrag: (event) => {
       if (esScrollAnidado(event)) return;
@@ -201,7 +229,8 @@ export const PantallaInicio = memo(function PantallaInicio() {
       ) {
         actualizando.set(1);
         inicioGiro.set(reloj.get());
-        hueco.set(withTiming(HUECO_RUEDA, MOVER_HUECO));
+        soltado.set(-event.contentOffset.y);
+        retenida.set(1);
         scheduleOnRN(alActualizar);
       }
     },
@@ -253,6 +282,26 @@ export const PantallaInicio = memo(function PantallaInicio() {
     lista.current?.scrollToOffset({ offset: 0, animated: true });
   }, [conCategoria]);
 
+  // Volver arriba. No se recorre toda la lista: desde muy abajo se verían huecos en blanco
+  const aterrizar = useCallback(() => {
+    lista.current?.scrollToOffset({ offset: 0, animated: false });
+    arrastre.set(0);
+    // Un cuadro después: la lista ya está arriba cuando vuelve a verse
+    requestAnimationFrame(() => {
+      salto.set(-CAIDA_SALTO);
+      salto.set(withSpring(0, ATERRIZAR));
+      opacidadSalto.set(withTiming(1, IRSE));
+    });
+  }, [arrastre, salto, opacidadSalto]);
+  const volverArriba = useCallback(() => {
+    salto.set(withTiming(CAIDA_SALTO, IRSE));
+    opacidadSalto.set(
+      withTiming(0, IRSE, () => {
+        scheduleOnRN(aterrizar);
+      }),
+    );
+  }, [salto, opacidadSalto, aterrizar]);
+
   // Cada tipo de fila tiene su componente memorizado: aunque esta función se cree de nuevo,
   // las filas que no cambiaron no se vuelven a dibujar
   const renderItem = useCallback(
@@ -268,6 +317,8 @@ export const PantallaInicio = memo(function PantallaInicio() {
         case "sectionTitle":
           return <TituloPublicaciones activeCategory={activeCategory} />;
         case "ads":
+          if (anuncios === null)
+            return activeCategory === null ? <EsqueletoAnuncios /> : null;
           return (
             <AnunciosInicio
               anuncios={anuncios}
@@ -355,41 +406,44 @@ export const PantallaInicio = memo(function PantallaInicio() {
                   margen={ESPACIO_ARRIBA}
                 />
               ) : null}
-              <Animated.FlatList
-                ref={lista}
-                animatedProps={propsBloqueo}
-                style={[estilos.lista, estiloHueco]}
-                data={rows}
-                keyExtractor={homeRowKey}
-                keyboardShouldPersistTaps="handled"
-                contentContainerStyle={[
-                  estilos.contenido,
-                  styles.contenido,
-                  {
-                    paddingTop: buscaUsuarios
-                      ? ESPACIO_ARRIBA_PERSONAS
-                      : ESPACIO_ARRIBA,
-                  },
-                ]}
-                onScroll={alHacerScroll}
-                scrollEventThrottle={16}
-                refreshControl={
-                  CON_RUEDA_PROPIA ? undefined : (
-                    <RefreshControl
-                      refreshing={refrescando}
-                      onRefresh={() => void alActualizar()}
-                    />
-                  )
-                }
-                renderItem={renderItem}
-                initialNumToRender={6}
-                maxToRenderPerBatch={4}
-                windowSize={7}
-                // En iOS recortar las vistas fuera de pantalla da parpadeos con tarjetas que
-                // tienen su propio scroll; en Android sí ayuda (es lo que hace por defecto)
-                removeClippedSubviews={Platform.OS === "android"}
-              />
+              <Animated.View style={[estilos.lista, estiloHueco]}>
+                <Animated.FlatList
+                  ref={lista}
+                  animatedProps={propsBloqueo}
+                  style={estilos.lista}
+                  data={rows}
+                  keyExtractor={homeRowKey}
+                  keyboardShouldPersistTaps="handled"
+                  contentContainerStyle={[
+                    estilos.contenido,
+                    styles.contenido,
+                    {
+                      paddingTop: buscaUsuarios
+                        ? ESPACIO_ARRIBA_PERSONAS
+                        : ESPACIO_ARRIBA,
+                    },
+                  ]}
+                  onScroll={alHacerScroll}
+                  scrollEventThrottle={16}
+                  refreshControl={
+                    CON_RUEDA_PROPIA ? undefined : (
+                      <RefreshControl
+                        refreshing={refrescando}
+                        onRefresh={() => void alActualizar()}
+                      />
+                    )
+                  }
+                  renderItem={renderItem}
+                  initialNumToRender={6}
+                  maxToRenderPerBatch={4}
+                  windowSize={7}
+                  // En iOS recortar las vistas fuera de pantalla da parpadeos con tarjetas que
+                  // tienen su propio scroll; en Android sí ayuda (es lo que hace por defecto)
+                  removeClippedSubviews={Platform.OS === "android"}
+                />
+              </Animated.View>
             </View>
+            <BotonArriba lejos={lejos} onPress={volverArriba} />
           </View>
         </TransicionFiltroContext.Provider>
       </PausaBrilloContext.Provider>

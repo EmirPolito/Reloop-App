@@ -12,7 +12,7 @@ import { InsigniaPremiumGrande } from "./3-insignia";
 import { BeneficiosPremium } from "./4-beneficios";
 import { PiePremium } from "./5-pie";
 import { FONDO_CIELO, FONDO_OSCURO, temaPremium } from "./estilos";
-import { useIsPremium } from "./hooks/useMembresia";
+import { useIsPremium, useVencimientoPremium } from "./hooks/useMembresia";
 
 /**
 - ReLoop Premium: pantalla sin scroll. En claro, un cielo con manchas azules y nubes, y
@@ -24,6 +24,7 @@ export function PantallaPremium() {
   const { back } = useNavegacion();
   const { uid } = useSessionUser();
   const yaEsPremium = useIsPremium(uid);
+  const venceEn = useVencimientoPremium(uid);
   const tema = temaPremium(isDark);
 
   // Barra de estado clara sobre el fondo oscuro y oscura sobre el cielo, mientras está enfocada
@@ -46,11 +47,16 @@ export function PantallaPremium() {
 
       {/* Contenido arriba, cerca de la barra */}
       <View style={styles.zonaSuperior}>
-        <InsigniaPremiumGrande tema={tema} />
+        <InsigniaPremiumGrande />
         <BeneficiosPremium tema={tema} />
       </View>
 
-      <PiePremium tema={tema} isDark={isDark} yaEsPremium={yaEsPremium} />
+      <PiePremium
+        tema={tema}
+        isDark={isDark}
+        yaEsPremium={yaEsPremium}
+        venceEn={venceEn}
+      />
     </View>
   );
 }

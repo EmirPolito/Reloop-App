@@ -48,7 +48,13 @@ function Detalle({
   const { isDark } = useAppTheme();
   const c = coloresPedido(isDark);
   return (
-    <View style={[styles.tarjeta, { backgroundColor: c.tarjeta }]}>
+    <View
+      style={[
+        styles.tarjeta,
+        { backgroundColor: c.tarjeta, borderColor: c.borde },
+        !isDark && styles.contorno,
+      ]}
+    >
       <View style={styles.etiqueta}>
         {icono}
         <Text style={[INTER.regular, styles.etiquetaTexto, { color: c.suave }]}>
@@ -66,6 +72,7 @@ function Detalle({
 }
 
 const styles = StyleSheet.create({
+  contorno: { borderWidth: 1 },
   fila: { flexDirection: "row", gap: 14 },
   tarjeta: {
     flex: 1,

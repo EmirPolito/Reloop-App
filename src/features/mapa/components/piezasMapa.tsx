@@ -138,7 +138,7 @@ export function NombreConInsignia({
       <Text numberOfLines={1} style={[estilos.nombre, { color: coloresMapa(isDark).texto }]}>
         {nombre}
       </Text>
-      {premium ? <PremiumBadge size={18} variant="static" /> : null}
+      {premium ? <PremiumBadge size={18} /> : null}
     </View>
   );
 }

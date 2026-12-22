@@ -254,7 +254,7 @@ export const BurbujaMensaje = memo(function BurbujaMensaje({
               : {
                   // Sin sombra: era casi invisible y, al subir la lista con el teclado, recalcular
                   // la sombra de cada burbuja en cada cuadro se sentía como lag
-                  backgroundColor: isDark ? "#2A2B32" : "#FFFFFF",
+                  backgroundColor: isDark ? "#2A2B32" : "#F0F0F2",
                 }),
         },
         estiloApertura,

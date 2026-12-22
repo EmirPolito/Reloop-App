@@ -77,3 +77,16 @@ export function useIsPremium(uid: string): boolean {
 
   return activa;
 }
+
+/** Cuándo vence el Premium de `uid` (ms) mientras está vigente; si no, `null` */
+export function useVencimientoPremium(uid: string): number | null {
+  const leida = useMembresiaDe(uid);
+  const activa = useIsPremium(uid);
+  return activa && leida?.membership ? leida.membership.expiresAt : null;
+}
+
+/** `true` cuando ya llegaron las membresías de todos los `uids` (para no mostrar algo a medias) */
+export function useMembresiasListas(uids: readonly string[]): boolean {
+  const membresias = useMembresiasDe(uids);
+  return uids.every((uid) => membresias.get(uid) !== undefined);
+}

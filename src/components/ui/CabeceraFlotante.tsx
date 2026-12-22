@@ -54,7 +54,7 @@ export function CabeceraFlotante({
   paddingTop: number;
   desplazado: SharedValue<number>;
   onAlto: (alto: number) => void;
-  /** Neblina del blanco exacto del fondo de favoritos y notificaciones (al aparecer no cambia el tono) que cubre las píldoras y termina apenas debajo de ellas */
+  /** Neblina del color exacto del fondo (al aparecer no cambia el tono) que cubre las píldoras y termina apenas debajo de ellas */
   suave?: boolean;
 }>) {
   const [alto, setAlto] = useState(0);
@@ -90,7 +90,6 @@ export function CabeceraFlotante({
               : undefined
           }
           suave={suave}
-          blanca={suave}
         />
       </Animated.View>
       <View pointerEvents="box-none" style={{ paddingTop }}>

@@ -26,12 +26,12 @@ import { TarjetaPublicacion } from "./components/TarjetaPublicacion";
 import { useEstilosInicio } from "./estilos";
 
 /** Margen de la lista a los lados: la fila de destacadas llega hasta las orillas */
-const MARGEN_LISTA = 16;
+export const MARGEN_LISTA = 16;
 /** Ancho de una destacada respecto al de la pantalla: asoma la siguiente */
-const ANCHO_DESTACADA = 0.7;
+export const ANCHO_DESTACADA = 0.7;
 /** Su foto mide de alto lo mismo que cuando la tarjeta ocupaba el 60 %: más ancha, no más alta */
-const ALTO_DESTACADA = 0.6 * 1.3;
-const ESPACIO_DESTACADAS = 12;
+export const ALTO_DESTACADA = 0.6 * 1.3;
+export const ESPACIO_DESTACADAS = 12;
 
 /**
  * Las filas de la lista del inicio. Están memorizadas: al cambiar la categoría, un favorito o

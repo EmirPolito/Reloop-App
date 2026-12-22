@@ -29,3 +29,19 @@ export function isMembershipActive(
 ): boolean {
   return membership !== null && membership.expiresAt > now;
 }
+
+/**
+ * Lo que falta para que venza, en días, horas y minutos. Los minutos se redondean hacia arriba:
+ * mientras siga vigente nunca dice 0 0 0.
+ */
+export function tiempoRestante(
+  expiresAt: number,
+  now: number,
+): { dias: number; horas: number; minutos: number } {
+  const total = Math.max(Math.ceil((expiresAt - now) / 60_000), 0);
+  return {
+    dias: Math.floor(total / 1440),
+    horas: Math.floor((total % 1440) / 60),
+    minutos: total % 60,
+  };
+}

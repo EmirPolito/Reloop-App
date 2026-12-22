@@ -16,29 +16,24 @@ export const PISTA_BUSQUEDA =
 /** Ideas con descripción, en la lista del módulo de búsqueda vacío; `busqueda` es lo que se escribe */
 export const IDEAS_BUSQUEDA = [
   {
-    busqueda: "libro",
-    titulo: "Libros y apuntes",
-    detalle: "De semestres anteriores, más baratos",
-  },
-  {
-    busqueda: "bata",
-    titulo: "Bata de laboratorio",
-    detalle: "Para tus prácticas",
-  },
-  {
-    busqueda: "calculadora",
-    titulo: "Calculadora científica",
-    detalle: "Para exámenes y tareas",
-  },
-  {
     busqueda: "comida",
     titulo: "Comida casera",
     detalle: "Hecha por la comunidad",
   },
   {
+    busqueda: "gomitas",
+    titulo: "Gomitas enchiladas",
+    detalle: "Dulces para el antojo",
+  },
+  {
+    busqueda: "refresco",
+    titulo: "Refrescos",
+    detalle: "Bien fríos, entre clases",
+  },
+  {
     busqueda: "gato",
-    titulo: "Adopta una mascota",
-    detalle: "Gatos y perros que buscan hogar",
+    titulo: "Adopta un gato",
+    detalle: "Gatitos que buscan hogar",
   },
   {
     busqueda: "@",

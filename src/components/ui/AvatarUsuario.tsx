@@ -36,7 +36,7 @@ const SEPARACION_MAXIMA = 2;
  * Avatar circular de una persona, en el orden en que lo elige en Editar perfil: su foto;
  * si no tiene, el avatar orbe; y si tampoco, sus iniciales. Si la foto no carga, cae a lo
  * siguiente sin dejar el círculo vacío. Con `premium` lleva la insignia en la esquina
- * inferior derecha (quieta: en listas largas no se anima cada una) y el avatar se recorta a su
+ * inferior derecha (con el reflejo ligero, por las listas largas) y el avatar se recorta a su
  * alrededor, para que no se encimen; no cambia su tamaño.
  */
 export function UserAvatar({
@@ -75,7 +75,7 @@ export function UserAvatar({
           { width: insignia, height: insignia, right, bottom },
         ]}
       >
-        <PremiumBadge size={insignia} variant="static" />
+        <PremiumBadge size={insignia} variant="ligera" />
       </View>
     </View>
   );

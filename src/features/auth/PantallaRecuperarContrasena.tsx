@@ -85,7 +85,6 @@ export function RecuperacionPage({
         onSubmitEditing={handleSendReset}
         error={error}
         onQuitarError={() => setError("")}
-        estiloCampo={estilosCristal.campoClaro}
       />
 
       <PressableScale
