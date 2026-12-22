@@ -13,8 +13,6 @@ import Animated, {
 import { scheduleOnRN } from "react-native-worklets";
 
 import { BloqueoScrollContext } from "@/components/bloqueoScroll";
-import { useAppTheme } from "@/components/tema/ProveedorTema";
-import { Text } from "@/components/ui/Texto";
 import { MAX_CONTENT_WIDTH } from "@/constants/medidas";
 import {
   PROPORCION_ANUNCIO,
@@ -22,7 +20,6 @@ import {
 } from "@/features/anuncios/components/TarjetaAnuncio";
 import type { Anuncio } from "@/features/anuncios/logica/reglasAnuncio";
 import { useNavegacion } from "@/features/navigation/hooks/useNavegacion";
-import { coloresInicio } from "./estilos";
 
 /** Margen de la lista del inicio a cada lado */
 const MARGEN_LISTA = 16;
@@ -62,7 +59,7 @@ function modulo(a: number, n: number) {
  * dos más que asoman por arriba (abajo no se ve nada). Al pasar, el de enfrente sale de lado
  * (en zigzag: uno a la izquierda, el siguiente a la derecha, o hacia donde lo arrastres) y
  * vuelve al fondo de la pila, así que siempre se ven los mismos. Pasan solos cada pocos
- * segundos y abajo va una pastilla que dice en cuál vas (1/3).
+ * segundos.
  */
 export const AnunciosInicio = memo(function AnunciosInicio({
   anuncios,
@@ -72,8 +69,6 @@ export const AnunciosInicio = memo(function AnunciosInicio({
   /** Si no, se pliegan sin desmontarse: al regresar no se vuelven a cargar ni parpadean */
   visible: boolean;
 }) {
-  const { isDark } = useAppTheme();
-  const c = coloresInicio(isDark);
   const { width } = useWindowDimensions();
   const { openUserProfile } = useNavegacion();
   const bloqueo = useContext(BloqueoScrollContext);
@@ -226,19 +221,6 @@ export const AnunciosInicio = memo(function AnunciosInicio({
             ))}
           </View>
         </GestureDetector>
-
-        {total > 1 ? (
-          <View
-            pointerEvents="none"
-            accessibilityElementsHidden
-            importantForAccessibility="no-hide-descendants"
-            style={[styles.pastilla, { backgroundColor: c.marca }]}
-          >
-            <Text
-              style={[styles.numero, { color: c.texto }]}
-            >{`${frente + 1}/${total}`}</Text>
-          </View>
-        ) : null}
       </View>
     </Animated.View>
   );
@@ -321,18 +303,4 @@ const styles = StyleSheet.create({
   zona: { paddingTop: 10, paddingBottom: 15 },
   // Encoge desde arriba: así la de atrás asoma por arriba y abajo no se ve
   capa: { position: "absolute", left: 0, transformOrigin: "top center" },
-  // Esquinas apenas redondeadas
-  pastilla: {
-    alignSelf: "center",
-    marginTop: 12,
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-    borderRadius: 7,
-  },
-  // Cifras del mismo ancho: la pastilla no cambia de tamaño al pasar
-  numero: {
-    fontFamily: "Inter_600SemiBold",
-    fontSize: 12,
-    fontVariant: ["tabular-nums"],
-  },
 });
