@@ -26,8 +26,8 @@ const LADO_AVATAR = 38;
 /** Alto de la fila del logo, la lupa, el corazón y el avatar (sin la barra de estado) */
 export const ALTO_CABECERA = 76;
 /** Aire de más debajo de la fila: la deja un poco arriba del centro */
-const AIRE_ABAJO = 12;
-/** Lo que el azul sigue por detrás de las esquinas redondeadas de la hoja */
+const AIRE_ABAJO = 16;
+/** Lo que el azul sigue por detrás de la hoja (debajo de sus olas) */
 export const RADIO_HOJA = 28;
 
 /**

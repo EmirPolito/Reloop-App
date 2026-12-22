@@ -42,7 +42,8 @@ import { useAnuncios } from "@/features/anuncios/hooks/useAnuncios";
 import { useAppTheme } from "@/components/tema/ProveedorTema";
 import { useProductCardWidth } from "@/hooks/useAnchoTarjetaPublicacion";
 import { showErrorAlert } from "@/utils/alertas";
-import { ALTO_CABECERA, CabeceraInicio, RADIO_HOJA } from "./1-cabecera";
+import { ALTO_CABECERA, CabeceraInicio } from "./1-cabecera";
+import { ALTO_OLA, OlaHoja } from "./components/OlaHoja";
 import { CategoriasInicio } from "./3-categorias";
 import { AnunciosInicio } from "./4-anuncios";
 import {
@@ -65,10 +66,10 @@ import {
   type HomeFeedRow,
 } from "./logica/filasInicio";
 
-/** Aire arriba de los resultados de personas (modo "@") */
-const ESPACIO_ARRIBA_PERSONAS = 12;
-/** Aire entre la orilla de la hoja y lo primero del inicio */
-const ESPACIO_ARRIBA = 16;
+/** Aire arriba de los resultados de personas (modo "@"), desde lo más alto de las olas */
+const ESPACIO_ARRIBA_PERSONAS = ALTO_OLA + 8;
+/** Aire entre lo más alto de las olas de la hoja y lo primero del inicio */
+const ESPACIO_ARRIBA = ALTO_OLA + 12;
 /** La rueda de actualizar se ve al menos esto: si no, parpadea cuando no hay nada nuevo */
 const MINIMO_ACTUALIZANDO_MS = 900;
 /** En Android la lista no baja al jalar (no hay hueco): ahí se queda la del sistema */
@@ -394,7 +395,10 @@ export const PantallaInicio = memo(function PantallaInicio() {
             <View
               style={[
                 styles.hoja,
-                { marginTop: arriba + ALTO_CABECERA, backgroundColor: c.fondo },
+                {
+                  marginTop: arriba + ALTO_CABECERA - ALTO_OLA,
+                  backgroundColor: c.fondo,
+                },
               ]}
             >
               {CON_RUEDA_PROPIA ? (
@@ -443,6 +447,8 @@ export const PantallaInicio = memo(function PantallaInicio() {
                 />
               </Animated.View>
             </View>
+            {/* Encima de la hoja: lo que sube se esconde detrás de las olas */}
+            <OlaHoja top={arriba + ALTO_CABECERA - ALTO_OLA} />
             <BotonArriba lejos={lejos} onPress={volverArriba} />
           </View>
         </TransicionFiltroContext.Provider>
@@ -453,13 +459,8 @@ export const PantallaInicio = memo(function PantallaInicio() {
 
 const styles = StyleSheet.create({
   pantalla: { flex: 1 },
-  // Tapa el azul del header con sus esquinas de arriba redondeadas y recorta ahí la lista
-  hoja: {
-    flex: 1,
-    borderTopLeftRadius: RADIO_HOJA,
-    borderTopRightRadius: RADIO_HOJA,
-    overflow: "hidden",
-  },
+  // Tapa el azul del header (su borde de arriba son las olas de `OlaHoja`) y recorta ahí la lista
+  hoja: { flex: 1, overflow: "hidden" },
   // Lo corto (cargando, sin publicaciones) también llena hasta abajo
   contenido: { flexGrow: 1 },
 });

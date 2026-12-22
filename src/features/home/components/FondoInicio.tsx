@@ -15,7 +15,7 @@ import { AZULES_BANNER } from "@/constants/azulBanner";
 import { PolvoTarjeta } from "@/features/crear-publicacion/components/PolvoTarjeta";
 
 /** Blanco encima de los azules: los suaviza un poco, sin que se vean claros */
-const VELO = "rgba(255,255,255,0.12)";
+export const VELO = "rgba(255,255,255,0.12)";
 /** Partículas de polvo por capa: es una franja baja, pero de todo el ancho */
 const PUNTOS_POLVO = 8;
 /** Las que se suman, por capa, al jalar para actualizar */
